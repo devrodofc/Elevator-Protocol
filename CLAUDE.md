@@ -1,8 +1,10 @@
-# CLAUDE.md — Coffee & Games (GameJamPlus 2026/27)
+@AGENTS.md
 
-Guia do projeto para quem vai mexer no código (pessoas e agentes de IA).
-Leia inteiro antes de alterar cenas, recursos ou scripts: a seção **Problemas técnicos**
-lista armadilhas reais que já quebraram o projeto.
+# Elevator Protocol — referência técnica e histórico da Coffee & Games (GameJamPlus 2026/27)
+
+As seções abaixo registram a versão da jam e sua evolução para a recepção 3D. O fluxo jogável desta revisão está nas §§2 e 14. A §9 reúne incidentes que exigem cuidado ao editar recursos. O arco de três dias descrito aqui documenta a implementação anterior à expansão do roteiro v4.1.
+
+**Organização documental futura.** As §§1–8 e 14.1 podem alimentar referências de arquitetura, conteúdo e arte, com a versão descrita em cada uma. As §§9–10 reúnem incidentes e decisões, a §11 registra o fluxo de integração e a §12 concentra os procedimentos de teste. As §§13–14 complementam o README da recepção 3D. Esta edição mantém o material em seu lugar.
 
 ---
 
@@ -81,7 +83,7 @@ Sair do jogo).
 
 Fontes em uso (`assets/fonts/`, desde a reorganização do PR #52): `pixeloid_sans.ttf`,
 `pixeloid_sans_bold.ttf` e `pixeloid_mono.ttf`. As cenas da HUD e o `dialogue.tscn` já apontam para esse caminho.
-Jersey10, Chewy, DynaPuff e os recursos `dynapuff_*.tres` não existem mais (`fonts/resources/` está vazia).
+Jersey10, Chewy, DynaPuff e os recursos `dynapuff_*.tres` não existem mais (a antiga pasta `fonts/resources/` está ausente deste checkout).
 
 Versão da Godot para o GodotHub: `.godothub/.godotrc` (`4.7.2-stable no-dotnet`). `.godothub/project.json` é
 gerado pelo GodotHub; não editar.
@@ -105,8 +107,8 @@ sounds/
 default_bus_layout.tres  buses Music e SFX
 src/
   gameplay/
-	reception/         scenes/reception.tscn + scripts/reception_manager.gd (recepção 2D, a do jogo)
-	reception_25d/     Recepção 2.5D experimental (fora do fluxo; ver seção 13)
+	reception/         scenes/reception.tscn + scripts/reception_manager.gd (recepção 2D legada)
+	reception_25d/     Recepção 3D do jogo (§14), base experimental e fixtures (§13)
 	hud/               scenes/ + scripts/: reception_hud, elevator_panel/button, company_book, rules_board,
 					   badge_details, shift_summary; assets/ (arte da HUD 4x: main_hud, badge, buttons,
 					   company_book, rules, Elevador)
@@ -130,18 +132,19 @@ src/
 test/unit/             testes GUT (test_rule_validator.gd)
 tests/gameplay_regression/  testes SceneTree da I0/I1 (fluxo 2D, sessão, agendas) + fixtures/
 addons/gut/            plugin GUT
-docs/                  decisions/ (2026-10-18-audios-e-cutscene-ketchup.md); game-design/, references/, team/ vazias
-tools/createscene.gd   EditorScript antigo (desatualizado, ver seção 9)
+docs/                  decisions/ (2026-10-18-audios-e-cutscene-ketchup.md), superpowers/ (planos e especificações)
+                       game-design/, references/, team/ contêm apenas .gitkeep
+tools/createscene.gd   EditorScript antigo (desatualizado, ver seção 10)
 ```
-Pastas como `src/levels/`, `src/player/`, `src/run/`, `src/enemies/`, `exemple/` e `data/` estão vazias (sobras da
-reorganização, não vão para o git). Há arquivos `.bak` versionados em `src/ui/menus/` e `autoload/cheat_menu/`:
+A reorganização deixou referências históricas a pastas vazias como `src/levels/`, `src/player/`, `src/run/`,
+`src/enemies/`, `exemple/` e `data/`. Elas estão ausentes deste checkout. Há arquivos `.bak` versionados em `src/ui/menus/` e `autoload/cheat_menu/`:
 são cópias antigas, nenhuma cena os usa.
 
 ---
 
 ## 5. Cenas existentes
 
-### 5.1 `src/gameplay/reception/scenes/reception.tscn` — a recepção (gameplay)
+### 5.1 `src/gameplay/reception/scenes/reception.tscn` — a recepção 2D legada
 ```
 Reception (Node2D) ─ reception_manager.gd
 ├── Wall (ColorRect 640x201, branco)           parede atrás da janela
@@ -299,7 +302,7 @@ Ordem de aplicação:
 2. Base: `fala.andar_desejado`.
 3. Dia ≥ 2 e tag `delivery`/`generic_delivery` → **1º andar**.
 4. Tag `send_to_basement` → **subsolo (-1)**.
-5. Regras da Marta já ditadas (`MartaRule.aplicar`): se o andar **pedido** = `andar_pedido`, vira `andar_destino`.
+5. Regras da Marta já ditadas (`MartaRule.aplicar`): se o andar **pedido** = `andar_pedido`, vira `andar_destino`. Regras de telefone usam também os dados de `visita`; as marcadas como `final` são aplicadas por último (ver §14.1).
 
 Códigos: andares 1–6, subsolo **-1**, negar **999** (`RuleValidator.DENY_ACTION`, `ElevatorPanel.DENY_CODE`).
 
@@ -567,16 +570,14 @@ Para tirar da build final: remover a linha `CheatMenu` de `[autoload]` no `proje
 
 ---
 
-## 11. Git e forma de trabalhar
+## 11. Histórico do fluxo de integração
 
-- Branch principal de integração: **`develop`** (PRs no GitHub `devrodofc/GameJamPlus-2026`).
-- Uma branch por tarefa, criada a partir da `develop` atualizada (`feat/...`, `fix/...`).
-  Crie sem upstream apontando para a develop (`git branch --unset-upstream`) para evitar push errado.
-- **Não fazer commit nem push sem pedido explícito** do Gustavo; ele revisa as alterações no
-  Source Control antes. Quando pedir, commitar só os arquivos com mudança real.
-- Antes de commitar: rodar o jogo/headless, conferir `git diff --ignore-cr-at-eol --stat`.
-- Arquivos de cena compartilhados (`reception.tscn`, `reception_manager.gd`) são editados por várias
-  pessoas: alterações mínimas e avisar a equipe.
+- Branch principal de integração: **`develop`** (remoto atual `devrodofc/Elevator-Protocol`, anteriormente documentado como `devrodofc/GameJamPlus-2026`).
+- No fluxo de PR adotado pela equipe, uma branch por tarefa era criada a partir da `develop` atualizada (`feat/...`, `fix/...`).
+  A equipe evitava manter upstream apontando para a develop (`git branch --unset-upstream`) para prevenir push errado.
+- No fluxo com Gustavo, ele revisa no Source Control antes de pedir o commit ou push. Um commit autorizado inclui só os arquivos com mudança real.
+- Na revisão de mudanças de gameplay antes do commit, a equipe rodava o jogo/headless e conferia `git diff --ignore-cr-at-eol --stat`.
+- A equipe coordenava alterações em `reception.tscn` e `reception_manager.gd` por serem arquivos compartilhados entre vários colaboradores.
 
 ---
 
@@ -618,24 +619,24 @@ G=".../Godot_v4.7.2-stable_win64_console.exe"
 `"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.
 Eles esperam um número fixo de quadros por animação; sem `--fixed-fps` os quadros passam rápido demais e
 aparecem falhas falsas (prancheta "não volta", "Result available for I4" e um `SCRIPT ERROR` em `.correct`).
+Também há scripts SceneTree para alarme (`reception_alarm_test.gd`), decisão incorreta (`reception_wrong_dispatch_test.gd`) e câmera livre (`debug_free_camera_test.gd`) no mesmo diretório.
 O aviso `N resources still in use at exit` no fim é conhecido e não indica falha.
 
 `tests/gameplay_regression/validator_schedule_test.gd` compara o SHA-256 dos recursos com
 `fixtures/resource_integrity.json`. No Windows (`core.autocrlf=true`) os arquivos ficam com CRLF e o hash não
 bate (falha falsa). Além disso, `day1/2/3.tres` foram regravados pelo editor no commit `4c42c42`, depois do fixture
-(24/10). Resultado atual: 3055 verificações, 136 falhas, todas "Authored resource bytes preserved". Se as mudanças nas
-agendas forem aceitas, regenere o fixture.
+(24/10). Resultado registrado naquela revisão: 3055 verificações, 136 falhas, todas "Authored resource bytes preserved". A regeneração do fixture depende da aceitação das mudanças nas agendas.
 
 ---
 
-## 13. Recepção 2.5D (experimento em andamento)
+## 13. Recepção 2.5D (histórico do experimento)
 
 **Histórico I2–I6:** desde a Etapa B (07/11/2026), `reception_3d.tscn` herda diretamente
 `reception.tscn`. A Etapa C removeu a intermediária e isolou I2–I6 nos fixtures de `tests/`; ver seção 14 e README.
 
 Iniciado pelo Rodrigo na branch `feat/2.5d-experiment` (PR #54). Objetivo: trocar a recepção 2D por uma sala 3D
 renderizada em 640×360 e ampliada com filtro nearest (mantém o visual pixel art), com os NPCs como `Sprite3D`
-usando os mesmos PNGs. **Continua fora do fluxo do jogo**: menu, tutorial, cheat e F9 só conhecem a recepção 2D.
+usando os mesmos PNGs. Na fase inicial do experimento, menu, tutorial, cheat e F9 ainda usavam a recepção 2D. Hoje os fixtures continuam isolados e o menu abre o tutorial 3D.
 Para testar, abra a cena e use **F6** (F5 roda o jogo normal).
 
 Documentação detalhada (leia antes de mexer): `src/gameplay/reception_25d/README.md` (etapas 1–10: sala,
@@ -801,7 +802,7 @@ A herança e o plano dos marcadores para a Etapa B estão no início do README d
 
 Referências usadas: FNAF (regras e lore por telefone; a voz confiável que depois liga de onde não deveria),
 Doki Doki Literature Club (a personagem simpática que racha aos poucos) e Papers, Please (regras acumuladas,
-advertências). Tudo em `story_director.gd` (`DAYS` = o roteiro de cada dia).
+advertências). O `story_director.gd` coordena os eventos. Os textos por dia ficam em `story_lines.gd` (incluindo `DAY_MESSAGES` e `CALLS`).
 
 | Mecânica | Como funciona | Onde |
 |---|---|---|
@@ -809,7 +810,7 @@ advertências). Tudo em `story_director.gd` (`DAYS` = o roteiro de cada dia).
 | **Regra do 6º andar** | Do dia 1 em diante: só sobe ao 6º quem foi **anunciado pelo nome** por telefone; os outros que pedem o 6º: negar. A regra e os nomes ficam numa **folha de papel na mesa** (`sixth_floor_note.gd`), não na prancheta da Marta. A história transforma visitas futuras em convidados (nome único no dia) e às vezes num "penetra" não anunciado. | `src/gameplay/scripts/phone_rule.gd` (GUARDA/CONVIDADO, sem texto de prancheta), `ReceptionSession.add_extra_rule/override_upcoming`, `RuleValidator` (`visita` opcional, regras `final`), `desk_modal.gd` (não lista regras sem texto) |
 | **Câmera do elevador + ALARME** | Quem embarca é visto ao vivo no monitor da mesa (câmera dentro da cabine 1). Alguns passeios **descem sozinhos** ao subsolo (luz vermelha, figura atrás do passageiro): nos dias 1 e 2 o ALARME salva; se não apertar, ele some. Alarme sem motivo = advertência. **Dia 3:** a Marta proíbe o alarme na abertura; apertar ainda para a cabine, mas ela responde pelo alto-falante e o jogador leva advertência **a cada aperto** (3 sabotagens no dia: não dá para salvar todos sem ser demitido). O Seu Tião (tag `send_to_basement`) desce para limpar e não vira vítima. | `elevator_watch.gd`, `story_director.gd: begin_ride/_on_alarm_clicked` |
 | **Advertências** | 3 = demitido: a Marta "consegue seu emprego de volta" e o mesmo dia recomeça. | `story_director.gd: _warn`, `reception_3d.gd: _run_fired` |
-| **Recomeço depois de falhar** | Andar errado ou demissão recarregam o mesmo dia **direto no atendimento**: sem luzes falhando, sem Godofredo nem Marta na abertura ("Dia N · de novo"). A regra do 6º andar volta à prancheta; ligações de lore e a visita do Godofredo do dia 2 já ouvidas não se repetem (ligações de convidado sim, porque dão os nomes). | `reception_3d.gd: _retry_day/_skip_intro`, `story_director.gd: heard/on_retry`, `horror_director.gd: lights_now` |
+| **Recomeço depois de falhar** | Andar errado ou demissão recarregam o mesmo dia **direto no atendimento**: sem luzes falhando, sem Godofredo nem Marta na abertura ("Dia N · de novo"). A regra do 6º andar volta à folha sobre a mesa; ligações de lore e a visita do Godofredo do dia 2 já ouvidas não se repetem (ligações de convidado sim, porque dão os nomes). | `reception_3d.gd: _retry_day/_skip_intro`, `story_director.gd: heard/on_retry`, `horror_director.gd: lights_now` |
 | **Relatório do turno** | Antes de trocar de dia: atendidos, salvos, mandados ao subsolo, desaparecidos, advertências e um comentário da Marta. | `story_director.gd: report_text`, `screen_hud.gd: show_report` |
 
 **Arco da história** (textos em `story_lines.gd`):
@@ -823,4 +824,4 @@ advertências). Tudo em `story_director.gd` (`DAYS` = o roteiro de cada dia).
   alarme e o Seu Tião limpa a "bagunça" lá embaixo. **Ninguém liga do subsolo:** quem desce, morre lá.
 
 **Testar:** o roteiro de cada dia foi validado jogando os dias 1, 2 e 3 completos por script (atendendo o telefone,
-apertando ou ignorando o alarme, com 3 alarmes falsos). As suítes da seção 12 continuam passando.
+apertando ou ignorando o alarme, com 3 alarmes falsos). Esse registro é da validação original. A §12 documenta separadamente as divergências históricas de hash.
