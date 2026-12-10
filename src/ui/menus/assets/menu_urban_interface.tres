@@ -1,7 +1,7 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://btmvxyxv1ukne"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans.ttf" id="1_regular"]
-[ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans_bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="1_regular"]
+[ext_resource type="FontFile" uid="uid://diu3d6k46wgvo" path="res://assets/fonts/pixeloid_sans_bold.ttf" id="2_bold"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
 content_margin_left = 0.0
@@ -9,17 +9,57 @@ content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
 
+[sub_resource type="Gradient" id="HandleGradient"]
+colors = PackedColorArray(0.898039, 0.882353, 0.835294, 1, 0.898039, 0.882353, 0.835294, 1)
+
+[sub_resource type="GradientTexture2D" id="Handle"]
+gradient = SubResource("HandleGradient")
+width = 6
+height = 13
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.909804, 0.772549, 0.278431, 0.82)
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.66, 0.55, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.24, 0.24, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="Option"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.133, 0.13, 1)
+border_width_bottom = 1
+border_color = Color(0.34, 0.33, 0.28, 1)
+
 [sub_resource type="StyleBoxFlat" id="Panel"]
 content_margin_left = 16.0
 content_margin_top = 12.0
 content_margin_right = 16.0
 content_margin_bottom = 12.0
-bg_color = Color(0.064, 0.068, 0.071, 0.90)
+bg_color = Color(0.064, 0.068, 0.071, 0.9)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.43, 0.42, 0.36, 0.58)
+
+[sub_resource type="StyleBoxFlat" id="Highlight"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.25, 0.22, 0.13, 1)
 
 [sub_resource type="StyleBoxEmpty" id="CompactPanel"]
 
@@ -38,46 +78,6 @@ draw_center = false
 border_width_bottom = 1
 border_color = Color(0.909804, 0.772549, 0.278431, 1)
 
-[sub_resource type="StyleBoxFlat" id="Focus"]
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.909804, 0.772549, 0.278431, 0.82)
-
-[sub_resource type="StyleBoxFlat" id="Option"]
-content_margin_left = 7.0
-content_margin_top = 4.0
-content_margin_right = 7.0
-content_margin_bottom = 4.0
-bg_color = Color(0.13, 0.133, 0.13, 1)
-border_width_bottom = 1
-border_color = Color(0.34, 0.33, 0.28, 1)
-
-[sub_resource type="StyleBoxFlat" id="Highlight"]
-bg_color = Color(0.25, 0.22, 0.13, 1)
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxFlat" id="SliderTrack"]
-content_margin_top = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.24, 0.24, 0.22, 1)
-
-[sub_resource type="StyleBoxFlat" id="SliderFill"]
-content_margin_top = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.66, 0.55, 0.25, 1)
-
-[sub_resource type="Gradient" id="HandleGradient"]
-colors = PackedColorArray(0.898039, 0.882353, 0.835294, 1, 0.898039, 0.882353, 0.835294, 1)
-
-[sub_resource type="GradientTexture2D" id="Handle"]
-gradient = SubResource("HandleGradient")
-width = 6
-height = 13
-
 [resource]
 default_font = ExtResource("1_regular")
 default_font_size = 15
@@ -95,6 +95,13 @@ Button/styles/hover = SubResource("StyleBoxEmpty_button")
 Button/styles/hover_pressed = SubResource("StyleBoxEmpty_button")
 Button/styles/normal = SubResource("StyleBoxEmpty_button")
 Button/styles/pressed = SubResource("StyleBoxEmpty_button")
+HSlider/icons/grabber = SubResource("Handle")
+HSlider/icons/grabber_highlight = SubResource("Handle")
+HSlider/styles/focus = SubResource("Focus")
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/styles/slider = SubResource("SliderTrack")
+Label/colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
 MarginContainer/constants/margin_bottom = 25
 MarginContainer/constants/margin_left = 46
 MarginContainer/constants/margin_right = 32
@@ -109,50 +116,42 @@ MenuTitle/constants/shadow_offset_x = 1
 MenuTitle/constants/shadow_offset_y = 2
 MenuTitle/font_sizes/font_size = 34
 MenuTitle/fonts/font = ExtResource("2_bold")
-
-HSlider/icons/grabber = SubResource("Handle")
-HSlider/icons/grabber_highlight = SubResource("Handle")
-HSlider/styles/slider = SubResource("SliderTrack")
-HSlider/styles/grabber_area = SubResource("SliderFill")
-HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
-HSlider/styles/focus = SubResource("Focus")
-Label/colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+ModalAction/base_type = &"Button"
+ModalAction/colors/font_focus_color = Color(0.909804, 0.772549, 0.278431, 1)
+ModalAction/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
+ModalAction/colors/font_pressed_color = Color(0.79, 0.66, 0.24, 1)
+ModalAction/constants/outline_size = 0
+ModalAction/font_sizes/font_size = 11
+ModalHeading/base_type = &"Label"
+ModalHeading/font_sizes/font_size = 20
+ModalHeading/fonts/font = ExtResource("2_bold")
+ModalMuted/base_type = &"ModalText"
+ModalMuted/colors/font_color = Color(0.74, 0.73, 0.68, 1)
+ModalText/base_type = &"Label"
+ModalText/font_sizes/font_size = 11
 OptionButton/colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
-OptionButton/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
-OptionButton/colors/font_focus_color = Color(0.909804, 0.772549, 0.278431, 1)
-OptionButton/colors/font_pressed_color = Color(0.909804, 0.772549, 0.278431, 1)
 OptionButton/colors/font_disabled_color = Color(0.53, 0.52, 0.49, 1)
+OptionButton/colors/font_focus_color = Color(0.909804, 0.772549, 0.278431, 1)
+OptionButton/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
+OptionButton/colors/font_pressed_color = Color(0.909804, 0.772549, 0.278431, 1)
 OptionButton/font_sizes/font_size = 11
-OptionButton/styles/normal = SubResource("Option")
-OptionButton/styles/hover = SubResource("Option")
-OptionButton/styles/pressed = SubResource("Option")
 OptionButton/styles/disabled = SubResource("Option")
 OptionButton/styles/focus = SubResource("Focus")
+OptionButton/styles/hover = SubResource("Option")
+OptionButton/styles/normal = SubResource("Option")
+OptionButton/styles/pressed = SubResource("Option")
 PanelContainer/styles/panel = SubResource("Panel")
 PopupMenu/colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
 PopupMenu/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
 PopupMenu/font_sizes/font_size = 11
-PopupMenu/styles/panel = SubResource("Panel")
 PopupMenu/styles/hover = SubResource("Highlight")
+PopupMenu/styles/panel = SubResource("Panel")
+TabContainer/colors/font_hovered_color = Color(0.909804, 0.772549, 0.278431, 1)
 TabContainer/colors/font_selected_color = Color(0.909804, 0.772549, 0.278431, 1)
 TabContainer/colors/font_unselected_color = Color(0.75, 0.74, 0.69, 1)
-TabContainer/colors/font_hovered_color = Color(0.909804, 0.772549, 0.278431, 1)
 TabContainer/font_sizes/font_size = 11
 TabContainer/styles/panel = SubResource("CompactPanel")
+TabContainer/styles/tab_focus = SubResource("Focus")
+TabContainer/styles/tab_hovered = SubResource("Tab")
 TabContainer/styles/tab_selected = SubResource("SelectedTab")
 TabContainer/styles/tab_unselected = SubResource("Tab")
-TabContainer/styles/tab_hovered = SubResource("Tab")
-TabContainer/styles/tab_focus = SubResource("Focus")
-ModalHeading/base_type = &"Label"
-ModalHeading/fonts/font = ExtResource("2_bold")
-ModalHeading/font_sizes/font_size = 20
-ModalText/base_type = &"Label"
-ModalText/font_sizes/font_size = 11
-ModalMuted/base_type = &"ModalText"
-ModalMuted/colors/font_color = Color(0.74, 0.73, 0.68, 1)
-ModalAction/base_type = &"Button"
-ModalAction/font_sizes/font_size = 11
-ModalAction/constants/outline_size = 0
-ModalAction/colors/font_focus_color = Color(0.909804, 0.772549, 0.278431, 1)
-ModalAction/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
-ModalAction/colors/font_pressed_color = Color(0.79, 0.66, 0.24, 1)

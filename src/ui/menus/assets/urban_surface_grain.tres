@@ -1,18 +1,18 @@
-[gd_resource type="NoiseTexture2D" format=3]
+[gd_resource type="NoiseTexture2D" format=3 uid="uid://dtw7cgd5apat2"]
+
+[sub_resource type="Gradient" id="MutedAggregateRamp"]
+offsets = PackedFloat32Array(0, 0.33, 0.68, 1)
+colors = PackedColorArray(0.86, 0.858, 0.847, 1, 0.895, 0.891, 0.879, 1, 0.942, 0.937, 0.923, 1, 0.977, 0.971, 0.954, 1)
 
 [sub_resource type="FastNoiseLite" id="FineAggregate"]
 noise_type = 3
 frequency = 0.075
 fractal_octaves = 3
 
-[sub_resource type="Gradient" id="MutedAggregateRamp"]
-offsets = PackedFloat32Array(0, 0.33, 0.68, 1)
-colors = PackedColorArray(0.86, 0.858, 0.847, 1, 0.895, 0.891, 0.879, 1, 0.942, 0.937, 0.923, 1, 0.977, 0.971, 0.954, 1)
-
 [resource]
 resource_name = "Urban surface grain"
 width = 128
 height = 128
-seamless = true
 noise = SubResource("FineAggregate")
 color_ramp = SubResource("MutedAggregateRamp")
+seamless = true
