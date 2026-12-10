@@ -528,3 +528,7 @@ flat = true
 
 [node name="VideoTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="AudioSaveTimer" type="Timer" parent="."]
+wait_time = 0.35
+one_shot = true

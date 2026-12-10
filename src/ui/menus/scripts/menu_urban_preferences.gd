@@ -12,28 +12,46 @@ const WINDOW_SIZES: Array[Vector2i] = [
 	Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
 ]
 
-var windowed_size := Vector2i.ZERO
+static var windowed_size := Vector2i.ZERO
+static var _restored := false
 var newer_file := false
 
 
-func restore(tree: SceneTree) -> void:
+func restore_once(tree: SceneTree) -> void:
+	if _restored:
+		return
+	_restored = true
+	await restore(tree)
+
+
+func _load_config() -> ConfigFile:
+	newer_file = false
 	var config := ConfigFile.new()
 	var result := config.load(PATH)
 	if result == OK and config.has_section_key("meta", "version"):
 		var version: Variant = config.get_value("meta", "version")
 		newer_file = version is int and int(version) > VERSION
 	if newer_file:
-		return
+		return ConfigFile.new()
 	if result != OK or config.get_value("meta", "version", 0) != VERSION:
 		config.clear()
 		if config.load(BACKUP) != OK or config.get_value("meta", "version", 0) != VERSION:
-			return
+			config.clear()
+	return config
 
-	var audio := defaults_audio()
-	for bus in BUSES:
-		var stored: Variant = config.get_value("audio", bus, audio[bus])
-		if (stored is float or stored is int) and is_finite(float(stored)):
-			audio[bus] = clampf(float(stored), 0.0, 100.0)
+
+func restore(tree: SceneTree) -> void:
+	var config := _load_config()
+	if config.has_section("audio"):
+		var audio := defaults_audio()
+		for bus in BUSES:
+			var stored: Variant = config.get_value("audio", bus, audio[bus])
+			if (stored is float or stored is int) and is_finite(float(stored)):
+				audio[bus] = clampf(float(stored), 0.0, 100.0)
+		apply_audio(audio)
+	if not config.has_section("video"):
+		return
+
 	var video := defaults_video()
 	var fullscreen: Variant = config.get_value("video", "fullscreen", video.fullscreen)
 	var size: Variant = config.get_value("video", "size", video.size)
@@ -47,21 +65,23 @@ func restore(tree: SceneTree) -> void:
 		video.vsync = vsync
 	if fps is int and FPS_LIMITS.has(fps):
 		video.fps = fps
-	apply_audio(audio)
-	await apply_video(tree, video)
+	var previous := read_video()
+	if not await apply_video(tree, video):
+		await apply_video(tree, previous, true)
 
 
-func save() -> Error:
+## Sem um vídeo confirmado, escreve apenas áudio e mantém a seção de vídeo anterior.
+func save(confirmed_video: Dictionary = {}) -> Error:
+	var config := _load_config()
 	if newer_file:
 		return ERR_UNAVAILABLE
-	var config := ConfigFile.new()
 	config.set_value("meta", "version", VERSION)
 	var audio := read_audio()
 	for bus in BUSES:
 		config.set_value("audio", bus, audio[bus])
-	var video := read_video()
-	for key in ["fullscreen", "size", "vsync", "fps"]:
-		config.set_value("video", key, video[key])
+	if not confirmed_video.is_empty():
+		for key in ["fullscreen", "size", "vsync", "fps"]:
+			config.set_value("video", key, confirmed_video[key])
 
 	var temp := PATH + ".tmp"
 	var result := config.save(temp)
@@ -97,24 +117,33 @@ func read_video() -> Dictionary:
 	}
 
 
-func apply_video(tree: SceneTree, video: Dictionary, restore_position := false) -> void:
+func apply_video(tree: SceneTree, video: Dictionary, restore_position := false) -> bool:
 	var requested := fit_size(video.size)
-	windowed_size = requested
-	Engine.max_fps = video.fps
 	if DisplayServer.get_name() == "headless":
-		return
+		Engine.max_fps = video.fps
+		windowed_size = requested
+		return true
+	var applied := true
 	if DisplayMode.is_fullscreen() != video.fullscreen:
-		await DisplayMode.cycle(tree, requested)
+		applied = await DisplayMode.cycle(tree, requested)
 	elif not video.fullscreen and DisplayServer.window_get_size() != requested:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		await DisplayMode.resize_windowed(tree, requested)
-	DisplayServer.window_set_vsync_mode(video.vsync)
+		tree.root.mode = Window.MODE_WINDOWED
+		applied = await DisplayMode.wait_for_mode(tree, DisplayServer.WINDOW_MODE_WINDOWED)
+		if applied:
+			applied = await DisplayMode.resize_windowed(tree, requested)
+	if not applied:
+		return false
+	if DisplayServer.window_get_vsync_mode() != int(video.vsync):
+		DisplayServer.window_set_vsync_mode(video.vsync)
+		# O renderer pode negociar outro modo ao recriar a swapchain.
+		await tree.create_timer(0.15, true).timeout
+	Engine.max_fps = video.fps
+	windowed_size = requested if video.fullscreen else DisplayServer.window_get_size()
 	if restore_position and not video.fullscreen and DisplayServer.get_name() != "Wayland":
-		var screen := DisplayServer.screen_get_usable_rect(
-			DisplayServer.window_get_current_screen()
-		)
+		var screen := DisplayMode.usable_rect()
 		var max_position := (screen.end - requested).max(screen.position)
-		DisplayServer.window_set_position(video.position.clamp(screen.position, max_position))
+		tree.root.position = video.position.clamp(screen.position, max_position)
+	return Engine.max_fps == int(video.fps)
 
 
 static func available_sizes(current: Vector2i) -> Array[Vector2i]:
@@ -130,11 +159,14 @@ static func available_sizes(current: Vector2i) -> Array[Vector2i]:
 
 
 static func fit_size(size: Vector2i) -> Vector2i:
-	return size.max(Vector2i(640, 360)).min(usable_size())
+	size = size.max(Vector2i(640, 360))
+	var usable := usable_size()
+	var scale := minf(1.0, minf(float(usable.x) / size.x, float(usable.y) / size.y))
+	return Vector2i(Vector2(size) * scale).max(Vector2i(640, 360))
 
 
 static func usable_size() -> Vector2i:
-	var size := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen()).size
+	var size := DisplayMode.usable_rect().size
 	return size if size.x >= 640 and size.y >= 360 else Vector2i(1920, 1080)
 
 
@@ -169,10 +201,13 @@ static func read_audio() -> Dictionary:
 
 static func apply_audio(audio: Dictionary) -> void:
 	for bus in BUSES:
-		var index := AudioServer.get_bus_index(bus)
-		if index < 0:
-			continue
-		var percent: float = audio[bus]
-		AudioServer.set_bus_mute(index, percent <= 0.0)
-		if percent > 0.0:
-			AudioServer.set_bus_volume_linear(index, percent / 100.0)
+		apply_bus_volume(bus, audio[bus])
+
+
+static func apply_bus_volume(bus: StringName, percent: float) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index < 0:
+		return
+	AudioServer.set_bus_mute(index, percent <= 0.0)
+	if percent > 0.0:
+		AudioServer.set_bus_volume_linear(index, percent / 100.0)
