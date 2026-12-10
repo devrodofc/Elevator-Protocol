@@ -48,8 +48,7 @@ Distinções essenciais:
 
 Leitura estática de scripts, recursos, cenas, referências e conexões reais;
 buscas por classes, sinais, métodos, tags, entradas de teclado, persistência e
-consumidores. Comparação com `CLAUDE.md`, sobretudo seções 9, 11 e 12. A referência
-técnica contém caminhos antigos `src/levels/` e `src/ui/hud/`; a implementação
+consumidores. Comparação com o guia da época. As referências foram migradas para o [registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md), o [guia de desenvolvimento](../../../../docs/technical/DEVELOPMENT.md) e o [guia de testes](../../../../docs/technical/TESTING.md). O guia da época continha caminhos antigos `src/levels/` e `src/ui/hud/`; a implementação
 atual foi localizada em `src/gameplay/` e `src/shared/scripts/`.
 
 “Implementado” abaixo significa **há código e ligação identificáveis**, não
@@ -274,7 +273,7 @@ ou recusado” e “acertou ou errou” são dimensões diferentes.
 | Intruso/negação por tag | Há ramo explícito no validador; busca nos recursos de NPC/agendas não encontrou instância com essas tags. | Suporte implementado, mas não afirmar que esse evento aparece nas agendas atuais. Recusas também podem surgir de regras da Marta. |
 
 O texto final do dia 1 insinua erro ao mandar Lucas ao terceiro, embora essa seja
-a decisão aceita. Já é inconsistência conhecida em `CLAUDE.md`; a migração não
+a decisão aceita. Já é inconsistência conhecida no [registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md); a migração não
 deve “consertar” esse conteúdo ou as tags silenciosamente.
 
 ### 3.6 Progressão, resultados e estado global
@@ -349,7 +348,7 @@ Não criar um fluxo de “NPC especial” único que apague essa distinção.
 Layers atuais: fala 10, crachá 10, pause 10, transição 50, cheat 100; UI de
 elevadores experimentais 5. Igualdade de layer não expressa prioridade modal:
 a ordem de desenho/instância também importa. A prancheta pode encobrir o crachá,
-risco já registrado em `CLAUDE.md`. `CanvasLayer` não implica bloqueio automático
+risco já registrado no [registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md). `CanvasLayer` não implica bloqueio automático
 de `_input` de outros scripts.
 
 `DayConfig` em `src/npcs/level_day_config/day_config.gd` e `PhraseSet` em
@@ -828,7 +827,7 @@ PAPER, geometria ou 2D incidentalmente para fazer uma etapa passar.
   apresentação, build conter teclas destrutivas de teste.
 - **Testes:** F6 nas duas recepções e depois F5 menu→tutorial→jogo, skip tutorial,
   cheat para cada dia, retorno ao menu, final e reinício; regressão visual/manual
-  e headless em cópia com autoloads conforme seção 12 de `CLAUDE.md`.
+  e headless em cópia com autoloads conforme o [guia de testes](../../../../docs/technical/TESTING.md).
 - **Aceite:** apresentação selecionada consistente nas transições, 2D ainda
   funcional e gameplay único; decisão de tornar 2.5D padrão documentada/aprovada.
 
@@ -853,12 +852,12 @@ PAPER, geometria ou 2D incidentalmente para fazer uma etapa passar.
 | Atlas/aparências | Cenas visuais 2D podem ter AnimatedSprite2D, escala/offset próprios; teste 3D só usa imagem. | Definir política de sprite/retrato e suporte futuro; manter contato com piso e PNG/import original. |
 | Input/foco | P conflita intencionalmente, F/R/1/2 são debug, câmera usa mouse da janela, Layers repetem 10. | Política modal e controles de debug por contexto; teste de RMB, Esc, ui_accept, hover e perda de foco. |
 | Estado estático | Tutorial/cheat dependem diretamente de ReceptionManager; F6 pode herdar dia na mesma execução. | Compatibilidade temporária, inicialização explícita da cena de teste e só depois migrar roteamento. |
-| Validação por cache | `CLAUDE.md` documenta UIDs/caminhos, classes novas e perda de listas ao salvar. | Mudanças textuais mínimas; import/testes em cópia com 4.7.2, hash das agendas e inspeção de referências reais. |
+| Validação por cache | O [registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md) documenta UIDs/caminhos, classes novas e perda de listas ao salvar. | Mudanças textuais mínimas; import/testes em cópia com 4.7.2, hash das agendas e inspeção de referências reais. |
 
-Os procedimentos da seção 9 de `CLAUDE.md` são parte do plano: preservar UIDs,
+Os procedimentos do [registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md) são parte do plano: preservar UIDs,
 IDs, arrays e finais de linha, não regravar recursos para trocar um caminho,
-registrar original de agendas e parar se houver diferença não autorizada. Na
-seção 12 há a restrição de testes `-s` com autoloads: carregar o script do
+registrar original de agendas e parar se houver diferença não autorizada. O
+[guia de testes](../../../../docs/technical/TESTING.md) registra a restrição de `-s` com autoloads: carregar o script do
 manager dinamicamente evita compilar acesso a `Audio` antes da inicialização
 esperada. Usar os caminhos atuais desta auditoria, não os exemplos antigos.
 

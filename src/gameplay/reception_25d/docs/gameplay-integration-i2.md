@@ -106,7 +106,7 @@ Importação e testes executados na cópia `/tmp/ep-i2/project`, com dados e
 configuração isolados em `/tmp/ep-i2/`. A importação usou a liberação dos sockets
 locais do editor, conforme a limitação do sandbox registrada na I1.
 Execuções de fluxo: `--headless --fixed-fps 60`. Scripts dependentes de Autoloads
-são carregados após sua inicialização, seguindo `CLAUDE.md` seção 12.
+são carregados após sua inicialização, seguindo [guia de testes](../../../../docs/technical/TESTING.md).
 
 | Suíte | Antes | Depois | Falhas depois |
 | --- | ---: | ---: | ---: |

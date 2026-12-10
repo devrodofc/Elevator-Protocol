@@ -1,0 +1,60 @@
+# Testes e verificação
+
+Use Godot 4.7.2 conforme [o ambiente de desenvolvimento](DEVELOPMENT.md). Se a importação puder alterar recursos ou caches locais, use uma cópia temporária. A partir da raiz da cópia, defina `G` como o executável de console da Godot 4.7.2. Nas linhas com `teste.gd` e `roteiro.gd`, substitua esses nomes pelo script a executar. Para capturas, prepare o diretório de saída.
+
+Caminho histórico do executável na máquina do Gustavo:
+`C:/Users/user/AppData/Roaming/Ryko.GodotHub/godot-versions/4.7.2-stable/Godot_v4.7.2-stable_win64_console.exe`
+
+```bash
+"$G" --headless --path . --import                    # reimporta / registra classes novas
+"$G" --headless --path . -s teste.gd                  # roda um SceneTree script de teste
+"$G" --path . --windowed --resolution 640x360 \
+     --write-movie out/f.png --fixed-fps 20 --quit-after 200 -s roteiro.gd   # grava quadros (abre janela)
+```
+- Em scripts `-s`, **não escreva `ReceptionManager` no código-fonte do teste**: isso compila o
+  `reception_manager.gd` antes dos autoloads e dá "Identifier not found: Audio". Use
+  `var RM = load("res://src/gameplay/reception/scripts/reception_manager.gd")` e `RM.dia_em_andamento = ...`.
+- Scripts de teste (`extends SceneTree`) podem: `change_scene_to_file`, simular teclas com
+  `Input.parse_input_event(InputEventAction)`, emitir `pressed` nos botões do elevador e consultar
+  `RuleValidator.andar_esperado(...)` para responder certo.
+- Em modo `-s`, `await` dentro de `_initialize` funciona para a maioria dos casos; para roteiros
+  temporizados no Movie Maker, use um contador de quadros em `_process`.
+- No registro original, o Movie Maker com stretch `canvas_items` gravou em 1920×1080. Confira a resolução efetiva da captura.
+- Para inspecionar o que **o editor** carrega (diferente do jogo), use uma cópia do projeto com um
+  `EditorPlugin` temporário e `--headless -e` (foi assim que o [incidente 1](KNOWN_ISSUES.md#18-incidentes-do-registro-original) foi diagnosticado).
+
+## Suítes existentes
+
+| Suíte | Como rodar | Resultado esperado |
+|---|---|---|
+| GUT (validador) | `test/unit/test_rule_validator.gd`, pelo painel GUT do editor | sem falhas |
+| I0/I1 (2D, sessão, agendas) | Cada script em `tests/gameplay_regression/` com `-s` | `failures=0` |
+| I2 chegada 2.5D | `src/gameplay/reception_25d/tests/reception_arrival_test.gd` | `I2_ARRIVAL_RESULT ... failures=0` |
+| I3 balcão 2.5D | `src/gameplay/reception_25d/tests/reception_desk_test.gd` | `I3_DESK_RESULT ... failures=0` |
+| I4 saída 2.5D | `src/gameplay/reception_25d/tests/reception_dispatch_test.gd` | `I4_DISPATCH_RESULT ... failures=0` |
+| I5/I6 Marta, erro, fim do dia | `src/gameplay/reception_25d/tests/reception_marta_test.gd` (~5 min no registro original) | `I5_MARTA_RESULT ... failures=0` |
+| Alarme, cena final | `src/gameplay/reception_25d/tests/reception_alarm_test.gd` | `ALARM_RESULT ... failures=0` |
+| Encaminhamento incorreto, cena final | `src/gameplay/reception_25d/tests/reception_wrong_dispatch_test.gd` | `WRONG_DISPATCH_RESULT ... failures=0` |
+| Câmera livre da sala experimental | `src/gameplay/reception_25d/tests/debug_free_camera_test.gd` | `DEBUG_FREE_CAMERA_TEST failures=0` |
+
+Use `--fixed-fps 60` nas suítes de `reception_25d/tests/`. Para executar o teste do balcão, use
+`"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.
+Eles esperam um número fixo de quadros por animação; sem `--fixed-fps` os quadros passam rápido demais e
+aparecem falhas falsas (prancheta "não volta", "Result available for I4" e um `SCRIPT ERROR` em `.correct`).
+
+O aviso `N resources still in use at exit` é conhecido em execuções anteriores. Verifique o resumo de resultados, o código de saída e o restante do log, incluindo erros de script e referências.
+
+`tests/gameplay_regression/validator_schedule_test.gd` compara o SHA-256 dos recursos com
+`fixtures/resource_integrity.json`. No Windows (`core.autocrlf=true`) os arquivos ficam com CRLF e o hash não
+bate (falha falsa). Além disso, `day1/2/3.tres` foram regravados pelo editor no commit `4c42c42`, depois do fixture
+(24/10). Resultado registrado naquela revisão: 3055 verificações, 136 falhas, todas "Authored resource bytes preserved". A regeneração do fixture depende da aceitação das mudanças nas agendas.
+
+## Testes com janela e áudio
+
+Use F5 pelo menu para conferir a integração e F6 em `tutorial_3d.tscn` ou `reception_3d.tscn` para isolar a cena. Para abrir um dia específico, use P no jogo ou configure `dia_em_andamento` no script `reception_presentation.gd` por meio de um runner `-s`. Verifique separadamente a renderização, os cliques e o áudio quando afetados. O registro original informa que o volume de ambiência de −8 dB foi escolhido sem teste auditivo.
+
+## Registros históricos
+
+- A primeira integração 3D registrou os dias 1–3 completos por script, atendendo o telefone, apertando ou ignorando o alarme e provocando três alarmes falsos. O resultado é específico daquele cenário.
+- O [README da recepção 3D](../../src/gameplay/reception_25d/README.md) conserva os resultados das Etapas B/C, do alarme, dos encaminhamentos incorretos e das etapas experimentais. Consulte também o [baseline de regressão](../../src/gameplay/reception_25d/docs/gameplay-regression-baseline.md).
+- Na comparação local da cena com o HEAD `b1fdb4e`, a Godot 4.7.2 registrou 59/59 no alarme e 39/39 no encaminhamento incorreto em ambas as cópias. A textura herdada e o override renderizaram capturas idênticas em Linux/Vulkan Forward+, inclusive após redimensionar. O clique simulado abriu o livro nas duas resoluções e Esc acionou pulo do tutorial, pausa e retomada. Essa comparação não verificou áudio nem outros renderizadores.

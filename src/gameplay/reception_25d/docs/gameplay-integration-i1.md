@@ -85,8 +85,8 @@ originais. `main_scene` e o comportamento de F5 não foram alterados.
 Execução em `/tmp/ep-i1/project`, com dados/configuração isolados em
 `/tmp/ep-i1/data` e `/tmp/ep-i1/config`, `--headless --fixed-fps 60`.
 A I0 foi executada integralmente antes e depois, sem alterar seus testes ou
-fixtures. Novos testes carregam o manager depois dos Autoloads, como exige
-`CLAUDE.md` seção 12; o teste integrado reutiliza os helpers reais da I0.
+fixtures. Novos testes carregam o manager depois dos Autoloads, conforme o
+[guia de testes](../../../../docs/technical/TESTING.md); o teste integrado reutiliza os helpers reais da I0.
 
 | Execução | Antes | Depois | Falhas depois |
 | --- | ---: | ---: | ---: |
@@ -144,7 +144,7 @@ executar seus sete comandos e acrescentar:
 ## Regressão manual F6 e limites
 
 Recarregar o projeto no editor **sem salvar recursos antigos**, conforme
-`CLAUDE.md`, para registrar a nova classe. Abrir
+[registro de incidentes](../../../../docs/technical/KNOWN_ISSUES.md), para registrar a nova classe. Abrir
 `src/gameplay/reception/scenes/reception.tscn` e executar F6 com Godot 4.7.2.
 Validar novamente M01–M12 do baseline; sequência objetiva:
 
