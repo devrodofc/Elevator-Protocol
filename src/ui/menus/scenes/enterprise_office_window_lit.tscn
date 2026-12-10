@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/enterprise_office_window.tscn" id="1_window"]
+
+[sub_resource type="StandardMaterial3D" id="WarmThickGlass"]
+resource_name = "WarmThickGlass"
+albedo_color = Color(0.57, 0.443, 0.28, 1)
+roughness = 0.48
+emission_enabled = true
+emission = Color(0.63, 0.514, 0.3, 1)
+emission_energy_multiplier = 0.38
+
+[sub_resource type="StandardMaterial3D" id="ShadedOfficeBlind"]
+resource_name = "ShadedOfficeBlind"
+albedo_color = Color(0.303, 0.267, 0.197, 1)
+roughness = 0.79
+
+[sub_resource type="BoxMesh" id="Mesh_InteriorBlind"]
+material = SubResource("ShadedOfficeBlind")
+size = Vector3(2.14, 0.64, 0.018)
+
+[node name="EnterpriseOfficeWindowLit" instance=ExtResource("1_window")]
+
+[node name="Glazing" parent="." index="1"]
+material_override = SubResource("WarmThickGlass")
+
+[node name="UpperGlassTint" parent="." index="2"]
+visible = false
+
+[node name="InteriorBlind" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, -0.163)
+mesh = SubResource("Mesh_InteriorBlind")
