@@ -1,101 +1,45 @@
-# Elevator Protocol — Instruções para o Codex
+# Elevator Protocol — instruções para Codex e Claude Code
 
-## 1. Projeto e documentação
+## Projeto e fontes
 
-- Projeto desenvolvido em **Godot 4.7.2**, utilizando **GDScript**. Use a versão indicada por `.godotrc`.
-- `CLAUDE.md` é a referência técnica do projeto. Consulte somente as seções relevantes à tarefa, incluindo os riscos conhecidos da seção 9.
-- Preserve o histórico de problemas, as decisões técnicas e os procedimentos de validação.
-- Confirme caminhos e dependências diretamente no código atual, pois a documentação pode estar desatualizada.
+Elevator Protocol é um jogo de terror psicológico em Godot e GDScript. O roteiro aprovado v4.1 prevê prólogo, cinco dias de gameplay e três finais. No checkout auditado, o menu abre o tutorial 3D e a recepção percorre as agendas dos dias 1 a 3 até a tela de créditos.
 
-## 2. Escopo e desenvolvimento
+| Fonte | Decisão que fundamenta |
+|---|---|
+| Roteiro v4.1 | Requisitos aprovados de narrativa e gameplay. A localização da cópia aprovada está pendente de confirmação. |
+| Código, cenas, recursos e `project.godot` | Implementação atual, pontos de entrada, dependências e dados efetivamente carregados. |
+| Testes e fixtures | Comportamentos cobertos e regressões observáveis. Um fixture pode refletir uma versão anterior. |
+| Pedido e GitHub Issue correspondente | Unidade de trabalho autorizada, limites, dependências e critérios de aceite. |
+| `AGENTS.md` | Regras compartilhadas de desenvolvimento. |
+| `CLAUDE.md` e skills | Referência técnica e histórica do projeto e técnicas especializadas, respectivamente. |
 
-- Faça somente a tarefa solicitada.
-- Priorize alterações pequenas, localizadas e compatíveis com a arquitetura existente.
-- Reutilize scripts, recursos e sistemas já implementados.
-- Evite refatorações, reformatações e correções de avisos preexistentes fora do escopo.
-- Não crie abstrações, dependências ou arquivos desnecessários.
-- Antes de editar, confira `git status --short` e o diff dos arquivos envolvidos.
-- Preserve todas as alterações locais existentes, incluindo indentação e finais de linha.
+Antes de alterar progressão, falas, decisões, consequências ou finais, confronte o trecho aprovado, a issue aplicável e o fluxo executado. Preserve a continuidade entre dias e os contratos fora do escopo. Se faltar a fonte necessária ou houver conflito, identifique as referências e peça decisão sobre o ponto afetado. Um resumo do backlog, um texto legado ou um teste verde, isoladamente, não estabelece o cânone.
 
-## 3. Ferramentas de investigação
+## Escopo e investigação
 
-Utilize as ferramentas locais disponíveis para reduzir investigações desnecessárias:
+- Comece pelo pedido. Quando houver issue, leia descrição, dependências e aceite. Cite seu número na entrega. Criar, editar, comentar ou fechar issues exige pedido explícito.
+- Antes de editar, confira a branch, `git status --short` e os diffs dos arquivos envolvidos, inclusive os preparados para commit. Preserve alterações locais, remoções, arquivos não rastreados, indentação e finais de linha.
+- Localize arquivos com `rg --files` ou `rg -l` e referências com `rg -n`. Restrinja diretórios e extensões. Exclua caches, `.godot/` e `builds/` das buscas comuns. Confirme caminhos e dependências no checkout.
+- Consulte as seções pertinentes de `CLAUDE.md`, inclusive os riscos da §9. Preserve decisões, incidentes e procedimentos. Aproveite verificações anteriores e evite leituras integrais, logs extensos e buscas repetidas quando um trecho basta.
+- Escolha a skill disponível pelo sistema afetado. Leia seu `SKILL.md` e apenas as referências necessárias. Há skills locais em `.agents/skills/` neste checkout. Confira disponibilidade em cada ambiente e adapte exemplos à versão e arquitetura do projeto.
+- Faça a menor mudança que atenda ao pedido. Reutilize scripts, recursos e sistemas existentes. Evite abstrações, dependências, arquivos, refatorações, reformatação e correções de avisos fora do escopo.
 
-- **ripgrep (`rg`)**: localizar arquivos, funções, classes e referências.
-- **`gdlint`**: verificar problemas de estilo nos scripts GDScript.
-- **`gdformat --check`**: verificar formatação sem modificar arquivos.
-- **`gdformat --diff`**: visualizar diferenças de formatação quando necessário.
-- **`gdparse`**: analisar sintaxe quando apropriado.
-- **Godot CLI**: validar carregamento, compatibilidade e comportamento dos recursos.
+## GDScript e recursos Godot
 
-Regras:
+- Use a versão de `.godothub/.godotrc` (4.7.2 estável, sem .NET). Siga o estilo do script e use tipos compatíveis nas assinaturas e coleções. Preserve APIs, sinais e campos exportados usados por cenas e chamadores. Na recepção, mantenha fila e decisões em `ReceptionSession` e a validação em `RuleValidator`. Revise callbacks e esperas que possam sobreviver à troca de cena.
+- Em `.tscn` e `.tres`, faça edições textuais mínimas. Preserve UIDs, IDs de recursos, nós, hierarquia, transformações, sinais, propriedades e listas exportadas fora da mudança solicitada. Evite salvar pelo editor apenas para trocar um caminho.
+- Nas agendas em `src/gameplay/schedules/`, registre listas e referências originais antes da edição e compare depois. Interrompa a etapa se houver perda ou alteração não autorizada de dados exportados. Consulte os incidentes de listas vazias e IDs ausentes na §9.
+- Em movimentações autorizadas, mantenha os `.gd.uid` e `.import` correspondentes, os UIDs e os parâmetros de importação. Atualize e confira caminhos `res://` e referências `uid://` afetados.
 
-- Prefira `rg --files` e `rg -l` para localizar arquivos antes de ler conteúdos.
-- Utilize `rg -n` para encontrar trechos específicos.
-- Restrinja buscas aos diretórios e extensões relevantes.
-- Ignore `.godot/`, `builds/` e outros arquivos gerados nas buscas comuns.
-- Não leia scripts, cenas ou recursos completos sem necessidade.
-- Não execute lint ou formatação no projeto inteiro sem solicitação.
-- Não execute `gdformat` sem `--check` ou `--diff`, salvo autorização explícita.
-- Não corrija problemas antigos de estilo fora do escopo.
-- Execute somente as ferramentas relevantes para a tarefa.
+## Validação e regressões
 
-## 4. Segurança dos recursos Godot
+- Escolha verificações proporcionais ao risco. Para documentação, confira referências e diff. Para GDScript, use `gdparse` para sintaxe, `gdlint` para estilo e `gdformat --check` ou `--diff` para inspecionar formatação, quando relevantes. Restrinja aos scripts afetados. Aplicar o formatador ou verificar estilo no projeto inteiro exige solicitação.
+- Priorize a CLI da Godot indicada acima para carregar cenas, scripts e recursos. Se a importação puder regravar dados locais, use uma cópia temporária e execute `"$G" --headless --path "$PROJETO" --import` com as variáveis apontando para o executável e a cópia.
+- Selecione o teste que exercita o contrato alterado. Há GUT em `test/unit/`, regressões de sessão e agendas em `tests/gameplay_regression/` e testes de recepção em `src/gameplay/reception_25d/tests/`. Consulte a §12 para autoloads em scripts SceneTree, FPS fixo e limitações dos hashes. Compare erros e avisos com o estado anterior. Antes de atualizar um fixture, explique a mudança esperada.
+- Verifique pelo fluxo normal quando houver risco de integração. Use F5 pelo menu e F6 para a cena isolada conforme a necessidade. Registre verificações visuais, interativas e auditivas como realizadas somente após executá-las. Repita testes aprovados apenas se a mudança posterior puder afetá-los.
 
-- Em `.tscn` e `.tres`, preserve UIDs, IDs de recursos, nós, sinais, propriedades e listas exportadas.
-- Faça alterações textuais mínimas; não regrave recursos pelo editor apenas para trocar caminhos.
-- Em agendas (`src/levels/schedules/`, quando aplicável), registre o conteúdo original e compare antes/depois.
-- Qualquer alteração não autorizada em dados exportados deve interromper a etapa.
-- Consulte a seção 9 de `CLAUDE.md` para os riscos conhecidos de perda de dados.
-- Em movimentações autorizadas, preserve os `.gd.uid` e `.import` correspondentes.
-- Preserve UIDs e parâmetros de importação, atualizando referências `res://` e `uid://` afetadas.
-- Confirme os caminhos reais. A existência de UIDs não dispensa a revisão de caminhos.
-- Não altere hierarquias, transformações, sinais ou propriedades de cenas sem necessidade.
+## Git e conclusão
 
-## 5. Validação e testes
-
-- Valide somente os arquivos e sistemas afetados.
-- Para scripts `.gd`, utilize `gdlint` e `gdformat --check` quando relevante.
-- Considere problemas preexistentes de estilo como informativos, não como autorização para reformatação.
-- Priorize a Godot 4.7.2 CLI para validar carregamento e compatibilidade.
-- Quando necessário, execute testes em uma cópia temporária do projeto para evitar modificações indesejadas.
-- Exemplo: `"$G" --headless --path "$PROJETO" --import`, com `G` e `PROJETO` previamente definidos.
-- Confira carregamento, GDScript, referências e integridade dos recursos.
-- Compare erros e avisos com o estado anterior.
-- Consulte a seção 12 de `CLAUDE.md` para testes envolvendo autoloads.
-- Não declare testes interativos ou auditivos como aprovados sem executá-los.
-- Não repita testes já aprovados sem necessidade, exceto quando alterações posteriores puderem afetá-los.
-
-## 6. Segurança Git
-
-- Não altere `builds/` ou `export_presets.cfg` sem solicitação específica.
-- Respeite a branch atual e preserve arquivos removidos, modificados ou não rastreados.
-- Não execute `reset`, `clean`, `stash` ou `merge` sem autorização explícita.
-- Não execute commit ou push automaticamente.
-- Para o fluxo de branches e integração, siga a seção 11 de `CLAUDE.md` e as instruções da tarefa.
-- Ao concluir, confira `git diff` e `git diff --check`.
-
-## 7. Economia de tokens e contexto
-
-- Investigue primeiro os arquivos diretamente relacionados à tarefa.
-- Utilize buscas direcionadas antes de abrir arquivos extensos.
-- Aproveite o contexto, os planejamentos e as verificações já existentes.
-- Consulte somente as seções necessárias de `CLAUDE.md`.
-- Evite pesquisas repetidas e leituras redundantes.
-- Não imprima arquivos completos ou saídas extensas de terminal sem necessidade.
-- Prefira resultados resumidos de ferramentas, desde que preservem informações necessárias ao diagnóstico.
-- Não analise todo o repositório quando o problema estiver localizado.
-- Não execute verificações desnecessárias.
-- Não crie relatórios extensos para tarefas simples.
-- Não sacrifique a correção e a segurança apenas para reduzir tokens.
-
-## 8. Resposta final
-
-Ao concluir uma tarefa, apresente objetivamente:
-
-1. **Alterações:** o que foi feito e quais arquivos foram modificados.
-2. **Validação:** quais verificações e testes foram executados.
-3. **Resultado:** se a implementação foi concluída corretamente.
-4. **Pendências:** erros, riscos ou testes não realizados.
-
-Evite reproduzir arquivos completos, logs extensos ou explicações repetitivas, salvo quando solicitado.
+- Respeite a branch e o escopo autorizados. A integração usa `develop`. O histórico do fluxo está na §11 de `CLAUDE.md`. Não execute `reset`, `clean`, `stash` ou `merge` sem autorização explícita. Commit e push exigem pedido explícito. Preserve `builds/` e `export_presets.cfg` salvo solicitação específica.
+- Antes de concluir, confronte o resultado com o pedido e o aceite da issue, revise `git diff`, execute `git diff --check` e confira o status final. Distinga seu trabalho das alterações preexistentes.
+- Na resposta final, informe **alterações e arquivos**, **validação executada**, **resultado** e **pendências** (erros, riscos ou testes não realizados). Ajuste o detalhe à tarefa e identifique qualquer critério ainda sem verificação.
