@@ -6,19 +6,20 @@ static var _changing := false
 
 
 static func current_text() -> String:
+	return "TELA CHEIA" if is_fullscreen() else "JANELA"
+
+
+static func is_fullscreen() -> bool:
 	var mode := DisplayServer.window_get_mode()
-	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or \
-		mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
-		return "TELA CHEIA"
-	return "JANELA"
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or \
+		mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
-static func cycle(tree: SceneTree) -> void:
+static func cycle(tree: SceneTree, requested_size := Vector2i.ZERO) -> void:
 	if _changing:
 		return
 	_changing = true
-	var current := current_text()
-	if current == "JANELA":
+	if not is_fullscreen():
 		_windowed_size = DisplayServer.window_get_size()
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_RESIZE_DISABLED, false)
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -32,11 +33,17 @@ static func cycle(tree: SceneTree) -> void:
 		# Permite ao gerenciador de janelas sair do fullscreen antes de redimensionar.
 		# O timer também avança com o jogo pausado (process_always = true).
 		await tree.create_timer(0.1, true).timeout
-		var screen := DisplayServer.window_get_current_screen()
-		var usable := DisplayServer.screen_get_usable_rect(screen)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_RESIZE_DISABLED, false)
-		var size := _windowed_size.min(usable.size)
-		DisplayServer.window_set_size(size)
-		await tree.process_frame
-		DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+		var size := _windowed_size if requested_size == Vector2i.ZERO else requested_size
+		await resize_windowed(tree, size)
 	_changing = false
+
+
+static func resize_windowed(tree: SceneTree, requested_size: Vector2i) -> void:
+	var screen := DisplayServer.window_get_current_screen()
+	var usable := DisplayServer.screen_get_usable_rect(screen)
+	var size := requested_size.min(usable.size)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_RESIZE_DISABLED, false)
+	DisplayServer.window_set_size(size)
+	await tree.process_frame
+	if DisplayServer.get_name() != "Wayland":
+		DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
