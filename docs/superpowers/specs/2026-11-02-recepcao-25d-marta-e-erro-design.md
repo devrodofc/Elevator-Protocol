@@ -1,8 +1,7 @@
 # Recepção 2.5D — Marta, erro e fim do dia (I5 + I6)
 
 Data: 02/11/2026. Base: branch local `gustavo`, com a I4 pronta (visitantes embarcam na cabine 1 ou
-saem pela porta). Documentos de referência: `CLAUDE.md` (seções 6.1, 6.1b e 13) e
-`src/gameplay/reception_25d/docs/gameplay-integration-audit.md` (seções I5 e I6).
+saem pela porta). Referências migradas para [Arquitetura](../../technical/ARCHITECTURE.md), [Histórico da recepção](../../technical/MIGRATION_HISTORY.md) e [auditoria de integração](../../../src/gameplay/reception_25d/docs/gameplay-integration-audit.md) (I5 e I6).
 
 ## Intenção
 

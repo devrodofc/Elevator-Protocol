@@ -163,7 +163,7 @@ texto/andar/diálogo, flags e conteúdo/ordem das regras. Resumo para revisão:
 ### Cena 2D real
 
 O script do manager é carregado dinamicamente depois dos Autoloads, conforme
-`CLAUDE.md` seção 12, com o caminho atual. Trocas/reloads são reais. Não há
+[guia de testes](../../../../docs/technical/TESTING.md). Trocas/reloads são reais. Não há
 alteração de trajetos, velocidades, delays, portas, textos ou `time_scale`.
 `--fixed-fps 60` fixa o delta e acelera tempo de parede, preservando segundos
 simulados dos tweens/timers originais.
@@ -318,7 +318,7 @@ corrigidos código, recursos, auditoria ou apresentação para fazê-los passar.
   explícita da baseline; não regenerar fixtures para esconder regressão.
 - Os hashes são dos bytes, incluindo finais de linha. Conversão LF/CRLF por
   outro checkout pode produzir falha de integridade sem alterar regras; conferir
-  esse caso conforme `CLAUDE.md`, sem regravar recursos ou atualizar o manifesto
+  esse caso conforme o [guia de testes](../../../../docs/technical/TESTING.md), sem regravar recursos ou atualizar o manifesto
   silenciosamente. A cópia de testes deve manter os bytes do estado auditado.
 - Logs devem ser inspecionados para distinguir erro novo de GDScript/referência
   dos avisos de áudio documentados; código de saída 0 não certifica ausência
@@ -356,7 +356,7 @@ git diff --check
 
 Conferir os sete resultados, códigos de saída e logs de GDScript/referências;
 não apenas o último comando. Os scripts retornam 1 em falha ou watchdog.
-Nos exemplos antigos de `CLAUDE.md`, o caminho atual do controlador é
+O caminho atual do controlador 2D é
 `src/gameplay/reception/scripts/reception_manager.gd`.
 
 O parâmetro de desenvolvimento `--record-snapshots` do teste de dados somente

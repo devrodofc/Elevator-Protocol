@@ -155,7 +155,7 @@ ou conclusão artificial nesta etapa.
 Importação e testes em `/tmp/ep-i3/project`, usando o executável da `.godotrc`.
 A importação precisou da liberação dos sockets locais fora do sandbox;
 nenhum recurso original foi salvo pelo editor. Scripts com Autoloads são
-carregados após a inicialização, conforme CLAUDE.md seção 12.
+carregados após a inicialização, conforme [guia de testes](../../../../docs/technical/TESTING.md).
 
 | Suíte | Verificações | Falhas |
 | --- | ---: | ---: |

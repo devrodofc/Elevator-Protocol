@@ -7,7 +7,7 @@
 
 Este arquivo existe para ajudar quem pegar **conflito de merge** com esta branch: ele diz exatamente
 o que mudou em cada arquivo e o que precisa sobreviver na resolução. Para a visão geral do sistema de
-áudio, ver `CLAUDE.md` seção 6.9.
+áudio, consulte [Arquitetura](../technical/ARCHITECTURE.md#áudio).
 
 ---
 
@@ -135,12 +135,11 @@ som_no_escuro = ExtResource("11_ketchup")      ← logo abaixo de suspense_antes
    (cada uma é independente). Não perca o `true` do `elevator.release` em `_marta_arrive`.
 2. Num conflito em `day2.tres`, **não aceite uma versão salva pelo editor**: use a versão da develop e
    adicione só as 2 linhas acima.
-3. Depois do merge: `grep -c fc_common src/levels/schedules/day1.tres` deve dar **21** (problema 15 do `CLAUDE.md`).
+3. Depois do merge: `grep -c fc_common src/levels/schedules/day1.tres` dava **21** no contexto deste registro. Consulte o [incidente 15](../technical/KNOWN_ISSUES.md#18-incidentes-do-registro-original) para o caminho atual e a verificação das referências.
 4. Rode o jogo (ou os testes headless) antes de commitar.
 
 ## 5. Armadilhas encontradas nesta branch
-- **O editor aberto regravou o `day2.tres` sozinho** e escreveu `andares_do_dia = null` (problema 1 do
-  `CLAUDE.md`), além de apagar valores iguais ao padrão (`intervalo_regras`, `regras_por_dia`,
+- **O editor aberto regravou o `day2.tres` sozinho** e escreveu `andares_do_dia = null` ([incidente 1](../technical/KNOWN_ISSUES.md#18-incidentes-do-registro-original)), além de apagar valores iguais ao padrão (`intervalo_regras`, `regras_por_dia`,
   `andar_destino = 999`). O arquivo foi restaurado da develop e só as 2 linhas foram reaplicadas.
   **Feche a Godot antes de operações de git** e, se ela estava aberta, use **Projeto → Recarregar Projeto
   Atual sem salvar** antes de abrir um `.tres`.
