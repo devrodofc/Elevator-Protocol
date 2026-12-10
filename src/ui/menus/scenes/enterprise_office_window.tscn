@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="BronzedAluminum"]
+resource_name = "BronzedAluminum"
+albedo_color = Color(0.235, 0.257, 0.248, 1)
+metallic = 0.24
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="DarkSmokedGlass"]
+resource_name = "DarkSmokedGlass"
+albedo_color = Color(0.092, 0.143, 0.165, 1)
+metallic = 0.1
+roughness = 0.24
+
+[sub_resource type="StandardMaterial3D" id="RebateShadow"]
+resource_name = "RebateShadow"
+albedo_color = Color(0.099, 0.116, 0.118, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="GlazingTopTint"]
+resource_name = "GlazingTopTint"
+albedo_color = Color(0.127, 0.193, 0.207, 1)
+roughness = 0.40
+
+[sub_resource type="BoxMesh" id="Mesh_RecessBacking"]
+material = SubResource("RebateShadow")
+size = Vector3(2.31, 1.61, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Glazing"]
+material = SubResource("DarkSmokedGlass")
+size = Vector3(2.14, 1.43, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperGlassTint"]
+material = SubResource("GlazingTopTint")
+size = Vector3(2.12, 0.32, 0.008)
+
+[sub_resource type="BoxMesh" id="Mesh_MetalJamb"]
+material = SubResource("BronzedAluminum")
+size = Vector3(0.12, 1.62, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_MetalRail"]
+material = SubResource("BronzedAluminum")
+size = Vector3(2.12, 0.105, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_Transom"]
+material = SubResource("BronzedAluminum")
+size = Vector3(2.13, 0.062, 0.13)
+
+[sub_resource type="BoxMesh" id="Mesh_Mullion"]
+material = SubResource("BronzedAluminum")
+size = Vector3(0.072, 1.12, 0.13)
+
+[node name="EnterpriseOfficeWindow" type="Node3D"]
+
+[node name="RecessBacking" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.315)
+mesh = SubResource("Mesh_RecessBacking")
+
+[node name="Glazing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.202)
+mesh = SubResource("Mesh_Glazing")
+
+[node name="UpperGlassTint" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, -0.168)
+mesh = SubResource("Mesh_UpperGlassTint")
+
+[node name="LeftJamb" type="MeshInstance3D" parent="."]
+position = Vector3(-1.104, 0, -0.049)
+mesh = SubResource("Mesh_MetalJamb")
+
+[node name="RightJamb" type="MeshInstance3D" parent="."]
+position = Vector3(1.104, 0, -0.049)
+mesh = SubResource("Mesh_MetalJamb")
+
+[node name="SillRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.758, -0.05)
+mesh = SubResource("Mesh_MetalRail")
+
+[node name="HeadRail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.758, -0.05)
+mesh = SubResource("Mesh_MetalRail")
+
+[node name="Transom" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.379, -0.11)
+mesh = SubResource("Mesh_Transom")
+
+[node name="Mullion" type="MeshInstance3D" parent="."]
+position = Vector3(0.39, 0.171, -0.112)
+mesh = SubResource("Mesh_Mullion")

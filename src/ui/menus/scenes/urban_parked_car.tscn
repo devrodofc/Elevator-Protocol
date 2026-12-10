@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Paint"]
+resource_name = "Paint"
+albedo_color = Color(0.38, 0.425, 0.415, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="UpperPaint"]
+resource_name = "UpperPaint"
+albedo_color = Color(0.455, 0.5, 0.48, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+resource_name = "Glass"
+albedo_color = Color(0.141, 0.202, 0.222, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+resource_name = "Rubber"
+albedo_color = Color(0.116, 0.123, 0.123, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+resource_name = "Trim"
+albedo_color = Color(0.258, 0.279, 0.274, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Hub"]
+resource_name = "Hub"
+albedo_color = Color(0.46, 0.479, 0.467, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Headlamp"]
+resource_name = "Headlamp"
+albedo_color = Color(0.71, 0.677, 0.553, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="TailLamp"]
+resource_name = "TailLamp"
+albedo_color = Color(0.53, 0.222, 0.194, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="LicensePlate"]
+resource_name = "LicensePlate"
+albedo_color = Color(0.55, 0.55, 0.494, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh_Sill"]
+material = SubResource("Trim")
+size = Vector3(3.97, 0.42, 1.7)
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("Paint")
+size = Vector3(4.17, 0.39, 1.77)
+
+[sub_resource type="BoxMesh" id="Mesh_Hood"]
+material = SubResource("Paint")
+size = Vector3(1.52, 0.19, 1.7)
+
+[sub_resource type="BoxMesh" id="Mesh_Trunk"]
+material = SubResource("Paint")
+size = Vector3(1.05, 0.18, 1.7)
+
+[sub_resource type="BoxMesh" id="Mesh_Cabin"]
+material = SubResource("Glass")
+size = Vector3(2.02, 0.56, 1.51)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof"]
+material = SubResource("UpperPaint")
+size = Vector3(1.56, 0.1, 1.49)
+
+[sub_resource type="BoxMesh" id="Mesh_Windshield"]
+material = SubResource("Glass")
+size = Vector3(0.188, 0.432, 1.43)
+
+[sub_resource type="BoxMesh" id="Mesh_RearGlass"]
+material = SubResource("Glass")
+size = Vector3(0.17, 0.39, 1.42)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftWindowPost"]
+material = SubResource("Trim")
+size = Vector3(0.105, 0.48, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftMirror"]
+material = SubResource("Paint")
+size = Vector3(0.235, 0.105, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftHandle"]
+material = SubResource("Trim")
+size = Vector3(0.19, 0.045, 0.038)
+
+[sub_resource type="BoxMesh" id="Mesh_RearBumper"]
+material = SubResource("Trim")
+size = Vector3(0.13, 0.17, 1.73)
+
+[sub_resource type="BoxMesh" id="Mesh_RearPlate"]
+material = SubResource("LicensePlate")
+size = Vector3(0.015, 0.11, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_RearLeftLight"]
+material = SubResource("TailLamp")
+size = Vector3(0.045, 0.13, 0.41)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontLeftLight"]
+material = SubResource("Headlamp")
+size = Vector3(0.045, 0.13, 0.41)
+
+[sub_resource type="CylinderMesh" id="Mesh_Tire"]
+top_radius = 0.325
+bottom_radius = 0.325
+height = 0.23
+radial_segments = 10
+rings = 0
+material = SubResource("Rubber")
+
+[sub_resource type="CylinderMesh" id="Mesh_Hub"]
+top_radius = 0.174
+bottom_radius = 0.174
+height = 0.033
+radial_segments = 8
+rings = 0
+material = SubResource("Hub")
+
+[node name="UrbanParkedCar" type="Node3D"]
+
+[node name="Sill" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0)
+mesh = SubResource("Mesh_Sill")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+position = Vector3(1.21, 0.857, 0)
+rotation = Vector3(0, 0, -0.0523599)
+mesh = SubResource("Mesh_Hood")
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(-1.45, 0.85, 0)
+mesh = SubResource("Mesh_Trunk")
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19, 1.02, 0)
+mesh = SubResource("Mesh_Cabin")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+position = Vector3(-0.25, 1.323, 0)
+mesh = SubResource("Mesh_Roof")
+
+[node name="Windshield" type="MeshInstance3D" parent="."]
+position = Vector3(0.687, 1.135, 0)
+rotation = Vector3(0, 0, 0.541052)
+mesh = SubResource("Mesh_Windshield")
+
+[node name="RearGlass" type="MeshInstance3D" parent="."]
+position = Vector3(-1.139, 1.113, 0)
+rotation = Vector3(0, 0, -0.575959)
+mesh = SubResource("Mesh_RearGlass")
+
+[node name="LeftWindowPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.32, 1.07, -0.77)
+mesh = SubResource("Mesh_LeftWindowPost")
+
+[node name="LeftMirror" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 1.02, -0.9086)
+mesh = SubResource("Mesh_LeftMirror")
+
+[node name="LeftHandle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.38, 0.8, -0.89705)
+mesh = SubResource("Mesh_LeftHandle")
+
+[node name="RightWindowPost" type="MeshInstance3D" parent="."]
+position = Vector3(-0.32, 1.07, 0.77)
+mesh = SubResource("Mesh_LeftWindowPost")
+
+[node name="RightMirror" type="MeshInstance3D" parent="."]
+position = Vector3(0.62, 1.02, 0.9086)
+mesh = SubResource("Mesh_LeftMirror")
+
+[node name="RightHandle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.38, 0.8, 0.89705)
+mesh = SubResource("Mesh_LeftHandle")
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+position = Vector3(-2.08, 0.485, 0)
+mesh = SubResource("Mesh_RearBumper")
+
+[node name="RearPlate" type="MeshInstance3D" parent="."]
+position = Vector3(-2.1528, 0.57, 0)
+mesh = SubResource("Mesh_RearPlate")
+
+[node name="RearLeftLight" type="MeshInstance3D" parent="."]
+position = Vector3(-2.1112, 0.72, -0.63)
+mesh = SubResource("Mesh_RearLeftLight")
+
+[node name="RearRightLight" type="MeshInstance3D" parent="."]
+position = Vector3(-2.1112, 0.72, 0.63)
+mesh = SubResource("Mesh_RearLeftLight")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+position = Vector3(2.08, 0.485, 0)
+mesh = SubResource("Mesh_RearBumper")
+
+[node name="FrontPlate" type="MeshInstance3D" parent="."]
+position = Vector3(2.1528, 0.57, 0)
+mesh = SubResource("Mesh_RearPlate")
+
+[node name="FrontLeftLight" type="MeshInstance3D" parent="."]
+position = Vector3(2.1112, 0.72, -0.63)
+mesh = SubResource("Mesh_FrontLeftLight")
+
+[node name="FrontRightLight" type="MeshInstance3D" parent="."]
+position = Vector3(2.1112, 0.72, 0.63)
+mesh = SubResource("Mesh_FrontLeftLight")
+
+[node name="FrontLeftWheel" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 0.329, -0.805)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Tire")
+
+[node name="FrontLeftHub" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 0.329, -0.92575)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Hub")
+
+[node name="FrontRightWheel" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 0.329, 0.805)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Tire")
+
+[node name="FrontRightHub" type="MeshInstance3D" parent="."]
+position = Vector3(1.23, 0.329, 0.92575)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Hub")
+
+[node name="BackLeftWheel" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 0.329, -0.805)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Tire")
+
+[node name="BackLeftHub" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 0.329, -0.92575)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Hub")
+
+[node name="BackRightWheel" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 0.329, 0.805)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Tire")
+
+[node name="BackRightHub" type="MeshInstance3D" parent="."]
+position = Vector3(-1.23, 0.329, 0.92575)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_Hub")

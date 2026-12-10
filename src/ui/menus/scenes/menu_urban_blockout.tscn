@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_street.tscn" id="1_street"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_neighborhood.tscn" id="3_neighborhood"]
+
+[ext_resource type="Script" path="res://src/ui/menus/scripts/menu_cinematic_camera.gd" id="4_camera"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/enterprise_protocol_facade.tscn" id="2_enterprise"]
+
+[sub_resource type="ProceduralSkyMaterial" id="OvercastSky"]
+resource_name = "Overcast late afternoon"
+sky_top_color = Color(0.49, 0.55, 0.61, 1)
+sky_horizon_color = Color(0.76, 0.755, 0.725, 1)
+sky_curve = 0.26
+ground_bottom_color = Color(0.4, 0.435, 0.43, 1)
+ground_horizon_color = Color(0.76, 0.755, 0.725, 1)
+ground_curve = 0.15
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("OvercastSky")
+
+[sub_resource type="Environment" id="UrbanEnvironment"]
+resource_name = "Muted late afternoon"
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.81, 0.871, 0.94, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.63
+reflected_light_source = 2
+fog_enabled = true
+fog_light_color = Color(0.63, 0.665, 0.67, 1)
+fog_density = 0.00055
+fog_sky_affect = 0.0
+
+[node name="MenuUrbanBlockout" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("UrbanEnvironment")
+
+[node name="OvercastKey" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.663225, -0.645772, 0)
+light_color = Color(1, 0.91, 0.81, 1)
+light_energy = 0.74
+light_angular_distance = 1.75
+shadow_enabled = true
+directional_shadow_max_distance = 110.0
+
+[node name="MenuCamera" type="Camera3D" parent="."]
+position = Vector3(-14.2, 7, 42.5)
+rotation = Vector3(-0.0436332, -0.214675, 0)
+current = true
+fov = 35.0
+far = 230.0
+script = ExtResource("4_camera")
+orbit_distance = 63.936609
+point_of_interest = Vector3(11.6, 0, -16)
+framing_offset = Vector3(-12.733367, 4.211124, 1.342891)
+initial_angle_degrees = -23.798709
+
+[node name="Street" parent="." instance=ExtResource("1_street")]
+
+[node name="EnterpriseProtocol" parent="." instance=ExtResource("2_enterprise")]
+position = Vector3(11.6, 0, -16)
+
+[node name="Neighborhood" parent="." instance=ExtResource("3_neighborhood")]
+
+[node name="FutureUrbanElements" type="Node3D" parent="."]
+
+[node name="StreetLightWest" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(-20.5, 0.16, -4.96)
+
+[node name="StreetLightEnterprise" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(20.6, 0.16, -4.96)
+
+[node name="StreetLightNear" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(0.5, 0.16, 4.95)
+
+[node name="StreetTreeWest" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(-10.4, 0, -8.6)
+
+[node name="StreetTreeEast" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(24.2, 0, -8.6)
+
+[node name="ForecourtFurniture" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(17.3, 0.16, -8.3)
+
+[node name="NeighborhoodFurniture" type="Marker3D" parent="FutureUrbanElements"]
+position = Vector3(-23.6, 0.16, 6.4)
