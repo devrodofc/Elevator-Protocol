@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/scripts/save_slot_card.gd" id="1_card"]
+
+[ext_resource type="Script" path="res://src/ui/menus/scripts/save_cabin_interior.gd" id="2_interior"]
+[ext_resource type="Texture2D" path="res://src/gameplay/reception_25d/textures/elevator_01/door_panel.png" id="3_door"]
+
+[sub_resource type="StyleBoxEmpty" id="Invisible"]
+
+[sub_resource type="StyleBoxFlat" id="Plate"]
+bg_color = Color(0.046, 0.064, 0.065, 1)
+border_width_bottom = 1
+border_color = Color(0.33, 0.37, 0.35, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Readout"]
+bg_color = Color(0.055, 0.078, 0.079, 1)
+border_width_top = 1
+border_color = Color(0.31, 0.34, 0.30, 1)
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="ConfirmPanel"]
+bg_color = Color(0.067, 0.090, 0.091, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.44, 0.40, 0.32, 1)
+content_margin_left = 9.0
+content_margin_right = 9.0
+
+[sub_resource type="StyleBoxFlat" id="Action"]
+bg_color = Color(0.16, 0.195, 0.184, 1)
+border_width_bottom = 1
+border_color = Color(0.42, 0.45, 0.39, 1)
+
+[sub_resource type="StyleBoxFlat" id="Danger"]
+bg_color = Color(0.23, 0.134, 0.106, 1)
+border_width_bottom = 1
+border_color = Color(0.61, 0.39, 0.27, 1)
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.77, 0.28, 1)
+
+[node name="SaveSlotCard" type="MarginContainer"]
+custom_minimum_size = Vector2(155, 217)
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/margin_left = 11
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 11
+theme_override_constants/margin_bottom = 9
+script = ExtResource("1_card")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="Header" type="Control" parent="Content"]
+custom_minimum_size = Vector2(0, 21)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Plate" type="PanelContainer" parent="Content/Header"]
+offset_bottom = 21.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Plate")
+
+[node name="Number" type="Label" parent="Content/Header/Plate"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.93, 0.83, 0.57, 1)
+text = "SLOT  01"
+
+[node name="Indicator" type="Label" parent="Content/Header"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 3.0
+offset_right = 33.0
+offset_bottom = 21.0
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.92, 0.73, 0.40, 1)
+theme_override_styles/normal = SubResource("Plate")
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "--"
+
+[node name="Trash" type="Button" parent="Content/Header"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -25.0
+offset_bottom = 21.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+theme_override_styles/focus = SubResource("Focus")
+tooltip_text = "Excluir save"
+flat = true
+
+[node name="Body" type="Control" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="Display" type="VBoxContainer" parent="Content/Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Opening" type="Control" parent="Content/Body/Display"]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Interior" type="Control" parent="Content/Body/Display/Opening"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_interior")
+
+[node name="Status" type="PanelContainer" parent="Content/Body/Display"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Readout")
+
+[node name="Text" type="VBoxContainer" parent="Content/Body/Display/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="Caption" type="Label" parent="Content/Body/Display/Status/Text"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Content/Body/Display/Status/Text"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+
+[node name="Primary" type="Button" parent="Content/Body/Display/Opening"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/normal = SubResource("Invisible")
+theme_override_styles/hover = SubResource("Invisible")
+theme_override_styles/pressed = SubResource("Invisible")
+theme_override_styles/focus = SubResource("Invisible")
+flat = true
+
+[node name="Action" type="Label" parent="Content/Body/Display/Opening/Primary"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_left = 0.11
+anchor_right = 0.89
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -43.0
+offset_bottom = -21.0
+theme_type_variation = &"ModalText"
+theme_override_styles/normal = SubResource("Action")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Confirmation" type="VBoxContainer" parent="Content/Body/Display/Opening"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_right = -7.0
+offset_top = -76.0
+offset_bottom = -9.0
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="Prompt" type="PanelContainer" parent="Content/Body/Display/Opening/Confirmation"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ConfirmPanel")
+
+[node name="Message" type="Label" parent="Content/Body/Display/Opening/Confirmation/Prompt"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.91, 0.83, 0.72, 1)
+text = "Excluir este save?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Content/Body/Display/Opening/Confirmation"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Cancel" type="Button" parent="Content/Body/Display/Opening/Confirmation/Actions"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+theme_override_styles/normal = SubResource("Action")
+theme_override_styles/hover = SubResource("Action")
+theme_override_styles/focus = SubResource("Focus")
+text = "Cancelar"
+
+[node name="Delete" type="Button" parent="Content/Body/Display/Opening/Confirmation/Actions"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+theme_override_styles/normal = SubResource("Danger")
+theme_override_styles/hover = SubResource("Danger")
+theme_override_styles/focus = SubResource("Focus")
+text = "Excluir"
+
+[node name="DoorLeft" type="TextureRect" parent="Content/Body/Display/Opening"]
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("3_door")
+self_modulate = Color(0.69, 0.73, 0.69, 1)
+
+[node name="DoorRight" type="TextureRect" parent="Content/Body/Display/Opening"]
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("3_door")
+self_modulate = Color(0.63, 0.68, 0.65, 1)
+flip_h = true
+
+[node name="Sill" type="ColorRect" parent="Content/Body/Display/Opening"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+mouse_filter = 2
+color = Color(0.37, 0.40, 0.36, 1)

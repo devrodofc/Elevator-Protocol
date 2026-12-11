@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/scripts/save_selection.gd" id="1_selection"]
+[ext_resource type="Theme" path="res://src/ui/menus/assets/menu_urban_interface.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/save_slot_card.tscn" id="3_card"]
+[ext_resource type="Texture2D" path="res://src/gameplay/reception_25d/textures/elevator_01/metal.png" id="4_metal"]
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.91, 0.77, 0.28, 1)
+
+[node name="SaveSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_selection")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.064, 0.083, 0.085, 1)
+
+[node name="Metal" type="TextureRect" parent="."]
+modulate = Color(0.53, 0.57, 0.53, 0.10)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_metal")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Layout" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 17
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 15
+
+[node name="Column" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 11
+
+[node name="Heading" type="VBoxContainer" parent="Layout/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="Layout/Column/Heading"]
+layout_mode = 2
+theme_type_variation = &"ModalHeading"
+theme_override_font_sizes/font_size = 24
+text = "Selecionar save"
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Layout/Column/Heading"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.49, 0.43, 0.28, 0.8)
+
+[node name="Elevators" type="HBoxContainer" parent="Layout/Column"]
+custom_minimum_size = Vector2(0, 217)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Slot1" parent="Layout/Column/Elevators" instance=ExtResource("3_card")]
+layout_mode = 2
+
+[node name="Slot2" parent="Layout/Column/Elevators" instance=ExtResource("3_card")]
+layout_mode = 2
+
+[node name="Slot3" parent="Layout/Column/Elevators" instance=ExtResource("3_card")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Layout/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Back" type="Button" parent="Layout/Column/Footer"]
+custom_minimum_size = Vector2(80, 24)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+theme_override_styles/focus = SubResource("Focus")
+text = "‹  Voltar"
+flat = true

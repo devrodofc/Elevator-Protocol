@@ -157,17 +157,47 @@ as campanhas. Durante o tutorial, use **P → Menu inicial** para voltar ao menu
 pular ao Dia 1. Durante o expediente, volte pelo menu de pausa. O botão **Jogar** no menu oficial
 continua abrindo o tutorial sem associação a um slot.
 
-A Sprint 19.1C pode listar e validar slots com `CampaignSaveStore` e abrir a seleção com
-`CampaignRun.continue_slot(slot)`. Trate `RECOVERED`, corrupção, incompatibilidade e etapa
-indisponível pelo diagnóstico recebido. A criação de campanha definitiva continua no prólogo
-até que exista uma cena para iniciá-lo.
+### Seleção de saves
+
+Abra `res://src/ui/menus/scenes/save_selection_preview.tscn` com **F6**. A propriedade **Scenario**
+do nó raiz permite escolher os metadados de teste no Inspector. Pela CLI, execute:
+
+```bash
+godot --path . res://src/ui/menus/scenes/save_selection_preview.tscn -- misturado
+```
+
+Também estão disponíveis `vazios`, `ocupados`, `alertas` e `progresso`. A tela inicia com as
+três portas fechadas. Passe o cursor pela fileira ou use **→** para focar o slot 2. Com o slot 2
+focado, use **↑** e **Enter** para abrir a confirmação. **Cancelar** recebe o foco inicial.
+**Esc** fecha a confirmação ou volta ao menu urbano.
+
+`save_selection.tscn` monta três instâncias de `save_slot_card.tscn`. O painel aceita
+`show_store(store)` para consultar `CampaignSaveStore.list_slots()` e `show_slots(metadata)` para
+exibir metadados em memória. A identificação do slot fica ao lado do indicador de progresso
+(`--`, `P`, `T`, `01`–`05`, `OK` ou `?`). `CampaignRun.is_checkpoint_available(checkpoint)`
+informa se existe uma cena jogável. O backup recuperado recebe um aviso e permite **Continuar**
+quando a etapa está disponível.
+
+As cabines compartilham `save_cabin_interior.gd`, que desenha a perspectiva em camadas 2D
+e expõe a cor e a intensidade da luminária e o tom da parede. As folhas reaproveitam
+a textura da recepção e deslizam dentro da abertura recortada. O painel coordena um
+único alvo visual. Na troca de slot, a cabine anterior termina de fechar antes da
+abertura da próxima. Durante a confirmação, apenas a cabine em confirmação permanece aberta.
+
+Na Sprint 19.1D, o chamador poderá conectar `slot_requested(slot)`, `delete_requested(slot)` e
+`back_requested`. A confirmação dentro da cabine emite a intenção de exclusão. O chamador deverá
+tratar os retornos do store e de `CampaignRun.continue_slot(slot)` antes de atualizar a tela ou
+abrir uma etapa. O estado de campanha concluída aguarda a política de seleção de dias. O prólogo
+continua como checkpoint inicial de uma campanha nova.
 
 ## Verificação automatizada
 
 ```bash
 godot --headless --path . -s res://tests/campaign_saves/campaign_save_store_test.gd
 godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/campaign_flow_test.gd
+godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/save_selection_test.gd
 ```
 
 Os testes usam armazenamento temporário e abrem um segundo processo para conferir a persistência.
 O teste de fluxo joga o tutorial e a recepção 3D. As verificações do Dia 5 usam dados sintéticos.
+O teste da seleção simula eventos de mouse e teclado e compara os arquivos do store isolado.

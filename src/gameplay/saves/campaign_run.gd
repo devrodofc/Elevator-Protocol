@@ -33,6 +33,10 @@ func history() -> Array:
 	return results.duplicate(true)
 
 
+func is_checkpoint_available(entry: String) -> bool:
+	return not _scene_for(entry).is_empty()
+
+
 func continue_slot(id: int, store: CampaignSaveStore = null) -> Dictionary:
 	if store == null:
 		store = CampaignSaveStore.new()
