@@ -16,6 +16,15 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans.ttf" id="font_keycap"]
 
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits_silhouette.png" id="credits_silhouette"]
+
+[sub_resource type="StyleBoxFlat" id="CreditsBackdrop"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.064, 0.068, 0.071, 0.78)
+
 [node name="Panels" type="Control"]
 visible = false
 layout_mode = 3
@@ -653,31 +662,180 @@ flat = true
 [node name="Credits" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 1
+anchor_left = 0.5
 anchor_top = 0.5
+anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 46.0
-offset_right = 352.0
-offset_top = -104.0
-offset_bottom = 104.0
+offset_left = -280.0
+offset_right = 280.0
+offset_top = -116.0
+offset_bottom = 116.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CreditsBackdrop")
 
 [node name="Content" type="VBoxContainer" parent="Credits"]
 layout_mode = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 10
+alignment = 1
 
 [node name="Title" type="Label" parent="Credits/Content"]
 layout_mode = 2
 theme_type_variation = &"ModalHeading"
+text = "Créditos"
+horizontal_alignment = 1
 
-[node name="Rule" type="ColorRect" parent="Credits/Content"]
+[node name="Team" type="HBoxContainer" parent="Credits/Content"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 1)
+theme_override_constants/separation = 8
+
+[node name="Rodrigo" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Rodrigo"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
-color = Color(0.909804, 0.772549, 0.278431, 0.68)
+texture_filter = 1
+texture = ExtResource("credits_silhouette")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Names" type="VBoxContainer" parent="Credits/Content"]
+[node name="Name" type="Label" parent="Credits/Content/Team/Rodrigo"]
 layout_mode = 2
-theme_override_constants/separation = 6
-size_flags_vertical = 3
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Rodrigo"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Rodrigo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Game Designer
+e Programador"
+horizontal_alignment = 1
+
+[node name="Gustavo" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Gustavo"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("credits_silhouette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Gustavo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Gustavo"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Gustavo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Programador"
+horizontal_alignment = 1
+
+[node name="Daniel" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Daniel"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("credits_silhouette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Daniel"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Daniel"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Daniel"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Programador,
+Músico e SFX"
+horizontal_alignment = 1
+
+[node name="Clara" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Clara"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("credits_silhouette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Clara"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Clara"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Clara"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Artista 2D"
+horizontal_alignment = 1
+
+[node name="Mari" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Mari"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("credits_silhouette")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Mari"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Mari"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Mari"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "UI/UX e
+3D Designer"
+horizontal_alignment = 1
 
 [node name="Back" type="Button" parent="Credits/Content"]
 layout_mode = 2

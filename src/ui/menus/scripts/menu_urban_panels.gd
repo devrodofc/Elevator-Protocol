@@ -5,7 +5,6 @@ signal quit_confirmed
 
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
-const ORIGINAL_CREDITS := preload("res://src/ui/menus/scenes/credits.tscn")
 
 var _prefs := Preferences.new()
 var _busy := false
@@ -58,7 +57,6 @@ func _ready() -> void:
 	$Quit/Content/Buttons/No.pressed.connect(request_back)
 	$Quit/Content/Buttons/Yes.pressed.connect(quit_confirmed.emit)
 	_audio_save_timer.timeout.connect(_save_audio)
-	_load_credits()
 
 
 func restore_preferences() -> void:
@@ -138,25 +136,6 @@ func _reveal(panel: Control) -> void:
 	panel.show()
 	_fade = create_tween()
 	_fade.tween_property(panel, "modulate:a", 1.0, 0.12)
-
-
-func _load_credits() -> void:
-	var state := ORIGINAL_CREDITS.get_state()
-	for index in state.get_node_count():
-		if state.get_node_type(index) != &"Label":
-			continue
-		for property in state.get_node_property_count(index):
-			if state.get_node_property_name(index, property) != &"text":
-				continue
-			var text: String = state.get_node_property_value(index, property)
-			if state.get_node_name(index) == &"CreditsTitle":
-				$Credits/Content/Title.text = text
-			else:
-				var label := Label.new()
-				label.theme_type_variation = &"ModalText"
-				label.text = text.strip_edges()
-				$Credits/Content/Names.add_child(label)
-			break
 
 
 func _sync_form(audio: Dictionary, video: Dictionary) -> void:
