@@ -10,7 +10,9 @@ const TEAM_LINKTREE_URL := "https://linktr.ee/qr/2d601ba3-480c-4c47-8676-f6c12ce
 
 var _prefs := Preferences.new()
 var _busy := false
+var _video_edited_since_sync := false
 var _sliders: Array[HSlider] = []
+var _dropdowns: Array[OptionButton] = []
 var _fade: Tween
 
 @onready var _settings: PanelContainer = $Settings
@@ -25,6 +27,13 @@ var _fade: Tween
 @onready var _resolution: OptionButton = _video_rows.get_node("Resolution/Value")
 @onready var _vsync: OptionButton = _video_rows.get_node("VSync/Value")
 @onready var _fps: OptionButton = _video_rows.get_node("FPS/Value")
+@onready var _graphics_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/Rows"
+@onready var _quality: OptionButton = _graphics_rows.get_node("Quality/Value")
+@onready var _graphics_options: Dictionary[String, OptionButton] = {
+	"shadows": _graphics_rows.get_node("Shadows/Value"),
+	"antialiasing": _graphics_rows.get_node("Antialiasing/Value"),
+	"scale": _graphics_rows.get_node("Scale/Value"),
+}
 @onready var _status: Label = $Settings/Content/Status
 @onready var _apply_button: Button = $Settings/Content/Footer/Apply
 @onready var _audio_save_timer: Timer = $AudioSaveTimer
@@ -49,9 +58,22 @@ func _ready() -> void:
 	for cap in Preferences.FPS_LIMITS:
 		_fps.add_item("Sem limite" if cap == 0 else "%d FPS" % cap, cap)
 	for option in [_mode, _resolution, _vsync, _fps]:
+		_dropdowns.append(option)
+		option.item_selected.connect(_video_edited)
+	for quality in Preferences.GRAPHICS_PRESETS:
+		_quality.add_item(Preferences.GRAPHICS_OPTIONS.shadows[quality], quality)
+	_quality.add_item("Personalizada", Preferences.Quality.CUSTOM)
+	_quality.item_selected.connect(_quality_selected)
+	_dropdowns.append(_quality)
+	for key in _graphics_options:
+		var option := _graphics_options[key]
+		for value in Preferences.GRAPHICS_OPTIONS[key]:
+			option.add_item(Preferences.GRAPHICS_OPTIONS[key][value], value)
+		option.item_selected.connect(_graphics_edited)
+		_dropdowns.append(option)
+	for option in _dropdowns:
 		var popup: PopupMenu = option.get_popup()
 		popup.window_input.connect(_cancel_popup_input.bind(popup))
-		option.item_selected.connect(_video_edited)
 
 	$Settings/Content/Footer/Back.pressed.connect(request_back)
 	$Settings/Content/Footer/Defaults.pressed.connect(_load_defaults)
@@ -76,6 +98,7 @@ func open_settings() -> void:
 	_show_keyboard_page(false)
 	_status.text = ""
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
+	_sync_graphics(_prefs.read_graphics())
 	_tabs.get_tab_bar().grab_focus()
 
 
@@ -140,7 +163,7 @@ func request_back() -> void:
 
 
 func cancel_dropdown() -> bool:
-	for option in [_mode, _resolution, _vsync, _fps]:
+	for option in _dropdowns:
 		var popup: PopupMenu = option.get_popup()
 		if popup.visible:
 			popup.hide()
@@ -164,6 +187,7 @@ func _reveal(panel: Control) -> void:
 
 
 func _sync_form(audio: Dictionary, video: Dictionary) -> void:
+	_video_edited_since_sync = false
 	for index in Preferences.BUSES.size():
 		var slider := _sliders[index]
 		slider.set_value_no_signal(audio[Preferences.BUSES[index]])
@@ -187,8 +211,37 @@ func _sync_form(audio: Dictionary, video: Dictionary) -> void:
 func _load_defaults() -> void:
 	Preferences.apply_audio(Preferences.defaults_audio())
 	_sync_form(Preferences.read_audio(), Preferences.defaults_video())
+	_video_edited_since_sync = true
+	_sync_graphics(Preferences.defaults_graphics())
 	if _save_audio():
-		_status.text = "Áudio restaurado. Use Aplicar para confirmar o vídeo."
+		_status.text = "Áudio restaurado. Use Aplicar para confirmar vídeo e gráficos."
+
+
+func _sync_graphics(graphics: Dictionary) -> void:
+	for key in _graphics_options:
+		var option := _graphics_options[key]
+		option.select(option.get_item_index(graphics[key]))
+	_quality.select(_quality.get_item_index(Preferences.graphics_preset(graphics)))
+
+
+func _read_graphics_form() -> Dictionary:
+	var graphics := {"custom": _quality.get_selected_id() == Preferences.Quality.CUSTOM}
+	for key in _graphics_options:
+		graphics[key] = _graphics_options[key].get_selected_id()
+	return graphics
+
+
+func _quality_selected(_index: int) -> void:
+	var quality := _quality.get_selected_id()
+	if quality != Preferences.Quality.CUSTOM:
+		_sync_graphics(Preferences.GRAPHICS_PRESETS[quality])
+	_status.text = "Use Aplicar para confirmar os gráficos."
+
+
+func _graphics_edited(_index: int) -> void:
+	if Preferences.graphics_preset(_read_graphics_form()) != _quality.get_selected_id():
+		_quality.select(_quality.get_item_index(Preferences.Quality.CUSTOM))
+	_status.text = "Use Aplicar para confirmar os gráficos."
 
 
 func _update_resolution_state(index: int) -> void:
@@ -229,6 +282,7 @@ func _save_audio() -> bool:
 
 
 func _video_edited(_index: int) -> void:
+	_video_edited_since_sync = true
 	_status.text = "Use Aplicar para testar o vídeo."
 
 
@@ -236,6 +290,7 @@ func _apply_form() -> void:
 	if _busy:
 		return
 	_busy = true
+	var graphics := _read_graphics_form()
 	var current := _prefs.read_video()
 	var picked_size: Vector2i = _resolution.get_selected_metadata()
 	var requested := {
@@ -245,10 +300,11 @@ func _apply_form() -> void:
 		"fps": _fps.get_selected_id(),
 	}
 	var video_changed := false
-	for key in ["fullscreen", "size", "vsync", "fps"]:
-		if requested[key] != current[key]:
-			current[key] = requested[key]
-			video_changed = true
+	if _video_edited_since_sync:
+		for key in ["fullscreen", "size", "vsync", "fps"]:
+			if requested[key] != current[key]:
+				current[key] = requested[key]
+				video_changed = true
 	if video_changed and not await _prefs.apply_video(get_tree(), current):
 		_status.text = "Vídeo recusado. A tela mostra os valores atuais."
 		_busy = false
@@ -256,13 +312,15 @@ func _apply_form() -> void:
 	_busy = false
 	var current_vsync := DisplayServer.window_get_vsync_mode()
 	_vsync.select(0 if current_vsync == DisplayServer.VSYNC_DISABLED else 1)
-	_commit_form()
+	Preferences.apply_graphics(get_tree(), graphics)
+	_commit_form(graphics)
 
 
-func _commit_form() -> void:
+func _commit_form(graphics: Dictionary) -> void:
 	_audio_save_timer.stop()
-	var result := _prefs.save(_prefs.read_video())
+	var result := _prefs.save(_prefs.read_video(), graphics)
 	_status.text = "Preferências salvas." if result == OK else (
 		"Preferências aplicadas nesta sessão. Falha ao salvar."
 	)
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
+	_sync_graphics(_prefs.read_graphics())

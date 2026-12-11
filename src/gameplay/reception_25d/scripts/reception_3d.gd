@@ -14,6 +14,7 @@ const DevicesScript = preload("res://src/gameplay/reception_25d/scripts/desk_dev
 const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_watch.gd")
 const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
 const NoteScript = preload("res://src/gameplay/reception_25d/scripts/sixth_floor_note.gd")
+const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const SKIP_DAY_KEY := KEY_F9
@@ -64,7 +65,7 @@ func _ready() -> void:
 
 func _setup_view() -> void:
 	var view: SubViewport = $RoomViewport
-	view.msaa_3d = Viewport.MSAA_2X
+	Preferences.new().attach_campaign_view(view)
 	view.audio_listener_enable_3d = true
 	($RoomView as Sprite2D).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_apply_resolution()
