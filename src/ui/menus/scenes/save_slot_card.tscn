@@ -41,6 +41,44 @@ bg_color = Color(0.23, 0.134, 0.106, 1)
 border_width_bottom = 1
 border_color = Color(0.61, 0.39, 0.27, 1)
 
+[sub_resource type="StyleBoxFlat" id="CancelHover"]
+bg_color = Color(0.25, 0.31, 0.28, 1)
+border_width_bottom = 1
+border_color = Color(0.48, 0.54, 0.47, 1)
+
+[sub_resource type="StyleBoxFlat" id="CancelPressed"]
+bg_color = Color(0.095, 0.12, 0.108, 1)
+border_width_bottom = 1
+border_color = Color(0.31, 0.36, 0.32, 1)
+
+[sub_resource type="StyleBoxFlat" id="CancelDisabled"]
+bg_color = Color(0.115, 0.135, 0.128, 1)
+border_width_bottom = 1
+border_color = Color(0.23, 0.27, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="DeleteHover"]
+bg_color = Color(0.36, 0.21, 0.16, 1)
+border_width_bottom = 1
+border_color = Color(0.68, 0.44, 0.34, 1)
+
+[sub_resource type="StyleBoxFlat" id="DeletePressed"]
+bg_color = Color(0.145, 0.083, 0.07, 1)
+border_width_bottom = 1
+border_color = Color(0.43, 0.27, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="DeleteDisabled"]
+bg_color = Color(0.15, 0.112, 0.10, 1)
+border_width_bottom = 1
+border_color = Color(0.31, 0.23, 0.20, 1)
+
+[sub_resource type="StyleBoxFlat" id="ConfirmFocus"]
+bg_color = Color(0.91, 0.77, 0.28, 0.065)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.77, 0.28, 1)
+
 [sub_resource type="StyleBoxFlat" id="Focus"]
 draw_center = false
 border_width_left = 1
@@ -223,9 +261,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ModalAction"
+theme_override_colors/font_disabled_color = Color(0.66, 0.65, 0.60, 1)
 theme_override_styles/normal = SubResource("Action")
-theme_override_styles/hover = SubResource("Action")
-theme_override_styles/focus = SubResource("Focus")
+theme_override_styles/hover = SubResource("CancelHover")
+theme_override_styles/pressed = SubResource("CancelPressed")
+theme_override_styles/hover_pressed = SubResource("CancelPressed")
+theme_override_styles/focus = SubResource("ConfirmFocus")
+theme_override_styles/disabled = SubResource("CancelDisabled")
 text = "Cancelar"
 
 [node name="Delete" type="Button" parent="Content/Body/Display/Opening/Confirmation/Actions"]
@@ -234,9 +276,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ModalAction"
+theme_override_colors/font_disabled_color = Color(0.66, 0.65, 0.60, 1)
 theme_override_styles/normal = SubResource("Danger")
-theme_override_styles/hover = SubResource("Danger")
-theme_override_styles/focus = SubResource("Focus")
+theme_override_styles/hover = SubResource("DeleteHover")
+theme_override_styles/pressed = SubResource("DeletePressed")
+theme_override_styles/hover_pressed = SubResource("DeletePressed")
+theme_override_styles/focus = SubResource("ConfirmFocus")
+theme_override_styles/disabled = SubResource("DeleteDisabled")
 text = "Excluir"
 
 [node name="DoorLeft" type="TextureRect" parent="Content/Body/Display/Opening"]
