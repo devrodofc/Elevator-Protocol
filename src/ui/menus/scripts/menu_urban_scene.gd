@@ -2,6 +2,9 @@ extends Node3D
 
 const CELL_SIZE := 20.0
 
+const WindowLights := preload("res://src/ui/menus/scripts/urban_window_lights.gd")
+
+@onready var _window_lights: WindowLights = $WindowLights
 @onready var _clouds: ShaderMaterial = $Environment.environment.sky.sky_material
 
 
@@ -12,7 +15,9 @@ func _ready() -> void:
 	add_child(cloud_clock)
 	cloud_clock.start()
 	_advance_clouds()
+	_window_lights.prepare(self, CELL_SIZE)
 	_batch_geometry()
+	_window_lights.start()
 
 
 func _advance_clouds() -> void:
@@ -42,7 +47,9 @@ func _batch_geometry() -> void:
 				continue
 
 			var bounds := source.global_transform * mesh.get_aabb()
-			if bounds.get_longest_axis_size() > CELL_SIZE:
+			var horizon := material.resource_name == "Urban horizon atlas"
+			var oversized := bounds.get_longest_axis_size() > CELL_SIZE
+			if oversized and not horizon:
 				continue
 			var transform_in_menu := to_menu * source.global_transform
 			if transform_in_menu.basis.determinant() <= 0.0:
@@ -61,24 +68,30 @@ func _batch_geometry() -> void:
 
 			# Restrict each batch to one part of the street so the renderer can still cull it.
 			var cell := Vector3i(((to_menu * bounds.get_center()) / CELL_SIZE).floor())
-			var key := [cell, mesh, material, source.cast_shadow]
+			var key := [cell, mesh, material, source.cast_shadow, source if oversized else null]
 			if not batches.has(key):
 				batches[key] = []
 			batches[key].append([source, transform_in_menu])
 
 	for key in batches:
 		var entries: Array = batches[key]
-		if entries.size() < 2:
+		var horizon: bool = key[2].resource_name == "Urban horizon atlas"
+		if entries.size() < 2 and not horizon:
 			continue
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_custom_data = horizon
 		multimesh.mesh = key[1]
 		multimesh.instance_count = entries.size()
 		for index in entries.size():
 			multimesh.set_instance_transform(index, entries[index][1])
-			entries[index][0].hide()
+			var source: MeshInstance3D = entries[index][0]
+			if horizon:
+				multimesh.set_instance_custom_data(index, Color(0, 0, 0, 0))
+				_window_lights.register_atlas(source, multimesh, index)
+			source.hide()
 		var batch := MultiMeshInstance3D.new()
 		batch.multimesh = multimesh
-		batch.material_override = key[2]
+		batch.material_override = _window_lights.horizon_material if horizon else key[2]
 		batch.cast_shadow = key[3]
 		add_child(batch)

@@ -5,6 +5,8 @@ signal quit_confirmed
 
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
+# URL decodificada do QR original em assets/qr_code.jpeg.
+const TEAM_LINKTREE_URL := "https://linktr.ee/qr/2d601ba3-480c-4c47-8676-f6c12ce91fe6"
 
 var _prefs := Preferences.new()
 var _busy := false
@@ -13,6 +15,7 @@ var _fade: Tween
 
 @onready var _settings: PanelContainer = $Settings
 @onready var _credits: PanelContainer = $Credits
+@onready var _team_links: PanelContainer = $TeamLinks
 @onready var _quit: PanelContainer = $Quit
 @onready var _tabs: TabContainer = $Settings/Content/Tabs
 @onready var _keyboard_pages: VBoxContainer = $"Settings/Content/Tabs/Teclado/Pages"
@@ -53,7 +56,10 @@ func _ready() -> void:
 	$Settings/Content/Footer/Back.pressed.connect(request_back)
 	$Settings/Content/Footer/Defaults.pressed.connect(_load_defaults)
 	_apply_button.pressed.connect(_apply_form)
-	$Credits/Content/Back.pressed.connect(request_back)
+	$Credits/Content/Footer/Back.pressed.connect(request_back)
+	$Credits/Content/Footer/TeamLinks.pressed.connect(_open_team_links)
+	$TeamLinks/Content/Footer/Back.pressed.connect(request_back)
+	$TeamLinks/Content/Footer/Open.pressed.connect(_open_linktree)
 	$Quit/Content/Buttons/No.pressed.connect(request_back)
 	$Quit/Content/Buttons/Yes.pressed.connect(quit_confirmed.emit)
 	_audio_save_timer.timeout.connect(_save_audio)
@@ -89,7 +95,20 @@ func _show_keyboard_page(second: bool) -> void:
 func open_credits() -> void:
 	show()
 	_reveal(_credits)
-	$Credits/Content/Back.grab_focus()
+	$Credits/Content/Footer/Back.grab_focus()
+
+
+func _open_team_links() -> void:
+	if _fade:
+		_fade.kill()
+	_credits.hide()
+	$TeamLinks/Content/Error.hide()
+	_team_links.show()
+	$TeamLinks/Content/Footer/Open.grab_focus()
+
+
+func _open_linktree() -> void:
+	$TeamLinks/Content/Error.visible = OS.shell_open(TEAM_LINKTREE_URL) != OK
 
 
 func open_quit() -> void:
@@ -103,13 +122,19 @@ func close_panel() -> void:
 		_save_audio()
 	if _fade:
 		_fade.kill()
-	for panel in [_settings, _credits, _quit]:
+	for panel in [_settings, _credits, _team_links, _quit]:
 		panel.hide()
 	hide()
 
 
 func request_back() -> void:
 	if _busy:
+		return
+	if _team_links.visible:
+		_team_links.hide()
+		_credits.modulate.a = 1.0
+		_credits.show()
+		$Credits/Content/Footer/TeamLinks.grab_focus()
 		return
 	back_requested.emit()
 

@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_foreground_plaza.tscn" id="10_plaza"]
 [ext_resource type="Script" uid="uid://blmqcy51y1ot1" path="res://src/ui/menus/scripts/menu_urban_scene.gd" id="11_batches"]
 
+[ext_resource type="Script" path="res://src/ui/menus/scripts/urban_window_lights.gd" id="12_window_lights"]
+
 [sub_resource type="FastNoiseLite" id="CloudNoise"]
 seed = 19
 frequency = 0.022
@@ -107,6 +109,9 @@ script = ExtResource("6_pedestrians")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0, -16)
 
 [node name="Neighborhood" parent="." unique_id=1566446203 instance=ExtResource("3_neighborhood")]
+
+[node name="WindowLights" type="Node" parent="."]
+script = ExtResource("12_window_lights")
 
 [node name="FutureUrbanElements" type="Node3D" parent="." unique_id=202098053]
 
