@@ -7,6 +7,7 @@ const Look := preload("res://src/ui/menus/scripts/urban_pedestrian_look.gd")
 const NEAR_Z := 6.02
 const FAR_Z := -5.58
 const WALK_ACCELERATION := 2.8
+const PAPER_TURN_SPEED := PI  # 180°/s, como no modo PAPER da recepção.
 const PAVEMENT_HEIGHT := 0.16
 
 
@@ -17,6 +18,7 @@ class Walker:
 	var cruise_speed := 0.0
 	var stop_at := INF
 	var wait_remaining := 0.0
+	var target_yaw := 0.0
 
 
 class Sidewalk:
@@ -166,6 +168,12 @@ func _walk(sidewalk: Sidewalk, delta: float) -> void:
 			walker.stop_at = INF
 			walker.wait_remaining = _random_between(min_wait, max_wait)
 		_place(walker, sidewalk)
+		if step > 0.0:
+			# O +Z local aponta na direção do movimento horizontal, como na recepção.
+			walker.target_yaw = atan2(step * sidewalk.direction, 0.0)
+		walker.person.rotation.y = rotate_toward(
+			walker.person.rotation.y, walker.target_yaw, PAPER_TURN_SPEED * delta
+		)
 		walker.person.animate(walker.speed)
 		ahead = walker.progress
 
@@ -185,7 +193,8 @@ func _spawn(sidewalk: Sidewalk, progress: float) -> bool:
 	var style: Look = _looks_to_use.pop_at(index)
 	var stature := _rng.randf_range(0.89, 1.06)
 	walker.person.configure(style, stature, _rng.randf())
-	walker.person.rotation.y = sidewalk.direction * PI * 0.5
+	walker.target_yaw = atan2(sidewalk.direction, 0.0)
+	walker.person.rotation.y = walker.target_yaw
 	walker.progress = progress
 	walker.cruise_speed = _random_between(min_speed, max_speed)
 	walker.speed = walker.cruise_speed

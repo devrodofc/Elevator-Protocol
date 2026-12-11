@@ -30,14 +30,15 @@ const FIXED_ATLAS_PANES := [1, -1, -1, 5, 3, 0, -1, 7, 6, 2, 15, -1, 9, 4, 1, 11
 @export_range(1, 6) var distant_count := 3
 
 @export_group("Vidros iluminados")
-@export_color_no_alpha var amber := Color("#FFD477")
-@export_color_no_alpha var warm_white := Color("#FFE4A3")
-@export_color_no_alpha var interior_highlight := Color("#FFF1CE")
-@export_range(0.0, 2.0, 0.01) var near_emission := 0.76
-@export_range(0.0, 2.0, 0.01) var side_emission := 0.69
-@export_range(0.0, 2.0, 0.01) var horizon_emission := 0.60
+@export_color_no_alpha var amber := Color("#E0B07D")
+@export_color_no_alpha var warm_white := Color("#F0D1A8")
+@export_color_no_alpha var interior_highlight := Color("#FCE6C4")
+@export_range(0.0, 2.0, 0.01) var near_emission := 0.58
+@export_range(0.0, 2.0, 0.01) var side_emission := 0.52
+@export_range(0.0, 2.0, 0.01) var horizon_emission := 0.45
 @export_range(0.0, 0.35, 0.01) var emission_variation := 0.12
-@export_range(0.0, 0.6, 0.01) var interior_gradient := 0.23
+@export_range(0.0, 0.6, 0.01) var interior_gradient := 0.42
+@export_range(0.0, 0.3, 0.01) var interior_depth := 0.14
 
 @export_group("Cortinas")
 @export_range(0.1, 5.0, 0.05, "suffix:s") var curtain_duration := 0.5
@@ -142,6 +143,7 @@ func prepare(city: Node3D, cell_size: float) -> void:
 	var dark := DARK_WINDOW.instantiate()
 	var warm := ShaderMaterial.new()
 	_prepare_material(warm, GLASS_SHADER, near_emission)
+	warm.set_shader_parameter("interior_depth", interior_depth)
 	var fabric := ShaderMaterial.new()
 	_prepare_material(fabric, GLASS_SHADER, near_emission)
 	fabric.set_shader_parameter("curtain_surface", true)

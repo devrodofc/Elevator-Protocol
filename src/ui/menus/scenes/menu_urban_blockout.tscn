@@ -46,32 +46,33 @@ resource_name = "Muted late afternoon"
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.77, 0.84, 0.94, 1)
+ambient_light_color = Color(0.77, 0.83, 0.90, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.6
+ambient_light_energy = 0.51
 reflected_light_source = 2
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.64, 0.68, 0.73, 1)
-fog_density = 0.48
+fog_light_color = Color(0.59, 0.64, 0.69, 1)
+fog_density = 0.43
 fog_sky_affect = 0.0
-fog_depth_curve = 1.45
-fog_depth_begin = 61.0
-fog_depth_end = 197.0
+fog_depth_curve = 1.6
+fog_depth_begin = 68.0
+fog_depth_end = 193.0
 
 [sub_resource type="ShaderMaterial" id="ScenePostProcessing"]
 shader = ExtResource("9_post")
 shader_parameter/grading_enabled = true
-shader_parameter/saturation = 0.87
-shader_parameter/contrast = 1.07
-shader_parameter/color_temperature = -0.18
+shader_parameter/grading_intensity = 1.0
+shader_parameter/saturation = 0.96
+shader_parameter/contrast = 1.13
+shader_parameter/color_temperature = -0.13
 shader_parameter/vignette_enabled = true
-shader_parameter/vignette_intensity = 0.13
-shader_parameter/vignette_extent = 0.42
+shader_parameter/vignette_intensity = 0.16
+shader_parameter/vignette_extent = 0.40
 shader_parameter/grain_enabled = true
-shader_parameter/grain_intensity = 0.011
+shader_parameter/grain_intensity = 0.017
 shader_parameter/dithering_enabled = true
-shader_parameter/dithering_intensity = 0.004
+shader_parameter/dithering_intensity = 0.006
 
 [node name="MenuUrbanBlockout" type="Node3D" unique_id=772471494]
 script = ExtResource("11_batches")
@@ -81,9 +82,10 @@ environment = SubResource("UrbanEnvironment")
 
 [node name="OvercastKey" type="DirectionalLight3D" parent="." unique_id=1864524245]
 transform = Transform3D(0.7986354, 0.37051436, -0.47423688, 0, 0.78801084, 0.6156614, 0.60181516, -0.491689, 0.6293334, 0, 0, 0)
-light_color = Color(1, 0.9, 0.78, 1)
-light_energy = 0.81
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 0.87
 shadow_enabled = true
+shadow_normal_bias = 0.65
 directional_shadow_max_distance = 90.0
 
 [node name="MenuCamera" type="Camera3D" parent="." unique_id=1386112830]
@@ -140,6 +142,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.6, 0.16, 6.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 
 [node name="ScenePostProcessing" type="CanvasLayer" parent="." unique_id=943265523]
+layer = 1
 
 [node name="SceneColor" type="ColorRect" parent="ScenePostProcessing" unique_id=957697083]
 material = SubResource("ScenePostProcessing")

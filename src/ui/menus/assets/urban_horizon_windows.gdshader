@@ -2,14 +2,14 @@ shader_type spatial;
 
 uniform sampler2D facade_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D window_mask : filter_nearest, repeat_disable;
-uniform vec3 amber : source_color = vec3(1.0, 0.831, 0.467);
-uniform vec3 warm_white : source_color = vec3(1.0, 0.894, 0.639);
-uniform vec3 interior_highlight : source_color = vec3(1.0, 0.945, 0.808);
+uniform vec3 amber : source_color = vec3(0.88, 0.69, 0.49);
+uniform vec3 warm_white : source_color = vec3(0.94, 0.82, 0.66);
+uniform vec3 interior_highlight : source_color = vec3(0.99, 0.9, 0.77);
 uniform vec3 dark_glass : source_color = vec3(0.31, 0.38, 0.39);
-uniform float emission_strength = 0.60;
-uniform float side_emission = 0.69;
+uniform float emission_strength = 0.45;
+uniform float side_emission = 0.52;
 uniform float variation = 0.12;
-uniform float gradient_strength = 0.23;
+uniform float gradient_strength = 0.42;
 
 varying flat vec4 changed_windows;
 varying flat float front_face;
@@ -34,11 +34,12 @@ void fragment() {
 			bool lit = (pane.g > 0.5) != changed;
 			if (lit) {
 				float seed = fract(building_seed + float(index) * 0.618034);
-				vec3 color = mix(amber, warm_white, mix(0.32, 0.9, seed));
-				color = mix(color, interior_highlight, pane.a * 0.5);
-				float level = mix(1.0 - gradient_strength, 1.0, pane.a);
+				vec3 color = mix(amber, warm_white, seed);
+				float interior = smoothstep(0.10, 0.91, pane.a);
+				color = mix(color, interior_highlight, interior * 0.36);
+				float level = mix(1.0 - gradient_strength, 1.0, interior);
 				float individual_strength = 1.0 + (seed * 2.0 - 1.0) * variation;
-				ALBEDO = color * (0.35 * level * mix(1.0, 0.60, pane.b));
+				ALBEDO = mix(color * (0.26 * level), dark_glass * 0.73, pane.b);
 				float strength = changed_windows.a > 0.49 ? emission_strength : side_emission;
 				EMISSION = color * (strength * level * individual_strength * (1.0 - pane.b));
 			} else if (changed) {
