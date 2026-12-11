@@ -106,15 +106,17 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
   roteiro v4.1. A transição contínua do tutorial para o Dia 1 já está disponível. O Dia 3
   ainda usa a agenda legada e termina nos créditos provisórios. O prólogo e os figurantes
   da recepção continuam pendentes.
-- **Dia 2, confronto após o quinto atendimento (P1 histórico):** a homologação 19.1C.5
+- **BUG-D2-001 — Dia 2, confronto após o quinto atendimento (P1 narrativa).** A homologação 19.1C.5
   reproduziu o mesmo desvio em `b06d3b4` e `4e89d69`. Com a semente 56, deixando passar
   a chamada de autorização de Godofredo e seguindo as regras do balcão, as quatro primeiras
   decisões válidas são X, S, X e S. A primeira viagem elegível para sabotagem só acontece
   no quinto atendimento, para o andar 2. `StoryDirector.begin_ride()` força o primeiro
-  desvio elegível e `has_pending_beat()` aguarda esse desvio. O marco D2-06 do roteiro v4.1
-  exige o confronto logo após o quarto atendimento. O fluxo prossegue no cenário reproduzido.
+  desvio elegível e `has_pending_beat()` aguarda esse desvio. D2-E e D2-06 do roteiro v4.1
+  exigem pelo menos uma sabotagem resolvida nos quatro primeiros atendimentos, seguida
+  pelo confronto exatamente após o quarto. O fluxo prossegue no cenário reproduzido.
   A correção requer definir como a agenda garante uma viagem elegível entre os quatro
-  primeiros atendimentos mesmo quando a autorização se perde. [Roteiro v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md)
+  primeiros atendimentos mesmo quando a autorização se perde. A Sprint 19.1C.5.1 e a
+  correção estão adiadas para a fase de revisão do Dia 2. [Roteiro v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md)
 - `reception_alarm_test.gd` saiu com segfault depois de imprimir `ALARM_RESULT checks=59 failures=0` em 2 de 36
   execuções na branch da campanha (0 de 12 na `develop` de 10/12/2026), as duas logo após execuções pesadas
   (suíte completa, reimportação). Sem backtrace no log; não se repetiu em 26 execuções seguidas, com ou sem
