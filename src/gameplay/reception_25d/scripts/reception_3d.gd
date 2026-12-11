@@ -22,7 +22,7 @@ const SKIP_DAY_KEY := KEY_F9
 const CAMERA_PITCH_DEG: float = -14.0
 const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 
-## Plays tutorial_intro.tres in this room instead of a day, then opens Day 1.
+## Plays the tutorial in this room before starting Day 1.
 @export var tutorial_mode: bool = false
 ## Time the alarm remains down, excluding its press and return animations.
 @export_range(0.0, 60.0, 0.1, "or_greater", "suffix:s") var alarm_hold_seconds: float = 5.0
@@ -37,6 +37,7 @@ var note: NoteScript
 var _last_floor: int = 0
 var _day_total: int = 0
 var _tutorial_done: bool = false
+var _continuous_intro := false
 var _scare_point: Marker3D
 var _names: Dictionary = {}
 ## Day that failed (wrong floor or fired): its reload skips the intro and goes straight to the visitors.
@@ -59,6 +60,11 @@ func _ready() -> void:
 	if tutorial_mode:
 		_ready_tutorial()
 		return
+	if CampaignRun.is_active():
+		var index := CampaignRun.get_checkpoint_day() - 1
+		dia_em_andamento = DAYS[index]
+		_retry_day = 0
+		StoryScript.restore_continuity(CampaignRun.history())
 	super()
 	_finish_setup()
 
@@ -132,17 +138,21 @@ func _finish_setup() -> void:
 	add_child(watch)
 	watch.setup(self, director, dressing.monitor_screen.get_parent())
 	if not tutorial_mode:
-		story = StoryScript.new()
-		story.name = "Story"
-		add_child(story)
-		story.setup(self)
-		watch.anomaly_started.connect(story.on_anomaly)
+		_setup_story()
 	_day_total = session.queue_data.size()
 	if not rule_announced.is_connected(_on_rule_announced):
 		rule_announced.connect(_on_rule_announced)
 	var indicator := get_node_or_null("ElevatorUI/ExplorationIndicator") as CanvasItem
 	if indicator:
 		indicator.hide()
+
+
+func _setup_story() -> void:
+	story = StoryScript.new()
+	story.name = "Story"
+	add_child(story)
+	story.setup(self)
+	watch.anomaly_started.connect(story.on_anomaly)
 
 
 func _alarm_dialogue_active() -> bool:
@@ -218,7 +228,8 @@ func _run_intro() -> void:
 		_skip_intro(generation)
 		return
 	desk.set_marta_present(true)
-	await director.lights_on()
+	if not _continuous_intro:
+		await director.lights_on()
 	if not _still(generation):
 		return
 	if not await story.intro_before_marta(generation) or not _still(generation):
@@ -325,6 +336,8 @@ func _release() -> void:
 	if stage == Stage.ENTERING_CABIN and story:
 		# The ride is watched on the desk monitor while the next visitor comes in.
 		story.begin_ride(_last_floor, visual.source_texture, str(visit_entry.get("nome", "")))
+	elif stage == Stage.CLOSING_EXIT and story:
+		story.record_refusal()
 	super()
 
 
@@ -351,11 +364,7 @@ func _run_dispatch_failure() -> void:
 		return
 	if not _still(generation):
 		return
-	dia_em_andamento = session.schedule_config
-	_retry_day = session.day_number
-	stage = Stage.LEAVING_SCENE
-	session.begin_transition()
-	get_tree().reload_current_scene()
+	_restart_shift()
 
 
 ## Three warnings retain their existing, independent failure flow.
@@ -378,11 +387,7 @@ func _run_fired() -> void:
 			return
 	if not _still(generation):
 		return
-	dia_em_andamento = session.schedule_config
-	_retry_day = session.day_number
-	stage = Stage.LEAVING_SCENE
-	session.begin_transition()
-	get_tree().reload_current_scene()
+	_restart_shift()
 
 
 ## Wrong floor: the lights die, the visitor is gone, and Marta is right at the counter when they return.
@@ -426,11 +431,7 @@ func _run_failure() -> void:
 		return
 	if not _still(generation):
 		return
-	dia_em_andamento = session.schedule_config
-	_retry_day = session.day_number
-	stage = Stage.LEAVING_SCENE
-	session.begin_transition()
-	get_tree().reload_current_scene()
+	_restart_shift()
 
 
 func _run_gentle_failure() -> void:
@@ -458,11 +459,19 @@ func _run_gentle_failure() -> void:
 		return
 	if not _still(generation):
 		return
+	_restart_shift()
+
+
+func _restart_shift() -> void:
 	dia_em_andamento = session.schedule_config
-	_retry_day = session.day_number
+	_retry_day = 0 if CampaignRun.is_active() else session.day_number
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_file(_shift_scene_path())
+
+
+func _shift_scene_path() -> String:
+	return GAME_SCENE if scene_file_path == CampaignRun.TUTORIAL_SCENE else scene_file_path
 
 
 ## End of day: as the presentation (suspense, Marta's end sprite, red stare), plus the basement indicator
@@ -503,6 +512,10 @@ func _run_conclusion() -> void:
 	var proximo: DayScheduleConfig = schedule.proximo_dia
 	if story:
 		marta.ground.hide()
+		while CampaignRun.is_active() and watch.riding and _still(generation):
+			await get_tree().process_frame
+		if not _still(generation):
+			return
 		await hud.show_report(story.report_text())
 		if not _still(generation):
 			return
@@ -510,10 +523,21 @@ func _run_conclusion() -> void:
 		await _finale(generation)
 		if not _still(generation):
 			return
+	_commit_shift(generation, proximo, story.day_result())
+
+
+func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictionary) -> void:
+	if not _still(generation) or session.state != Session.State.CONCLUDING:
+		return
+	var saved := CampaignRun.finish_shift(result)
+	if saved.error != OK:
+		_offer_save_retry(saved.message, _commit_shift.bind(generation, proximo, result))
+		return
+	var schedule: DayScheduleConfig = session.schedule_config
 	dia_em_andamento = proximo
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
-	SceneTransition.transition_to(scene_file_path if proximo else schedule.cena_final,
+	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
 		"Dia %d" % proximo.dia_numero if proximo else "")
 
 
@@ -550,9 +574,10 @@ func _ready_tutorial() -> void:
 	_retry_day = 0
 	DirectorScript.victims.clear()
 	DirectorScript.victim_names.clear()
+	StoryScript.heard.clear()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
-	session.start_day(DAYS[0])
+	session.start_day(null)
 	_session_generation = session.generation
 	_door = $RoomViewport/Room/Entrances/EntranceLeft
 	_entrance = $RoomViewport/Room/VisitorPositions/EntranceLeft
@@ -569,7 +594,7 @@ func _ready_tutorial() -> void:
 	_finish_setup()
 	var pause := get_node_or_null("Pause")
 	if pause:
-		pause.queue_free()
+		pause.set_process_unhandled_key_input(false)
 	hud.skip_label.show()
 	hud.set_day("")
 	hud.narration.show()
@@ -591,6 +616,8 @@ func _run_tutorial() -> void:
 			hud.narration_label.text = ""
 			hud.narration_hint.text = ""
 			await director.lights_on()
+			if _tutorial_done or not _still(generation):
+				continue
 			await hud.hide_narration(0.9)
 			if _tutorial_done:
 				return
@@ -621,13 +648,55 @@ func _tutorial_highlight(destaque: int) -> void:
 
 
 func _finish_tutorial() -> void:
-	if _tutorial_done:
+	if _tutorial_done or SceneTransition.is_busy():
 		return
 	_tutorial_done = true
-	hud._advance = true
+	_enter_first_day()
+
+
+func _enter_first_day() -> void:
+	var saved := CampaignRun.enter_first_day()
+	if saved.error != OK:
+		_offer_save_retry(saved.message, _enter_first_day)
+		return
+	hud.dismiss_narration()
+	hud.skip_label.hide()
 	Audio.stop_loop()
 	Dialogue.clear_dialogue()
-	SceneTransition.transition_to(GAME_SCENE, "Dia 1")
+	marta.cancel()
+	dressing.highlight("")
+	tutorial_mode = false
+	_continuous_intro = true
+	session.allow_wrong_dispatches = true
+	session.start_day(DAYS[0])
+	_session_generation = session.generation
+	_day_total = session.queue_data.size()
+	movement.movement_reset.connect(_on_movement_reset)
+	movement.route_started.connect(_on_route_started)
+	$Pause.set_process_unhandled_key_input(true)
+	director.lights_now(true)
+	Audio.play_music(Audio.MUSICA_GAMEPLAY)
+	_setup_story()
+	_run_intro()
+
+
+func _offer_save_retry(message: String, retry: Callable) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "CampaignSaveError"
+	dialog.title = "Falha ao salvar"
+	dialog.dialog_text = message + "\nA próxima etapa ainda não foi iniciada."
+	dialog.ok_button_text = "Tentar novamente"
+	dialog.cancel_button_text = "Voltar ao menu"
+	add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		dialog.hide()
+		dialog.queue_free()
+		retry.call()
+	)
+	dialog.canceled.connect(func() -> void:
+		get_tree().change_scene_to_file(CampaignRun.MENU_SCENE)
+	)
+	dialog.popup_centered()
 
 
 # --- keys ------------------------------------------------------------------------------------------
@@ -646,7 +715,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Test hack (same as the 2D F9): ends the day now and opens the next one (or the end screen).
 func _skip_day() -> void:
-	if SceneTransition.is_busy() or get_tree().paused or stage == Stage.LEAVING_SCENE:
+	if CampaignRun.is_active() or SceneTransition.is_busy() or get_tree().paused:
+		return
+	if stage == Stage.LEAVING_SCENE:
 		return
 	var schedule: DayScheduleConfig = session.schedule_config
 	var proximo: DayScheduleConfig = schedule.proximo_dia
@@ -654,7 +725,7 @@ func _skip_day() -> void:
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	Dialogue.clear_dialogue()
-	SceneTransition.transition_to(scene_file_path if proximo else schedule.cena_final,
+	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
 		"Dia %d" % proximo.dia_numero if proximo else "")
 
 

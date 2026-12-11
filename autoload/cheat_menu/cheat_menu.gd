@@ -66,6 +66,8 @@ func close() -> void:
 
 ## dia: 1 a 3. Recarrega a recepção com a agenda do dia (mesmo caminho do fim de dia).
 func go_to_day(dia: int) -> void:
+	if CampaignRun.is_active():
+		return
 	load(RECEPTION_SCRIPT).dia_em_andamento = load(DIAS[dia - 1])
 	_go(RECEPTION_SCENE, "Dia %d" % dia)
 
@@ -77,6 +79,9 @@ func go_to_menu() -> void:
 func _go(scene_path: String, title: String) -> void:
 	if SceneTransition.is_busy():
 		return
+	if scene_path == MENU_SCENE and CampaignRun.is_active():
+		# Invalida esperas da etapa antes do fade para o menu.
+		get_tree().current_scene.session.begin_transition()
 	_root.visible = false
 	get_tree().paused = false
 	# Encerra falas e esperas pendentes da cena atual e os sons que não são da próxima

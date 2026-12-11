@@ -22,6 +22,9 @@ const MAX_WARNINGS: int = 3
 ## Elevator rides taken over per day; the day-2 visit of Godofredo happens after this many services.
 const TAKEOVERS := {1: 1, 2: 2, 3: 3}
 const DAY2_VISIT_AT: int = 3
+const LUCAS := "res://src/npcs/resources/birdTest.tres"
+const TIAO := "res://src/npcs/resources/Day3/tiao.tres"
+const NPC_ART := "res://src/npcs/assets/"
 
 var presentation: Node2D
 var day: int = 1
@@ -40,6 +43,10 @@ var _ring_time: float = 0.0
 var _beat_done: bool = false
 var _takeovers_left: int = 0
 var _ride_texture: Texture2D
+var _ride_character := ""
+var _refusals := 0
+var _outcomes: Dictionary = {}
+var _basement_visitors: Array[Dictionary] = []
 var _marta_comments: Array[String] = []
 var _pending_reaction: Dictionary = {}
 var _speaker_queue: Array = []
@@ -360,8 +367,11 @@ func _sixth_floor_line() -> NPCDialogue:
 
 ## The visitor just boarded cabin 1 to floor_code. Decides whether this ride is taken over.
 func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
+	# Termina a viagem anterior antes de trocar a identidade e a textura de seu passageiro.
+	presentation.watch.finish_now()
 	_ride_texture = texture
 	var visitor: VisitorData = presentation.visit_entry.get("visitor")
+	_ride_character = _character_id(visitor)
 	var cleaner: bool = visitor != null and visitor.has_tag("send_to_basement")
 	var takeover := false
 	if not cleaner and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
@@ -391,8 +401,10 @@ func _on_alarm_clicked() -> void:
 	_warn("Alarme falso · advertência")
 
 
-func _on_ride_ended(outcome: String, passenger: String, _floor: int) -> void:
+func _on_ride_ended(outcome: String, passenger: String, floor: int) -> void:
 	presentation.devices.stop_alarm_flash()
+	if not _ride_character.is_empty():
+		_outcomes[_ride_character] = {"destination": floor, "ride_outcome": outcome}
 	match outcome:
 		"saved":
 			saved += 1
@@ -410,6 +422,10 @@ func _on_ride_ended(outcome: String, passenger: String, _floor: int) -> void:
 				basement += 1
 			Director.victims.append(_ride_texture)
 			Director.victim_names.append(passenger)
+			if _ride_texture and _is_npc_art(_ride_texture.resource_path):
+				_basement_visitors.append({
+					"name": passenger, "texture": _ride_texture.resource_path, "outcome": outcome,
+				})
 			while Director.victims.size() > 4:
 				Director.victims.pop_front()
 				Director.victim_names.pop_front()
@@ -444,6 +460,71 @@ func _warn(text: String) -> void:
 	if warnings >= MAX_WARNINGS and not _fired:
 		_fired = true
 		presentation.call_deferred("_run_fired")
+
+
+func record_refusal() -> void:
+	_refusals += 1
+	var visitor: VisitorData = presentation.visit_entry.get("visitor")
+	var character := _character_id(visitor)
+	if not character.is_empty():
+		_outcomes[character] = {"destination": RuleValidator.DENY_ACTION, "outcome": "left_reception"}
+
+
+func _character_id(visitor: VisitorData) -> String:
+	if visitor == null:
+		return ""
+	match visitor.resource_path:
+		LUCAS:
+			return "lucas"
+		TIAO:
+			return "tiao"
+	return ""
+
+
+func day_result() -> Dictionary:
+	var session = presentation.session
+	var continuity := _outcomes.duplicate(true)
+	if not _basement_visitors.is_empty():
+		continuity["basement_visitors"] = _basement_visitors.duplicate(true)
+	return {
+		"day": session.day_number,
+		"report": {
+			"served": session.served_count, "errors": session.wrong_dispatches,
+			"warnings": warnings, "rescues": saved, "disappearances": taken,
+			"basement_dispatches": basement, "missed_calls": missed, "refusals": _refusals,
+		},
+		"story": continuity,
+	}
+
+
+static func restore_continuity(history: Array) -> void:
+	heard.clear()
+	Director.victims.clear()
+	Director.victim_names.clear()
+	for result: Dictionary in history:
+		var story: Dictionary = result.get("story", {})
+		var visitors: Variant = story.get("basement_visitors", [])
+		if not visitors is Array:
+			continue
+		for visit in visitors:
+			if not visit is Dictionary:
+				continue
+			var path: Variant = visit.get("texture")
+			if not path is String or not _is_npc_art(path):
+				continue
+			if not ResourceLoader.exists(path, "Texture2D"):
+				continue
+			var texture := load(path) as Texture2D
+			if texture:
+				Director.victims.append(texture)
+				Director.victim_names.append(str(visit.get("name", "")))
+				if Director.victims.size() > 4:
+					Director.victims.pop_front()
+					Director.victim_names.pop_front()
+
+
+static func _is_npc_art(path: String) -> bool:
+	return path.begins_with(NPC_ART) and path.simplify_path() == path and path.get_extension() == "png"
 
 
 func report_text() -> String:

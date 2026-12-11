@@ -111,14 +111,63 @@ O serviço serializa operações dentro de uma instância do jogo. O teste de in
 do processo nos pontos simulados. A durabilidade em corte de energia e a escrita concorrente por
 processos distintos estão fora da garantia.
 
+## Sessão de campanha e pontos de gravação
+
+O Autoload `CampaignRun` mantém o slot, o checkpoint e os resultados anteriores do fluxo em execução.
+O store permanece responsável pela leitura e escrita. `CampaignRun.continue_slot(slot)` usa o
+diretório definitivo por padrão, devolve o diagnóstico do store e agenda a abertura da etapa
+disponível. `slot`, `checkpoint`, `is_active()` e `history()` expõem o contexto em execução.
+Voltar ao menu ou chegar aos créditos libera a associação em memória.
+
+A confirmação do tutorial grava `day_1` antes de começar o expediente. A recepção reaproveita
+sala, viewport, câmera, iluminação e objetos. Uma retomada de Dia 1 entra diretamente na recepção.
+No fim dos Dias 1–3, a recepção espera a resolução da última viagem e passa uma única vez o resultado
+ao store junto com o próximo checkpoint. Uma falha bloqueia o avanço e abre **Tentar novamente**
+ou **Voltar ao menu**. O mesmo resultado pode ser reenviado pela ação de retry.
+
+A recepção seleciona atendidos e erros da sessão e advertências, resgates, desaparecimentos,
+envios ao Subsolo, ligações perdidas e recusas do expediente. As decisões/desfechos implementados
+usam a identidade do recurso de Lucas e Tião e registram o destino escolhido e o evento observado
+pelo fluxo atual. A história também registra os visitantes que alimentam os vultos da recepção, com
+nome, caminho da textura e desfecho observado. A entrada da etapa reconstrói até os quatro últimos
+vultos de dias consolidados. O roteiro v4.1 prevê outras ramificações de Lucas e Tião e o desaparecimento
+de Rodolfo. Esses fatos entram no save quando houver eventos correspondentes no jogo.
+
+A retomada e o retry de um slot criam uma sessão de atendimento nova. O gerador vigente é chamado
+novamente, preservando os recursos fixos da agenda. O diretor de história renova os sorteios e as
+autorizações telefônicas do dia. Filas, chamadas e marcadores de tentativa ficam na sessão.
+A saída provisória do Dia 3 mantém os créditos existentes, consolida o Dia 3 e grava `day_4` com
+`completed = false`. Carregar prólogo, Dia 4 ou Dia 5 informa que a etapa está indisponível e
+preserva os dados. Uma campanha concluída aguarda a futura política de seleção de dias.
+
+## Homologação e próxima interface
+
+O lançador usa `user://campaign_saves_development`. Em uma build de desenvolvimento, a partir
+da raiz do projeto:
+
+```bash
+godot --path . -s res://tools/run_campaign.gd -- create 1
+godot --path . -s res://tools/run_campaign.gd -- tutorial 1
+godot --path . -s res://tools/run_campaign.gd -- continue 1
+```
+
+`create` cria o slot no prólogo. `tutorial` é a promoção explícita de teste a partir do prólogo,
+ainda sem cena. `continue` abre o checkpoint gravado. Troque o número por 2 ou 3 para alternar
+as campanhas. Durante o tutorial, use **P → Menu inicial** para voltar ao menu e **Esc** para
+pular ao Dia 1. Durante o expediente, volte pelo menu de pausa. O botão **Jogar** no menu oficial
+continua abrindo o tutorial sem associação a um slot.
+
+A Sprint 19.1C pode listar e validar slots com `CampaignSaveStore` e abrir a seleção com
+`CampaignRun.continue_slot(slot)`. Trate `RECOVERED`, corrupção, incompatibilidade e etapa
+indisponível pelo diagnóstico recebido. A criação de campanha definitiva continua no prólogo
+até que exista uma cena para iniciá-lo.
+
 ## Verificação automatizada
 
 ```bash
 godot --headless --path . -s res://tests/campaign_saves/campaign_save_store_test.gd
+godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/campaign_flow_test.gd
 ```
 
-O teste cria um diretório temporário, injeta seu caminho no serviço e inicia um segundo processo
-para confirmar a persistência. O fluxo de produção continua sob responsabilidade do menu, de
-`reception_3d.gd`, de `ReceptionSession` e de `StoryDirector`. Os futuros pontos de integração são a
-seleção do slot, a abertura de cada etapa, a consolidação do expediente e a restauração do contexto
-anterior na entrada ou no retry.
+Os testes usam armazenamento temporário e abrem um segundo processo para conferir a persistência.
+O teste de fluxo joga o tutorial e a recepção 3D. As verificações do Dia 5 usam dados sintéticos.

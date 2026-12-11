@@ -287,7 +287,9 @@ func lights_on() -> void:
 
 
 ## Lights already on (retry after a failure: straight back to work).
-func lights_now() -> void:
+func lights_now(interrupt_startup := false) -> void:
+	if interrupt_startup:
+		_version += 1
 	light_level = 1.0
 	for light in lights:
 		_flick[light] = 1.0

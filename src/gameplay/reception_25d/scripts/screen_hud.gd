@@ -232,6 +232,13 @@ func hide_narration(seconds: float = 0.6) -> void:
 	narration.hide()
 
 
+func dismiss_narration() -> void:
+	if _narration_tween:
+		_narration_tween.kill()
+	_advance = true
+	narration.hide()
+
+
 func set_warnings(count: int, maximum: int) -> void:
 	warnings_label.text = "Advertências: %d/%d" % [count, maximum] if count > 0 else ""
 

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Dialogue="*res://autoload/dialogue/dialogue.tscn"
 SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
+CampaignRun="*res://src/gameplay/saves/campaign_run.gd"
 MusicMenu="*res://sounds/music/menu/music_menu.tscn"
 Audio="*res://autoload/audio/audio.gd"
 CheatMenu="*res://autoload/cheat_menu/cheat_menu.gd"
