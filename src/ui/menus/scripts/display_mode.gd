@@ -74,4 +74,7 @@ static func resize_windowed(tree: SceneTree, requested_size: Vector2i) -> bool:
 		if window_matches and viewport_matches:
 			_windowed_size = tree.root.size
 			return true
+		if attempt == 2 and DisplayServer.get_name() == "X11":
+			# On startup the decorated window can clamp the first resize after fullscreen.
+			tree.root.size = size
 	return false

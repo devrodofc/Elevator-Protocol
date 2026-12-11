@@ -44,9 +44,10 @@ void fragment() {
 		color *= 1.0 - edge * vignette_intensity;
 	}
 	if (grain_enabled) {
-		vec2 cell = floor(FRAGCOORD.xy / 2.0);
+		vec2 cell = floor(FRAGCOORD.xy * 0.5);
 		float time_step = floor(TIME * 6.0);
-		float grain = mix(grain_noise(cell), grain_noise(cell + vec2(time_step, 0.0)), 0.24);
+		float variation = fract(time_step * 0.618034);
+		float grain = mix(grain_noise(cell), fract(variation + dot(cell, vec2(0.7548777, 0.5698403))), 0.24);
 		color += (grain - 0.5) * grain_intensity;
 	}
 	if (dithering_enabled) {

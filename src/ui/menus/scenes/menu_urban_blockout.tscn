@@ -1,24 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dp63lvwa7a23y"]
 
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_street.tscn" id="1_street"]
-
-[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_neighborhood.tscn" id="3_neighborhood"]
-
-[ext_resource type="Script" path="res://src/ui/menus/scripts/menu_cinematic_camera.gd" id="4_camera"]
-
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/enterprise_protocol_facade.tscn" id="2_enterprise"]
-
-[ext_resource type="Script" path="res://src/ui/menus/scripts/menu_urban_traffic.gd" id="5_traffic"]
-
-[ext_resource type="Script" path="res://src/ui/menus/scripts/menu_urban_pedestrians.gd" id="6_pedestrians"]
-
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_neighborhood.tscn" id="3_neighborhood"]
+[ext_resource type="Script" uid="uid://cxy20q38jfsos" path="res://src/ui/menus/scripts/menu_cinematic_camera.gd" id="4_camera"]
+[ext_resource type="Script" uid="uid://dexdofuajhohs" path="res://src/ui/menus/scripts/menu_urban_traffic.gd" id="5_traffic"]
+[ext_resource type="Script" uid="uid://d00k3rwkib5jw" path="res://src/ui/menus/scripts/menu_urban_pedestrians.gd" id="6_pedestrians"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/menu_urban_interface.tscn" id="7_interface"]
-
-[ext_resource type="Shader" path="res://src/ui/menus/assets/menu_urban_clouds.gdshader" id="8_clouds"]
-
-[ext_resource type="Shader" path="res://src/ui/menus/assets/menu_urban_post_processing.gdshader" id="9_post"]
-
+[ext_resource type="Shader" uid="uid://cqinapfcwx1oi" path="res://src/ui/menus/assets/menu_urban_clouds.gdshader" id="8_clouds"]
+[ext_resource type="Shader" uid="uid://cssipcg0416t3" path="res://src/ui/menus/assets/menu_urban_post_processing.gdshader" id="9_post"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_foreground_plaza.tscn" id="10_plaza"]
+[ext_resource type="Script" uid="uid://blmqcy51y1ot1" path="res://src/ui/menus/scripts/menu_urban_scene.gd" id="11_batches"]
 
 [sub_resource type="FastNoiseLite" id="CloudNoise"]
 seed = 19
@@ -28,18 +20,24 @@ fractal_octaves = 3
 [sub_resource type="NoiseTexture2D" id="CloudTexture"]
 width = 256
 height = 256
-seamless = true
 noise = SubResource("CloudNoise")
+seamless = true
 
 [sub_resource type="ShaderMaterial" id="OvercastSky"]
 resource_name = "Overcast at dusk"
 shader = ExtResource("8_clouds")
 shader_parameter/cloud_noise = SubResource("CloudTexture")
+shader_parameter/zenith_color = Color(0.37, 0.44, 0.52, 1)
+shader_parameter/horizon_color = Color(0.72, 0.73, 0.73, 1)
+shader_parameter/cloud_color = Color(0.32, 0.36, 0.42, 1)
+shader_parameter/cloud_intensity = 0.82
+shader_parameter/cloud_speed = 0.0008
+shader_parameter/cloud_time = 0.0
 
 [sub_resource type="Sky" id="Sky"]
-radiance_size = 0
-process_mode = 2
 sky_material = SubResource("OvercastSky")
+process_mode = 2
+radiance_size = 0
 
 [sub_resource type="Environment" id="UrbanEnvironment"]
 resource_name = "Muted late afternoon"
@@ -48,36 +46,46 @@ sky = SubResource("Sky")
 ambient_light_source = 3
 ambient_light_color = Color(0.77, 0.84, 0.94, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.60
+ambient_light_energy = 0.6
 reflected_light_source = 2
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.64, 0.68, 0.73, 1)
 fog_density = 0.48
+fog_sky_affect = 0.0
 fog_depth_curve = 1.45
 fog_depth_begin = 61.0
 fog_depth_end = 197.0
-fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="ScenePostProcessing"]
 shader = ExtResource("9_post")
+shader_parameter/grading_enabled = true
+shader_parameter/saturation = 0.87
+shader_parameter/contrast = 1.07
+shader_parameter/color_temperature = -0.18
+shader_parameter/vignette_enabled = true
+shader_parameter/vignette_intensity = 0.13
+shader_parameter/vignette_extent = 0.42
+shader_parameter/grain_enabled = true
+shader_parameter/grain_intensity = 0.011
+shader_parameter/dithering_enabled = true
+shader_parameter/dithering_intensity = 0.004
 
-[node name="MenuUrbanBlockout" type="Node3D"]
+[node name="MenuUrbanBlockout" type="Node3D" unique_id=772471494]
+script = ExtResource("11_batches")
 
-[node name="Environment" type="WorldEnvironment" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=762638206]
 environment = SubResource("UrbanEnvironment")
 
-[node name="OvercastKey" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.663225, -0.645772, 0)
-light_color = Color(1, 0.90, 0.78, 1)
+[node name="OvercastKey" type="DirectionalLight3D" parent="." unique_id=1864524245]
+transform = Transform3D(0.7986354, 0.37051436, -0.47423688, 0, 0.78801084, 0.6156614, 0.60181516, -0.491689, 0.6293334, 0, 0, 0)
+light_color = Color(1, 0.9, 0.78, 1)
 light_energy = 0.81
-light_angular_distance = 0.68
 shadow_enabled = true
-directional_shadow_max_distance = 110.0
+directional_shadow_max_distance = 90.0
 
-[node name="MenuCamera" type="Camera3D" parent="."]
-position = Vector3(-14.2, 7, 42.5)
-rotation = Vector3(-0.0436332, -0.214675, 0)
+[node name="MenuCamera" type="Camera3D" parent="." unique_id=1386112830]
+transform = Transform3D(0.97704566, 0.009292227, -0.21282713, 0, 0.99904823, 0.043619357, 0.21302989, -0.042618103, 0.97611576, -14.2, 7, 42.5)
 current = true
 fov = 35.0
 far = 230.0
@@ -87,49 +95,48 @@ point_of_interest = Vector3(11.6, 0, -16)
 framing_offset = Vector3(-12.733367, 4.211124, 1.342891)
 initial_angle_degrees = -23.798709
 
-[node name="Street" parent="." instance=ExtResource("1_street")]
+[node name="Street" parent="." unique_id=14237105 instance=ExtResource("1_street")]
 
-[node name="Traffic" type="Node3D" parent="."]
+[node name="Traffic" type="Node3D" parent="." unique_id=1626761582]
 script = ExtResource("5_traffic")
 
-[node name="Pedestrians" type="Node3D" parent="."]
+[node name="Pedestrians" type="Node3D" parent="." unique_id=1897656468]
 script = ExtResource("6_pedestrians")
 
-[node name="EnterpriseProtocol" parent="." instance=ExtResource("2_enterprise")]
-position = Vector3(11.6, 0, -16)
+[node name="EnterpriseProtocol" parent="." unique_id=829258467 instance=ExtResource("2_enterprise")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0, -16)
 
-[node name="Neighborhood" parent="." instance=ExtResource("3_neighborhood")]
+[node name="Neighborhood" parent="." unique_id=1566446203 instance=ExtResource("3_neighborhood")]
 
-[node name="FutureUrbanElements" type="Node3D" parent="."]
+[node name="FutureUrbanElements" type="Node3D" parent="." unique_id=202098053]
 
-[node name="StreetLightWest" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(-20.5, 0.16, -4.96)
+[node name="StreetLightWest" type="Marker3D" parent="FutureUrbanElements" unique_id=1070792451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0.16, -4.96)
 
-[node name="StreetLightEnterprise" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(20.6, 0.16, -4.96)
+[node name="StreetLightEnterprise" type="Marker3D" parent="FutureUrbanElements" unique_id=1016778203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0.16, -4.96)
 
-[node name="StreetLightNear" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(0.5, 0.16, 4.95)
+[node name="StreetLightNear" type="Marker3D" parent="FutureUrbanElements" unique_id=189283535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.16, 4.95)
 
-[node name="StreetTreeWest" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(-10.4, 0, -8.6)
+[node name="StreetTreeWest" type="Marker3D" parent="FutureUrbanElements" unique_id=210031607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, -8.6)
 
-[node name="StreetTreeEast" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(24.2, 0, -8.6)
+[node name="StreetTreeEast" type="Marker3D" parent="FutureUrbanElements" unique_id=1614600188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0, -8.6)
 
-[node name="ForecourtFurniture" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(17.3, 0.16, -8.3)
+[node name="ForecourtFurniture" type="Marker3D" parent="FutureUrbanElements" unique_id=1765631833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3, 0.16, -8.3)
 
-[node name="NeighborhoodFurniture" type="Marker3D" parent="FutureUrbanElements"]
-position = Vector3(-23.6, 0.16, 6.4)
+[node name="NeighborhoodFurniture" type="Marker3D" parent="FutureUrbanElements" unique_id=978911690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.6, 0.16, 6.4)
 
-[node name="ForegroundPlaza" parent="." instance=ExtResource("10_plaza")]
-position = Vector3(0, 0, 16)
+[node name="ForegroundPlaza" parent="." unique_id=1860071439 instance=ExtResource("10_plaza")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 
-[node name="ScenePostProcessing" type="CanvasLayer" parent="."]
-layer = 1
+[node name="ScenePostProcessing" type="CanvasLayer" parent="." unique_id=943265523]
 
-[node name="SceneColor" type="ColorRect" parent="ScenePostProcessing"]
+[node name="SceneColor" type="ColorRect" parent="ScenePostProcessing" unique_id=957697083]
 material = SubResource("ScenePostProcessing")
 anchors_preset = 15
 anchor_right = 1.0
@@ -138,4 +145,4 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MainMenuInterface" parent="." instance=ExtResource("7_interface")]
+[node name="MainMenuInterface" parent="." unique_id=1675895116 instance=ExtResource("7_interface")]
