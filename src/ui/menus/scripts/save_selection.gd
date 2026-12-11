@@ -51,11 +51,12 @@ func _ready() -> void:
 	show_slots([])
 
 
-func show_store(store: CampaignSaveStore) -> void:
-	show_slots(store.list_slots())
+func show_store(store: CampaignSaveStore, focus_slot := 1) -> void:
+	show_slots(store.list_slots(), focus_slot)
 
 
-func show_slots(metadata: Array[Dictionary]) -> void:
+func show_slots(metadata: Array[Dictionary], focus_slot := 1) -> void:
+	set_feedback("")
 	_confirming = null
 	_reset_opening()
 	var by_slot := {}
@@ -79,7 +80,11 @@ func show_slots(metadata: Array[Dictionary]) -> void:
 		)
 	_sync_focus()
 	if is_visible_in_tree():
-		_cards[0].primary.grab_focus()
+		_cards[clampi(focus_slot, 1, _cards.size()) - 1].primary.grab_focus()
+
+
+func set_feedback(message: String) -> void:
+	$Layout/Column/Footer/Feedback.text = message
 
 
 func _presentation(entry: Dictionary, state: int, checkpoint: String) -> Dictionary:

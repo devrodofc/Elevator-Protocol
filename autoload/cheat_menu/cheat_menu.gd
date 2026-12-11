@@ -6,7 +6,6 @@ extends CanvasLayer
 
 ## Recepção 3D (a do jogo). A 2D antiga: src/gameplay/reception/scenes/reception.tscn.
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
 const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
 const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")
 const FONTE_BOLD := preload("res://assets/fonts/pixeloid_sans_bold.ttf")
@@ -71,13 +70,13 @@ func go_to_day(dia: int) -> void:
 
 
 func go_to_menu() -> void:
-	_go(MENU_SCENE, "")
+	_go(CampaignRun.return_menu_scene(), "")
 
 
 func _go(scene_path: String, title: String) -> void:
 	if SceneTransition.is_busy():
 		return
-	if scene_path == MENU_SCENE and CampaignRun.is_active():
+	if scene_path == CampaignRun.return_menu_scene() and CampaignRun.is_active():
 		# Invalida esperas da etapa antes do fade para o menu.
 		get_tree().current_scene.session.begin_transition()
 	_root.visible = false
@@ -85,7 +84,7 @@ func _go(scene_path: String, title: String) -> void:
 	# Encerra falas e esperas pendentes da cena atual e os sons que não são da próxima
 	Dialogue.clear_dialogue()
 	Audio.stop_loop()
-	if scene_path != MENU_SCENE:
+	if scene_path != CampaignRun.return_menu_scene():
 		MusicMenu.stop_music()
 	var cena_antiga: int = get_tree().current_scene.get_instance_id() if get_tree().current_scene else 0
 	SceneTransition.transition_to(scene_path, title)

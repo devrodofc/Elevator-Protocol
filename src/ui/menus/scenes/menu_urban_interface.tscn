@@ -6,6 +6,8 @@
 
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/menu_urban_panels.tscn" id="4_panels"]
 
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/save_selection.tscn" id="5_saves"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_text"]
 shader = ExtResource("3_shader")
 shader_parameter/accent = Color(0.909804, 0.772549, 0.278431, 1)
@@ -160,3 +162,6 @@ mouse_filter = 2
 color = Color(0.909804, 0.772549, 0.278431, 1)
 
 [node name="Panels" parent="Overlay" instance=ExtResource("4_panels")]
+
+[node name="SaveSelection" parent="." instance=ExtResource("5_saves")]
+visible = false

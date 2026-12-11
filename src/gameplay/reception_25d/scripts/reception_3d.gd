@@ -845,7 +845,7 @@ func _offer_save_retry(message: String, retry: Callable) -> void:
 		retry.call()
 	)
 	dialog.canceled.connect(func() -> void:
-		get_tree().change_scene_to_file(CampaignRun.MENU_SCENE)
+		get_tree().change_scene_to_file(CampaignRun.return_menu_scene())
 	)
 	dialog.popup_centered()
 

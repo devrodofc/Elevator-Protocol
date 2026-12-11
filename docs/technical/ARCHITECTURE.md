@@ -9,10 +9,12 @@ expediente começa na mesma sala e no mesmo viewport. A recepção 3D usa `campa
 As agendas legadas continuam disponíveis para a recepção 2D e os testes I0–I6. O fim de turno
 usa a transição “Dia N”, e uma falha terminal reinicia o expediente atual.
 
-O [menu urbano](../../src/ui/menus/scenes/menu_urban_blockout.tscn) e a
-[prévia de seleção de saves](../../src/ui/menus/scenes/save_selection_preview.tscn) estão disponíveis
-como cenas de desenvolvimento. As preferências gráficas e de efeitos são globais. O ponto de
-entrada oficial e os retornos da pausa, da tela final e do menu de testes apontam para o menu anterior.
+O [menu urbano](../../src/ui/menus/scenes/menu_urban_blockout.tscn) abre a seleção dos três
+slots reais pelo botão **Iniciar**. Seu controlador coordena a interface, o store e
+`CampaignRun`. Pausa, cancelamento após falha de gravação e tela final usam a origem da
+sessão para retornar ao menu correspondente. As preferências gráficas e de efeitos são globais.
+A [prévia](../../src/ui/menus/scenes/save_selection_preview.tscn) continua disponível com
+dados sintéticos. O ponto de entrada oficial continua sendo o menu anterior.
 
 `CampaignRun` coordena slot e checkpoint. `CampaignSaveStore` grava o JSON v1 que
 `CampaignSaveFormat` valida. `StoryDirector` produz o resultado do turno a partir da execução

@@ -101,3 +101,10 @@ theme_type_variation = &"ModalAction"
 theme_override_styles/focus = SubResource("Focus")
 text = "‹  Voltar"
 flat = true
+
+[node name="Feedback" type="Label" parent="Layout/Column/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ModalText"
+horizontal_alignment = 2
+text_overrun_behavior = 3

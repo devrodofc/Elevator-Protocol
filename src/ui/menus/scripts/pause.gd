@@ -1,7 +1,5 @@
 extends CanvasLayer
 
-const MAIN_MENU_PATH := "res://src/ui/menus/scenes/menu.tscn"
-
 @onready var overlay: Control = $Overlay
 @onready var options_pause: Control = $OptionsPause
 
@@ -64,7 +62,7 @@ func close_options() -> void:
 func go_to_main_menu() -> void:
 	_hide_global_dialogue()
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU_PATH)
+	get_tree().change_scene_to_file(CampaignRun.return_menu_scene())
 
 
 func quit_game() -> void:

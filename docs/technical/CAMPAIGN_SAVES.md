@@ -15,7 +15,7 @@ podem incluir `data`. A interface pode decidir o que exibir a partir dos valores
 |---|---|
 | `list_slots()` | Três resultados de metadados, em ordem de slot. |
 | `get_slot_metadata(slot)` / `validate_slot(slot)` | Classificação validada e campo `occupied`. Se legível, inclui versão, datas, checkpoint, dias concluídos e estado da campanha. |
-| `create_campaign(slot)` | Cria uma campanha no prólogo em um slot vazio. |
+| `create_campaign(slot, start_at_tutorial = false)` | Cria uma campanha em um slot vazio. O padrão é o prólogo. A opção provisória publica o tutorial com os dois snapshots iniciais. |
 | `load_slot(slot)` | Retorna os dados válidos, inclusive de backup quando necessário. |
 | `register_checkpoint(slot, checkpoint, day_result = {})` | Registra a próxima etapa. Ao avançar de um dia, recebe seu resultado consolidado e grava ambas as mudanças juntas. Repetir o checkpoint atual sem resultado é idempotente. |
 | `complete_campaign(slot, day_result)` | Consolida o Dia 5 quando o resultado registra uma fuga válida. |
@@ -193,11 +193,39 @@ a textura da recepção e deslizam dentro da abertura recortada. O painel coorde
 único alvo visual. Na troca de slot, a cabine anterior termina de fechar antes da
 abertura da próxima. Durante a confirmação, apenas a cabine em confirmação permanece aberta.
 
-Na Sprint 19.1D, o chamador poderá conectar `slot_requested(slot)`, `delete_requested(slot)` e
-`back_requested`. A confirmação dentro da cabine emite a intenção de exclusão. O chamador deverá
-tratar os retornos do store e de `CampaignRun.continue_slot(slot)` antes de atualizar a tela ou
-abrir uma etapa. O estado de campanha concluída aguarda a política de seleção de dias. O prólogo
-continua como checkpoint inicial de uma campanha nova.
+O botão **Iniciar** no menu urbano abre essa tela com os metadados de `list_slots()`. O
+controlador urbano trata `slot_requested(slot)`, `delete_requested(slot)` e `back_requested`.
+Ao selecionar um slot, confere se a ocupação mudou desde a exibição antes de iniciar a operação.
+`CampaignRun.start_new_campaign()` verifica a cena e pede ao store que publique o save novo
+com os snapshots de prólogo e tutorial em uma única gravação. Essa entrada pelo tutorial é
+provisória até o prólogo ser jogável. A chamada padrão `create_campaign(slot)` continua
+criando no prólogo, e slots existentes mantêm seu checkpoint.
+
+**Continuar** delega a validação, a restauração e a troca de cena a `CampaignRun.continue_slot()`.
+Tutorial e Dias 1 a 3 podem ser retomados. O card mostra estados corrompidos, incompatíveis,
+recuperados, indisponíveis e concluídos. Selecionar dia continua indisponível.
+
+A confirmação de exclusão fica na própria cabine. Cancelar ou pressionar Esc preserva o
+save. Excluir chama `delete_slot()` e atualiza os metadados. Com `cleanup_pending`, o marcador
+já confirmou a exclusão e o card aparece vazio com um aviso. A interface bloqueia ações
+concorrentes enquanto confirma a operação ou troca de cena. **Voltar** restaura o foco em
+**Iniciar**. A pausa, o cancelamento após falha de gravação e a tela final retornam ao menu
+urbano quando a sessão partiu dele.
+
+## Homologação do fluxo real
+
+```bash
+qa="$(mktemp -d)"
+export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
+godot --path . res://src/ui/menus/scenes/menu_urban_blockout.tscn
+```
+
+Abra **Iniciar**, selecione o slot 1 e pressione Esc no tutorial para confirmar a entrada
+no Dia 1. Use o menu de pausa para voltar ao menu urbano e verifique **Continuar** no Dia 1.
+Crie uma segunda campanha, volte e use a lixeira para cancelar com Esc e depois confirmar
+a exclusão somente do segundo slot. Feche e relance com as mesmas variáveis para verificar
+os dois slots. No Linux, os saves ficam na pasta `godot/app_userdata` abaixo de
+`XDG_DATA_HOME`.
 
 ## Verificação automatizada
 
@@ -205,6 +233,7 @@ continua como checkpoint inicial de uma campanha nova.
 godot --headless --path . -s res://tests/campaign_saves/campaign_save_store_test.gd
 godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/campaign_flow_test.gd
 godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/save_selection_test.gd
+godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/urban_save_integration_test.gd
 ```
 
 Execute em uma cópia do projeto com `XDG_DATA_HOME`, `XDG_CONFIG_HOME` e `XDG_CACHE_HOME`

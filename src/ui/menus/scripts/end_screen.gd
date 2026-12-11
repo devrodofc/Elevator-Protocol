@@ -3,8 +3,6 @@ extends Control
 ## Espaço acelera/continua o epílogo; Esc pula direto para o fim dos créditos.
 ## Aberta pela recepção quando o último dia termina (DayScheduleConfig.cena_final).
 
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
-
 ## Epílogo (cada item é uma tela de narração). Constante, e não @export, para o editor não
 ## descartar a lista (ver CLAUDE.md, problema 1).
 const EPILOGO := [
@@ -200,9 +198,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _voltar_ao_menu() -> void:
 	var transicao = get_node_or_null("/root/SceneTransition")
 	if transicao:
-		transicao.transition_to(MENU_SCENE)
+		transicao.transition_to(CampaignRun.return_menu_scene())
 	else:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		get_tree().change_scene_to_file(CampaignRun.return_menu_scene())
 
 
 func _montar_creditos() -> void:

@@ -50,8 +50,8 @@ func validate_slot(slot: int) -> Dictionary:
 	return get_slot_metadata(slot)
 
 
-func create_campaign(slot: int) -> Dictionary:
-	return _with_slot(slot, _create)
+func create_campaign(slot: int, start_at_tutorial := false) -> Dictionary:
+	return _with_slot(slot, _create.bind(start_at_tutorial))
 
 
 ## Entra na próxima etapa. Ao sair de um dia, exige o resultado consolidado desse dia.
@@ -180,7 +180,7 @@ func _decode(bytes: PackedByteArray, slot: int) -> Dictionary:
 	return _result(Status.READY, OK, "", data)
 
 
-func _create(slot: int) -> Dictionary:
+func _create(slot: int, start_at_tutorial: bool) -> Dictionary:
 	var current := _load(slot)
 	if current.error == OK:
 		return _result(current.status, ERR_ALREADY_EXISTS, "O slot já contém uma campanha.")
@@ -198,6 +198,9 @@ func _create(slot: int) -> Dictionary:
 		"checkpoint": checkpoint, "completed": false, "day_results": [],
 		"snapshots": [{"checkpoint": checkpoint, "entered_at": now}],
 	}
+	if start_at_tutorial:
+		data.checkpoint = CHECKPOINTS[1]
+		data.snapshots.append({"checkpoint": data.checkpoint, "entered_at": now})
 	return _write(slot, data, current.status)
 
 

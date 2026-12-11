@@ -1,10 +1,9 @@
 extends CanvasLayer
 ## Navegação do menu urbano sobre a cidade em movimento.
 
-const OriginalMenu = preload("res://src/ui/menus/scripts/menu.gd")
+const SaveSelection = preload("res://src/ui/menus/scripts/save_selection.gd")
 const Panels = preload("res://src/ui/menus/scripts/menu_urban_panels.gd")
 
-@export_file("*.tscn") var campaign_scene := OriginalMenu.GAME_SCENE
 @export_range(0.05, 0.35, 0.01, "suffix:s") var highlight_time := 0.16
 @export_range(0.04, 0.20, 0.01, "suffix:s") var press_time := 0.10
 @export_range(0.0, 0.75, 0.01) var shade_strength := 0.55
@@ -22,12 +21,17 @@ var _held_axis := -1
 var _opening_button: Button
 var _starting := false
 var _loading := true
+var _save_busy := false
+var _store := CampaignSaveStore.new()
+var _shown_slots: Array[Dictionary] = []
 var _joypad_bindings: Dictionary[StringName, InputEventJoypadButton] = {}
 
 @onready var _shade: TextureRect = $Overlay/Shade
 @onready var _stack: VBoxContainer = $Overlay/SafeArea/Stack
 @onready var _actions: VBoxContainer = $Overlay/SafeArea/Stack/Actions
 @onready var _panels: Panels = $Overlay/Panels
+@onready var _saves: SaveSelection = $SaveSelection
+@onready var _start: Button = $Overlay/SafeArea/Stack/Actions/Start
 
 
 func _ready() -> void:
@@ -47,7 +51,12 @@ func _ready() -> void:
 		_press_remaining.append(0.0)
 		button.button_down.connect(_show_press.bind(index))
 		button.focus_entered.connect(_remember_focus.bind(index))
-	$Overlay/SafeArea/Stack/Actions/Start.pressed.connect(_start_campaign)
+	_start.pressed.connect(_start_campaign)
+	_saves.slot_requested.connect(_open_slot)
+	_saves.delete_requested.connect(_delete_slot)
+	_saves.back_requested.connect(_close_saves)
+	var backdrop: ColorRect = _saves.get_node("Backdrop")
+	backdrop.color.a = 0.90
 	$Overlay/SafeArea/Stack/Actions/Settings.pressed.connect(_open_settings)
 	$Overlay/SafeArea/Stack/Actions/Credits.pressed.connect(_open_credits)
 	$Overlay/SafeArea/Stack/Actions/Quit.pressed.connect(_open_quit)
@@ -65,8 +74,13 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if _starting or _loading:
-		get_viewport().set_input_as_handled()
+	if _starting or _loading or _saves.visible:
+		if (
+			_starting or _loading
+			or (event is InputEventMouseButton and event.double_click)
+			or (event.is_echo() and event.is_action_pressed("ui_accept", true))
+		):
+			get_viewport().set_input_as_handled()
 		return
 	if _panels.visible:
 		if event.is_action_pressed("ui_cancel"):
@@ -119,7 +133,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible or _starting or _panels.visible:
+	if not visible or _starting or _saves.visible or _panels.visible:
 		return
 	for index in _buttons.size():
 		var button := _buttons[index]
@@ -175,14 +189,89 @@ func _show_press(index: int) -> void:
 
 
 func _start_campaign() -> void:
-	if _starting or _loading or _panels.visible or SceneTransition.is_busy():
+	if _starting or _loading or _panels.visible or _saves.visible or SceneTransition.is_busy():
 		return
-	if not ResourceLoader.exists(campaign_scene, "PackedScene"):
-		push_warning("Cena de entrada indisponível: " + campaign_scene)
+	$Overlay.hide()
+	_saves.show()
+	_refresh_saves()
+
+
+func _close_saves() -> void:
+	if _save_busy or _starting:
 		return
-	_starting = true
-	MusicMenu.stop_music()
-	SceneTransition.transition_to(campaign_scene)
+	_saves.hide()
+	$Overlay.show()
+	_pointer_mode = false
+	_start.grab_focus()
+
+
+func _open_slot(slot: int) -> void:
+	if not _begin_save_action():
+		return
+	var metadata := _store.validate_slot(slot)
+	var creating: bool = metadata.status == CampaignSaveStore.Status.EMPTY
+	if creating != (_shown_slots[slot - 1].status == CampaignSaveStore.Status.EMPTY):
+		_refresh_saves(slot)
+		_saves.set_feedback("O slot mudou. Selecione novamente.")
+		set_deferred("_save_busy", false)
+		return
+	var result: Dictionary
+	if creating:
+		result = CampaignRun.start_new_campaign(slot, _store)
+	else:
+		result = CampaignRun.continue_slot(slot, _store, true)
+	if result.error == OK:
+		_starting = true
+		MusicMenu.stop_music()
+		return
+	var message := (
+		"Não foi possível criar a campanha." if creating else "Não foi possível carregar o save."
+	)
+	match result.get("status"):
+		CampaignSaveStore.Status.CORRUPT:
+			message = "Este save está corrompido."
+		CampaignSaveStore.Status.INCOMPATIBLE:
+			message = "Esta versão do save não é compatível."
+	if result.error == ERR_UNAVAILABLE and metadata.has("checkpoint") and not creating:
+		message = (
+			"A seleção de dias ainda não está disponível." if metadata.get("completed", false)
+			else "Esta etapa ainda não está disponível."
+		)
+	_save_failed(slot, result, message)
+
+
+func _delete_slot(slot: int) -> void:
+	if not _begin_save_action():
+		return
+	var result := _store.delete_slot(slot)
+	if result.error != OK:
+		_save_failed(slot, result, "Não foi possível excluir o save.")
+		return
+	_refresh_saves(slot)
+	var message := "Campanha excluída."
+	if result.get("cleanup_pending", false):
+		message = "Campanha excluída. Limpeza de arquivos pendente."
+	_saves.set_feedback(message)
+	set_deferred("_save_busy", false)
+
+
+func _begin_save_action() -> bool:
+	if _save_busy or _starting or not _saves.visible or SceneTransition.is_busy():
+		return false
+	_save_busy = true
+	return true
+
+
+func _save_failed(slot: int, result: Dictionary, message: String) -> void:
+	push_warning("Slot %d · %s" % [slot, result.get("message", error_string(result.error))])
+	_refresh_saves(slot)
+	_saves.set_feedback(message)
+	set_deferred("_save_busy", false)
+
+
+func _refresh_saves(focus_slot := 1) -> void:
+	_shown_slots = _store.list_slots()
+	_saves.show_slots(_shown_slots, focus_slot)
 
 
 func _open_settings() -> void:
@@ -201,7 +290,7 @@ func _open_quit() -> void:
 
 
 func _open_panel(button: Button) -> bool:
-	if _starting or _loading or _panels.visible:
+	if _starting or _loading or _panels.visible or _saves.visible:
 		return false
 	_opening_button = button
 	_stack.hide()
