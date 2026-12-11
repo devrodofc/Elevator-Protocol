@@ -173,6 +173,15 @@ func _load_defaults() -> void:
 func _update_resolution_state(index: int) -> void:
 	_resolution.disabled = index == 1
 	_resolution.focus_mode = FOCUS_NONE if _resolution.disabled else FOCUS_ALL
+	if index == 0 and DisplayMode.is_fullscreen():
+		_select_resolution(Preferences.fit_size(Vector2i(1600, 900)))
+
+
+func _select_resolution(preferred: Vector2i) -> void:
+	for item in _resolution.item_count:
+		if _resolution.get_item_metadata(item) == preferred:
+			_resolution.select(item)
+			return
 
 
 func _update_percent(value: float, label: Label) -> void:
@@ -206,15 +215,20 @@ func _apply_form() -> void:
 	if _busy:
 		return
 	_busy = true
-	_video_before = _prefs.read_video()
+	var current := _prefs.read_video()
 	var picked_size: Vector2i = _resolution.get_selected_metadata()
-	var video := {
+	var requested := {
 		"fullscreen": _mode.selected == 1,
 		"size": picked_size,
 		"vsync": _vsync.get_selected_id(),
 		"fps": _fps.get_selected_id(),
 	}
-	if not await _prefs.apply_video(get_tree(), video):
+	var video_changed := false
+	for key in ["fullscreen", "size", "vsync", "fps"]:
+		if requested[key] != current[key]:
+			current[key] = requested[key]
+			video_changed = true
+	if video_changed and not await _prefs.apply_video(get_tree(), current):
 		_status.text = "Vídeo recusado. A tela mostra os valores atuais."
 		_busy = false
 		return
