@@ -11,8 +11,7 @@
 [ext_resource type="Shader" uid="uid://cssipcg0416t3" path="res://src/ui/menus/assets/menu_urban_post_processing.gdshader" id="9_post"]
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_foreground_plaza.tscn" id="10_plaza"]
 [ext_resource type="Script" uid="uid://blmqcy51y1ot1" path="res://src/ui/menus/scripts/menu_urban_scene.gd" id="11_batches"]
-
-[ext_resource type="Script" path="res://src/ui/menus/scripts/urban_window_lights.gd" id="12_window_lights"]
+[ext_resource type="Script" uid="uid://lbll2di6v5wu" path="res://src/ui/menus/scripts/urban_window_lights.gd" id="12_window_lights"]
 
 [sub_resource type="FastNoiseLite" id="CloudNoise"]
 seed = 19
@@ -46,7 +45,7 @@ resource_name = "Muted late afternoon"
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.77, 0.83, 0.90, 1)
+ambient_light_color = Color(0.77, 0.83, 0.9, 1)
 ambient_light_sky_contribution = 0.0
 ambient_light_energy = 0.51
 reflected_light_source = 2
@@ -68,7 +67,7 @@ shader_parameter/contrast = 1.13
 shader_parameter/color_temperature = -0.13
 shader_parameter/vignette_enabled = true
 shader_parameter/vignette_intensity = 0.16
-shader_parameter/vignette_extent = 0.40
+shader_parameter/vignette_extent = 0.4
 shader_parameter/grain_enabled = true
 shader_parameter/grain_intensity = 0.017
 shader_parameter/dithering_enabled = true
@@ -112,7 +111,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0, -16)
 
 [node name="Neighborhood" parent="." unique_id=1566446203 instance=ExtResource("3_neighborhood")]
 
-[node name="WindowLights" type="Node" parent="."]
+[node name="WindowLights" type="Node" parent="." unique_id=472961787]
 script = ExtResource("12_window_lights")
 
 [node name="FutureUrbanElements" type="Node3D" parent="." unique_id=202098053]
@@ -142,7 +141,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.6, 0.16, 6.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 
 [node name="ScenePostProcessing" type="CanvasLayer" parent="." unique_id=943265523]
-layer = 1
 
 [node name="SceneColor" type="ColorRect" parent="ScenePostProcessing" unique_id=957697083]
 material = SubResource("ScenePostProcessing")

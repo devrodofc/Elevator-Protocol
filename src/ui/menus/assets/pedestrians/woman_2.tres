@@ -1,7 +1,7 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://dw7uon3sffyme"]
 
-[ext_resource type="Script" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
-[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_woman_2/npc_woman_2.png" id="frame_0"]
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://cs26gm0bsysvi" path="res://src/npcs/assets/npc_woman_2/npc_woman_2.png" id="frame_0"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("frame_0")
@@ -14,7 +14,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_front",
 "speed": 4.0
 }]

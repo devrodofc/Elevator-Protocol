@@ -1,9 +1,9 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://c8g6t7thd0tfj"]
 
-[ext_resource type="Script" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
-[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="frame_0"]
-[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png" id="frame_1"]
-[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png" id="frame_2"]
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://2pn5jqcktxsw" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="frame_0"]
+[ext_resource type="Texture2D" uid="uid://cgdcoisvlittj" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png" id="frame_1"]
+[ext_resource type="Texture2D" uid="uid://tkelhqjxmmhk" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png" id="frame_2"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("frame_0")
@@ -26,7 +26,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_front",
 "speed": 4.0
 }, {
@@ -43,7 +43,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_front",
 "speed": 4.0
 }]
