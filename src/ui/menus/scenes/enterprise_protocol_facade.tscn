@@ -118,7 +118,7 @@ size = Vector3(20.8, 0.44, 14)
 
 [sub_resource type="BoxMesh" id="Mesh_OfficeCore"]
 material = SubResource("WeatheredConcrete")
-size = Vector3(17.56, 17.2, 11.56)
+size = Vector3(17.56, 19.79, 11.56)
 
 [sub_resource type="BoxMesh" id="Mesh_EastStairVolume"]
 material = SubResource("RepairedConcrete")
@@ -126,19 +126,19 @@ size = Vector3(3.5, 18.18, 12.5)
 
 [sub_resource type="BoxMesh" id="Mesh_WestFrontPier"]
 material = SubResource("PrecastConcrete")
-size = Vector3(1.22, 14.05, 0.92)
+size = Vector3(1.22, 16.64, 0.92)
 
 [sub_resource type="BoxMesh" id="Mesh_WestPierRebate"]
 material = SubResource("RepairedConcrete")
-size = Vector3(0.064, 13.94, 0.025)
+size = Vector3(0.064, 16.53, 0.025)
 
 [sub_resource type="BoxMesh" id="Mesh_EastFrontPier"]
 material = SubResource("PrecastConcrete")
-size = Vector3(1.22, 14.05, 0.92)
+size = Vector3(1.22, 16.64, 0.92)
 
 [sub_resource type="BoxMesh" id="Mesh_EastPierRebate"]
 material = SubResource("RepairedConcrete")
-size = Vector3(0.064, 13.94, 0.025)
+size = Vector3(0.064, 16.53, 0.025)
 
 [sub_resource type="BoxMesh" id="Mesh_FrontCornerWestPier"]
 material = SubResource("PrecastConcrete")
@@ -146,7 +146,7 @@ size = Vector3(0.75, 17.8, 1.05)
 
 [sub_resource type="BoxMesh" id="Mesh_RearCornerWestPier"]
 material = SubResource("PrecastConcrete")
-size = Vector3(0.75, 17.8, 1.05)
+size = Vector3(0.75, 20.39, 1.05)
 
 [sub_resource type="BoxMesh" id="Mesh_WestGroundWall"]
 material = SubResource("WeatheredConcrete")
@@ -477,35 +477,45 @@ position = Vector3(0, 0.22, 0.95)
 mesh = SubResource("Mesh_Podium")
 
 [node name="OfficeCore" type="MeshInstance3D" parent="Structure"]
-position = Vector3(0, 9.04, -0.21)
+position = Vector3(0, 10.335, -0.21)
 mesh = SubResource("Mesh_OfficeCore")
 
 [node name="EastStairVolume" type="MeshInstance3D" parent="Structure"]
 position = Vector3(7.65, 9.23, -1.35)
 mesh = SubResource("Mesh_EastStairVolume")
 
+[node name="EastStairVolumeExtension" type="MeshInstance3D" parent="Structure"]
+position = Vector3(7.65, 19.615, -1.35)
+scale = Vector3(1, 0.1424642464, 1)
+mesh = SubResource("Mesh_EastStairVolume")
+
 [node name="WestFrontPier" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-8.61, 10.81, 6.11)
+position = Vector3(-8.61, 12.105, 6.11)
 mesh = SubResource("Mesh_WestFrontPier")
 
 [node name="WestPierRebate" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-8.04, 10.81, 6.595)
+position = Vector3(-8.04, 12.105, 6.595)
 mesh = SubResource("Mesh_WestPierRebate")
 
 [node name="EastFrontPier" type="MeshInstance3D" parent="Structure"]
-position = Vector3(8.61, 10.81, 6.11)
+position = Vector3(8.61, 12.105, 6.11)
 mesh = SubResource("Mesh_EastFrontPier")
 
 [node name="EastPierRebate" type="MeshInstance3D" parent="Structure"]
-position = Vector3(8.04, 10.81, 6.595)
+position = Vector3(8.04, 12.105, 6.595)
 mesh = SubResource("Mesh_EastPierRebate")
 
 [node name="FrontCornerWestPier" type="MeshInstance3D" parent="Structure"]
 position = Vector3(-9.07, 9.35, 5.81)
 mesh = SubResource("Mesh_FrontCornerWestPier")
 
+[node name="FrontCornerWestPierExtension" type="MeshInstance3D" parent="Structure"]
+position = Vector3(-9.07, 19.545, 5.81)
+scale = Vector3(1, 0.1455056180, 1)
+mesh = SubResource("Mesh_FrontCornerWestPier")
+
 [node name="RearCornerWestPier" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-9.07, 9.35, -5.39)
+position = Vector3(-9.07, 10.645, -5.39)
 mesh = SubResource("Mesh_RearCornerWestPier")
 
 [node name="WestGroundWall" type="MeshInstance3D" parent="Structure"]
@@ -1091,6 +1101,115 @@ rotation = Vector3(0, -1.5708, 0)
 position = Vector3(-4.18, -1.26, 6.301)
 mesh = SubResource("Mesh_SpandrelRepair6West")
 
+[node name="Floor07" type="Node3D" parent="OfficeFloors"]
+position = Vector3(0, 18.57, 0)
+
+[node name="FrontSpandrel" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(0, -1.14, 5.97)
+mesh = SubResource("Mesh_FrontSpandrel")
+
+[node name="FrontBelt" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(0, -0.885, 6.34)
+mesh = SubResource("Mesh_FrontBelt")
+
+[node name="FrontWindowHead" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(0, 0.923, 6.02)
+mesh = SubResource("Mesh_FrontHead")
+
+[node name="WestSpandrel" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.02, -1.14, 0.13)
+mesh = SubResource("Mesh_WestSpandrel")
+
+[node name="WestBelt" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.41, -0.885, 0.13)
+mesh = SubResource("Mesh_WestBelt")
+
+[node name="WestWindowHead" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.1, 0.923, 0.13)
+mesh = SubResource("Mesh_WestHead")
+
+[node name="FrontDivider01" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-5.04, 0, 6.027)
+mesh = SubResource("Mesh_FrontBayJamb")
+
+[node name="FrontDivider02" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-2.52, 0, 6.027)
+mesh = SubResource("Mesh_FrontBayJamb")
+
+[node name="FrontDivider03" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(0, 0, 6.027)
+mesh = SubResource("Mesh_FrontBayJamb")
+
+[node name="FrontDivider04" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(2.52, 0, 6.027)
+mesh = SubResource("Mesh_FrontBayJamb")
+
+[node name="FrontDivider05" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(5.04, 0, 6.027)
+mesh = SubResource("Mesh_FrontBayJamb")
+
+[node name="WestDivider01" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.08, 0, -2.395)
+mesh = SubResource("Mesh_WestBayJamb")
+
+[node name="WestDivider02" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.08, 0, 0.015)
+mesh = SubResource("Mesh_WestBayJamb")
+
+[node name="WestDivider03" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.08, 0, 2.425)
+mesh = SubResource("Mesh_WestBayJamb")
+
+[node name="FrontEndPanelWest" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-7.82, 0, 6.024)
+mesh = SubResource("Mesh_OuterFrontPanel")
+
+[node name="FrontEndPanelEast" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(7.82, 0, 6.024)
+mesh = SubResource("Mesh_OuterFrontPanel")
+
+[node name="WestEndPanelNorth" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.1, 0, -5.19)
+mesh = SubResource("Mesh_OuterWestPanel")
+
+[node name="WestEndPanelSouth" type="MeshInstance3D" parent="OfficeFloors/Floor07"]
+position = Vector3(-9.1, 0, 5.24)
+mesh = SubResource("Mesh_OuterWestPanel")
+
+[node name="FrontWindow01" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(-6.3, 0, 6.26)
+
+[node name="FrontWindow02" parent="OfficeFloors/Floor07" instance=ExtResource("2_warm_window")]
+position = Vector3(-3.78, 0, 6.26)
+
+[node name="FrontWindow03" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(-1.26, 0, 6.26)
+
+[node name="FrontWindow04" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(1.26, 0, 6.26)
+
+[node name="FrontWindow05" parent="OfficeFloors/Floor07" instance=ExtResource("2_warm_window")]
+position = Vector3(3.78, 0, 6.26)
+
+[node name="FrontWindow06" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(6.3, 0, 6.26)
+
+[node name="WestWindow01" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(-9.38, 0, -3.6)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WestWindow02" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(-9.38, 0, -1.19)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WestWindow03" parent="OfficeFloors/Floor07" instance=ExtResource("2_warm_window")]
+position = Vector3(-9.38, 0, 1.22)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WestWindow04" parent="OfficeFloors/Floor07" instance=ExtResource("1_window")]
+position = Vector3(-9.38, 0, 3.63)
+rotation = Vector3(0, -1.5708, 0)
+
 [node name="MainEntrance" type="Node3D" parent="."]
 
 [node name="GroundStorefront" type="MeshInstance3D" parent="MainEntrance"]
@@ -1316,6 +1435,7 @@ modulate = Color(0.93, 0.87, 0.73, 1)
 alpha_cut = 1
 
 [node name="Roof" type="Node3D" parent="."]
+position = Vector3(0, 2.59, 0)
 
 [node name="Cornice" type="MeshInstance3D" parent="Roof"]
 position = Vector3(0, 17.79, 0.02)

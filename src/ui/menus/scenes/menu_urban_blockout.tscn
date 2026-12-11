@@ -85,14 +85,14 @@ shadow_enabled = true
 directional_shadow_max_distance = 90.0
 
 [node name="MenuCamera" type="Camera3D" parent="." unique_id=1386112830]
-transform = Transform3D(0.97704566, 0.009292227, -0.21282713, 0, 0.99904823, 0.043619357, 0.21302989, -0.042618103, 0.97611576, -14.2, 7, 42.5)
+transform = Transform3D(0.977046, -0.000667, -0.213029, 0, 0.999995, -0.003131, 0.21303, 0.003059, 0.977041, -14.2, 7, 42.5)
 current = true
 fov = 35.0
 far = 230.0
 script = ExtResource("4_camera")
 orbit_distance = 63.936609
 point_of_interest = Vector3(11.6, 0, -16)
-framing_offset = Vector3(-12.733367, 4.211124, 1.342891)
+framing_offset = Vector3(-12.733367, 7.2, 1.342891)
 initial_angle_degrees = -23.798709
 
 [node name="Street" parent="." unique_id=14237105 instance=ExtResource("1_street")]
