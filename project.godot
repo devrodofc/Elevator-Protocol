@@ -23,6 +23,7 @@ CampaignRun="*res://src/gameplay/saves/campaign_run.gd"
 MusicMenu="*res://sounds/music/menu/music_menu.tscn"
 Audio="*res://autoload/audio/audio.gd"
 CheatMenu="*res://autoload/cheat_menu/cheat_menu.gd"
+CampaignState="*res://autoload/campaign/campaign_state.gd"
 
 [display]
 

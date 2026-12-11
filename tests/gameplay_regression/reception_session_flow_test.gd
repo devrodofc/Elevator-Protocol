@@ -121,6 +121,7 @@ func _manager_contracts() -> void:
 	pause_menu.go_to_main_menu()
 	_check(session.state == Session.State.CLOSED and not session.activate_pending_rule(old_generation, pending), "Pause/menu cancels pending rule activation")
 	_check(session.active_rules.is_empty(), "Cancelled narrative continuation never activates rule")
+	# A pausa volta ao menu oficial, que abre o tutorial 3D pelo botão Jogar.
 	scene = await _wait_new_scene(old_scene_id, "res://src/ui/menus/scenes/menu.tscn")
 	if scene != null:
 		await _frames(30)
@@ -129,7 +130,7 @@ func _manager_contracts() -> void:
 		presentation_script.dia_em_andamento = load("res://src/gameplay/schedules/day3.tres")
 		# I8: Jogar abre o tutorial 3D, que zera o dia da recepção 3D.
 		old_scene_id = scene.get_instance_id()
-		scene._on_play_pressed()
+		scene.get_node("Play").pressed.emit()
 		scene = await _wait_new_scene(old_scene_id, "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn")
 		if scene != null:
 			_check(presentation_script.dia_em_andamento == null, "3D tutorial resets static day")

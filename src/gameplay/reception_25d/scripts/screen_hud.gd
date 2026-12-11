@@ -9,7 +9,7 @@ const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const STATUS := {
 	"Aguarde o visitante": "Aguarde o próximo visitante...",
 	"Escolha · X: recusar · OK": "Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia",
-	"Marta está falando": "A Marta está falando  ·  [Espaço] continuar",
+	"Marta está falando": "A Marta está falando  ·  [Espaço/clique] continuar",
 	"Registrado: correto": "",
 	"Registrado: incorreto": "",
 }
@@ -57,7 +57,7 @@ func _ready() -> void:
 	_tooltip_box.add_child(tooltip)
 	_tooltip_box.hide()
 	hint = _label(FONT, 7, Color(0.8, 0.8, 0.8, 0.85))
-	hint.text = "[A/D ou ←/→] olhar ao redor   [Clique] usar   [Espaço] falas   [Esc] pausa"
+	hint.text = "[A/D ou ←/→] olhar ao redor   [Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
 	hint.position = Vector2(8, 20)
 	add_child(hint)
 	skip_label = _label(FONT, 8, Color(0.85, 0.85, 0.85))
@@ -106,7 +106,7 @@ func _ready() -> void:
 	_call_text.custom_minimum_size = Vector2(205, 0)
 	call_list.add_child(_call_text)
 	var call_hint := _label(FONT, 6, Color(0.7, 0.7, 0.7))
-	call_hint.text = "[Espaço] próxima fala"
+	call_hint.text = "[Espaço/clique] próxima fala"
 	call_list.add_child(call_hint)
 	_call_box.hide()
 	add_child(_call_box)
@@ -203,7 +203,7 @@ func show_narration(text: String, chars_per_second: float = 40.0) -> void:
 	narration.modulate.a = 1.0
 	narration_label.text = text
 	narration_label.visible_ratio = 0.0
-	narration_hint.text = "[Espaço] acelerar"
+	narration_hint.text = "[Espaço/clique] acelerar"
 	_narration_done = false
 	_advance = false
 	if _narration_tween:
@@ -219,7 +219,7 @@ func show_narration(text: String, chars_per_second: float = 40.0) -> void:
 func _typed() -> void:
 	Audio.stop_loop()
 	narration_label.visible_ratio = 1.0
-	narration_hint.text = "[Espaço] continuar"
+	narration_hint.text = "[Espaço/clique] continuar"
 	_narration_done = true
 
 
@@ -292,6 +292,23 @@ func show_report(text: String) -> void:
 		await get_tree().process_frame
 
 
+## A left click works like Space on the report and the tutorial narration (anywhere: they cover the screen) and
+## on the phone call box (only inside it, so the desk stays clickable during a call).
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _report.visible:
+		_report_done = true
+	elif _call_box.visible and _call_box.get_global_rect().has_point(click.position):
+		_call_skip = true
+	elif narration.visible:
+		_advance_narration()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _report.visible and event.is_action_pressed("ui_accept"):
 		_report_done = true
@@ -304,6 +321,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not narration.visible or not event.is_action_pressed("ui_accept"):
 		return
 	get_viewport().set_input_as_handled()
+	_advance_narration()
+
+
+## Narration: the first press completes the typing, the next one continues.
+func _advance_narration() -> void:
 	if not _narration_done:
 		if _narration_tween:
 			_narration_tween.kill()

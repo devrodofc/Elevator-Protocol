@@ -12,7 +12,9 @@ Consulte o [roteiro v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md) para
 
 | Quero mudar | Onde |
 |---|---|
-| Visitantes do dia, ordem, quantidade | `src/gameplay/schedules/dayN.tres` → `interacoes` |
+| Visitantes do dia, ordem, quantidade (campanha 3D) | `src/gameplay/schedules/campaign/campaign_dayN.tres` → `interacoes`; os `dayN.tres` legados servem à 2D e aos testes I0–I6 |
+| Momentos das regras da Marta (campanha) | `campaign_dayN.tres` → `marcos_regras`, `marcos_telefone`, `chance_complemento` |
+| Visita roteirizada (Lucas, Tião, Geraldo) | interação FIXA → grupo "Decisão roteirizada": `botoes_permitidos`, `escolha_livre`, `alarme_bloqueado`, `chave_escolha`, `evento`, `fala_saida` |
 | Encadeamento de agendas | No fluxo atual, `dia_numero` identifica a agenda, `proximo_dia` encadeia a próxima e `cena_final` aponta para a tela após a última. Reutilizar uma agenda existente pode ajudar a preparar dados, mas a expansão exige as regras de progressão e finais do roteiro v4.1. |
 | Epílogo e créditos finais | `src/ui/menus/scripts/end_screen.gd` → consts `EPILOGO` e `CREDITOS` |
 | Suspense / sprite da Marta no fim | `dayN.tres` → `suspense_antes_do_fim`, `sprite_marta_fim` |

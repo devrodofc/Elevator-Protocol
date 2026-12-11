@@ -43,6 +43,11 @@ static var dia_em_andamento: DayScheduleConfig = null
 
 @export_range(1, 3, 1) var test_day: int = 1
 @export_enum("Esquerda", "Direita") var initial_entrance: int = 0
+## Roteiro v4.1 (G04): visitors enter by the left door and always leave by the right one. Off = the entrance
+## they used is also their exit (I4 fixtures).
+@export var exit_right: bool = false
+## Roteiro v4.1 (G06): cabin used by Marta (story characters use the farthest one). Empty = MartaActor default.
+@export var story_cabin: String = ""
 
 @onready var session: Session = $ReceptionSession
 @onready var movement: Movement = $VisitorMovement
@@ -67,6 +72,9 @@ var _run: int = 0
 var _arrival_callback: Callable
 var _door: Door
 var _entrance: Marker3D
+## Door and marker refused visitors leave through (the right ones with exit_right).
+var _exit_door: Door
+var _exit_entrance: Marker3D
 var _issuing_route: bool = false
 var _incoming_transition: bool = false
 ## Accepted correct result waiting for the badge to return before the actor leaves.
@@ -77,7 +85,7 @@ func _ready() -> void:
 	MusicMenu.stop_music()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
-	var day: DayScheduleConfig = DAYS[clampi(test_day, 1, 3) - 1]
+	var day: DayScheduleConfig = _first_day()
 	if _marta_mode() and dia_em_andamento:
 		day = dia_em_andamento
 	# Explicit preview initialization: no fabricated finish_intro/Marta event.
@@ -93,6 +101,7 @@ func _ready() -> void:
 	var side: String = "EntranceLeft" if initial_entrance == 0 else "EntranceRight"
 	_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
 	_entrance = get_node("RoomViewport/Room/VisitorPositions/" + side) as Marker3D
+	_set_exit()
 	movement.movement_reset.connect(_on_movement_reset)
 	movement.route_started.connect(_on_route_started)
 	if _marta_mode():
@@ -101,6 +110,8 @@ func _ready() -> void:
 		Audio.play_music(Audio.MUSICA_ERRADA if day.dia_numero >= 3 else Audio.MUSICA_GAMEPLAY)
 		marta = MartaActor.new()
 		marta.name = "Marta"
+		if not story_cabin.is_empty():
+			marta.cabin_name = story_cabin
 		add_child(marta)
 		marta.setup(self)
 		effects = Effects.new()
@@ -113,6 +124,17 @@ func _ready() -> void:
 		return
 	if enable_service:
 		_create_desk()
+
+
+## Day used when no day is carried over (dia_em_andamento). The 3D game uses the campaign schedules.
+func _first_day() -> DayScheduleConfig:
+	return DAYS[clampi(test_day, 1, 3) - 1]
+
+
+func _set_exit() -> void:
+	var side: String = "EntranceRight" if exit_right else String(_door.name)
+	_exit_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
+	_exit_entrance = get_node("RoomViewport/Room/VisitorPositions/" + side) as Marker3D
 
 
 func _create_desk() -> void:
@@ -334,17 +356,17 @@ func _advance_departure() -> void:
 				if cabin.state == Cabin.State.CLOSED:
 					_release()
 		Stage.TO_EXIT:
-			if _route_finished(_entrance) and _door.state == Door.State.OPEN:
+			if _route_finished(_exit_entrance) and _exit_door.state == Door.State.OPEN:
 				stage = Stage.EXITING
-				_follow([_door.spawn_point])
+				_follow([_exit_door.spawn_point])
 		Stage.EXITING:
-			if _route_finished(_door.spawn_point):
+			if _route_finished(_exit_door.spawn_point):
 				# Hidden in the vestibule before the leaves close, so they never close over the sprite.
 				actor.hide()
 				stage = Stage.CLOSING_EXIT
-				_door.close()
+				_exit_door.close()
 		Stage.CLOSING_EXIT:
-			if _door.state == Door.State.CLOSED:
+			if _exit_door.state == Door.State.CLOSED:
 				_release()
 
 
@@ -373,10 +395,10 @@ func _start_departure() -> void:
 	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
 	var route: Array[Marker3D] = []
 	if refused:
-		# Refused visitors leave through the entrance they used, never through a cabin.
+		# Refused visitors leave through the exit door (their entrance without exit_right), never a cabin.
 		stage = Stage.TO_EXIT
-		_door.open()
-		route = [$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _entrance]
+		_exit_door.open()
+		route = [$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance]
 	else:
 		stage = Stage.TO_CABIN
 		route = [routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
@@ -461,6 +483,8 @@ func cancel_preview() -> void:
 		actor.hide()
 	if is_instance_valid(_door):
 		_door.reset_closed()
+	if is_instance_valid(_exit_door):
+		_exit_door.reset_closed()
 	if is_instance_valid(cabin):
 		cabin.reset_closed()
 	if is_instance_valid(marta):

@@ -111,10 +111,10 @@ func _narrar(texto: String) -> void:
 	_narracao.text = texto
 	_narracao.visible_ratio = 0.0
 	_narracao.modulate.a = 1.0
-	_dica.text = "[Espaço] acelerar"
+	_dica.text = "[Espaço/clique] acelerar"
 	_digitando = create_tween()
 	_digitando.tween_property(_narracao, "visible_ratio", 1.0, texto.length() / chars_per_second)
-	_digitando.tween_callback(func(): _dica.text = "[Espaço] continuar")
+	_digitando.tween_callback(func(): _dica.text = "[Espaço/clique] continuar")
 	while not _avancar and not _nos_creditos:
 		await get_tree().process_frame
 	_na_narracao = false
@@ -187,7 +187,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_pular()
 		return
-	if _na_narracao and event.is_action_pressed("ui_accept"):
+	var clique := event as InputEventMouseButton
+	var clicou: bool = clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT
+	if _na_narracao and (event.is_action_pressed("ui_accept") or clicou):
 		get_viewport().set_input_as_handled()
 		if _digitando and _digitando.is_running():
 			_digitando.custom_step(9999.0) # completa o texto

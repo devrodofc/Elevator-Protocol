@@ -102,5 +102,16 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
 - Na HUD 2D, a prancheta de regras aberta cobre o crachá.
 - Os efeitos sonoros vieram baixos nos arquivos (ex.: `sucess` -46 dBFS de média, `passando_pagina` -61):
   se ficarem enterrados sob a música, subir `SFX_VOLUME_DB` (até ~+6) ou reexportar os arquivos.
+- **Campanha 3D em andamento (plano F0–F9):** os Dias 1 e 2 seguem o roteiro v4.1; o Dia 3 ainda é o legado e termina
+  nos créditos, então jogar depois do Dia 2 contradiz o roteiro até a fase F4. Faltam também o prólogo e a emenda sem
+  transição do tutorial no Dia 1 (F8) e os figurantes (G05, F9).
+- `reception_alarm_test.gd` saiu com segfault depois de imprimir `ALARM_RESULT checks=59 failures=0` em 2 de 36
+  execuções na branch da campanha (0 de 12 na `develop` de 10/12/2026), as duas logo após execuções pesadas
+  (suíte completa, reimportação). Sem backtrace no log; não se repetiu em 26 execuções seguidas, com ou sem
+  `visitor_returns.gd`. Causa não identificada; observar se volta.
+- Dia 2: a risada macabra da Marta no fim do ketchup (D2-13) não tem arquivo de áudio.
+- Dia 1: a música para enquanto a Marta busca o Lucas e volta quando ela sorri; o roteiro pede que diminua.
+- Dia 2: reiniciar o dia depois da discussão devolve a instrução do Lucas à prancheta (`story_director.on_retry`),
+  mas esse caminho não tem teste automático.
 - Nos dias 2 e 3, as regras de lore do banco não saem: a 2ª vaga (lore) é sempre a obrigatória
   (entrega / Tião). Decisão do Gustavo: manter assim.
