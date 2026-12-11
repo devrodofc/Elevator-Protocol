@@ -4,3 +4,18 @@
 
 [node name="UrbanPedestrian" type="Node3D"]
 script = ExtResource("1_pedestrian")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="."]
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+cast_shadow = 0
+
+[node name="BackSprite" type="AnimatedSprite3D" parent="."]
+visible = false
+rotation = Vector3(0, 3.1415927, 0)
+shaded = true
+double_sided = false
+alpha_cut = 1
+texture_filter = 0
+cast_shadow = 0

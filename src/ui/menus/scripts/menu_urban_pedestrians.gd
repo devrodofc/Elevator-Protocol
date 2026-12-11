@@ -3,6 +3,7 @@ extends Node3D
 
 const PEDESTRIAN_SCENE := preload("res://src/ui/menus/scenes/urban_pedestrian.tscn")
 const Person := preload("res://src/ui/menus/scripts/urban_pedestrian.gd")
+const Look := preload("res://src/ui/menus/scripts/urban_pedestrian_look.gd")
 const NEAR_Z := 6.02
 const FAR_Z := -5.58
 const WALK_ACCELERATION := 2.8
@@ -26,7 +27,6 @@ class Sidewalk:
 	var exit: float
 	var spawn_in: float
 	var capacity: int
-	var sample_floor: Callable
 	# Progresso em metros no sentido da marcha, do primeiro ao último da fila.
 	var walkers: Array[Walker] = []
 
@@ -46,14 +46,14 @@ class Sidewalk:
 @export_range(0.1, 30.0, 0.1, "or_greater", "suffix:s") var max_spawn_interval := 8.0
 ## Separação entre os centros de dois personagens da mesma fila.
 @export_range(1.30, 5.0, 0.05, "or_greater", "suffix:m") var min_spacing := 1.65
-@export var looks: Array[Person.Look] = [
-	Person.Look.OFFICE,
-	Person.Look.CASUAL,
-	Person.Look.STUDENT,
-	Person.Look.FORMAL,
-	Person.Look.SENIOR,
-	Person.Look.COMMUTER,
-	Person.Look.OFFICE_COAT,
+@export var looks: Array[Look] = [
+	preload("res://src/ui/menus/assets/pedestrians/male_1.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/male_2.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/woman_1.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/manfredo.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/marta.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/lucas.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/woman_2.tres"),
 ]
 @export_range(0.0, 1.0, 0.01) var wait_probability := 0.38
 @export_range(0.0, 30.0, 0.1, "or_greater", "suffix:s") var min_wait := 3.0
@@ -64,7 +64,7 @@ class Sidewalk:
 var _rng := RandomNumberGenerator.new()
 var _sidewalks: Array[Sidewalk] = []
 var _free: Array[Walker] = []
-var _looks_to_use: Array[Person.Look] = []
+var _looks_to_use: Array[Look] = []
 var _pool_size := 0
 
 
@@ -87,7 +87,6 @@ func _set_active() -> void:
 	else:
 		_rng.seed = random_seed
 	_looks_to_use.clear()
-	Person.warm_up(looks)
 
 	if _pool_size == 0:
 		for index in max_pedestrians:
@@ -104,7 +103,6 @@ func _set_active() -> void:
 		sidewalk.direction = 1.0 if i == 0 else -1.0
 		sidewalk.z = NEAR_Z if i == 0 else FAR_Z
 		sidewalk.stop_x = 10.6 if i == 0 else -22.0
-		sidewalk.sample_floor = _paving_height.bind(i == 1)
 		sidewalk.capacity = floori(_pool_size * 0.5)
 		if i == first_extra and _pool_size % 2 == 1:
 			sidewalk.capacity += 1
@@ -168,7 +166,7 @@ func _walk(sidewalk: Sidewalk, delta: float) -> void:
 			walker.stop_at = INF
 			walker.wait_remaining = _random_between(min_wait, max_wait)
 		_place(walker, sidewalk)
-		walker.person.animate(step, walker.speed, delta, sidewalk.sample_floor)
+		walker.person.animate(walker.speed)
 		ahead = walker.progress
 
 	while not sidewalk.walkers.is_empty() and sidewalk.walkers[0].progress >= sidewalk.exit:
@@ -184,12 +182,10 @@ func _spawn(sidewalk: Sidewalk, progress: float) -> bool:
 	if _looks_to_use.is_empty():
 		_looks_to_use.assign(looks)
 	var index := _rng.randi_range(0, _looks_to_use.size() - 1)
-	var style: Person.Look = _looks_to_use.pop_at(index)
+	var style: Look = _looks_to_use.pop_at(index)
 	var stature := _rng.randf_range(0.89, 1.06)
-	if style in [Person.Look.STUDENT, Person.Look.SENIOR]:
-		stature *= 0.94
 	walker.person.configure(style, stature, _rng.randf())
-	walker.person.rotation.y = -sidewalk.direction * PI * 0.5
+	walker.person.rotation.y = sidewalk.direction * PI * 0.5
 	walker.progress = progress
 	walker.cruise_speed = _random_between(min_speed, max_speed)
 	walker.speed = walker.cruise_speed
@@ -199,7 +195,7 @@ func _spawn(sidewalk: Sidewalk, progress: float) -> bool:
 	if pause - progress > 1.0 and _rng.randf() < wait_probability:
 		walker.stop_at = pause
 	_place(walker, sidewalk)
-	walker.person.animate(0.0, walker.speed, 0.0, sidewalk.sample_floor)
+	walker.person.animate(walker.speed)
 	walker.person.show()
 	sidewalk.walkers.append(walker)
 	return true
@@ -211,7 +207,7 @@ func _place(walker: Walker, sidewalk: Sidewalk) -> void:
 
 
 func _retire(walker: Walker) -> void:
-	walker.person.hide()
+	walker.person.deactivate()
 	_free.append(walker)
 
 
