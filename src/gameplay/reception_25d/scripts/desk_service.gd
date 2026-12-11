@@ -264,6 +264,12 @@ func _exit_tree() -> void:
 	cancel()
 
 
+## A click on the visitor's balloon advances it like Space (before the desk picker takes the click).
+func _input(event: InputEvent) -> void:
+	if not _cancelled and modal.kind.is_empty() and paper.visible and paper.click_advances(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _cancelled and modal.kind.is_empty() and paper.visible and event.is_action_pressed("ui_accept"):
 		paper.forward_input(event)

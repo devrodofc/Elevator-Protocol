@@ -238,6 +238,17 @@ func cancel() -> void:
 		ground.hide()
 
 
+## A click on this actor's balloon advances it like Space.
+func _input(event: InputEvent) -> void:
+	if paper == null or not paper.visible:
+		return
+	var desk = presentation.desk
+	if desk and not desk.modal.kind.is_empty():
+		return
+	if paper.click_advances(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if paper == null or not paper.visible or not event.is_action_pressed("ui_accept"):
 		return

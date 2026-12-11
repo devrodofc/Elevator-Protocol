@@ -215,7 +215,7 @@ func _process(delta: float) -> void:
 	if stage == Stage.LEAVING_SCENE or (desk._marta_present and not marta.ground.visible and not story.godofredo.ground.visible):
 		status = ""
 	if desk._marta_present and story.godofredo.ground.visible and not marta.ground.visible:
-		status = "O Godofredo está falando  ·  [Espaço] continuar"
+		status = "O Godofredo está falando  ·  [Espaço/clique] continuar"
 	if watch.alarm_open:
 		var alone: bool = watch.title.text.begins_with("!!")
 		if session.day_number >= 3:
@@ -756,7 +756,7 @@ func _run_tutorial() -> void:
 			await hud.hide_narration(0.9)
 			if _tutorial_done:
 				return
-			hud.set_status("[Espaço] continuar   ·   clique no livro ou na prancheta para consultar")
+			hud.set_status("[Espaço/clique na fala] continuar   ·   clique no livro ou na prancheta para consultar")
 			hud._hint_time = 14.0
 			if not await marta.arrive_from_entrance(_door, _entrance):
 				return

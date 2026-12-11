@@ -2,7 +2,7 @@
 
 ## Implementação atual
 
-`project.godot` inicia [menu.tscn](../../src/ui/menus/scenes/menu.tscn) (`uid://b6hgpbqqj2j76`). **Jogar** abre `tutorial_3d.tscn`, que segue para `reception_3d.tscn` ao terminar ou ao pressionar Esc. A recepção 3D lê as agendas da campanha `schedules/campaign/campaign_day1.tres` → `campaign_day2.tres` e, por enquanto, o `day3.tres` legado, que abre `end_screen.tscn` pelo campo `cena_final` (`reception_3d.gd: CAMPAIGN_DAYS`; o tutorial 3D e o menu de testes usam a mesma lista). Os `day1.tres`/`day2.tres`/`day3.tres` continuam intactos para a recepção 2D e os testes I0–I6. O fim do turno usa a transição “Dia N”, e a falha terminal reinicia o mesmo dia. O estado estático do dia no 3D fica em `reception_presentation.gd: dia_em_andamento`. O tutorial e a tela final limpam esse estado e a lista de vítimas. O menu também dá acesso a opções e créditos. Na recepção, Esc abre a pausa com Continuar, Opções, Menu principal e Sair do jogo.
+`project.godot` inicia o menu 3D urbano [menu_urban_blockout.tscn](../../src/ui/menus/scenes/menu_urban_blockout.tscn); a pausa ("Menu principal"), a tela final e o menu de testes também voltam para ele. O menu 2D antigo [menu.tscn](../../src/ui/menus/scenes/menu.tscn) (`uid://b6hgpbqqj2j76`) continua no projeto, fora do fluxo. **Jogar** abre `tutorial_3d.tscn`, que segue para `reception_3d.tscn` ao terminar ou ao pressionar Esc. A recepção 3D lê as agendas da campanha `schedules/campaign/campaign_day1.tres` → `campaign_day2.tres` e, por enquanto, o `day3.tres` legado, que abre `end_screen.tscn` pelo campo `cena_final` (`reception_3d.gd: CAMPAIGN_DAYS`; o tutorial 3D e o menu de testes usam a mesma lista). Os `day1.tres`/`day2.tres`/`day3.tres` continuam intactos para a recepção 2D e os testes I0–I6. O fim do turno usa a transição “Dia N”, e a falha terminal reinicia o mesmo dia. O estado estático do dia no 3D fica em `reception_presentation.gd: dia_em_andamento`. O tutorial e a tela final limpam esse estado e a lista de vítimas. O menu também dá acesso a opções e créditos. Na recepção, Esc abre a pausa com Continuar, Opções, Menu principal e Sair do jogo.
 
 O [roteiro aprovado v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md) especifica o prólogo, a campanha até o Dia 5 e três finais. As marcações [E], [A] e [N] do roteiro se referem à build que serviu de base àquela revisão. Confira o código da branch para saber o que existe hoje. O [plano de finalização](../superpowers/plans/2026-12-09-plano-finalizacao-campanha.md) divide o roteiro em fases F0–F9; F0 (agenda por marcos, visitas roteirizadas, ligações obrigatórias, `CampaignState`), F1 (circulação e cabines), F2 (Dia 1) e F3 (Dia 2) estão implementadas e descritas em [Campanha do roteiro v4.1](#campanha-do-roteiro-v41-dias-1-e-2).
 
@@ -267,7 +267,14 @@ Dialogue.display_dialogue(nome, texto, false)
 Dialogue.clear_dialogue()          # também encerra qualquer wait_for_advance pendente
 await Dialogue.wait_for_advance(s) # s <= 0: espera só o jogador
 ```
-Com `skippable`, mostra "[Espaço] acelerar" (completa a digitação) e depois "[Espaço] continuar".
+Com `skippable`, mostra "[Espaço/clique] acelerar" (completa a digitação) e depois "[Espaço/clique] continuar".
+**Clique como Espaço (10/12/2026):** um clique esquerdo sobre o balão faz o mesmo que o Espaço. Na 3D, o balão é uma
+textura no mundo; `paper_dialogue.gd: click_advances/contains_screen_point` projeta os cantos dele na tela (via
+`RoomView`) e encaminha um `ui_accept` sintético; `desk_service.gd` (visitante) e `marta_actor.gd` (Marta, Godofredo,
+Lucas) testam o clique em `_input`, antes do seletor de objetos do balcão. Na HUD (`screen_hud.gd`), clicar em
+qualquer lugar avança o relatório e a narração do tutorial, e clicar dentro da caixa de ligação avança a ligação. A
+tela final (`end_screen.gd`) e o balão global da 2D (`dialogue.gd`) também aceitam o clique. Clicar fora do balão
+continua servindo para usar os objetos do balcão.
 Falas de visitantes ficam disponíveis durante a decisão. Espaço pode avançar páginas quando o texto ocupa mais de uma.
 
 ### Transição entre cenas

@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const MAIN_MENU_PATH := "res://src/ui/menus/scenes/menu.tscn"
+const MAIN_MENU_PATH := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
 
 @onready var overlay: Control = $Overlay
 @onready var options_pause: Control = $OptionsPause
