@@ -15,7 +15,19 @@ const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_w
 const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
 const NoteScript = preload("res://src/gameplay/reception_25d/scripts/sixth_floor_note.gd")
 const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+## Roteiro v4.1 (G06), by distance from the desk: E1 = Elevator01 (boarding), E2 = Elevator02 (visitors coming
+## back down), E3 = Elevator03 (Marta, Godofredo and the other story characters).
+const STORY_CABIN := "Elevator03"
+const RETURN_CABIN := "Elevator02"
+## Roteiro v4.1 campaign. The old day*.tres stay as they are for the 2D reception and the I0–I6 tests;
+## days not rewritten yet still point to them (campaign day 1 -> day2.tres).
+const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
+	preload("res://src/gameplay/schedules/campaign/campaign_day1.tres"),
+	preload("res://src/gameplay/schedules/campaign/campaign_day2.tres"),
+	preload("res://src/gameplay/schedules/day3.tres"),
+]
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+const ReturnsScript = preload("res://src/gameplay/reception_25d/scripts/visitor_returns.gd")
 const SKIP_DAY_KEY := KEY_F9
 ## Camera framing of the game (the experimental scenes keep theirs).
 const CAMERA_PITCH_DEG: float = -14.0
@@ -33,6 +45,8 @@ var devices: DevicesScript
 var watch: WatchScript
 var story: StoryScript
 var note: NoteScript
+## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
+var returns: ReturnsScript
 var _last_floor: int = 0
 var _day_total: int = 0
 var _tutorial_done: bool = false
@@ -52,6 +66,9 @@ func _ready() -> void:
 	visual.pixel_size = 0.0084
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	orientation.allow_mode_key = false
+	# Roteiro v4.1: in by the left door, out by the right one; Marta uses the farthest cabin (E3).
+	exit_right = true
+	story_cabin = STORY_CABIN
 	var debug := get_node_or_null("DebugFreeCamera")
 	if debug:
 		debug.enable_debug_exploration = false
@@ -136,12 +153,28 @@ func _finish_setup() -> void:
 		add_child(story)
 		story.setup(self)
 		watch.anomaly_started.connect(story.on_anomaly)
+		returns = ReturnsScript.new()
+		returns.name = "VisitorReturns"
+		add_child(returns)
+		returns.setup(self, RETURN_CABIN)
+		visit_reached_service.connect(_on_visit_at_desk)
 	_day_total = session.queue_data.size()
 	if not rule_announced.is_connected(_on_rule_announced):
 		rule_announced.connect(_on_rule_announced)
 	var indicator := get_node_or_null("ElevatorUI/ExplorationIndicator") as CanvasItem
 	if indicator:
 		indicator.hide()
+
+
+## Roteiro v4.1 (G06, final return): when the day's last visitor (Lucas, Tião) reaches the desk, whoever is
+## still safe upstairs comes down in cabin 2 and leaves. The end-of-day flush stays as a fallback.
+func _on_visit_at_desk(_id: String) -> void:
+	if returns and session.queue_data.is_empty():
+		returns.flush()
+
+
+func _first_day() -> DayScheduleConfig:
+	return CAMPAIGN_DAYS[clampi(test_day, 1, CAMPAIGN_DAYS.size()) - 1]
 
 
 func _alarm_dialogue_active() -> bool:
@@ -222,15 +255,33 @@ func _run_intro() -> void:
 		return
 	if not await story.intro_before_marta(generation) or not _still(generation):
 		return
-	if not await marta.arrive_from_entrance(_door, _entrance):
-		return
+	# Roteiro v4.1 (G06): Marta comes by her cabin (E3); only on day 1 (end of the tutorial) and day 3 (with
+	# her suitcase) she walks in through the left door.
+	if session.day_number in [1, 3]:
+		if not await marta.arrive_from_entrance(_door, _entrance):
+			return
+	else:
+		await director.marta_incoming()
+		if not _still(generation) or not await marta.arrive_from_cabin():
+			return
 	var lines: Array = story.marta_intro_lines()
 	lines.append(session.schedule_config.mensagem_inicio)
 	lines.append_array(story.marta_intro_after())
 	for line in lines:
 		if not await marta.speak("Marta", line):
 			return
+	# Roteiro v4.1: rules due before the first visitor (day 2: two of them) come in this same talk.
+	while _still(generation):
+		var opening: MartaRule = session.take_waiting_rule(generation)
+		if opening == null:
+			break
+		if not await _say_rule(opening, generation):
+			return
 	if not await marta.leave_into_cabin():
+		return
+	director.marta_gone()
+	# Day 1 (roteiro v4.1, D1-00A): Godofredo comes down after she leaves.
+	if not _still(generation) or not await story.intro_after_marta(generation):
 		return
 	if not _still(generation) or not session.finish_intro(generation):
 		return
@@ -244,6 +295,13 @@ func _run_intro() -> void:
 func _skip_intro(generation: int) -> void:
 	director.lights_now()
 	story.on_retry()
+	# The opening rules were already heard: they go straight back to the clipboard.
+	while true:
+		var opening: MartaRule = session.take_waiting_rule(generation)
+		if opening == null:
+			break
+		if not session.activate_pending_rule(generation, opening) or not session.finish_rule(generation, opening):
+			return
 	if not session.finish_intro(generation):
 		return
 	director.marta_gone()
@@ -256,6 +314,9 @@ func _skip_intro(generation: int) -> void:
 func _announce_rule(rule: MartaRule) -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
+	if session.is_phone_rule(rule):
+		await _announce_rules_by_phone(rule, generation)
+		return
 	desk.set_marta_present(true)
 	await director.marta_incoming()
 	if not _still(generation):
@@ -265,18 +326,63 @@ func _announce_rule(rule: MartaRule) -> void:
 	for line in story.take_marta_comments():
 		if not await marta.speak("Marta", line):
 			return
-	if not await marta.speak("Marta", rule.fala):
-		return
-	if not _still(generation) or not session.activate_pending_rule(generation, rule):
-		return
-	rule_announced.emit(rule)
-	desk.flash_rules(1.8)
+	# Roteiro v4.1: more than one rule can be due at the same milestone; she says them all.
+	var current: MartaRule = rule
+	while current != null:
+		if not await _say_rule(current, generation):
+			return
+		current = session.take_waiting_rule(generation)
+		if current != null and session.is_phone_rule(current):
+			break
 	if not await marta.leave_into_cabin():
-		return
-	if not _still(generation) or not session.finish_rule(generation, rule):
 		return
 	director.marta_gone()
 	desk.set_marta_present(false)
+	if current != null:
+		await _announce_rules_by_phone(current, generation)
+		return
+	_begin_visit()
+
+
+## Marta speaks one rule (and its lore complement, if any); the rule counts once the last line is heard.
+func _say_rule(rule: MartaRule, generation: int) -> bool:
+	for line in _rule_lines(rule):
+		if not await marta.speak("Marta", line):
+			return false
+	if not _still(generation) or not session.activate_pending_rule(generation, rule):
+		return false
+	rule_announced.emit(rule)
+	desk.flash_rules(1.8)
+	return _still(generation) and session.finish_rule(generation, rule)
+
+
+## Everything Marta says for the rule just reserved: the day's talk around it (story_lines.RULE_TALK), the rule
+## and its lore complement, if any.
+func _rule_lines(rule: MartaRule) -> Array:
+	var talk: Dictionary = story.rule_talk(session.next_rule_index - 1) if story else {}
+	var lines: Array = (talk.get("antes", []) as Array).duplicate()
+	lines.append(rule.fala)
+	var extra: MartaRule = session.complement_for(rule)
+	if extra:
+		lines.append(extra.fala)
+	lines.append_array(talk.get("depois", []))
+	return lines
+
+
+## Roteiro v4.1 (G08): the rule comes by phone. Essential call: the next visitor waits until it is heard;
+## a missed call is a warning and rings again.
+func _announce_rules_by_phone(rule: MartaRule, generation: int) -> void:
+	var current: MartaRule = rule
+	while current != null:
+		if not await story.deliver_essential_call("Marta", _rule_lines(current), generation):
+			return
+		if not _still(generation) or not session.activate_pending_rule(generation, current):
+			return
+		rule_announced.emit(current)
+		desk.flash_rules(1.8)
+		if not session.finish_rule(generation, current):
+			return
+		current = session.take_waiting_rule(generation)
 	_begin_visit()
 
 
@@ -306,6 +412,17 @@ func _on_rule_announced(rule: MartaRule) -> void:
 func _on_decision_processed(result: Dictionary) -> void:
 	if stage != Stage.AT_SERVICE or result.get("visit_id") != visit_id:
 		return
+	# Roteiro v4.1: scripted choices (Lucas, Tião, Geraldo) are kept for the next days and the ending.
+	var choice_key: String = str(visit_entry.get("chave_escolha", ""))
+	if result.has("escolha") and not choice_key.is_empty():
+		CampaignState.set_choice(choice_key, result["escolha"])
+	if result.has("escolha") and story:
+		story.on_choice(str(visit_entry.get("evento", "")), result["escolha"])
+	# A scripted visitor's line on the way to the elevator (cleared when the next visit is prepared).
+	var parting: String = str(visit_entry.get("fala_saida", ""))
+	if not parting.is_empty() and result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
+		desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
+		desk.paper.dialogue.display_dialogue(str(visit_entry.get("nome", "")), parting)
 	if not result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
 		hud.set_wrong_dispatches(session.wrong_dispatches)
 		if session.wrong_dispatches >= 3:
@@ -313,6 +430,10 @@ func _on_decision_processed(result: Dictionary) -> void:
 		elif session.complete_visit(visit_id):
 			_last_floor = result.floor_code
 			_pending_result = result
+			# Day 1 (roteiro v4.1): only Lucas goes down. A wrong S is an error and the visitor just leaves.
+			if session.day_number == 1 and result.floor_code == -1:
+				_pending_result = result.duplicate()
+				_pending_result["floor_code"] = RuleValidator.DENY_ACTION
 			Audio.play_sfx(Audio.ERRO)
 		return
 	if result.get("visit_id") == visit_id and result.get("correct", false):
@@ -324,6 +445,9 @@ func _release() -> void:
 	if stage == Stage.ENTERING_CABIN and story:
 		# The ride is watched on the desk monitor while the next visitor comes in.
 		story.begin_ride(_last_floor, visual.source_texture, str(visit_entry.get("nome", "")))
+		# After begin_ride: the previous ride has ended, so whoever was safe upstairs comes down in cabin 2 now.
+		if returns:
+			returns.on_boarding(visual.source_texture)
 	super()
 
 
@@ -369,12 +493,24 @@ func _run_fired() -> void:
 	if not _still(generation):
 		return
 	actor.hide()
-	await director.marta_incoming()
-	if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
-		return
-	for line in story.fired_lines():
-		if not await marta.speak("Marta", line):
+	if session.day_number >= 3:
+		# Roteiro v4.1 (G08): from day 3 she complains by phone. Guaranteed: no ringing, no timeout.
+		while story.call_active and _still(generation):
+			await get_tree().process_frame
+		story.cancel()
+		devices.set_off_hook(true)
+		for line in story.fired_lines():
+			if not await hud.show_call("Marta", line):
+				return
+		hud.hide_call()
+		devices.set_off_hook(false)
+	else:
+		await director.marta_incoming()
+		if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
 			return
+		for line in story.fired_lines():
+			if not await marta.speak("Marta", line):
+				return
 	if not _still(generation):
 		return
 	dia_em_andamento = session.schedule_config
@@ -443,8 +579,8 @@ func _run_gentle_failure() -> void:
 	# The visitor goes back the way he came; then Marta's cabin comes up.
 	stage = Stage.TO_EXIT
 	orientation.face_when_idle(null)
-	_door.open()
-	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _entrance])
+	_exit_door.open()
+	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance])
 	var retreat_z: float = ($RoomViewport/Room/ElevatorRoutes/RetreatPoint as Marker3D).global_position.z
 	while actor.visible and actor.global_position.z > retreat_z - 0.5:
 		await get_tree().process_frame
@@ -472,6 +608,17 @@ func _run_conclusion() -> void:
 	stage = Stage.CONCLUDING
 	actor.hide()
 	desk.set_marta_present(true)
+	if story and story.has_custom_ending():
+		# Day 1: Lucas went down; Marta fetches him and the day ends with her warning about the basement.
+		if returns:
+			returns.flush()
+		if not await story.run_custom_ending(generation):
+			return
+		await _close_day(generation, schedule)
+		return
+	# The ending only starts once the last ride really arrived (day 2: Lucas in the basement).
+	while watch.riding and _still(generation):
+		await get_tree().process_frame
 	var escuro: ColorRect = null
 	if schedule.suspense_antes_do_fim > 0.0:
 		director.flicker(1.2, 0.9)
@@ -492,15 +639,28 @@ func _run_conclusion() -> void:
 			return
 	elif escuro:
 		effects.dim_partial(escuro)
+	# Roteiro v4.1 (G06): the ones still safe upstairs come down in cabin 2 and leave while she talks.
+	if returns:
+		returns.flush()
+	var closing: Array = story.end_lines() if story else [schedule.mensagem_fim]
 	if not session.has_next_day():
-		marta.speak("Marta", schedule.mensagem_fim)
+		marta.speak("Marta", closing.back())
 		return
-	if not await marta.speak("Marta", schedule.mensagem_fim):
-		return
+	for line in closing:
+		if not await marta.speak("Marta", line):
+			return
+	await _close_day(generation, schedule)
+
+
+## After the closing speech: the remaining returns leave, the day report, then the next day (or the ending).
+func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
+	while returns and not returns.is_idle() and _still(generation):
+		await get_tree().process_frame
 	if not _still(generation):
 		return
 	var proximo: DayScheduleConfig = schedule.proximo_dia
 	if story:
+		CampaignState.record_day(session.day_number, story.day_report())
 		marta.ground.hide()
 		await hud.show_report(story.report_text())
 		if not _still(generation):
@@ -525,7 +685,7 @@ func _finale(generation: int) -> void:
 	director.event_heart = 1.0
 	director.ambience.heartbeat_bpm = 120.0
 	marta.ground.hide()
-	director.travel("Elevator02", -1, false)
+	director.travel(STORY_CABIN, -1, false)
 	await get_tree().create_timer(2.6, false).timeout
 	if not _still(generation):
 		return
@@ -547,18 +707,21 @@ func _ready_tutorial() -> void:
 	Audio.stop_music()
 	dia_em_andamento = null
 	_retry_day = 0
+	CampaignState.reset()
 	DirectorScript.victims.clear()
 	DirectorScript.victim_names.clear()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
-	session.start_day(DAYS[0])
+	session.start_day(_first_day())
 	_session_generation = session.generation
 	_door = $RoomViewport/Room/Entrances/EntranceLeft
 	_entrance = $RoomViewport/Room/VisitorPositions/EntranceLeft
+	_set_exit()
 	_create_desk()
 	Dialogue.clear_dialogue()
 	marta = MartaActor.new()
 	marta.name = "Marta"
+	marta.cabin_name = story_cabin
 	add_child(marta)
 	marta.setup(self)
 	effects = Effects.new()

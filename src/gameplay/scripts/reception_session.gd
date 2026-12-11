@@ -11,6 +11,12 @@ var _active_rules: Array[MartaRule] = []
 var _rules: Array[MartaRule] = []
 var _pending_rule: MartaRule
 var _rule_activated: bool = false
+## Modo de marcos (roteiro v4.1): atendimentos concluídos no anúncio de cada regra, alinhado com _rules.
+var _rule_marcos: Array[int] = []
+## Regra -> fala de lore (MartaRule sem efeito) que a acompanha.
+var _complements: Dictionary = {}
+## Estado para onde a sessão volta quando a regra termina (READY, ou INTRO nas regras de abertura).
+var _rule_return: State = State.READY
 ## Opt-in for the final 3D game; legacy presentations keep immediate failure.
 var allow_wrong_dispatches: bool = false
 var wrong_dispatches: int = 0
@@ -78,6 +84,9 @@ func start_day(config: DayScheduleConfig) -> void:
 	_rules.clear()
 	_pending_rule = null
 	_rule_activated = false
+	_rule_marcos.clear()
+	_complements.clear()
+	_rule_return = State.READY
 	_served = 0
 	wrong_dispatches = 0
 	_next_rule = 0
@@ -92,6 +101,11 @@ func start_day(config: DayScheduleConfig) -> void:
 			snapshot.make_read_only()
 			_queue.append(snapshot)
 		_rules.assign(day["regras"])
+		_rule_marcos.assign(day.get("marcos", []))
+		var complements: Array = day.get("complementos", [])
+		for k in mini(complements.size(), _rules.size()):
+			if complements[k] != null:
+				_complements[_rules[k]] = complements[k]
 	_state = State.INTRO
 
 
@@ -151,15 +165,28 @@ func service_reached(visit_id: String) -> bool:
 func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 	if _arrival_preview or not _matches(visit_id, State.SERVING) or floor_code not in [1, 2, 3, 4, 5, 6, -1, RuleValidator.DENY_ACTION]:
 		return {}
+	# Visita roteirizada: botão fora dos permitidos é rejeitado (não conta como erro).
+	if not is_choice_allowed(floor_code):
+		return {}
 	var visitor: VisitorData = _entry["visitor"]
 	var dialogue: NPCDialogue = _entry.get("dialogue")
-	var correct: bool = RuleValidator.validar_decisao(visitor, dialogue, floor_code, day_number, _active_rules, _entry)
+	var free_choice: bool = _entry.get("escolha_livre", false)
+	var correct: bool = free_choice or RuleValidator.validar_decisao(visitor, dialogue, floor_code, day_number, _active_rules, _entry)
 	var tolerated := false
 	if allow_wrong_dispatches and not correct and floor_code != RuleValidator.DENY_ACTION:
 		wrong_dispatches += 1
 		tolerated = wrong_dispatches < 3
 	_state = State.RESOLVED if correct or tolerated else State.FAILED
-	return {"visit_id": visit_id, "floor_code": floor_code, "correct": correct}
+	var result := {"visit_id": visit_id, "floor_code": floor_code, "correct": correct}
+	if free_choice:
+		result["escolha"] = floor_code
+	return result
+
+
+## Botão habilitado para a visita atual (visitas fixas podem limitar: ex. só S, ou S e X).
+func is_choice_allowed(floor_code: int) -> bool:
+	var allowed: Array = Array(_entry.get("botoes", PackedInt32Array()))
+	return allowed.is_empty() or allowed.has(floor_code)
 
 
 ## Contabiliza uma vez, no mesmo marco em que o manager original liberava o atendimento.
@@ -176,14 +203,48 @@ func complete_visit(visit_id: String) -> bool:
 func take_due_rule(visit_id: String) -> MartaRule:
 	if _dispatch_preview or not _matches(visit_id, State.INTERVAL) or _schedule == null or _queue.is_empty():
 		return null
+	if _schedule.usa_marcos():
+		return _reserve_rule_if_due(State.READY)
 	var interval: int = _schedule.intervalo_regras
 	if interval <= 0 or _served % interval != 0 or _next_rule >= _rules.size():
 		return null
+	return _reserve_rule(State.READY)
+
+
+## Modo de marcos: regra devida fora do intervalo pós-visita — na abertura (INTRO, marco 0) ou outra
+## regra no mesmo marco logo depois da anterior (READY). Ao terminar, a sessão volta ao mesmo estado.
+func take_waiting_rule(expected_generation: int) -> MartaRule:
+	if expected_generation != _generation or _dispatch_preview or _schedule == null or not _schedule.usa_marcos():
+		return null
+	if _state not in [State.INTRO, State.READY] or _queue.is_empty():
+		return null
+	return _reserve_rule_if_due(_state)
+
+
+func _reserve_rule_if_due(return_state: State) -> MartaRule:
+	if _next_rule >= _rules.size() or _next_rule >= _rule_marcos.size() or _rule_marcos[_next_rule] != _served:
+		return null
+	return _reserve_rule(return_state)
+
+
+func _reserve_rule(return_state: State) -> MartaRule:
 	_pending_rule = _rules[_next_rule]
 	_next_rule += 1
 	_rule_activated = false
+	_rule_return = return_state
 	_state = State.RULE
 	return _pending_rule
+
+
+## A regra chega por telefone (marcos_telefone da agenda), não com a Marta no balcão.
+func is_phone_rule(rule: MartaRule) -> bool:
+	var k: int = _rules.find(rule)
+	return _schedule != null and k != -1 and k < _rule_marcos.size() and _schedule.marcos_telefone.has(_rule_marcos[k])
+
+
+## Fala de lore sorteada para acompanhar a regra, ou null.
+func complement_for(rule: MartaRule) -> MartaRule:
+	return _complements.get(rule)
 
 
 ## A apresentação chama somente após o último avanço da fala de Marta.
@@ -199,7 +260,8 @@ func finish_rule(expected_generation: int, rule: MartaRule) -> bool:
 	if expected_generation != _generation or _state != State.RULE or rule != _pending_rule or not _rule_activated:
 		return false
 	_pending_rule = null
-	_state = State.READY
+	_state = _rule_return
+	_rule_return = State.READY
 	return true
 
 

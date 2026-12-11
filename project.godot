@@ -22,6 +22,7 @@ SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
 MusicMenu="*res://sounds/music/menu/music_menu.tscn"
 Audio="*res://autoload/audio/audio.gd"
 CheatMenu="*res://autoload/cheat_menu/cheat_menu.gd"
+CampaignState="*res://autoload/campaign/campaign_state.gd"
 
 [display]
 

@@ -1,0 +1,253 @@
+extends SceneTree
+## F0 (plano de finalização, roteiro v4.1): agenda por marcos, regras compatíveis, casos garantidos,
+## regras de abertura/telefone na sessão, visitas com botões limitados e CampaignState.
+## Rodar: Godot --headless --path . -s res://tests/gameplay_regression/campaign_foundation_test.gd
+
+const Session := preload("res://src/gameplay/scripts/reception_session.gd")
+const Validator := preload("res://src/shared/scripts/rule_validator.gd")
+const Campaign := preload("res://autoload/campaign/campaign_state.gd")
+const SEEDS: int = 300
+
+var checks: int = 0
+var failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+
+func _rule(pedido: int, destino: int, text: String) -> MartaRule:
+	var rule := MartaRule.new()
+	rule.andar_pedido = pedido
+	rule.andar_destino = destino
+	rule.fala = text
+	rule.texto_prancheta = text
+	return rule
+
+
+## Dia 1 do roteiro: regras depois do 1º e do 3º atendimento (RH 2→5, Marketing 4→negar) + 3 de lore.
+func _day1_config() -> DayScheduleConfig:
+	var day: DayScheduleConfig = (load("res://src/gameplay/schedules/day1.tres") as DayScheduleConfig).duplicate()
+	var bank: Array[MartaRule] = [_rule(2, 5, "RH"), _rule(4, 999, "Marketing"),
+		_rule(0, 999, "Rogério"), _rule(0, 999, "Batidas"), _rule(0, 999, "Câmeras")]
+	day.regras_marta = bank
+	day.marcos_regras = PackedInt32Array([1, 3])
+	day.marcos_telefone = PackedInt32Array()
+	return day
+
+
+## Dia 2 do roteiro: 9 aleatórios + entregador (só S/X, escolha livre), regras em 0/0/6 (6 por telefone).
+func _day2_config() -> DayScheduleConfig:
+	var base: DayScheduleConfig = load("res://src/gameplay/schedules/day2.tres")
+	var day: DayScheduleConfig = base.duplicate()
+	var random := DayInteraction.new()
+	random.modo = DayInteraction.Modo.ALEATORIO
+	random.repeticoes = 9
+	var fixed: DayInteraction = base.interacoes.back().duplicate()
+	fixed.botoes_permitidos = PackedInt32Array([-1, 999])
+	fixed.escolha_livre = true
+	fixed.alarme_bloqueado = true
+	fixed.chave_escolha = "lucas_d2"
+	var interactions: Array[DayInteraction] = [random, fixed]
+	day.interacoes = interactions
+	var bank: Array[MartaRule] = [_rule(3, 999, "TI"), _rule(1, -1, "Refeitório"), _rule(4, 2, "Marketing"),
+		_rule(5, 6, "Arquivo"), _rule(0, 999, "Recepcionista"), _rule(0, 999, "Painel"), _rule(0, 999, "Conta")]
+	day.regras_marta = bank
+	day.marcos_regras = PackedInt32Array([0, 0, 6])
+	day.marcos_telefone = PackedInt32Array([6])
+	return day
+
+
+func _run() -> void:
+	_finished(_schedule_checks("day1", _day1_config(), 2), "schedule day1")
+	_finished(_schedule_checks("day2", _day2_config(), 3), "schedule day2")
+	_finished(_session_checks(), "session")
+	_finished(_campaign_checks(), "campaign")
+	_finished(_legacy_checks(), "legacy")
+	print("F0_FOUNDATION_RESULT checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)
+
+
+func _schedule_checks(label: String, day: DayScheduleConfig, expected_rules: int) -> bool:
+	_check(day.usa_marcos(), "%s uses milestones" % label)
+	for s in SEEDS:
+		seed(1000 + s)
+		var built: Dictionary = day.montar_dia()
+		var queue: Array = built["fila"]
+		var rules: Array = built["regras"]
+		var marcos: Array = built["marcos"]
+		var complements: Array = built["complementos"]
+		_check(rules.size() == expected_rules, "%s seed %d: %d rules (got %d)" % [label, s, expected_rules, rules.size()])
+		_check(marcos.size() == rules.size() and complements.size() == rules.size(), "%s: aligned arrays" % label)
+		var origins: Dictionary = {}
+		for k in rules.size():
+			var rule: MartaRule = rules[k]
+			_check(rule.tem_efeito(), "%s: every milestone rule has an effect" % label)
+			_check(not origins.has(rule.andar_pedido), "%s seed %d: origin %d repeated" % [label, s, rule.andar_pedido])
+			origins[rule.andar_pedido] = true
+			_check(marcos[k] == day.marcos_regras[k], "%s: milestone kept in order" % label)
+			# Guaranteed case: a random visitor after the next one asks for the rule's origin floor.
+			var has_case := false
+			for i in range(marcos[k] + 1, queue.size()):
+				var entry: Dictionary = queue[i]
+				if entry.get("caso_regra", false) and not entry.fixo and entry.dialogue.andar_desejado == rule.andar_pedido:
+					has_case = true
+			_check(has_case, "%s seed %d: rule %d->%d has a later case" % [label, s, rule.andar_pedido, rule.andar_destino])
+			# The visitor right after the announcement does not ask for the rule's origin.
+			var next: Dictionary = queue[marcos[k]]
+			if not next.fixo:
+				_check(next.dialogue.andar_desejado != rule.andar_pedido,
+					"%s seed %d: visitor right after milestone %d asks for the rule's floor" % [label, s, marcos[k]])
+		var cases := 0
+		for entry in queue:
+			if entry.get("caso_regra", false):
+				cases += 1
+				_check(not entry.fixo, "%s: fixed visitors are never cases" % label)
+		_check(cases == rules.size(), "%s seed %d: one distinct case per rule (%d/%d)" % [label, s, cases, rules.size()])
+		var lore_seen: Dictionary = {}
+		for extra in complements:
+			if extra != null:
+				_check(not extra.tem_efeito(), "%s: complements are lore only" % label)
+				_check(not lore_seen.has(extra), "%s: complement not repeated" % label)
+				lore_seen[extra] = true
+		var texts: Dictionary = {}
+		for entry in queue:
+			if not entry.fixo:
+				_check(not texts.has(entry.dialogue.texto), "%s seed %d: line repeated in the day" % [label, s])
+				texts[entry.dialogue.texto] = true
+	return true
+
+
+func _serve(session: Node, floor_code: int = 0) -> Dictionary:
+	var entry: Dictionary = session.request_next_visit(session.generation)
+	if entry.is_empty():
+		return {}
+	session.service_reached(session.current_visit_id)
+	var code: int = floor_code if floor_code != 0 else Validator.andar_esperado(entry.visitor, entry.dialogue,
+		session.day_number, session.active_rules, entry)
+	return session.submit_decision(session.current_visit_id, code)
+
+
+func _session_checks() -> bool:
+	seed(77)
+	var session: Node = Session.new()
+	root.add_child(session)
+	session.start_day(_day2_config())
+	var generation: int = session.generation
+	_check(session.state == Session.State.INTRO, "Day starts in INTRO")
+	# Two opening rules (milestone 0), then back to INTRO.
+	for k in 2:
+		var rule: MartaRule = session.take_waiting_rule(generation)
+		_check(rule != null, "Opening rule %d is due" % k)
+		if rule == null:
+			break
+		_check(not session.is_phone_rule(rule), "Opening rule is in person")
+		_check(session.take_waiting_rule(generation) == null, "Opening rule reserved once")
+		_check(session.activate_pending_rule(generation, rule) and session.finish_rule(generation, rule), "Opening rule %d done" % k)
+		_check(session.state == Session.State.INTRO, "Back to INTRO after opening rule")
+	_check(session.take_waiting_rule(generation) == null, "No third opening rule")
+	_check(session.active_rules.size() == 2, "Two rules active before the first visitor")
+	_check(session.finish_intro(generation), "Intro finishes after the opening rules")
+	_check(session.take_waiting_rule(generation) == null, "Nothing due at READY with 0 served")
+
+	# Visits 1..6; the phone rule is due after the 6th.
+	var phone_rule: MartaRule = null
+	for i in 6:
+		var result: Dictionary = _serve(session)
+		_check(result.get("correct", false), "Visit %d answered correctly" % (i + 1))
+		var id: String = session.current_visit_id
+		session.complete_visit(id)
+		var due: MartaRule = session.take_due_rule(id)
+		if i < 5:
+			_check(due == null, "No rule after visit %d" % (i + 1))
+			session.finish_interval(id)
+		else:
+			phone_rule = due
+	_check(phone_rule != null and session.is_phone_rule(phone_rule), "Third rule due after 6, by phone")
+	if phone_rule:
+		_check(session.request_next_visit(generation).is_empty(), "No visitor while the phone rule is pending")
+		_check(session.activate_pending_rule(generation, phone_rule) and session.finish_rule(generation, phone_rule), "Phone rule done")
+		_check(session.state == Session.State.READY, "READY after the phone rule")
+	# Visits 7..9, then the scripted delivery visit.
+	for i in 3:
+		_serve(session)
+		var id: String = session.current_visit_id
+		session.complete_visit(id)
+		_check(session.take_due_rule(id) == null, "No more rules")
+		session.finish_interval(id)
+	var last: Dictionary = session.request_next_visit(generation)
+	_check(last.get("fixo", false) and last.get("chave_escolha", "") == "lucas_d2", "Scripted visit last")
+	session.service_reached(session.current_visit_id)
+	_check(not session.is_choice_allowed(3) and session.is_choice_allowed(-1) and session.is_choice_allowed(999), "Only S/X allowed")
+	_check(session.submit_decision(session.current_visit_id, 3).is_empty(), "Disallowed button rejected")
+	_check(session.state == Session.State.SERVING and session.wrong_dispatches == 0, "Rejected button is not an error")
+	var choice: Dictionary = session.submit_decision(session.current_visit_id, 999)
+	_check(choice.get("correct", false) and choice.get("escolha", 0) == 999, "Free choice X is valid and recorded")
+	session.queue_free()
+
+	# Day 1 shape: rules after 1 and 3, both in person.
+	seed(5)
+	var day1: Node = Session.new()
+	root.add_child(day1)
+	day1.start_day(_day1_config())
+	day1.finish_intro(day1.generation)
+	_check(day1.take_waiting_rule(day1.generation) == null, "Day 1: no opening rule")
+	var announced: Array[int] = []
+	for i in 6:
+		var result: Dictionary = _serve(day1)
+		if result.is_empty():
+			break
+		var id: String = day1.current_visit_id
+		day1.complete_visit(id)
+		var due: MartaRule = day1.take_due_rule(id)
+		if due:
+			announced.append(day1.served_count)
+			_check(not day1.is_phone_rule(due), "Day 1 rules are in person")
+			day1.activate_pending_rule(day1.generation, due)
+			day1.finish_rule(day1.generation, due)
+		else:
+			day1.finish_interval(id)
+	_check(announced == [1, 3], "Day 1 rules after 1 and 3 (got %s)" % [announced])
+	day1.queue_free()
+	return true
+
+
+func _campaign_checks() -> bool:
+	var state: Node = Campaign.new()
+	state.record_day(1, {"atendidos": 6, "salvos": 0, "subsolo": 1, "desaparecidos": 0, "erros": 1, "advertencias": 0})
+	state.record_day(2, {"atendidos": 10, "salvos": 1, "subsolo": 2, "desaparecidos": 1, "erros": 0, "advertencias": 2, "incerto": true})
+	state.record_day(2, {"atendidos": 10, "salvos": 1, "subsolo": 2, "desaparecidos": 1, "erros": 0, "advertencias": 2, "incerto": true})
+	var totals: Dictionary = state.totals()
+	_check(totals["dias"] == 2 and totals["atendidos"] == 16 and totals["subsolo"] == 3, "Totals sum each day once")
+	_check(totals["incerto"] == true, "Uncertain marker kept as a flag")
+	state.set_choice(Campaign.GERALDO_D4, 999)
+	_check(state.get_choice(Campaign.GERALDO_D4) == 999 and state.has_choice(Campaign.GERALDO_D4), "Choice stored")
+	state.reset()
+	_check(state.snapshots.is_empty() and state.choices.is_empty(), "Reset clears the campaign")
+	state.free()
+	return true
+
+
+## The real days (no milestones) still use the old interval mode.
+func _legacy_checks() -> bool:
+	for number in [1, 2, 3]:
+		var day: DayScheduleConfig = load("res://src/gameplay/schedules/day%d.tres" % number)
+		_check(not day.usa_marcos(), "Day %d still on the interval mode" % number)
+		var built: Dictionary = day.montar_dia()
+		_check(not built.has("marcos"), "Day %d legacy result shape" % number)
+	return true
+
+
+## godot-gdscript-headless-testing: a runtime error aborts only the scenario function, which then hands back
+## its default (false/null). Counting that as a failure prevents a "failures=0" from a scenario cut halfway.
+func _finished(result: Variant, label: String) -> void:
+	if result != true:
+		failures += 1
+		push_error("Scenario did not finish (runtime error?): " + label)

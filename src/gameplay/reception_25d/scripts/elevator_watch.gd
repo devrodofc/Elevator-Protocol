@@ -25,6 +25,8 @@ var floor_label: Label3D
 var riding: bool = false
 ## True while the alarm can still save the passenger.
 var alarm_open: bool = false
+## Viagem roteirizada (ex.: Lucas): o alarme não interrompe nem abre janela de resgate.
+var alarm_locked: bool = false
 var _mat: StandardMaterial3D
 var _static_tex: ImageTexture
 var _rider_holder: Node3D
@@ -145,13 +147,16 @@ func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = C
 
 
 ## Starts the ride of the visitor who just boarded (the cabin door is closed behind him).
-func start_ride(floor_code: int, texture: Texture2D, passenger: String, takeover: bool, cleaner: bool = false) -> void:
+func start_ride(floor_code: int, texture: Texture2D, passenger: String, takeover: bool, cleaner: bool = false, locked: bool = false) -> void:
 	finish_now()
 	_version += 1
 	var version := _version
 	riding = true
 	_alarm_hit = false
 	alarm_open = false
+	alarm_locked = locked
+	if locked:
+		takeover = false
 	_passenger = passenger
 	_floor = floor_code
 	_cleaner = cleaner
@@ -203,15 +208,12 @@ func start_ride(floor_code: int, texture: Texture2D, passenger: String, takeover
 
 ## Going down to S. sabotage: the cabin turned on its own (red light, someone behind the passenger).
 func _descend(version: int, sabotage: bool) -> void:
-	alarm_open = true
+	alarm_open = not alarm_locked
 	if sabotage:
 		anomaly_started.emit()
 		title.text = "!! DESCENDO SOZINHO !!"
 		_red_light(true)
-		var lurker_texture: Texture2D = Director.MARTA_SPRITE if director.day >= 3 or Director.victims.is_empty() \
-			else Director.victims[randi() % Director.victims.size()]
-		var lurker := _figure(_lurker_holder, lurker_texture, Vector3(-0.55, 0.0, -2.75), Color(0.25, 0.2, 0.22))
-		lurker.shaded = true
+		# Roteiro v4.1: no figure behind the passenger (no ghosts of Marta or of the missing).
 		director.ambience.crackle(0.8)
 		director.event_heart = 0.8
 	else:
@@ -253,7 +255,9 @@ func _taken(version: int, sabotage: bool) -> void:
 	_red_light(true)
 	# She is there when the doors open downstairs.
 	var marta_texture: Texture2D = Director.MARTA_BLOODY if director.day >= 2 else Director.MARTA_SPRITE
-	_figure(_lurker_holder, marta_texture, Vector3(0.35, 0.0, -1.5), Color(1.0, 0.85, 0.85))
+	# Scripted rides (Lucas, day 1): nobody waits below; Marta only goes down after him.
+	if not alarm_locked:
+		_figure(_lurker_holder, marta_texture, Vector3(0.35, 0.0, -1.5), Color(1.0, 0.85, 0.85))
 	director.ambience.thump(0.7)
 	await _wait(0.55)
 	if version != _version:
@@ -277,7 +281,7 @@ func has_passenger() -> bool:
 
 
 func press_alarm() -> bool:
-	if not riding or not alarm_open:
+	if not riding or not alarm_open or alarm_locked:
 		return false
 	_alarm_hit = true
 	alarm_open = false

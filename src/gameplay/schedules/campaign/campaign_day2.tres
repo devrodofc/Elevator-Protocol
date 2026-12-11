@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="DayScheduleConfig" format=3]
+
+[ext_resource type="Script" uid="uid://30jqbkcb4q5" path="res://src/npcs/dialogue/npc_dialogue.gd" id="1_fala"]
+[ext_resource type="Script" uid="uid://c8k1xw7vuahns" path="res://src/npcs/resources/scripts/visitor_data.gd" id="1_visitor"]
+[ext_resource type="Script" uid="uid://dw560omsfs2go" path="res://src/gameplay/scripts/day_schedule.gd" id="2_dia"]
+[ext_resource type="Script" uid="uid://brn4guv252f6e" path="res://src/gameplay/scripts/day_interaction.gd" id="3_inter"]
+[ext_resource type="Script" uid="uid://dvpyfvnwc78bh" path="res://src/gameplay/scripts/marta_rule.gd" id="4_rule"]
+[ext_resource type="Resource" uid="uid://c6u578611k2mr" path="res://src/npcs/resources/birdTest.tres" id="5_entregador"]
+[ext_resource type="Texture2D" uid="uid://brwssu6vo4wn4" path="res://src/npcs/assets/lucas/lucas_entregrador.png" id="6_lucas"]
+[ext_resource type="Resource" uid="uid://cqu76s68bvugf" path="res://src/npcs/resources/Day1/common_npc_male1.tres" id="7_male"]
+[ext_resource type="Resource" uid="uid://ylajsyngiss5" path="res://src/npcs/resources/Day1/common_npc_female1.tres" id="8_female"]
+[ext_resource type="Texture2D" uid="uid://c6gilgvuk57kg" path="res://src/npcs/assets/marta/marta_bloody.png" id="9_marta"]
+[ext_resource type="Resource" uid="uid://bkxe252udpo2r" path="res://src/gameplay/schedules/day3.tres" id="10_dia3"]
+[ext_resource type="AudioStream" uid="uid://c0uvc5hjrrjyk" path="res://sounds/sfx/MartaSubsoloKetchup.mp3" id="11_ketchup"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/1 andar/dia2_1a.tres" id="f1a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/1 andar/dia2_1b.tres" id="f1b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/1 andar/dia2_1c.tres" id="f1c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/2 andar/dia2_2a.tres" id="f2a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/2 andar/dia2_2b.tres" id="f2b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/2 andar/dia2_2c.tres" id="f2c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/3 andar/dia2_3a.tres" id="f3a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/3 andar/dia2_3b.tres" id="f3b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/3 andar/dia2_3c.tres" id="f3c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/4 andar/dia2_4a.tres" id="f4a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/4 andar/dia2_4b.tres" id="f4b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/4 andar/dia2_4c.tres" id="f4c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/5 andar/dia2_5a.tres" id="f5a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/5 andar/dia2_5b.tres" id="f5b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/5 andar/dia2_5c.tres" id="f5c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/6 andar/dia2_6a.tres" id="f6a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/6 andar/dia2_6b.tres" id="f6b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia2/6 andar/dia2_6c.tres" id="f6c"]
+
+[sub_resource type="Resource" id="Interaction_aleatorios"]
+script = ExtResource("3_inter")
+repeticoes = 9
+
+[sub_resource type="Resource" id="Fala_lucas"]
+script = ExtResource("1_fala")
+texto = "Opa! Tenho uma entrega para a dona Marta. Ela disse que ia receber pessoalmente... onde eu deixo?"
+andar_desejado = -1
+
+[sub_resource type="Resource" id="Interaction_lucas"]
+script = ExtResource("3_inter")
+modo = 1
+visitante = ExtResource("5_entregador")
+sprite = ExtResource("6_lucas")
+dialogo = SubResource("Fala_lucas")
+botoes_permitidos = PackedInt32Array(-1, 999)
+escolha_livre = true
+alarme_bloqueado = true
+chave_escolha = "lucas_d2"
+evento = "lucas_d2"
+
+[sub_resource type="Resource" id="Regra_ti"]
+script = ExtResource("4_rule")
+fala = "O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo."
+texto_prancheta = "Pediu o 3º andar? Negar acesso."
+andar_pedido = 3
+falas_caso = Array[ExtResource("1_fala")]([ExtResource("f3a"), ExtResource("f3b"), ExtResource("f3c")])
+
+[sub_resource type="Resource" id="Regra_refeitorio"]
+script = ExtResource("4_rule")
+fala = "O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo."
+texto_prancheta = "Pediu o 1º andar? Mande para o subsolo."
+andar_pedido = 1
+andar_destino = -1
+falas_caso = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"), ExtResource("f1c")])
+
+[sub_resource type="Resource" id="Regra_marketing"]
+script = ExtResource("4_rule")
+fala = "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar."
+texto_prancheta = "Pediu o 4º andar? Mande para o 2º."
+andar_pedido = 4
+andar_destino = 2
+falas_caso = Array[ExtResource("1_fala")]([ExtResource("f4a"), ExtResource("f4b"), ExtResource("f4c")])
+
+[sub_resource type="Resource" id="Regra_arquivo"]
+script = ExtResource("4_rule")
+fala = "Quem pedir o Arquivo hoje sobe para o 6º. O seu Godofredo quer saber quem anda mexendo nas pastas antigas."
+texto_prancheta = "Pediu o 5º andar? Mande para o 6º."
+andar_pedido = 5
+andar_destino = 6
+falas_caso = Array[ExtResource("1_fala")]([ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c")])
+
+[sub_resource type="Resource" id="Lore_recepcionista"]
+script = ExtResource("4_rule")
+fala = "Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade."
+texto_prancheta = "A recepcionista anterior foi transferida."
+
+[sub_resource type="Resource" id="Lore_botao_s"]
+script = ExtResource("4_rule")
+fala = "Se o botão S acender sozinho, não aperte. Ele faz isso às vezes."
+texto_prancheta = "Botão S acendeu sozinho? Não aperte."
+
+[sub_resource type="Resource" id="Lore_contagem"]
+script = ExtResource("4_rule")
+fala = "Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo."
+texto_prancheta = "Se os números não baterem, fale só com a Marta."
+
+[resource]
+script = ExtResource("2_dia")
+dia_numero = 2
+proximo_dia = ExtResource("10_dia3")
+sprite_marta_fim = ExtResource("9_marta")
+suspense_antes_do_fim = 3.0
+som_no_escuro = ExtResource("11_ketchup")
+regras_por_dia = 0
+regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Lore_recepcionista"), SubResource("Lore_botao_s"), SubResource("Lore_contagem")])
+marcos_regras = PackedInt32Array(0, 0, 6)
+marcos_telefone = PackedInt32Array(6)
+pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
+interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_lucas")])
+falas_comuns = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"), ExtResource("f1c"), ExtResource("f2a"), ExtResource("f2b"), ExtResource("f2c"), ExtResource("f3a"), ExtResource("f3b"), ExtResource("f3c"), ExtResource("f4a"), ExtResource("f4b"), ExtResource("f4c"), ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c"), ExtResource("f6a"), ExtResource("f6b"), ExtResource("f6c")])
+usar_falas_do_visitante = false
