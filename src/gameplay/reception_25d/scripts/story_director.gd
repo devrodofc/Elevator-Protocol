@@ -730,8 +730,8 @@ func day_result() -> Dictionary:
 	var continuity := _outcomes.duplicate(true)
 	if not _choices.is_empty():
 		continuity["choices"] = _choices.duplicate()
-	if _uncertain():
-		continuity["uncertain_fate"] = true
+	if day == 2 and _outcomes.has("lucas"):
+		continuity["uncertain_fate"] = _uncertain()
 	if not _basement_visitors.is_empty():
 		continuity["basement_visitors"] = _basement_visitors.duplicate(true)
 	return {
@@ -773,16 +773,6 @@ static func restore_continuity(history: Array) -> void:
 
 static func _is_npc_art(path: String) -> bool:
 	return path.begins_with(NPC_ART) and path.simplify_path() == path and path.get_extension() == "png"
-
-
-## Day report for CampaignState (roteiro v4.1). "incerto" marks an unknown fate (Lucas, day 2): never a number.
-func day_report(result: Dictionary) -> Dictionary:
-	var report: Dictionary = result.report
-	return {
-		"atendidos": report.served, "salvos": report.rescues, "subsolo": report.basement_dispatches,
-		"desaparecidos": report.disappearances, "erros": report.errors, "advertencias": report.warnings,
-		"incerto": result.story.get("uncertain_fate", false),
-	}
 
 
 ## Day 2: Lucas was sent down and never came back up: his fate is unknown to the player ("?" in the report).

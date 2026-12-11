@@ -20,13 +20,6 @@ const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 ## back down), E3 = Elevator03 (Marta, Godofredo and the other story characters).
 const STORY_CABIN := "Elevator03"
 const RETURN_CABIN := "Elevator02"
-## Roteiro v4.1 campaign. The old day*.tres stay as they are for the 2D reception and the I0–I6 tests;
-## days not rewritten yet still point to them (campaign day 1 -> day2.tres).
-const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
-	preload("res://src/gameplay/schedules/campaign/campaign_day1.tres"),
-	preload("res://src/gameplay/schedules/campaign/campaign_day2.tres"),
-	preload("res://src/gameplay/schedules/day3.tres"),
-]
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const ReturnsScript = preload("res://src/gameplay/reception_25d/scripts/visitor_returns.gd")
 const SKIP_DAY_KEY := KEY_F9
@@ -79,8 +72,7 @@ func _ready() -> void:
 		_ready_tutorial()
 		return
 	if CampaignRun.is_active():
-		var index := CampaignRun.get_checkpoint_day() - 1
-		dia_em_andamento = CAMPAIGN_DAYS[index]
+		dia_em_andamento = CampaignRun.schedule_for_day(CampaignRun.get_checkpoint_day())
 		_retry_day = 0
 		StoryScript.restore_continuity(CampaignRun.history())
 	super()
@@ -186,7 +178,7 @@ func _on_visit_at_desk(_id: String) -> void:
 
 
 func _first_day() -> DayScheduleConfig:
-	return CAMPAIGN_DAYS[clampi(test_day, 1, CAMPAIGN_DAYS.size()) - 1]
+	return CampaignRun.schedule_for_day(clampi(test_day, 1, CampaignRun.CAMPAIGN_DAYS.size()))
 
 
 func _alarm_dialogue_active() -> bool:
@@ -473,6 +465,7 @@ func _run_dispatch_failure() -> void:
 	stage = Stage.FAILING
 	desk.cancel()
 	watch.cancel()
+	returns.cancel()
 	story.set_process(false)
 	story.cancel()
 	story.godofredo.cancel()
@@ -499,6 +492,7 @@ func _run_fired() -> void:
 	stage = Stage.FAILING
 	desk.set_marta_present(true)
 	watch.cancel()
+	returns.cancel()
 	await director.flicker(0.6, 0.9)
 	if not _still(generation):
 		return
@@ -690,10 +684,6 @@ func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictiona
 	if saved.error != OK:
 		_offer_save_retry(saved.message, _commit_shift.bind(generation, proximo, result))
 		return
-	CampaignState.record_day(session.day_number, story.day_report(result))
-	var choices: Dictionary = result.story.get("choices", {})
-	for key: String in choices:
-		CampaignState.set_choice(key, choices[key])
 	var schedule: DayScheduleConfig = session.schedule_config
 	dia_em_andamento = proximo
 	stage = Stage.LEAVING_SCENE
@@ -731,12 +721,9 @@ func _finale(generation: int) -> void:
 func _ready_tutorial() -> void:
 	MusicMenu.stop_music()
 	Audio.stop_music()
-	dia_em_andamento = null
-	_retry_day = 0
-	CampaignState.reset()
-	DirectorScript.victims.clear()
-	DirectorScript.victim_names.clear()
-	StoryScript.heard.clear()
+	clear_campaign_context()
+	if not CampaignRun.is_active():
+		CampaignState.reset()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
 	session.start_day(null)
@@ -832,7 +819,7 @@ func _enter_first_day() -> void:
 	tutorial_mode = false
 	_continuous_intro = true
 	session.allow_wrong_dispatches = true
-	session.start_day(CAMPAIGN_DAYS[0])
+	session.start_day(CampaignRun.schedule_for_day(1))
 	_session_generation = session.generation
 	_day_total = session.queue_data.size()
 	movement.movement_reset.connect(_on_movement_reset)
@@ -891,6 +878,18 @@ func _skip_day() -> void:
 	Dialogue.clear_dialogue()
 	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
 		"Dia %d" % proximo.dia_numero if proximo else "")
+
+
+static func clear_campaign_context() -> void:
+	dia_em_andamento = null
+	_retry_day = 0
+	StoryScript.restore_continuity([])
+
+
+func cancel_preview() -> void:
+	if is_instance_valid(returns):
+		returns.cancel()
+	super()
 
 
 func _exit_tree() -> void:

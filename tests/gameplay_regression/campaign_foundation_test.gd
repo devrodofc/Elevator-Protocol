@@ -231,6 +231,30 @@ func _campaign_checks() -> bool:
 	_check(state.get_choice(Campaign.GERALDO_D4) == 999 and state.has_choice(Campaign.GERALDO_D4), "Choice stored")
 	state.reset()
 	_check(state.snapshots.is_empty() and state.choices.is_empty(), "Reset clears the campaign")
+	state.restore_history([
+		{"day": 1, "report": {"served": 6}, "story": {"lucas": {"destination": -1}}},
+		{"day": 2, "report": {"missed_calls": 2, "refusals": 1},
+			"story": {"lucas": {"decision": "refuse", "outcome": "left_alive"}}},
+		{"day": 3, "story": {"choices": {"tiao_d3": -1.0}}},
+		{"day": 4, "story": {"choices": {"geraldo_d4": 999.0}}},
+	])
+	_check(state.get_choice(Campaign.LUCAS_D2) == 999, "Restores explicit legacy refusal")
+	_check(state.get_choice(Campaign.TIAO_D3) is int and state.get_choice(Campaign.TIAO_D3) == -1,
+		"Normalizes an explicit Tião choice read from JSON")
+	_check(state.get_choice(Campaign.GERALDO_D4) is int
+		and state.get_choice(Campaign.GERALDO_D4) == 999, "Restores a recorded Geraldo choice")
+	totals = state.totals()
+	_check(totals.recusas == 1 and totals.chamadas_perdidas == 2,
+		"Projects refusals and missed calls into totals")
+	_check(not state.snapshots[2].has("incerto") and state.snapshots[1].size() == 1,
+		"Missing legacy fields stay absent")
+	var facts: Dictionary = state.facts_for_day(2)
+	facts.lucas.outcome = "alterado"
+	_check(state.facts_for_day(2).lucas.outcome == "left_alive",
+		"Fact queries return independent copies")
+	state.restore_history([{"day": 2, "story": {"choices": {"lucas_d2": 999.5}}}])
+	_check(state.choices.is_empty() and state.facts_for_day(1).is_empty(),
+		"Replacing history clears old choices and rejects an invalid code")
 	state.free()
 	return true
 

@@ -113,29 +113,38 @@ processos distintos estão fora da garantia.
 
 ## Sessão de campanha e pontos de gravação
 
-O Autoload `CampaignRun` mantém o slot, o checkpoint e os resultados anteriores do fluxo em execução.
-O store permanece responsável pela leitura e escrita. `CampaignRun.continue_slot(slot)` usa o
-diretório definitivo por padrão, devolve o diagnóstico do store e agenda a abertura da etapa
-disponível. `slot`, `checkpoint`, `is_active()` e `history()` expõem o contexto em execução.
-Voltar ao menu ou chegar aos créditos libera a associação em memória.
+O Autoload `CampaignRun` mantém slot, checkpoint e histórico confirmado. Ao abrir um slot,
+`continue_slot(slot)` lê o resultado validado pelo store, verifica a disponibilidade da etapa
+e agenda a abertura da cena. Só então troca a associação e reconstrói `CampaignState`, antes
+de a cena inicializar. Uma abertura recusada preserva a associação e a projeção anteriores.
 
-A confirmação do tutorial grava `day_1` antes de começar o expediente. A recepção reaproveita
-sala, viewport, câmera, iluminação e objetos. Uma retomada de Dia 1 entra diretamente na recepção.
-No fim dos Dias 1–3, a recepção espera a resolução da última viagem e passa uma única vez o resultado
-ao store junto com o próximo checkpoint. Uma falha bloqueia o avanço e abre **Tentar novamente**
-ou **Voltar ao menu**. O mesmo resultado pode ser reenviado pela ação de retry.
+`CampaignState.snapshots` contém os relatórios diários projetados. `totals()` agrega os contadores
+confirmados e indica se há ao menos um dia com destino incerto. `get_choice(key)` e
+`facts_for_day(day)` permitem consultar escolha e fatos confirmados. O objeto narrativo
+`story` continua no JSON v1. Em resultados novos, `story.choices` guarda os códigos confirmados.
+No Dia 2, `story.uncertain_fate` indica o destino incerto de Lucas quando a viagem a S se
+conclui. Na recusa, ele sai vivo. O caso incerto fica separado de `report.disappearances`.
 
-A recepção seleciona atendidos e erros da sessão e advertências, resgates, desaparecimentos,
-envios ao Subsolo, ligações perdidas e recusas do expediente. As decisões/desfechos implementados
-usam a identidade do recurso de Lucas e Tião e registram o destino escolhido e o evento observado
-pelo fluxo atual. A história também registra os visitantes que alimentam os vultos da recepção, com
-nome, caminho da textura e desfecho observado. A entrada da etapa reconstrói até os quatro últimos
-vultos de dias consolidados. O roteiro v4.1 prevê outras ramificações de Lucas e Tião e o desaparecimento
-de Rodolfo. Esses fatos entram no save quando houver eventos correspondentes no jogo.
+O projetor reconhece também decisões explícitas no objeto do personagem, como o valor
+`"refuse"` dos exemplos antigos. Um destino armazenado sem decisão explícita não permite
+inferir a escolha da jogadora. Dados ausentes permanecem ausentes. A leitura não escreve
+nem migra os arquivos. Os fatos de versões anteriores, incluindo `basement_visitors`, permanecem
+consultáveis. Dia 1 mantém o único envio ao Subsolo, seguido da saída viva de Lucas, sem vultos.
 
-A retomada e o retry de um slot criam uma sessão de atendimento nova. O gerador vigente é chamado
-novamente, preservando os recursos fixos da agenda. O diretor de história renova os sorteios e as
-autorizações telefônicas do dia. Filas, chamadas e marcadores de tentativa ficam na sessão.
+A confirmação do tutorial grava `day_1` antes de iniciar a agenda, `StoryDirector` e `VisitorReturns`
+na mesma cena. A campanha 3D usa `campaign_day1.tres`, `campaign_day2.tres` e `day3.tres`. As
+agendas legadas dos Dias 1 e 2 continuam disponíveis para a recepção 2D e os fixtures.
+
+No fim do turno, a recepção termina as viagens e os retornos e congela o resultado. Com
+slot ativo, `CampaignRun` publica relatório, escolhas e próximo checkpoint em memória apenas
+após a gravação. **Tentar novamente** reenvia o mesmo resultado congelado. **Voltar ao menu**
+descarta o resultado pendente. Sem slot, o mesmo contrato publica o relatório somente em memória.
+
+Retomar e reiniciar um slot cria nova sessão com o mesmo histórico confirmado e sorteia o
+que a agenda permite. Fila, retornos, chamadas, autorizações e escolhas provisórias pertencem
+à tentativa. Sair da campanha limpa a projeção e o contexto estático da recepção. Trocar para
+outro slot reconstrói a projeção exclusivamente com o histórico desse slot.
+
 A saída provisória do Dia 3 mantém os créditos existentes, consolida o Dia 3 e grava `day_4` com
 `completed = false`. Carregar prólogo, Dia 4 ou Dia 5 informa que a etapa está indisponível e
 preserva os dados. Uma campanha concluída aguarda a futura política de seleção de dias.
@@ -198,6 +207,9 @@ godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/campaign_
 godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/save_selection_test.gd
 ```
 
-Os testes usam armazenamento temporário e abrem um segundo processo para conferir a persistência.
-O teste de fluxo joga o tutorial e a recepção 3D. As verificações do Dia 5 usam dados sintéticos.
-O teste da seleção simula eventos de mouse e teclado e compara os arquivos do store isolado.
+Execute em uma cópia do projeto com `XDG_DATA_HOME`, `XDG_CONFIG_HOME` e `XDG_CACHE_HOME`
+apontando para diretórios temporários. As suítes criam slots de teste e abrem outro processo
+para verificar checkpoints, escolhas e totais. O teste de fluxo joga o tutorial e a recepção
+3D, simula falhas de escrita, testa demissão e alterna slots com os dois desfechos de Lucas.
+As verificações do Dia 5 usam dados sintéticos. O teste da seleção compara os arquivos do
+store isolado após simular mouse e teclado.

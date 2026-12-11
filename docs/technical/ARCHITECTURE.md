@@ -18,8 +18,10 @@ entrada oficial e os retornos da pausa, da tela final e do menu de testes aponta
 `CampaignSaveFormat` valida. `StoryDirector` produz o resultado do turno a partir da execução
 narrativa e dos dados de `ReceptionSession`. Com slot ativo, o avanço e a publicação do relatório
 em `CampaignState` dependem de gravação bem-sucedida. Sem slot, o relatório é publicado em memória.
-A restauração das escolhas de saves antigos e a limpeza e sincronização completas de
-`CampaignState` entre tentativas e slots ficam para a Sprint 19.1C.4.
+Ao abrir um slot validado, `CampaignRun` reconstrói a projeção a partir do histórico confirmado
+antes da entrada da recepção. A associação ao slot e o estado em memória são limpos ao sair
+da campanha. A tabela de agendas de `CampaignRun` atende ao tutorial, aos checkpoints e ao
+menu de testes da campanha 3D.
 
 O [roteiro aprovado v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md) especifica o prólogo, a campanha até o Dia 5 e três finais. As marcações [E], [A] e [N] do roteiro se referem à build que serviu de base àquela revisão. Confira o código da branch para saber o que existe hoje. O [plano de finalização](../superpowers/plans/2026-12-09-plano-finalizacao-campanha.md) divide o roteiro em fases F0–F9; F0 (agenda por marcos, visitas roteirizadas, ligações obrigatórias, `CampaignState`), F1 (circulação e cabines), F2 (Dia 1) e F3 (Dia 2) estão implementadas e descritas em [Campanha do roteiro v4.1](#campanha-do-roteiro-v41-dias-1-e-2).
 
@@ -265,12 +267,12 @@ Códigos: andares 1–6, subsolo **-1**, negar **999** (`RuleValidator.DENY_ACTI
 
 ### Estado da campanha
 
-`autoload/campaign/campaign_state.gd` (registrado pelo caminho), só em memória, sem save em disco. Guarda `choices`
-(`lucas_d2`, `tiao_d3`, `geraldo_d4`: código do painel escolhido) e `snapshots` (relatório de cada dia concluído:
-atendidos, salvos, subsolo, desaparecidos, erros, advertências, `incerto`). `record_day` substitui o dia (um reinício
-não soma duas vezes); `totals()` soma tudo e mantém `incerto` como marcador, nunca número. O tutorial 3D limpa os dados da projeção. As escolhas do turno ficam no
-`StoryDirector` até a publicação do resultado. Em
-scripts `-s`, acesse por `root.get_node("CampaignState")`.
+`CampaignState` projeta `choices`, `snapshots` (relatórios diários) e fatos narrativos por dia.
+`facts_for_day(day)` devolve uma cópia dos fatos confirmados. `totals()` soma os campos registrados
+de cada dia, incluindo recusas e chamadas perdidas. `incerto` indica a existência de pelo menos
+um relato de destino incerto. As escolhas do turno ficam em `StoryDirector` até a publicação do
+resultado. O tutorial sem slot começa uma campanha nova em memória. Em scripts `-s`, acesse via
+`root.get_node("CampaignState")`.
 
 ### Dados de visitantes e ator 2D
 

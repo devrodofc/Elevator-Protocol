@@ -8,11 +8,6 @@ extends CanvasLayer
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
 const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
-const DIAS: Array[String] = [
-	"res://src/gameplay/schedules/campaign/campaign_day1.tres",
-	"res://src/gameplay/schedules/campaign/campaign_day2.tres",
-	"res://src/gameplay/schedules/day3.tres",
-]
 const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")
 const FONTE_BOLD := preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 
@@ -68,7 +63,10 @@ func close() -> void:
 func go_to_day(dia: int) -> void:
 	if CampaignRun.is_active():
 		return
-	load(RECEPTION_SCRIPT).dia_em_andamento = load(DIAS[dia - 1])
+	var schedule := CampaignRun.schedule_for_day(dia)
+	if schedule == null:
+		return
+	load(RECEPTION_SCRIPT).dia_em_andamento = schedule
 	_go(RECEPTION_SCENE, "Dia %d" % dia)
 
 

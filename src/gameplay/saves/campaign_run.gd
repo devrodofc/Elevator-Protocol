@@ -4,6 +4,12 @@ extends Node
 const TUTORIAL_SCENE := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
+const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
+const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
+	preload("res://src/gameplay/schedules/campaign/campaign_day1.tres"),
+	preload("res://src/gameplay/schedules/campaign/campaign_day2.tres"),
+	preload("res://src/gameplay/schedules/day3.tres"),
+]
 const TUTORIAL := CampaignSaveStore.CHECKPOINTS[1]
 const FIRST_DAY := CampaignSaveStore.CHECKPOINTS[2]
 
@@ -28,6 +34,12 @@ func get_checkpoint_day() -> int:
 	return maxi(0, index - CampaignSaveStore.Format.FIRST_DAY_INDEX + 1)
 
 
+func schedule_for_day(day: int) -> DayScheduleConfig:
+	if day < 1 or day > CAMPAIGN_DAYS.size():
+		return null
+	return CAMPAIGN_DAYS[day - 1]
+
+
 func history() -> Array:
 	var results: Array = _data.get("day_results", [])
 	return results.duplicate(true)
@@ -47,6 +59,8 @@ func continue_slot(id: int, store: CampaignSaveStore = null) -> Dictionary:
 func start_development_tutorial(id: int, store: CampaignSaveStore) -> Dictionary:
 	if not OS.is_debug_build():
 		return _failure(ERR_UNAVAILABLE, "O atalho do tutorial é exclusivo de desenvolvimento.")
+	if get_node("/root/SceneTransition").is_busy():
+		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
 	var current := store.load_slot(id)
 	if current.error != OK:
 		return current
@@ -63,6 +77,11 @@ func finish_shift(day_result: Dictionary) -> Dictionary:
 	var day: Variant = day_result.get("day")
 	if not day is int or day < 1 or day >= CampaignSaveStore.Format.FINAL_DAY:
 		return _failure(ERR_INVALID_PARAMETER, "Expediente fora do fluxo disponível.")
+	if not CampaignSaveStore.Format.valid_day_result(day_result, day):
+		return _failure(ERR_INVALID_DATA, "Informe o resultado consolidado do dia.")
+	if not is_active():
+		get_node("/root/CampaignState").publish_day(day_result)
+		return {"error": OK}
 	var index := int(day) + CampaignSaveStore.Format.FIRST_DAY_INDEX - 1
 	var checkpoints := CampaignSaveStore.CHECKPOINTS
 	return _advance(checkpoints[index], checkpoints[index + 1], day_result)
@@ -75,7 +94,7 @@ func _advance(from: String, to: String, day_result: Dictionary = {}) -> Dictiona
 		return _failure(ERR_INVALID_DATA, "O expediente atual não corresponde ao checkpoint do slot.")
 	var result := _store.register_checkpoint(slot, to, day_result)
 	if result.error == OK:
-		_data = result.data.duplicate(true)
+		_apply_confirmed(result.data)
 	return result
 
 
@@ -93,12 +112,19 @@ func _launch(store: CampaignSaveStore, result: Dictionary) -> Dictionary:
 		var unavailable := _failure(ERR_UNAVAILABLE, reason)
 		unavailable.status = result.status
 		return unavailable
+	if get_node("/root/SceneTransition").is_busy():
+		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
 	var error := get_tree().change_scene_to_file(scene)
 	if error != OK:
 		return _failure(error, "Falha ao abrir a etapa %s." % entry)
 	_store = store
-	_data = data.duplicate(true)
+	_apply_confirmed(data)
 	return result
+
+
+func _apply_confirmed(data: Dictionary) -> void:
+	_data = data.duplicate(true)
+	get_node("/root/CampaignState").restore_history(_data.day_results)
 
 
 func _scene_for(entry: String) -> String:
@@ -115,6 +141,8 @@ func _on_scene_changed() -> void:
 	if scene and scene.scene_file_path not in [TUTORIAL_SCENE, RECEPTION_SCENE]:
 		_store = null
 		_data = {}
+		get_node("/root/CampaignState").reset()
+		load(RECEPTION_SCRIPT).clear_campaign_context()
 
 
 static func _failure(error: Error, message: String) -> Dictionary:
