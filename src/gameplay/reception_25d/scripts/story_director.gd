@@ -12,16 +12,22 @@ extends Node
 ##   still stops the cabin, but she answers over the speaker and the player gets a warning, every time.
 ## - WARNINGS: 3 = fired (the day restarts, Marta "fixed it").
 
+## Every call ends here: answered (lines shown) or missed (timed out).
+signal call_finished(answered: bool)
+
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const MartaActorScript = preload("res://src/gameplay/reception_25d/scripts/marta_actor.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
 const GODOFREDO_SPRITE = preload("res://src/npcs/assets/manfredo/manfredo_diretor.png")
+const LUCAS_SPRITE = preload("res://src/npcs/assets/lucas/lucas_entregrador.png")
 const RING_TIMEOUT: float = 22.0
 const MAX_WARNINGS: int = 3
 ## Elevator rides taken over per day; the day-2 visit of Godofredo happens after this many services.
-const TAKEOVERS := {1: 1, 2: 2, 3: 3}
-const DAY2_VISIT_AT: int = 3
+## Roteiro v4.1: none on day 1 (nobody but Lucas goes down that day).
+const TAKEOVERS := {1: 0, 2: 2, 3: 3}
+## Day 2 (roteiro v4.1): Godofredo's confrontation comes after this many services AND after the first sabotage.
+const DAY2_VISIT_AT: int = 4
 
 var presentation: Node2D
 var day: int = 1
@@ -47,6 +53,16 @@ var _day3_alarms: int = 0
 var _reactions: int = 0
 var _taken_comments: int = 0
 var _fired: bool = false
+## Story event of the ride now on the monitor ("" = ordinary visitor), from the visit's DayInteraction.evento.
+var _ride_event: String = ""
+## Day 1: Lucas went down; the day ends with Marta bringing him back (run_custom_ending).
+var _lucas_down: bool = false
+## Day 2: Lucas was sent away (X); the day ends with Marta's complaint instead of the bloody scene.
+var _lucas_refused: bool = false
+var _lucas_down_d2: bool = false
+## Day 2: a ride was taken over (sabotage) / the alarm stopped it. The confrontation waits for the first one.
+var _sabotaged: bool = false
+var _sabotage_alarmed: bool = false
 var _rng := RandomNumberGenerator.new()
 ## Lore calls and the day-2 visit already heard on this day ({"day": n, keys...}): a retry does not repeat them.
 ## Guest calls always come back (they give the names the rules need).
@@ -113,8 +129,13 @@ func _add_guard() -> void:
 
 # --- intro --------------------------------------------------------------------------------------
 
-## Day 1: Godofredo comes down from the 6th floor before Marta and sets his rules.
-func intro_before_marta(generation: int) -> bool:
+## Before Marta's opening speech (nothing since roteiro v4.1: on day 1 Godofredo comes after her).
+func intro_before_marta(_generation: int) -> bool:
+	return true
+
+
+## Roteiro v4.1 (D1-00A): after Marta leaves, Godofredo comes down from the 6th floor and sets his rules.
+func intro_after_marta(generation: int) -> bool:
 	if day != 1:
 		return true
 	if not await godofredo.arrive_from_cabin():
@@ -128,6 +149,12 @@ func intro_before_marta(generation: int) -> bool:
 	if not presentation._still(generation):
 		return false
 	return await godofredo.leave_into_cabin()
+
+
+## Roteiro v4.1: what Marta says before and after the rule of this announcement (0-based, in order).
+func rule_talk(index: int) -> Dictionary:
+	var talks: Array = Lines.RULE_TALK.get(day, [])
+	return talks[index] if index >= 0 and index < talks.size() else {}
 
 
 ## Marta's lines before her day message.
@@ -148,6 +175,8 @@ func on_retry() -> void:
 			left.append(planned)
 	_calls = left
 	_beat_done = heard.has("beat")
+	if _beat_done and day == 2:
+		_add_lucas_note()
 
 
 func fired_lines() -> Array:
@@ -156,20 +185,34 @@ func fired_lines() -> Array:
 
 # --- day 2 visit ----------------------------------------------------------------------------------
 
+## Day 2 (roteiro v4.1, D2-06): after the 4th service, once a sabotage happened. If the player refused everyone
+## and only Lucas is left, it happens anyway (the "no alarm" lines) so the day can go on.
 func has_pending_beat() -> bool:
-	return day == 2 and not _beat_done and not _fired and presentation.session.served_count >= DAY2_VISIT_AT
+	if day != 2 or _beat_done or _fired:
+		return false
+	var session = presentation.session
+	return session.served_count >= DAY2_VISIT_AT and (_sabotaged or session.queue_data.size() <= 1)
 
 
-## Godofredo comes down to talk to the player; Marta steps in.
+## Godofredo comes down to complain; Marta comes up, they argue across the counter, he leaves, and she gives
+## the instruction about the delivery (Lucas) before going back down.
 func run_beat(generation: int) -> bool:
 	_beat_done = true
 	heard["beat"] = true
-	var desk = presentation.desk
-	var director = presentation.director
-	var marta = presentation.marta
+	var p = presentation
+	var desk = p.desk
+	var director = p.director
+	var marta = p.marta
 	desk.set_marta_present(true)
-	if not await godofredo.arrive_from_cabin():
+	# Any ride still running (the sabotage itself) ends before the scene.
+	while p.watch.riding and p._still(generation):
+		await get_tree().process_frame
+	if not p._still(generation) or not await godofredo.arrive_from_cabin():
 		return false
+	for line in (Lines.DAY2_GODOFREDO_ALARM if _sabotage_alarmed else Lines.DAY2_GODOFREDO_NO_ALARM):
+		if not await godofredo.speak("Godofredo", line):
+			return false
+	var positions: Node3D = p.get_node("RoomViewport/Room/VisitorPositions")
 	for step in Lines.DAY2_VISIT:
 		match step[0]:
 			"G":
@@ -179,29 +222,57 @@ func run_beat(generation: int) -> bool:
 				if not await marta.speak("Marta", step[1]):
 					return false
 			"marta_chega":
-				# He steps aside while her cabin climbs from the basement: she takes the counter.
-				var side := Marker3D.new()
-				side.name = "GodofredoSide"
-				presentation.get_node("RoomViewport/Room/VisitorPositions").add_child(side)
-				side.position = Vector3(-1.35, 0.0, -1.9)
-				godofredo.movement.follow_route([side] as Array[Marker3D])
+				# Godofredo to the left of the counter, Marta to the right, both diagonal (seen from the desk).
+				var left := _marker(positions, "GodofredoSide", Vector3(-1.35, 0.0, -1.9))
+				var right := _marker(positions, "MartaSide", Vector3(1.35, 0.0, -1.9))
+				godofredo.movement.follow_route([left] as Array[Marker3D])
 				await director.marta_incoming()
-				while godofredo.movement.is_processing() and presentation._still(generation):
+				while godofredo.movement.is_processing() and p._still(generation):
 					await get_tree().process_frame
-				godofredo.orientation.face_when_idle(godofredo.orientation.camera)
-				if not presentation._still(generation) or not await marta.arrive_from_cabin():
+				if not p._still(generation) or not await marta.arrive_from_cabin(null, null, right):
 					return false
+				godofredo.orientation.face_when_idle(marta.ground)
+				marta.orientation.face_when_idle(godofredo.ground)
 			"godofredo_sai":
 				if not await godofredo.leave_into_cabin():
 					return false
+			"marta_balcao":
+				if not await marta.walk_to(p.service_point):
+					return false
+				marta.orientation.face_when_idle(marta.orientation.camera)
+				# D2-E: her first appearance after someone disappeared in the elevator.
+				for line in take_marta_comments():
+					if not await marta.speak("Marta", line):
+						return false
+			"instrucao":
+				_add_lucas_note()
+				desk.flash_rules(1.8)
 			"marta_sai":
 				if not await marta.leave_into_cabin():
 					return false
 				director.marta_gone()
-		if not presentation._still(generation):
+		if not p._still(generation):
 			return false
 	desk.set_marta_present(false)
-	return presentation._still(generation)
+	return p._still(generation)
+
+
+func _marker(parent: Node3D, marker_name: String, at: Vector3) -> Marker3D:
+	var marker := parent.get_node_or_null(marker_name) as Marker3D
+	if marker == null:
+		marker = Marker3D.new()
+		marker.name = marker_name
+		parent.add_child(marker)
+		marker.position = at
+	return marker
+
+
+## Day 2: Marta's instruction about the delivery goes on the clipboard. No effect on validation: Lucas is a free
+## choice (S or X), both valid.
+func _add_lucas_note() -> void:
+	var note := MartaRule.new()
+	note.texto_prancheta = Lines.LUCAS_D2_NOTE
+	presentation.session.add_extra_rule(note)
 
 
 ## Lines Marta says when she comes for a rule (what happened since her last visit).
@@ -260,11 +331,15 @@ func _missed_call() -> void:
 	missed += 1
 	var from_boss: bool = call.get("caller") == "Godofredo"
 	var kind: String = call.get("kind", "lore")
+	var caller: String = call.get("caller", "")
 	call = {}
-	if from_boss and kind == "guest":
+	if kind == "essential":
+		_warn("Chamada da %s perdida · advertência" % caller)
+	elif from_boss and kind == "guest":
 		_warn("Chamada do Godofredo perdida · advertência")
 	else:
 		presentation.hud.toast("Chamada perdida")
+	call_finished.emit(false)
 
 
 func _on_phone_clicked() -> void:
@@ -281,7 +356,7 @@ func _call_key(planned: Dictionary) -> String:
 
 func _answer() -> void:
 	call_active = true
-	if call.get("kind") != "guest":
+	if call.get("kind") not in ["guest", "essential"]:
 		heard[_call_key(call)] = true
 	presentation.devices.set_off_hook(true)
 	Audio.play_sfx(Audio.BOTAO, -4.0, 0.6)
@@ -303,6 +378,22 @@ func _answer() -> void:
 	presentation.devices.set_off_hook(false)
 	call_active = false
 	call = {}
+	call_finished.emit(true)
+
+
+## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
+## in its RULE state meanwhile, so no visitor is served. Unanswered: warning, and it rings again; the third
+## warning fires the player (_warn). Returns true once the lines were heard.
+func deliver_essential_call(caller: String, lines: Array, generation: int) -> bool:
+	while presentation._still(generation) and not _fired:
+		if call_active or presentation.devices.ringing:
+			await get_tree().process_frame
+			continue
+		_ring({"caller": caller, "kind": "essential", "lines": lines})
+		var answered: bool = await call_finished
+		if answered:
+			return presentation._still(generation)
+	return false
 
 
 ## Marta over the speaker (day 3): shown at once, no phone to answer.
@@ -363,16 +454,30 @@ func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
 	_ride_texture = texture
 	var visitor: VisitorData = presentation.visit_entry.get("visitor")
 	var cleaner: bool = visitor != null and visitor.has_tag("send_to_basement")
+	var locked: bool = presentation.visit_entry.get("alarme_bloqueado", false)
+	_ride_event = str(presentation.visit_entry.get("evento", ""))
+	if _ride_event == "lucas_d1":
+		_lucas_down = true
+	elif _ride_event == "lucas_d2":
+		_lucas_down_d2 = true
 	var takeover := false
-	if not cleaner and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
+	if not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
 		var remaining: int = presentation.session.queue_data.size() + 1
 		takeover = remaining <= _takeovers_left * 2 or _rng.randf() < 0.45
+	# Day 2 (roteiro v4.1): the first eligible ride before the confrontation is always taken over.
+	if day == 2 and not _sabotaged and not _beat_done and not cleaner and not locked and floor_code >= 1 \
+			and _takeovers_left > 0:
+		takeover = true
 	if takeover:
 		_takeovers_left -= 1
-	presentation.watch.start_ride(floor_code, texture, passenger, takeover, cleaner)
+		_sabotaged = true
+	presentation.watch.start_ride(floor_code, texture, passenger, takeover, cleaner, locked)
 
 
 func _on_alarm_clicked() -> void:
+	if presentation.watch.riding and presentation.watch.alarm_locked:
+		# Scripted ride (Lucas): the button does nothing and costs nothing.
+		return
 	presentation.director.ambience.alarm(1.4)
 	var stopped: bool = presentation.watch.press_alarm()
 	if stopped:
@@ -393,6 +498,15 @@ func _on_alarm_clicked() -> void:
 
 func _on_ride_ended(outcome: String, passenger: String, _floor: int) -> void:
 	presentation.devices.stop_alarm_flash()
+	var event := _ride_event
+	_ride_event = ""
+	if not event.is_empty():
+		# Scripted ride (Lucas): counted as sent to the basement, never as a victim.
+		if outcome == "basement":
+			basement += 1
+		return
+	if outcome == "saved" and not _beat_done:
+		_sabotage_alarmed = true
 	match outcome:
 		"saved":
 			saved += 1
@@ -435,6 +549,126 @@ func on_anomaly() -> void:
 	presentation.director.glitch(0.4)
 
 
+# --- day 1 ending (roteiro v4.1, D1-09 to D1-11) -------------------------------------------------
+
+## Lucas went down: the day ends with Marta's search instead of the usual end-of-day speech.
+func has_custom_ending() -> bool:
+	return (day == 1 and _lucas_down) or (day == 2 and _lucas_refused)
+
+
+## A scripted visit's free choice (DayInteraction.evento + the panel code chosen).
+func on_choice(event: String, code: int) -> void:
+	if event == "lucas_d2":
+		_lucas_refused = code == RuleValidator.DENY_ACTION
+
+
+## Closing lines of a normal end of day (several for day 2), or the schedule's single message.
+func end_lines() -> Array:
+	var lines: Array = Lines.END_LINES.get(day, [])
+	return lines.duplicate() if not lines.is_empty() else [presentation.session.schedule_config.mensagem_fim]
+
+
+## Marta comes up from cabin 3, realises where Lucas went, fetches him, throws him out and explains the basement
+## rule. Ends with her at the counter after the last line; false if the scene changed meanwhile.
+func run_custom_ending(generation: int) -> bool:
+	if day == 2:
+		return await _run_lucas_refused(generation)
+	var p = presentation
+	var marta = p.marta
+	var director = p.director
+	var lucas: MartaActorScript = null
+	# Lucas reaches the basement first.
+	while p.watch.riding and p._still(generation):
+		await get_tree().process_frame
+	if not await _pause(1.0, generation):
+		return false
+	await director.marta_incoming()
+	if not p._still(generation) or not await marta.arrive_from_cabin():
+		return false
+	for step in Lines.LUCAS_D1:
+		match step[0]:
+			"M":
+				if not await marta.speak("Marta", step[1]):
+					return false
+			"L":
+				if lucas == null or not await lucas.speak("Lucas", step[1]):
+					return false
+			"olha_indicador":
+				marta.orientation.face_when_idle(p.cabin)
+				director.flicker(0.25, 0.5, true)
+				if not await _pause(1.2, generation):
+					return false
+				marta.orientation.face_when_idle(marta.orientation.camera)
+			"desce":
+				if not await marta.leave_into_cabin():
+					return false
+				director.travel(marta.cabin_name, -1, false)
+				Audio.stop_music()
+				if not await _pause(2.5, generation):
+					return false
+				director.ambience.knock(3)
+				if not await _pause(3.0, generation):
+					return false
+				director.travel(marta.cabin_name, 0, false)
+				if not await _pause(1.0, generation):
+					return false
+			"volta_com_lucas":
+				lucas = _lucas_actor()
+				# He steps out first, to the side of the counter; she follows and takes the counter.
+				var side := Marker3D.new()
+				side.name = "LucasSide"
+				p.get_node("RoomViewport/Room/VisitorPositions").add_child(side)
+				side.position = Vector3(1.4, 0.0, -1.9)
+				lucas.arrive_from_cabin(null, null, side, false, false)
+				if not await _pause(0.6, generation):
+					return false
+				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE):
+					return false
+				while lucas.busy and p._still(generation):
+					await get_tree().process_frame
+				lucas.orientation.face_when_idle(marta.ground)
+			"lucas_sai":
+				if lucas == null or not await lucas.leave_through(p._exit_door, p._exit_entrance):
+					return false
+			"sorri":
+				if not await _pause(1.0, generation):
+					return false
+				marta.sprite.apply_visit_texture(marta.default_sprite)
+				Audio.play_music(Audio.MUSICA_GAMEPLAY)
+				if not await _pause(0.6, generation):
+					return false
+		if not p._still(generation):
+			return false
+	return p._still(generation)
+
+
+## Day 2 (D2-12): Lucas left alive through the right door; Marta comes up angry (no blood).
+func _run_lucas_refused(generation: int) -> bool:
+	var p = presentation
+	await p.director.marta_incoming()
+	if not p._still(generation) or not await p.marta.arrive_from_cabin(null, MartaActorScript.ANGER_SPRITE):
+		return false
+	for line in take_marta_comments() + Lines.LUCAS_D2_REFUSED:
+		if not await p.marta.speak("Marta", line):
+			return false
+	return p._still(generation)
+
+
+func _lucas_actor() -> MartaActorScript:
+	var actor := MartaActorScript.new()
+	actor.name = "Lucas"
+	actor.cabin_name = presentation.marta.cabin_name
+	actor.default_sprite = LUCAS_SPRITE
+	presentation.add_child(actor)
+	actor.setup(presentation)
+	return actor
+
+
+func _pause(seconds: float, generation: int) -> bool:
+	await get_tree().create_timer(seconds, false).timeout
+	return presentation._still(generation)
+
+
 # --- warnings ------------------------------------------------------------------------------------
 
 func _warn(text: String) -> void:
@@ -446,6 +680,18 @@ func _warn(text: String) -> void:
 		presentation.call_deferred("_run_fired")
 
 
+## Day report for CampaignState (roteiro v4.1). "incerto" marks an unknown fate (Lucas, day 2): never a number.
+func day_report() -> Dictionary:
+	var session = presentation.session
+	return {"atendidos": session.served_count, "salvos": saved, "subsolo": basement, "desaparecidos": taken,
+		"erros": session.wrong_dispatches, "advertencias": warnings, "incerto": _uncertain()}
+
+
+## Day 2: Lucas was sent down and never came back up: his fate is unknown to the player ("?" in the report).
+func _uncertain() -> bool:
+	return day == 2 and _lucas_down_d2
+
+
 func report_text() -> String:
 	var session = presentation.session
 	var lines := [
@@ -454,7 +700,8 @@ func report_text() -> String:
 		"Atendidos: %d" % session.served_count,
 		"Salvos pelo alarme: %d" % saved,
 		"Mandados ao subsolo: %d" % basement,
-		"Desaparecidos no elevador: %d" % taken,
+		"Desaparecidos no elevador: %d%s" % [taken, " ?" if _uncertain() else ""],
+		"Erros de encaminhamento: %d" % session.wrong_dispatches,
 		"Advertências: %d/%d" % [warnings, MAX_WARNINGS],
 		"",
 		Lines.REPORT_NOTE.get(day, ""),

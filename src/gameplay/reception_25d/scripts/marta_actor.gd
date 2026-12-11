@@ -85,30 +85,102 @@ func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 	return await _finish(settled, version)
 
 
-## Rules, failure and end of day: out of cabin 2 to the counter. arrival_sprite replaces it on arrival.
-func arrive_from_cabin(arrival_sprite: Texture2D = null, start_sprite: Texture2D = null) -> bool:
+## Rules, failure and end of day: out of the cabin to the counter. arrival_sprite replaces it on arrival.
+## target: where to stop (default the counter). close_cabin false: someone else still comes out after this
+## actor and closes it. sound false: someone else's arrival already played it.
+func arrive_from_cabin(arrival_sprite: Texture2D = null, start_sprite: Texture2D = null, target: Marker3D = null,
+		close_cabin: bool = true, sound: bool = true) -> bool:
 	var version := _version
 	busy = true
+	var goal: Marker3D = target if target else _service_point
 	sprite.apply_visit_texture(start_sprite if start_sprite else default_sprite)
 	orientation.face_when_idle(null)
 	movement.reset_at(cabin.cabin_stop_point)
 	ground.hide()
 	cabin.open()
-	Audio.play_sfx(Audio.CHEGOU_ELEVADOR, 0.0, 0.7)
+	if sound:
+		Audio.play_sfx(Audio.CHEGOU_ELEVADOR, 0.0, 0.7)
 	if not await _until(func(): return cabin.state == Cabin.State.OPEN, version):
 		return false
 	ground.show()
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
 	_follow([cabin.entry_point, cabin.get_node("ApproachPoint") as Marker3D, routes.get_node(cabin_name + "TurnPoint") as Marker3D,
-		routes.get_node("CorridorEntry") as Marker3D, routes.get_node("RetreatPoint") as Marker3D, _service_point])
+		routes.get_node("CorridorEntry") as Marker3D, routes.get_node("RetreatPoint") as Marker3D, goal])
 	var settled := func() -> bool:
-		if cabin.has_exited_passage(ground.global_position):
+		if close_cabin and cabin.has_exited_passage(ground.global_position):
 			cabin.close()
-		return _at(_service_point) and cabin.state == Cabin.State.CLOSED
+		return _at(goal) and (not close_cabin or cabin.state == Cabin.State.CLOSED)
 	if not await _finish(settled, version):
 		return false
 	if arrival_sprite:
 		sprite.apply_visit_texture(arrival_sprite)
+	return true
+
+
+## Walks from where the actor stands to `target` (inside the hall).
+func walk_to(target: Marker3D) -> bool:
+	var version := _version
+	busy = true
+	orientation.face_when_idle(null)
+	_follow([target])
+	return await _finish(func(): return _at(target), version)
+
+
+## From where the actor stands, out through `door` (hidden in the vestibule, door closed behind).
+func leave_through(door: Door, entrance: Marker3D) -> bool:
+	var version := _version
+	busy = true
+	orientation.face_when_idle(null)
+	_follow([_room.get_node("ElevatorRoutes/RetreatPoint") as Marker3D, entrance])
+	if not await _until(func(): return _at(entrance), version):
+		return false
+	door.open()
+	if not await _until(func(): return door.state == Door.State.OPEN, version):
+		return false
+	_follow([door.spawn_point])
+	if not await _until(func(): return _at(door.spawn_point), version):
+		return false
+	ground.hide()
+	door.close()
+	busy = false
+	return true
+
+
+## Roteiro v4.1 (G06): out of this cabin and across the hall to leave through `door` (a visitor coming back
+## down in cabin 2). Hidden in the vestibule; the door closes behind unless keep_door_open says otherwise.
+func exit_cabin_through(door: Door, entrance: Marker3D, texture: Texture2D, keep_door_open: Callable) -> bool:
+	var version := _version
+	busy = true
+	sprite.apply_visit_texture(texture)
+	orientation.face_when_idle(null)
+	movement.reset_at(cabin.cabin_stop_point)
+	ground.hide()
+	cabin.open()
+	Audio.play_sfx(Audio.CHEGOU_ELEVADOR, -6.0, 1.0)
+	if not await _until(func(): return cabin.state == Cabin.State.OPEN, version):
+		return false
+	ground.show()
+	var routes: Node3D = _room.get_node("ElevatorRoutes")
+	_follow([cabin.entry_point, cabin.get_node("ApproachPoint") as Marker3D,
+		routes.get_node(cabin_name + "TurnPoint") as Marker3D, entrance])
+	var at_entrance := func() -> bool:
+		if cabin.has_exited_passage(ground.global_position):
+			cabin.close()
+		return _at(entrance)
+	if not await _until(at_entrance, version):
+		return false
+	door.open()
+	if not await _until(func(): return door.state == Door.State.OPEN, version):
+		return false
+	_follow([door.spawn_point])
+	if not await _until(func(): return _at(door.spawn_point), version):
+		return false
+	ground.hide()
+	if cabin.state != Cabin.State.CLOSED and cabin.state != Cabin.State.CLOSING:
+		cabin.close()
+	if not keep_door_open.call():
+		door.close()
+	busy = false
 	return true
 
 
@@ -164,6 +236,17 @@ func cancel() -> void:
 		paper.clear()
 	if is_instance_valid(ground):
 		ground.hide()
+
+
+## A click on this actor's balloon advances it like Space.
+func _input(event: InputEvent) -> void:
+	if paper == null or not paper.visible:
+		return
+	var desk = presentation.desk
+	if desk and not desk.modal.kind.is_empty():
+		return
+	if paper.click_advances(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

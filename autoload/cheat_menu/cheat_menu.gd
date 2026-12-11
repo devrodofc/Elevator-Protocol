@@ -6,11 +6,11 @@ extends CanvasLayer
 
 ## Recepção 3D (a do jogo). A 2D antiga: src/gameplay/reception/scenes/reception.tscn.
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
+const MENU_SCENE := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
 const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
 const DIAS: Array[String] = [
-	"res://src/gameplay/schedules/day1.tres",
-	"res://src/gameplay/schedules/day2.tres",
+	"res://src/gameplay/schedules/campaign/campaign_day1.tres",
+	"res://src/gameplay/schedules/campaign/campaign_day2.tres",
 	"res://src/gameplay/schedules/day3.tres",
 ]
 const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")

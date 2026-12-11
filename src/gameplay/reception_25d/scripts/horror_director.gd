@@ -185,7 +185,7 @@ func _setup_indicators() -> void:
 		cabin.add_child(label)
 		indicators[cabin.name] = label
 		# Marta's cabin always rests in the basement.
-		_set_indicator(cabin.name, -1 if cabin.name == "Elevator02" else 0)
+		_set_indicator(cabin.name, -1 if cabin.name == _marta_cabin() else 0)
 
 
 func _sprite_copy(texture: Texture2D) -> Sprite3D:
@@ -379,7 +379,7 @@ func _basement_reached() -> void:
 func marta_incoming() -> void:
 	marta_heart = 0.45 + 0.15 * day
 	ambience.heartbeat_bpm = 70.0 + 8.0 * day
-	var label: Label3D = indicators.get("Elevator02")
+	var label: Label3D = indicators.get(_marta_cabin())
 	for i in 3:
 		if label:
 			label.visible = false
@@ -387,14 +387,20 @@ func marta_incoming() -> void:
 		if label:
 			label.visible = true
 		await _wait(0.22)
-	_set_indicator("Elevator02", 0)
+	_set_indicator(_marta_cabin(), 0)
 	flicker(0.35, 0.5, true)
 	await _wait(0.25)
 
 
 func marta_gone() -> void:
 	marta_heart = 0.0
-	_set_indicator("Elevator02", -1)
+	_set_indicator(_marta_cabin(), -1)
+
+
+## Cabin Marta uses (the scene's story_cabin; cabin 2 in the old setup).
+func _marta_cabin() -> String:
+	var cabin: String = presentation.story_cabin
+	return cabin if not cabin.is_empty() else "Elevator02"
 
 
 ## A visitor boarded cabin 1 to floor_code (the cabin just closed with him inside).
@@ -564,13 +570,9 @@ func _random_event() -> void:
 	var options: Array[String] = ["flicker"]
 	if day >= 2 or presentation.session.served_count >= 3:
 		options.append("knock")
-	var godofredo_busy: bool = presentation.story != null and presentation.story.godofredo.busy
-	if serving and day >= 2:
-		options.append("door")
-		if not godofredo_busy:
-			options.append("cabin")
-	if day >= 2 and _peripheral_state == 0 and _peripheral_done < day - 1 and absf(camera.look_yaw()) < 0.25:
-		options.append("marta")
+	# Roteiro v4.1: no doors or cabins opening on their own (_door_opens_alone, _empty_cabin_opens): the right
+	# door is the visitors' exit and cabin 3 belongs to the story characters.
+	# Roteiro v4.1: no apparitions (Marta in the corner, _spawn_peripheral) in days 2–4.
 	if serving and day >= 3:
 		options.append("monitor")
 	match options[_rng.randi() % options.size()]:
@@ -625,10 +627,10 @@ func _update_lights() -> void:
 		env.ambient_light_energy = look.ambient * lerpf(0.15, 1.0, room_brightness())
 
 
+## Roteiro v4.1: no figures of the missing anywhere (days 2–4). The chair ghosts stay built but hidden.
 func _update_ghosts() -> void:
-	var dark := room_brightness() < 0.3 and light_level > 0.05
 	for ghost in _chair_ghosts:
-		ghost.visible = dark
+		ghost.visible = false
 
 
 func _update_cctv(delta: float) -> void:
@@ -704,10 +706,8 @@ func _watch_stage() -> void:
 		return
 	_last_stage = stage
 	var id: String = presentation.visit_id
-	if stage == presentation.Stage.WAITING_FOR_CABIN and id != _checked_ghost_visit:
-		_checked_ghost_visit = id
-		_try_cabin_ghost(presentation.cabin)
-	elif stage == presentation.Stage.AT_SERVICE and day >= 3 and id != _subliminal_visit:
+	# Roteiro v4.1: whoever disappeared never comes back, not even as a figure in the boarding cabin.
+	if stage == presentation.Stage.AT_SERVICE and day >= 3 and id != _subliminal_visit:
 		_subliminal_visit = id
 		if _rng.randf() < 0.35:
 			await _wait(_rng.randf_range(2.5, 6.0))

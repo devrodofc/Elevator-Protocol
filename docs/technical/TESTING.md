@@ -36,11 +36,19 @@ Caminho histórico do executável na máquina do Gustavo:
 | Alarme, cena final | `src/gameplay/reception_25d/tests/reception_alarm_test.gd` | `ALARM_RESULT ... failures=0` |
 | Encaminhamento incorreto, cena final | `src/gameplay/reception_25d/tests/reception_wrong_dispatch_test.gd` | `WRONG_DISPATCH_RESULT ... failures=0` |
 | Câmera livre da sala experimental | `src/gameplay/reception_25d/tests/debug_free_camera_test.gd` | `DEBUG_FREE_CAMERA_TEST failures=0` |
+| F0 agenda por marcos, sessão, `CampaignState` | `tests/gameplay_regression/campaign_foundation_test.gd` com `-s` (300 sementes) | `F0_FOUNDATION_RESULT ... failures=0` |
+| F0 marcos jogados na 3D (abertura, telefone, S/X) | `src/gameplay/reception_25d/tests/reception_milestones_test.gd` | `F0_MILESTONES_RESULT ... failures=0` |
+| F1 circulação (esquerda → direita, Marta na E3, retornos pela E2) | `src/gameplay/reception_25d/tests/reception_circulation_test.gd` | `F1_CIRCULATION_RESULT ... failures=0` |
+| F2 Dia 1 da campanha jogado inteiro | `src/gameplay/reception_25d/tests/reception_day1_test.gd` | `F2_DAY1_RESULT ... failures=0` |
+| F3 Dia 2 da campanha (Lucas S e Lucas X) | `src/gameplay/reception_25d/tests/reception_day2_test.gd` | `F3_DAY2_RESULT ... failures=0` |
+| Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |
 
 Use `--fixed-fps 60` nas suítes de `reception_25d/tests/`. Para executar o teste do balcão, use
 `"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.
 Eles esperam um número fixo de quadros por animação; sem `--fixed-fps` os quadros passam rápido demais e
 aparecem falhas falsas (prancheta "não volta", "Result available for I4" e um `SCRIPT ERROR` em `.correct`).
+
+Nos testes F0–F3, cada cenário termina com `return true` e o runner conta como falha o cenário que não chegou ao fim (`_finished`): um erro de runtime aborta só a função e, sem isso, o resumo poderia mostrar `failures=0`. Os runners carregam `reception_presentation.gd`/`reception_3d.gd` com `load()` em tempo de execução, porque um `preload` compila a cena antes dos autoloads. Encerre a cena (`queue_free` e alguns quadros) antes de `quit()`: sair no meio de uma transição de dia já derrubou a Godot com segfault.
 
 O aviso `N resources still in use at exit` é conhecido em execuções anteriores. Verifique o resumo de resultados, o código de saída e o restante do log, incluindo erros de script e referências.
 
@@ -48,6 +56,12 @@ O aviso `N resources still in use at exit` é conhecido em execuções anteriore
 `fixtures/resource_integrity.json`. No Windows (`core.autocrlf=true`) os arquivos ficam com CRLF e o hash não
 bate (falha falsa). Além disso, `day1/2/3.tres` foram regravados pelo editor no commit `4c42c42`, depois do fixture
 (24/10). Resultado registrado naquela revisão: 3055 verificações, 136 falhas, todas "Authored resource bytes preserved". A regeneração do fixture depende da aceitação das mudanças nas agendas.
+
+## Verificações com skills pessoais
+
+Quem tiver as skills públicas da seção 25 do roteiro instaladas (fora do versionamento, ver [DEVELOPMENT.md](DEVELOPMENT.md)) pode rodar:
+- **Todos os scripts compilam com os autoloads** (o `--check-only` não registra autoloads): `"$G" --headless --path . --script <skills>/godot-gdscript/assets/check_scripts_compile.gd` → `scripts checked: N, broken: 0`.
+- **Referências de `.tscn`/`.tres`** (ext_resource, uid, caminhos, conexões), só leitura: `python -I <skills>/godot-nodes-scenes/scripts/check_godot_project.py .` → `0 errors`. Em 09/12/2026 havia 3 avisos antigos: o caminho velho da fonte em `scene_transition.tscn` e dois `.uid` órfãos (`addons/gut/menu_manager.gd.uid`, `test/unit/test_gut_instalacao.gd.uid`).
 
 ## Testes com janela e áudio
 

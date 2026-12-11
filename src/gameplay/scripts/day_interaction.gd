@@ -24,6 +24,22 @@ enum Modo { ALEATORIO, FIXO }
 ## Fala forçada (opcional). Vazio = sorteia entre os diálogos do visitante.
 @export var dialogo: NPCDialogue
 
+@export_group("Decisão roteirizada")
+## [Fixo] Únicos botões do painel habilitados para esta visita (1–6, -1 = subsolo, 999 = negar).
+## Vazio = todos. Ex.: Lucas no dia 1 = [-1]; Lucas no dia 2 = [-1, 999]. Clicar fora não é erro.
+@export var botoes_permitidos: PackedInt32Array = PackedInt32Array()
+## [Fixo] Qualquer botão permitido é uma resposta válida (escolha narrativa, sem erro de andar).
+## A escolha fica no resultado da decisão ("escolha").
+@export var escolha_livre: bool = false
+## [Fixo] O alarme não interrompe a viagem desta visita.
+@export var alarme_bloqueado: bool = false
+## [Fixo, escolha livre] Chave em CampaignState onde a escolha fica guardada (ex.: "lucas_d2").
+@export var chave_escolha: String = ""
+## [Fixo] Evento de história ligado à visita (ex.: "lucas_d1"); a recepção 3D decide o que acontece.
+@export var evento: String = ""
+## [Fixo] Fala do visitante depois de uma decisão que o manda ao elevador (ex.: Lucas, "Valeu! É rapidinho.").
+@export var fala_saida: String = ""
+
 
 ## Gera as entradas da fila para esta interação.
 ## textos_usados: falas já sorteadas no dia, compartilhado entre as interações para não repetir.
@@ -37,6 +53,19 @@ func build_entries(pool_padrao: Array[VisitorData], textos_usados: Dictionary = 
 		var entry: Dictionary = v.pick_visit(dialogo, sprite if modo == Modo.FIXO else null, textos_usados)
 		# Visitantes fixos (ex.: entregador) mantêm a fala definida no dia
 		entry["fixo"] = modo == Modo.FIXO
+		if modo == Modo.FIXO:
+			if not botoes_permitidos.is_empty():
+				entry["botoes"] = botoes_permitidos.duplicate()
+			if escolha_livre:
+				entry["escolha_livre"] = true
+			if alarme_bloqueado:
+				entry["alarme_bloqueado"] = true
+			if not chave_escolha.is_empty():
+				entry["chave_escolha"] = chave_escolha
+			if not evento.is_empty():
+				entry["evento"] = evento
+			if not fala_saida.is_empty():
+				entry["fala_saida"] = fala_saida
 		entries.append(entry)
 	return entries
 
@@ -50,7 +79,7 @@ func _escolher_visitante(pool_padrao: Array[VisitorData]) -> VisitorData:
 
 ## Esconde no inspector os campos que não valem para o modo atual.
 func _validate_property(property: Dictionary) -> void:
-	var so_fixo: bool = property.name in ["visitante", "sprite"]
+	var so_fixo: bool = property.name in ["visitante", "sprite", "botoes_permitidos", "escolha_livre", "alarme_bloqueado", "chave_escolha", "evento", "fala_saida"]
 	var so_aleatorio: bool = property.name == "pool"
 	if (so_fixo and modo != Modo.FIXO) or (so_aleatorio and modo != Modo.ALEATORIO):
 		property.usage = PROPERTY_USAGE_NO_EDITOR

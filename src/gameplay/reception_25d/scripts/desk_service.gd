@@ -111,8 +111,13 @@ func _can_choose() -> bool:
 		and modal.kind.is_empty() and not _confirming and result.is_empty() and not _marta_present
 
 
+## Scripted visits can allow only some buttons (Lucas: only S; S or X). Clicking another does nothing.
+func _code_allowed(code: int) -> bool:
+	return code == 0 or presentation.session.is_choice_allowed(code)
+
+
 func select_floor(code: int) -> void:
-	if not _can_choose() or not buttons.has(code):
+	if not _can_choose() or not buttons.has(code) or not _code_allowed(code):
 		return
 	selected_floor = 0 if selected_floor == code else code
 	status.text = "Confirmar %s em OK" % ("recusa" if code == 999 else str(code)) if selected_floor else "Escolha · X: recusar · OK"
@@ -121,7 +126,7 @@ func select_floor(code: int) -> void:
 
 func _refresh_panel() -> void:
 	for code in buttons:
-		buttons[code].set_available(_can_choose())
+		buttons[code].set_available(_can_choose() and _code_allowed(code))
 		buttons[code].set_selected(selected_floor == code)
 	confirm.set_available(_can_choose() and selected_floor != 0)
 
@@ -257,6 +262,12 @@ func cancel() -> void:
 
 func _exit_tree() -> void:
 	cancel()
+
+
+## A click on the visitor's balloon advances it like Space (before the desk picker takes the click).
+func _input(event: InputEvent) -> void:
+	if not _cancelled and modal.kind.is_empty() and paper.visible and paper.click_advances(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

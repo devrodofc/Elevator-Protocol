@@ -104,6 +104,56 @@ func forward_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## A left click on the balloon works like Space (complete the typing, next page, continue). The room is drawn
+## through RoomView, so the click is tested against the balloon's corners projected on screen.
+func click_advances(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if modal or not is_visible_in_tree() or not contains_screen_point(click.position):
+		return false
+	forward_input(advance_event())
+	return true
+
+
+## Synthetic "ui_accept" press, the action the Dialogue scene listens to.
+static func advance_event() -> InputEventAction:
+	var accept := InputEventAction.new()
+	accept.action = &"ui_accept"
+	accept.pressed = true
+	return accept
+
+
+## True when screen_point (main viewport coordinates) falls on the balloon as drawn on screen.
+func contains_screen_point(screen_point: Vector2) -> bool:
+	if screen_space:
+		return _board != null and _board.get_global_rect().has_point(screen_point)
+	if paper == null or viewport == null or not is_instance_valid(camera):
+		return false
+	var room_view := get_viewport().get_parent().get_node_or_null("RoomView") as Node2D
+	if room_view == null:
+		return false
+	var half := Vector2(viewport.size) * paper.pixel_size * 0.5
+	var right: Vector3 = paper.global_basis.x
+	var up: Vector3 = paper.global_basis.y
+	if paper.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+		right = camera.global_basis.x
+		up = camera.global_basis.y
+	var area := Rect2()
+	var first := true
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var world: Vector3 = paper.global_position + right * corner.x * half.x + up * corner.y * half.y
+		if camera.is_position_behind(world):
+			return false
+		var point: Vector2 = room_view.get_global_transform() * camera.unproject_position(world)
+		if first:
+			area = Rect2(point, Vector2.ZERO)
+			first = false
+		else:
+			area = area.expand(point)
+	return area.grow(4.0).has_point(screen_point)
+
+
 func _process(_delta: float) -> void:
 	if screen_space and visible and _screen_owner == self:
 		_place_board()
