@@ -16,6 +16,7 @@ var _fade: Tween
 @onready var _credits: PanelContainer = $Credits
 @onready var _quit: PanelContainer = $Quit
 @onready var _tabs: TabContainer = $Settings/Content/Tabs
+@onready var _keyboard_pages: VBoxContainer = $"Settings/Content/Tabs/Teclado/Pages"
 @onready var _audio_rows: VBoxContainer = $"Settings/Content/Tabs/Áudio/Rows"
 @onready var _video_rows: VBoxContainer = $"Settings/Content/Tabs/Vídeo/Rows"
 @onready var _mode: OptionButton = _video_rows.get_node("Mode/Value")
@@ -30,6 +31,8 @@ var _fade: Tween
 func _ready() -> void:
 	set_process(false)
 	_tabs.get_tab_bar().focus_mode = Control.FOCUS_ALL
+	_keyboard_pages.get_node("Pager/Previous").pressed.connect(_show_keyboard_page.bind(false))
+	_keyboard_pages.get_node("Pager/Next").pressed.connect(_show_keyboard_page.bind(true))
 	for bus in Preferences.BUSES:
 		var slider: HSlider = _audio_rows.get_node("%s/Slider" % bus)
 		var percent: Label = _audio_rows.get_node("%s/Percent" % bus)
@@ -66,9 +69,23 @@ func open_settings() -> void:
 	show()
 	_reveal(_settings)
 	_tabs.current_tab = 0
+	_show_keyboard_page(false)
 	_status.text = ""
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
 	_tabs.get_tab_bar().grab_focus()
+
+
+func _show_keyboard_page(second: bool) -> void:
+	var previous: Button = _keyboard_pages.get_node("Pager/Previous")
+	var next: Button = _keyboard_pages.get_node("Pager/Next")
+	var had_focus := previous.has_focus() or next.has_focus()
+	_keyboard_pages.get_node("First").visible = not second
+	_keyboard_pages.get_node("Second").visible = second
+	_keyboard_pages.get_node("Pager/Number").text = "2/2" if second else "1/2"
+	previous.disabled = not second
+	next.disabled = second
+	if had_focus:
+		(previous if second else next).grab_focus()
 
 
 func open_credits() -> void:

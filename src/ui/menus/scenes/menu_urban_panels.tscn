@@ -2,6 +2,20 @@
 
 [ext_resource type="Script" path="res://src/ui/menus/scripts/menu_urban_panels.gd" id="1_panels"]
 
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_left.png" id="icon_mouse_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_look_left.png" id="icon_mouse_look_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_a.png" id="icon_key_a"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_d.png" id="icon_key_d"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_left.png" id="icon_key_arrow_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_right.png" id="icon_key_arrow_right"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_enter.png" id="icon_key_enter"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_esc.png" id="icon_key_esc"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_up.png" id="icon_key_arrow_up"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_down.png" id="icon_key_arrow_down"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_tab.png" id="icon_key_tab"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans.ttf" id="font_keycap"]
+
 [node name="Panels" type="Control"]
 visible = false
 layout_mode = 3
@@ -41,6 +55,7 @@ color = Color(0.909804, 0.772549, 0.278431, 0.68)
 layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
+theme_override_font_sizes/font_size = 9
 
 [node name="Áudio" type="MarginContainer" parent="Settings/Content/Tabs"]
 layout_mode = 2
@@ -232,120 +247,369 @@ theme_type_variation = &"ModalMuted"
 text = "Ajuste pendente. A recepção usa seu próprio viewport."
 autowrap_mode = 2
 
+[node name="Teclado" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 3
+
+[node name="Pages" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="First" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Command0" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Interagir no balcão"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_left")
+stretch_mode = 3
+
+[node name="Command1" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Olhar para os lados"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_look_left")
+stretch_mode = 3
+
+[node name="Command2" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Girar a câmera na recepção"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_a")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon1" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_d")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons/Icon1"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon3" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_left")
+stretch_mode = 3
+
+[node name="Icon4" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_right")
+stretch_mode = 3
+
+[node name="Second" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 6
+
+[node name="Command3" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Avançar falas"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_enter")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Enter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon2" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_left")
+stretch_mode = 3
+
+[node name="Command4" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Fechar, pausar ou pular o tutorial"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_esc")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Command5" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Navegar no menu"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_up")
+stretch_mode = 3
+
+[node name="Icon1" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_down")
+stretch_mode = 3
+
+[node name="Icon2" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_left")
+stretch_mode = 3
+
+[node name="Icon3" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_right")
+stretch_mode = 3
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon5" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_tab")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons/Icon5"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Tab"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Pager" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="Previous" type="Button" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "‹"
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(20, 18)
+flat = true
+disabled = true
+
+[node name="Number" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "1/2"
+theme_type_variation = &"ModalMuted"
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "›"
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(20, 18)
+flat = true
+
 [node name="Controles" type="MarginContainer" parent="Settings/Content/Tabs"]
 layout_mode = 2
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
-metadata/_tab_index = 3
+metadata/_tab_index = 4
 
-[node name="Rows" type="VBoxContainer" parent="Settings/Content/Tabs/Controles"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Command0" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command0"]
+[node name="ComingSoon" type="Label" parent="Settings/Content/Tabs/Controles"]
 layout_mode = 2
 theme_type_variation = &"ModalText"
-text = "Clique esquerdo"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command0"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Interagir no balcão"
+text = "Em breve"
+horizontal_alignment = 1
+vertical_alignment = 1
 size_flags_horizontal = 3
-autowrap_mode = 2
-
-[node name="Command1" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command1"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Mouse nas bordas"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command1"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Olhar para os lados"
-size_flags_horizontal = 3
-autowrap_mode = 2
-
-[node name="Command2" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command2"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "A/D ou ←/→"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command2"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Girar a câmera na recepção"
-size_flags_horizontal = 3
-autowrap_mode = 2
-
-[node name="Command3" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command3"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Enter ou Espaço"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command3"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Avançar falas"
-size_flags_horizontal = 3
-autowrap_mode = 2
-
-[node name="Command4" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command4"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Esc"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command4"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Fechar, pausar ou pular o tutorial"
-size_flags_horizontal = 3
-autowrap_mode = 2
-
-[node name="Command5" type="HBoxContainer" parent="Settings/Content/Tabs/Controles/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Keys" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command5"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Setas, Tab, direcional"
-custom_minimum_size = Vector2(133, 0)
-
-[node name="Use" type="Label" parent="Settings/Content/Tabs/Controles/Rows/Command5"]
-layout_mode = 2
-theme_type_variation = &"ModalMuted"
-text = "Navegar no menu
-A confirma, B volta"
-size_flags_horizontal = 3
-autowrap_mode = 2
+size_flags_vertical = 3
 
 [node name="Status" type="Label" parent="Settings/Content"]
 layout_mode = 2
