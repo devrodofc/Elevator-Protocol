@@ -16,7 +16,7 @@ albedo_color = Color(0.735, 0.647, 0.462, 1)
 roughness = 0.88
 emission_enabled = true
 emission = Color(0.735, 0.647, 0.462, 1)
-emission_energy_multiplier = 0.34
+emission_energy_multiplier = 0.58
 
 [sub_resource type="CylinderMesh" id="Mesh_Pole"]
 top_radius = 0.070

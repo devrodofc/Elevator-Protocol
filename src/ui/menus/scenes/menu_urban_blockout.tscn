@@ -14,17 +14,31 @@
 
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/menu_urban_interface.tscn" id="7_interface"]
 
-[sub_resource type="ProceduralSkyMaterial" id="OvercastSky"]
-resource_name = "Overcast late afternoon"
-sky_top_color = Color(0.49, 0.55, 0.61, 1)
-sky_horizon_color = Color(0.76, 0.755, 0.725, 1)
-sky_curve = 0.26
-ground_bottom_color = Color(0.4, 0.435, 0.43, 1)
-ground_horizon_color = Color(0.76, 0.755, 0.725, 1)
-ground_curve = 0.15
-sun_angle_max = 0.0
+[ext_resource type="Shader" path="res://src/ui/menus/assets/menu_urban_clouds.gdshader" id="8_clouds"]
+
+[ext_resource type="Shader" path="res://src/ui/menus/assets/menu_urban_post_processing.gdshader" id="9_post"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_foreground_plaza.tscn" id="10_plaza"]
+
+[sub_resource type="FastNoiseLite" id="CloudNoise"]
+seed = 19
+frequency = 0.022
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="CloudTexture"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("CloudNoise")
+
+[sub_resource type="ShaderMaterial" id="OvercastSky"]
+resource_name = "Overcast at dusk"
+shader = ExtResource("8_clouds")
+shader_parameter/cloud_noise = SubResource("CloudTexture")
 
 [sub_resource type="Sky" id="Sky"]
+radiance_size = 0
+process_mode = 2
 sky_material = SubResource("OvercastSky")
 
 [sub_resource type="Environment" id="UrbanEnvironment"]
@@ -32,14 +46,21 @@ resource_name = "Muted late afternoon"
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.81, 0.871, 0.94, 1)
+ambient_light_color = Color(0.77, 0.84, 0.94, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.63
+ambient_light_energy = 0.60
 reflected_light_source = 2
 fog_enabled = true
-fog_light_color = Color(0.63, 0.665, 0.67, 1)
-fog_density = 0.00055
+fog_mode = 1
+fog_light_color = Color(0.64, 0.68, 0.73, 1)
+fog_density = 0.48
+fog_depth_curve = 1.45
+fog_depth_begin = 61.0
+fog_depth_end = 197.0
 fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ScenePostProcessing"]
+shader = ExtResource("9_post")
 
 [node name="MenuUrbanBlockout" type="Node3D"]
 
@@ -48,9 +69,9 @@ environment = SubResource("UrbanEnvironment")
 
 [node name="OvercastKey" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.663225, -0.645772, 0)
-light_color = Color(1, 0.91, 0.81, 1)
-light_energy = 0.74
-light_angular_distance = 1.75
+light_color = Color(1, 0.90, 0.78, 1)
+light_energy = 0.81
+light_angular_distance = 0.68
 shadow_enabled = true
 directional_shadow_max_distance = 110.0
 
@@ -101,5 +122,20 @@ position = Vector3(17.3, 0.16, -8.3)
 
 [node name="NeighborhoodFurniture" type="Marker3D" parent="FutureUrbanElements"]
 position = Vector3(-23.6, 0.16, 6.4)
+
+[node name="ForegroundPlaza" parent="." instance=ExtResource("10_plaza")]
+position = Vector3(0, 0, 16)
+
+[node name="ScenePostProcessing" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="SceneColor" type="ColorRect" parent="ScenePostProcessing"]
+material = SubResource("ScenePostProcessing")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="MainMenuInterface" parent="." instance=ExtResource("7_interface")]
