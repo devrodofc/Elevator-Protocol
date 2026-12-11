@@ -102,9 +102,19 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
 - Na HUD 2D, a prancheta de regras aberta cobre o crachá.
 - Os efeitos sonoros vieram baixos nos arquivos (ex.: `sucess` -46 dBFS de média, `passando_pagina` -61):
   se ficarem enterrados sob a música, subir `SFX_VOLUME_DB` (até ~+6) ou reexportar os arquivos.
-- **Campanha 3D em andamento (plano F0–F9):** os Dias 1 e 2 seguem o roteiro v4.1; o Dia 3 ainda é o legado e termina
-  nos créditos, então jogar depois do Dia 2 contradiz o roteiro até a fase F4. Faltam também o prólogo e a emenda sem
-  transição do tutorial no Dia 1 (F8) e os figurantes (G05, F9).
+- **Campanha 3D em andamento (plano F0–F9):** os Dias 1 e 2 usam as agendas da campanha do
+  roteiro v4.1. A transição contínua do tutorial para o Dia 1 já está disponível. O Dia 3
+  ainda usa a agenda legada e termina nos créditos provisórios. O prólogo e os figurantes
+  da recepção continuam pendentes.
+- **Dia 2, confronto após o quinto atendimento (P1 histórico):** a homologação 19.1C.5
+  reproduziu o mesmo desvio em `b06d3b4` e `4e89d69`. Com a semente 56, deixando passar
+  a chamada de autorização de Godofredo e seguindo as regras do balcão, as quatro primeiras
+  decisões válidas são X, S, X e S. A primeira viagem elegível para sabotagem só acontece
+  no quinto atendimento, para o andar 2. `StoryDirector.begin_ride()` força o primeiro
+  desvio elegível e `has_pending_beat()` aguarda esse desvio. O marco D2-06 do roteiro v4.1
+  exige o confronto logo após o quarto atendimento. O fluxo prossegue no cenário reproduzido.
+  A correção requer definir como a agenda garante uma viagem elegível entre os quatro
+  primeiros atendimentos mesmo quando a autorização se perde. [Roteiro v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md)
 - `reception_alarm_test.gd` saiu com segfault depois de imprimir `ALARM_RESULT checks=59 failures=0` em 2 de 36
   execuções na branch da campanha (0 de 12 na `develop` de 10/12/2026), as duas logo após execuções pesadas
   (suíte completa, reimportação). Sem backtrace no log; não se repetiu em 26 execuções seguidas, com ou sem

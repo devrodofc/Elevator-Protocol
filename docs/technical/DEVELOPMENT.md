@@ -4,6 +4,10 @@
 
 Abra a raiz do projeto (`project.godot`) na Godot 4.7.2 estável sem .NET, conforme [a configuração do GodotHub](../../.godothub/.godotrc). O GodotHub gera `.godothub/project.json`. O único plugin habilitado em `project.godot` é GUT, incluído em `addons/gut/` para testes.
 
+O desenvolvimento das próximas sprints do menu e da campanha ocorre no projeto original
+`~/Godot/Elevator-Protocol`, na branch `feat/main-menu-3d`. As worktrees auxiliares
+`Elevator-Protocol-integration` e `Elevator-Protocol-develop` servem de referência.
+
 As regras de escopo, recursos e Git estão em [AGENTS.md](../../AGENTS.md). Use `rg` para localizar arquivos e referências. Quando disponíveis, `gdparse`, `gdlint` e `gdformat --check` ou `--diff` ajudam a inspecionar mudanças GDScript. A Godot CLI valida compilação, carregamento e comportamento. Essas ferramentas auxiliares e as skills pessoais são opcionais. Guarde instalações de skills fora do versionamento do projeto.
 
 ## Edição de conteúdo

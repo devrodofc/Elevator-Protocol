@@ -69,6 +69,16 @@ Use F5 pelo menu para conferir a integração e F6 em `tutorial_3d.tscn` ou `rec
 
 ## Registros históricos
 
+- Na Sprint 19.1C.5, em `4e89d69`, a Godot 4.7.2 compilou 203 scripts. Campanha salva
+  142/142, persistência 209/209, interface 98/98, preferências 84/84, GUT 14/14 e as seis
+  suítes adicionais de campanha passaram. Das 11 suítes comuns, 10 passaram. A suíte
+  de integridade reproduziu as mesmas seis divergências históricas das agendas legadas.
+  No escopo de sete scripts alterados em `4e89d69`, `gdparse` passou e `gdlint` repetiu
+  os 98 diagnósticos da 19.1C.4.
+- A rodada complementar em cópia temporária verificou a retomada após fechar um expediente,
+  a rota X em outro processo, a proteção simultânea dos três slots e o retorno ao menu
+  após falha de gravação. Para repetir a homologação com saves e preferências isolados,
+  siga o [procedimento da campanha](CAMPAIGN_SAVES.md#homologação-e-próxima-interface).
 - A primeira integração 3D registrou os dias 1–3 completos por script, atendendo o telefone, apertando ou ignorando o alarme e provocando três alarmes falsos. O resultado é específico daquele cenário.
 - O [README da recepção 3D](../../src/gameplay/reception_25d/README.md) conserva os resultados das Etapas B/C, do alarme, dos encaminhamentos incorretos e das etapas experimentais. Consulte também o [baseline de regressão](../../src/gameplay/reception_25d/docs/gameplay-regression-baseline.md).
 - Na comparação local da cena com o HEAD `b1fdb4e`, a Godot 4.7.2 registrou 59/59 no alarme e 39/39 no encaminhamento incorreto em ambas as cópias. A textura herdada e o override renderizaram capturas idênticas em Linux/Vulkan Forward+, inclusive após redimensionar. O clique simulado abriu o livro nas duas resoluções e Esc acionou pulo do tutorial, pausa e retomada. Essa comparação não verificou áudio nem outros renderizadores.
