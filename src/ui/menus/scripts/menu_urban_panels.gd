@@ -4,20 +4,17 @@ signal back_requested
 signal quit_confirmed
 
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
+const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
 const ORIGINAL_CREDITS := preload("res://src/ui/menus/scenes/credits.tscn")
-const VIDEO_CONFIRM_SECONDS := 15.0
 
 var _prefs := Preferences.new()
 var _busy := false
-var _video_before: Dictionary
-var _vsync_adjusted := false
 var _sliders: Array[HSlider] = []
 var _fade: Tween
 
 @onready var _settings: PanelContainer = $Settings
 @onready var _credits: PanelContainer = $Credits
 @onready var _quit: PanelContainer = $Quit
-@onready var _preview: PanelContainer = $VideoConfirm
 @onready var _tabs: TabContainer = $Settings/Content/Tabs
 @onready var _audio_rows: VBoxContainer = $"Settings/Content/Tabs/Áudio/Rows"
 @onready var _video_rows: VBoxContainer = $"Settings/Content/Tabs/Vídeo/Rows"
@@ -27,11 +24,7 @@ var _fade: Tween
 @onready var _fps: OptionButton = _video_rows.get_node("FPS/Value")
 @onready var _status: Label = $Settings/Content/Status
 @onready var _apply_button: Button = $Settings/Content/Footer/Apply
-@onready var _keep_button: Button = $VideoConfirm/Content/Buttons/Keep
-@onready var _revert_button: Button = $VideoConfirm/Content/Buttons/Revert
-@onready var _timer: Timer = $VideoTimer
 @onready var _audio_save_timer: Timer = $AudioSaveTimer
-@onready var _countdown: Label = $VideoConfirm/Content/Time
 
 
 func _ready() -> void:
@@ -61,9 +54,6 @@ func _ready() -> void:
 	$Credits/Content/Back.pressed.connect(request_back)
 	$Quit/Content/Buttons/No.pressed.connect(request_back)
 	$Quit/Content/Buttons/Yes.pressed.connect(quit_confirmed.emit)
-	_keep_button.pressed.connect(_keep_video)
-	_revert_button.pressed.connect(_revert_video)
-	_timer.timeout.connect(_revert_video)
 	_audio_save_timer.timeout.connect(_save_audio)
 	_load_credits()
 
@@ -98,7 +88,7 @@ func close_panel() -> void:
 		_save_audio()
 	if _fade:
 		_fade.kill()
-	for panel in [_settings, _credits, _quit, _preview]:
+	for panel in [_settings, _credits, _quit]:
 		panel.hide()
 	hide()
 
@@ -106,10 +96,7 @@ func close_panel() -> void:
 func request_back() -> void:
 	if _busy:
 		return
-	if _preview.visible:
-		_revert_video()
-	else:
-		back_requested.emit()
+	back_requested.emit()
 
 
 func cancel_dropdown() -> bool:
@@ -165,6 +152,8 @@ func _sync_form(audio: Dictionary, video: Dictionary) -> void:
 	_fps.select(clampi(_fps.get_item_index(video.fps), 0, _fps.item_count - 1))
 	_resolution.clear()
 	var preferred := Preferences.fit_size(video.size)
+	if not video.fullscreen and DisplayMode.is_fullscreen():
+		preferred = Preferences.fit_size(Vector2i(1600, 900))
 	for size in Preferences.available_sizes(preferred):
 		_resolution.add_item("%d × %d" % [size.x, size.y])
 		var item := _resolution.item_count - 1
@@ -225,77 +214,14 @@ func _apply_form() -> void:
 		"vsync": _vsync.get_selected_id(),
 		"fps": _fps.get_selected_id(),
 	}
-	var preview_needed: bool = (
-		video.fullscreen != _video_before.fullscreen
-		or (not video.fullscreen and video.size != _video_before.size)
-	)
-	if preview_needed:
-		_keep_button.disabled = true
-		_revert_button.disabled = true
-		_countdown.text = "Aplicando modo de vídeo…"
-		_settings.hide()
-		_reveal(_preview)
 	if not await _prefs.apply_video(get_tree(), video):
-		var restored := await _prefs.apply_video(get_tree(), _video_before, true)
-		_finish_preview()
-		_sync_form(Preferences.read_audio(), _prefs.read_video())
-		_status.text = "Vídeo recusado. Modo anterior restaurado." if restored else (
-			"Vídeo recusado. A tela mostra os valores atuais."
-		)
+		_status.text = "Vídeo recusado. A tela mostra os valores atuais."
 		_busy = false
 		return
 	_busy = false
 	var current_vsync := DisplayServer.window_get_vsync_mode()
-	_vsync_adjusted = current_vsync != int(video.vsync)
 	_vsync.select(0 if current_vsync == DisplayServer.VSYNC_DISABLED else 1)
-	if preview_needed:
-		_keep_button.disabled = false
-		_revert_button.disabled = false
-		_revert_button.grab_focus()
-		_timer.start(VIDEO_CONFIRM_SECONDS)
-		set_process(true)
-		_process(0.0)
-	else:
-		_commit_form()
-
-
-func _process(_delta: float) -> void:
-	_countdown.text = "Reversão automática em %d s." % ceili(_timer.time_left)
-	if _vsync_adjusted:
-		_countdown.text += "\nVSync mantido pelo sistema de janelas."
-
-
-func _keep_video() -> void:
-	if _busy or not _preview.visible:
-		return
-	_finish_preview()
 	_commit_form()
-
-
-func _revert_video() -> void:
-	if _busy or not _preview.visible:
-		return
-	_busy = true
-	_timer.stop()
-	set_process(false)
-	_keep_button.disabled = true
-	_revert_button.disabled = true
-	_countdown.text = "Restaurando o modo anterior…"
-	var restored := await _prefs.apply_video(get_tree(), _video_before, true)
-	_busy = false
-	_finish_preview()
-	_sync_form(Preferences.read_audio(), _prefs.read_video())
-	_status.text = "Modo de vídeo anterior restaurado." if restored else (
-		"A tela mostra o modo que o sistema de janelas conseguiu aplicar."
-	)
-
-
-func _finish_preview() -> void:
-	_timer.stop()
-	set_process(false)
-	_preview.hide()
-	_reveal(_settings)
-	_apply_button.grab_focus()
 
 
 func _commit_form() -> void:
@@ -304,6 +230,4 @@ func _commit_form() -> void:
 	_status.text = "Preferências salvas." if result == OK else (
 		"Preferências aplicadas nesta sessão. Falha ao salvar."
 	)
-	if result == OK and _vsync_adjusted:
-		_status.text = "Vídeo salvo. VSync mantido pelo sistema."
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
