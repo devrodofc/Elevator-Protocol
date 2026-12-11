@@ -3,12 +3,21 @@ extends Node3D
 const CELL_SIZE := 20.0
 
 const WindowLights := preload("res://src/ui/menus/scripts/urban_window_lights.gd")
+const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
+
+var _original_intensities: Dictionary[String, float] = {}
 
 @onready var _window_lights: WindowLights = $WindowLights
 @onready var _clouds: ShaderMaterial = $Environment.environment.sky.sky_material
+@onready var _post: ColorRect = $ScenePostProcessing/SceneColor
 
 
 func _ready() -> void:
+	var post_material := _post.material.duplicate() as ShaderMaterial
+	_post.material = post_material
+	for effect in Preferences.VISUAL_EFFECTS:
+		_original_intensities[effect] = post_material.get_shader_parameter(effect + "_intensity")
+	Preferences.new().attach_effects(self)
 	var cloud_clock := Timer.new()
 	cloud_clock.wait_time = 0.25
 	cloud_clock.timeout.connect(_advance_clouds)
@@ -18,6 +27,17 @@ func _ready() -> void:
 	_window_lights.prepare(self, CELL_SIZE)
 	_batch_geometry()
 	_window_lights.start()
+
+
+func apply_visual_effects(effects: Dictionary) -> void:
+	var material := _post.material as ShaderMaterial
+	var any_enabled := false
+	for effect in Preferences.VISUAL_EFFECTS:
+		var strength := Preferences.effect_strength(effects, effect)
+		material.set_shader_parameter(effect + "_enabled", strength > 0.0)
+		material.set_shader_parameter(effect + "_intensity", _original_intensities[effect] * strength)
+		any_enabled = any_enabled or strength > 0.0
+	_post.visible = any_enabled
 
 
 func _advance_clouds() -> void:

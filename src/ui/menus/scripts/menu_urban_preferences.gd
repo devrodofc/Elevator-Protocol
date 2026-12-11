@@ -28,6 +28,8 @@ const GRAPHICS_PRESETS := {
 }
 const ROOM_VIEWPORTS := &"campaign_graphics_viewports"
 const SHADOW_SETTINGS := "rendering/lights_and_shadows/"
+const VISUAL_EFFECTS := ["grain", "dithering", "vignette", "grading"]
+const EFFECTS_TARGETS := &"visual_effects_targets"
 const WINDOW_SIZES: Array[Vector2i] = [
 	Vector2i(640, 360), Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1600, 900),
 	Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
@@ -36,6 +38,7 @@ const WINDOW_SIZES: Array[Vector2i] = [
 static var windowed_size := Vector2i.ZERO
 static var _restored := false
 static var _graphics: Dictionary = {}
+static var _effects: Dictionary = {}
 var newer_file := false
 
 
@@ -66,6 +69,8 @@ func restore(tree: SceneTree) -> void:
 	var config := _load_config()
 	if _graphics.is_empty():
 		_read_graphics_config(config)
+	if _effects.is_empty():
+		_effects = _read_effects_config(config)
 	apply_graphics(tree, _graphics)
 	if config.has_section("audio"):
 		var audio := defaults_audio()
@@ -95,8 +100,11 @@ func restore(tree: SceneTree) -> void:
 		await apply_video(tree, previous, true)
 
 
-## O áudio é salvo automaticamente. Vídeo e gráficos exigem Aplicar.
-func save(confirmed_video: Dictionary = {}, confirmed_graphics: Dictionary = {}) -> Error:
+## O áudio é salvo automaticamente. Vídeo, gráficos e efeitos exigem Aplicar.
+func save(
+	confirmed_video: Dictionary = {}, confirmed_graphics: Dictionary = {},
+	confirmed_effects: Dictionary = {}
+) -> Error:
 	var config := _load_config()
 	if newer_file:
 		return ERR_UNAVAILABLE
@@ -110,6 +118,8 @@ func save(confirmed_video: Dictionary = {}, confirmed_graphics: Dictionary = {})
 	if not confirmed_graphics.is_empty():
 		for key in confirmed_graphics:
 			config.set_value("graphics", key, confirmed_graphics[key])
+	for key in confirmed_effects:
+		config.set_value("effects", key, confirmed_effects[key])
 
 	var temp := PATH + ".tmp"
 	var result := config.save(temp)
@@ -125,6 +135,48 @@ func save(confirmed_video: Dictionary = {}, confirmed_graphics: Dictionary = {})
 			if result != OK:
 				return result
 	return DirAccess.rename_absolute(temp, PATH)
+
+
+static func defaults_effects() -> Dictionary:
+	var effects := {}
+	for effect in VISUAL_EFFECTS:
+		effects[effect + "_enabled"] = true
+		effects[effect + "_percent"] = 100
+	return effects
+
+
+static func _read_effects_config(config: ConfigFile) -> Dictionary:
+	var effects := defaults_effects()
+	for effect in VISUAL_EFFECTS:
+		var enabled_key: String = effect + "_enabled"
+		var percent_key: String = effect + "_percent"
+		var enabled: Variant = config.get_value("effects", enabled_key, effects[enabled_key])
+		var percent: Variant = config.get_value("effects", percent_key, effects[percent_key])
+		if enabled is bool:
+			effects[enabled_key] = enabled
+		if percent is int and percent >= 0 and percent <= 100:
+			effects[percent_key] = percent
+	return effects
+
+
+func read_effects() -> Dictionary:
+	if _effects.is_empty():
+		_effects = _read_effects_config(_load_config())
+	return _effects.duplicate()
+
+
+func attach_effects(target: Node) -> void:
+	target.add_to_group(EFFECTS_TARGETS)
+	target.apply_visual_effects(read_effects())
+
+
+static func apply_effects(tree: SceneTree, effects: Dictionary) -> void:
+	_effects = effects.duplicate()
+	tree.call_group(EFFECTS_TARGETS, &"apply_visual_effects", _effects)
+
+
+static func effect_strength(effects: Dictionary, effect: String) -> float:
+	return float(effects[effect + "_percent"]) / 100.0 if effects[effect + "_enabled"] else 0.0
 
 
 static func defaults_graphics() -> Dictionary:

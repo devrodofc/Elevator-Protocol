@@ -35,12 +35,16 @@ void fragment() {
 	}
 	col.rgb *= tint.rgb;
 	// Vignette: darker corners, a little red when pulsing.
-	float d = length(dir * vec2(1.0, 0.78));
-	float v = smoothstep(0.35, 0.95, d) * vignette;
-	col.rgb = mix(col.rgb, vec3(0.06 * red_pulse, 0.0, 0.0), clamp(v, 0.0, 1.0));
-	col.rgb += vec3(0.18, 0.0, 0.0) * red_pulse * smoothstep(0.2, 0.9, d);
+	if (vignette > 0.0 || red_pulse > 0.0) {
+		float d = length(dir * vec2(1.0, 0.78));
+		float v = smoothstep(0.35, 0.95, d) * vignette;
+		col.rgb = mix(col.rgb, vec3(0.06 * red_pulse, 0.0, 0.0), clamp(v, 0.0, 1.0));
+		col.rgb += vec3(0.18, 0.0, 0.0) * red_pulse * smoothstep(0.2, 0.9, d);
+	}
 	// Film grain.
-	float n = hash(floor(UV / px) + floor(t * 24.0)) - 0.5;
-	col.rgb += n * grain;
+	if (grain > 0.0) {
+		float n = hash(floor(UV / px) + floor(t * 24.0)) - 0.5;
+		col.rgb += n * grain;
+	}
 	COLOR = vec4(col.rgb, 1.0);
 }

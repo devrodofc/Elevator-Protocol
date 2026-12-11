@@ -9,6 +9,7 @@ const Cabin = preload("res://src/gameplay/reception_25d/scripts/elevator_door.gd
 const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
 const AmbienceScript = preload("res://src/gameplay/reception_25d/scripts/ambience.gd")
 const POST_SHADER = preload("res://src/gameplay/reception_25d/shaders/room_post.gdshader")
+const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const MARTA_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const MARTA_BLOODY = preload("res://src/npcs/assets/marta/marta_bloody.png")
@@ -74,6 +75,8 @@ var _shake: float = 0.0
 var _shake_time: float = 0.0
 var _post_pulse: float = 0.0
 var _post_glitch: float = 0.0
+var _grain_strength: float = 1.0
+var _vignette_strength: float = 1.0
 var _version: int = 0
 var _t: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -161,6 +164,12 @@ func _setup_post() -> void:
 	post.shader = POST_SHADER
 	var view: Sprite2D = presentation.get_node("RoomView")
 	view.material = post
+	Preferences.new().attach_effects(self)
+
+
+func apply_visual_effects(effects: Dictionary) -> void:
+	_grain_strength = Preferences.effect_strength(effects, "grain")
+	_vignette_strength = Preferences.effect_strength(effects, "vignette")
 	_apply_post()
 
 
@@ -658,8 +667,9 @@ func _update_camera(delta: float) -> void:
 func _apply_post() -> void:
 	if post == null:
 		return
-	post.set_shader_parameter("vignette", look.vignette + 0.35 * _post_pulse)
-	post.set_shader_parameter("grain", look.grain + 0.05 * _post_glitch)
+	# As preferências ajustam o ambiente. Pulsos e interferências mantêm a intensidade do evento.
+	post.set_shader_parameter("vignette", look.vignette * _vignette_strength + 0.35 * _post_pulse)
+	post.set_shader_parameter("grain", look.grain * _grain_strength + 0.05 * _post_glitch)
 	post.set_shader_parameter("aberration", look.aberration + 4.0 * _post_glitch)
 	post.set_shader_parameter("distortion", 0.9 * _post_glitch + (0.12 if day >= 3 else 0.0))
 	post.set_shader_parameter("red_pulse", _post_pulse)

@@ -28,6 +28,7 @@ var _fade: Tween
 @onready var _vsync: OptionButton = _video_rows.get_node("VSync/Value")
 @onready var _fps: OptionButton = _video_rows.get_node("FPS/Value")
 @onready var _graphics_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/Rows"
+@onready var _effect_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/EffectRows"
 @onready var _quality: OptionButton = _graphics_rows.get_node("Quality/Value")
 @onready var _graphics_options: Dictionary[String, OptionButton] = {
 	"shadows": _graphics_rows.get_node("Shadows/Value"),
@@ -71,11 +72,19 @@ func _ready() -> void:
 			option.add_item(Preferences.GRAPHICS_OPTIONS[key][value], value)
 		option.item_selected.connect(_graphics_edited)
 		_dropdowns.append(option)
+	for effect in Preferences.VISUAL_EFFECTS:
+		var row: Node = _effect_rows.get_node(effect.capitalize())
+		var toggle: Button = row.get_node("Enabled")
+		var slider: HSlider = row.get_node("Intensity")
+		toggle.toggled.connect(_effect_toggled.bind(toggle))
+		slider.value_changed.connect(_effect_intensity_edited.bind(row.get_node("Percent")))
 	for option in _dropdowns:
 		var popup: PopupMenu = option.get_popup()
 		popup.window_input.connect(_cancel_popup_input.bind(popup))
 
 	$Settings/Content/Footer/Back.pressed.connect(request_back)
+	_graphics_rows.get_node("Navigation/ShowEffects").pressed.connect(_show_effects_page.bind(true))
+	_effect_rows.get_node("Navigation/ShowQuality").pressed.connect(_show_effects_page.bind(false))
 	$Settings/Content/Footer/Defaults.pressed.connect(_load_defaults)
 	_apply_button.pressed.connect(_apply_form)
 	$Credits/Content/Footer/Back.pressed.connect(request_back)
@@ -96,9 +105,11 @@ func open_settings() -> void:
 	_reveal(_settings)
 	_tabs.current_tab = 0
 	_show_keyboard_page(false)
+	_show_effects_page(false, false)
 	_status.text = ""
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
 	_sync_graphics(_prefs.read_graphics())
+	_sync_effects(_prefs.read_effects())
 	_tabs.get_tab_bar().grab_focus()
 
 
@@ -213,8 +224,52 @@ func _load_defaults() -> void:
 	_sync_form(Preferences.read_audio(), Preferences.defaults_video())
 	_video_edited_since_sync = true
 	_sync_graphics(Preferences.defaults_graphics())
+	_sync_effects(Preferences.defaults_effects())
 	if _save_audio():
-		_status.text = "Áudio restaurado. Use Aplicar para confirmar vídeo e gráficos."
+		_status.text = "Áudio restaurado. Use Aplicar para confirmar as demais opções."
+
+
+func _show_effects_page(show_effects: bool, move_focus := true) -> void:
+	_graphics_rows.visible = not show_effects
+	_effect_rows.visible = show_effects
+	if move_focus:
+		var button: Control = _effect_rows.get_node("Grain/Enabled") if show_effects else (
+			_graphics_rows.get_node("Navigation/ShowEffects")
+		)
+		button.grab_focus()
+
+
+func _sync_effects(effects: Dictionary) -> void:
+	for effect in Preferences.VISUAL_EFFECTS:
+		var row: Node = _effect_rows.get_node(effect.capitalize())
+		var toggle: Button = row.get_node("Enabled")
+		var slider: HSlider = row.get_node("Intensity")
+		var enabled: bool = effects[effect + "_enabled"]
+		toggle.set_pressed_no_signal(enabled)
+		toggle.text = "Ligado" if enabled else "Desligado"
+		slider.set_value_no_signal(effects[effect + "_percent"])
+		_update_percent(slider.value, row.get_node("Percent"))
+
+
+func _read_effects_form() -> Dictionary:
+	var effects := {}
+	for effect in Preferences.VISUAL_EFFECTS:
+		var row: Node = _effect_rows.get_node(effect.capitalize())
+		var toggle: Button = row.get_node("Enabled")
+		var slider: HSlider = row.get_node("Intensity")
+		effects[effect + "_enabled"] = toggle.button_pressed
+		effects[effect + "_percent"] = roundi(slider.value)
+	return effects
+
+
+func _effect_toggled(enabled: bool, toggle: Button) -> void:
+	toggle.text = "Ligado" if enabled else "Desligado"
+	_status.text = "Use Aplicar para confirmar os efeitos."
+
+
+func _effect_intensity_edited(value: float, label: Label) -> void:
+	_update_percent(value, label)
+	_status.text = "Use Aplicar para confirmar os efeitos."
 
 
 func _sync_graphics(graphics: Dictionary) -> void:
@@ -291,6 +346,7 @@ func _apply_form() -> void:
 		return
 	_busy = true
 	var graphics := _read_graphics_form()
+	var effects := _read_effects_form()
 	var current := _prefs.read_video()
 	var picked_size: Vector2i = _resolution.get_selected_metadata()
 	var requested := {
@@ -313,14 +369,16 @@ func _apply_form() -> void:
 	var current_vsync := DisplayServer.window_get_vsync_mode()
 	_vsync.select(0 if current_vsync == DisplayServer.VSYNC_DISABLED else 1)
 	Preferences.apply_graphics(get_tree(), graphics)
-	_commit_form(graphics)
+	Preferences.apply_effects(get_tree(), effects)
+	_commit_form(graphics, effects)
 
 
-func _commit_form(graphics: Dictionary) -> void:
+func _commit_form(graphics: Dictionary, effects: Dictionary) -> void:
 	_audio_save_timer.stop()
-	var result := _prefs.save(_prefs.read_video(), graphics)
+	var result := _prefs.save(_prefs.read_video(), graphics, effects)
 	_status.text = "Preferências salvas." if result == OK else (
 		"Preferências aplicadas nesta sessão. Falha ao salvar."
 	)
 	_sync_form(Preferences.read_audio(), _prefs.read_video())
 	_sync_graphics(_prefs.read_graphics())
+	_sync_effects(_prefs.read_effects())
