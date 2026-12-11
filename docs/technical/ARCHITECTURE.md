@@ -6,6 +6,9 @@
 
 O [roteiro aprovado v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md) especifica o prólogo, a campanha até o Dia 5 e três finais. Também define uma política de cabines e retornos que difere da implementação de três dias. As marcações [E], [A] e [N] do roteiro se referem à build que serviu de base àquela revisão. Confira o código da branch para saber o que existe hoje.
 
+O [contrato de saves da campanha](CAMPAIGN_SAVES.md) descreve o armazenamento de três slots,
+os checkpoints e os pontos de integração com a campanha.
+
 ## Cenas 3D e responsabilidades
 
 O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetura-definitiva--etapa-c-07112026) detalha a herança, os fixtures, os oito marcadores do balcão e os contratos de [encaminhamento incorreto](../../src/gameplay/reception_25d/README.md#encaminhamentos-incorretos-no-jogo-3d) e [alarme](../../src/gameplay/reception_25d/README.md#botão-vermelho--ocupação-e-cooldown). A base `scenes/reception.tscn` fornece ambiente, rotas e marcadores. `reception_3d.tscn` herda a base e configura a sessão. `tutorial_3d.tscn` herda a recepção, liga `tutorial_mode` e usa os passos de `story_lines.gd` na mesma sala, com destaque para livro, prancheta, crachá e painel. O jogo usa a textura de `RoomViewport` em `RoomView`. A recepção 2D e os fixtures são pontos de entrada separados.
