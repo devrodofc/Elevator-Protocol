@@ -42,6 +42,7 @@ var note: NoteScript
 ## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
 var returns: ReturnsScript
 var _last_floor: int = 0
+var _boarding_operation: int = 0
 var _refused_visit := false
 var _day_total: int = 0
 var _tutorial_done: bool = false
@@ -449,19 +450,38 @@ func _on_decision_processed(result: Dictionary) -> void:
 
 
 func _advance_departure() -> void:
-	if stage == Stage.TO_CABIN and watch and not watch.is_cabin_ready():
-		return
+	if stage == Stage.TO_CABIN and watch:
+		if not watch.is_cabin_ready():
+			return
+		if _route_finished(cabin.get_node("ApproachPoint") as Marker3D):
+			_boarding_operation = cabin.reserve([visit_id])
+			if not cabin.begin_passage(_boarding_operation, visit_id):
+				_cancel_boarding()
+				return
+	elif stage == Stage.ENTERING_CABIN and cabin.has_cleared_passage(actor.global_position):
+		if visit_id not in cabin.occupants:
+			cabin.board(_boarding_operation, visit_id)
 	super()
 
 
 func _release() -> void:
 	if stage == Stage.ENTERING_CABIN and story:
 		# The ride is watched on the desk monitor while the next visitor comes in.
-		if story.begin_ride(visit_id, _last_floor, visual.source_texture) and returns:
-			returns.on_boarding(visual.source_texture)
+		if story.begin_ride(visit_id, _last_floor, visual.source_texture, _boarding_operation):
+			_boarding_operation = 0
+			if returns:
+				returns.on_boarding()
+		else:
+			_cancel_boarding()
 	elif stage == Stage.CLOSING_EXIT and story and _refused_visit:
 		story.record_refusal()
 	super()
+
+
+func _cancel_boarding() -> void:
+	if is_instance_valid(cabin):
+		cabin.release(_boarding_operation)
+	_boarding_operation = 0
 
 
 ## Third confirmed wrong destination: a dedicated, player-completed complaint.
@@ -472,6 +492,7 @@ func _run_dispatch_failure() -> void:
 	stage = Stage.FAILING
 	desk.cancel()
 	watch.cancel()
+	_cancel_boarding()
 	returns.cancel()
 	story.set_process(false)
 	story.cancel()
@@ -508,6 +529,7 @@ func _run_fired() -> void:
 	desk.set_marta_present(true)
 	desk.cancel()
 	watch.cancel()
+	_cancel_boarding()
 	returns.cancel()
 	movement.set_process(false)
 	actor.hide()
@@ -931,10 +953,13 @@ static func clear_campaign_context() -> void:
 
 
 func cancel_preview() -> void:
+	_cancel_boarding()
 	if is_instance_valid(watch):
 		watch.cancel()
 	if is_instance_valid(returns):
 		returns.cancel()
+	if is_instance_valid(director):
+		director.cancel_cabins()
 	super()
 
 

@@ -355,6 +355,10 @@ func ride_lifecycle() -> bool:
 		"The arriving rescue reaches its destination and selects the alarm dialogue"
 	)
 
+	for i in 180:
+		if watch.is_cabin_ready():
+			break
+		await process_frame
 	watch.start_ride(5, TEXTURE, "Pendente", true, false, false, {"visit_id": "pending"})
 	scene.cancel_preview()
 	watch.finish_now()

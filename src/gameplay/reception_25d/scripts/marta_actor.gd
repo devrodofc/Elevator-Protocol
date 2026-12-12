@@ -1,6 +1,6 @@
 extends Node
 ## Marta's 2.5D actor: a second floor-anchored sprite with its own movement, orientation and PAPER speech.
-## Uses cabin 2 only and is never a queued visit. Every awaited call returns false if cancel() ran meanwhile.
+## Uses its configured cabin. Every awaited call returns false if cancel() ran meanwhile.
 
 const Movement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
 const OrientationScript = preload("res://src/gameplay/reception_25d/scripts/visitor_orientation.gd")
@@ -22,7 +22,10 @@ var orientation: OrientationScript
 var paper: Paper
 var cabin: Cabin
 var busy: bool = false
+var passenger_id: String:
+	get: return str(get_instance_id())
 var _version: int = 0
+var _cabin_operation: int = 0
 var _room: Node3D
 var _service_point: Marker3D
 
@@ -86,31 +89,23 @@ func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 
 
 ## Rules, failure and end of day: out of the cabin to the counter. arrival_sprite replaces it on arrival.
-## target: where to stop (default the counter). close_cabin false: someone else still comes out after this
-## actor and closes it. sound false: someone else's arrival already played it.
-func arrive_from_cabin(arrival_sprite: Texture2D = null, start_sprite: Texture2D = null, target: Marker3D = null,
-		close_cabin: bool = true, sound: bool = true) -> bool:
-	var version := _version
-	busy = true
+## A shared operation supplies the manifest for an accompanied arrival.
+func arrive_from_cabin(
+	arrival_sprite: Texture2D = null, start_sprite: Texture2D = null, target: Marker3D = null,
+	sound: bool = true, operation: int = 0
+) -> bool:
 	var goal: Marker3D = target if target else _service_point
-	sprite.apply_visit_texture(start_sprite if start_sprite else default_sprite)
-	orientation.face_when_idle(null)
-	movement.reset_at(cabin.cabin_stop_point)
-	ground.hide()
-	cabin.open()
-	if sound:
-		Audio.play_sfx(Audio.CHEGOU_ELEVADOR, 0.0, 0.7)
-	if not await _until(func(): return cabin.state == Cabin.State.OPEN, version):
-		return false
-	ground.show()
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
-	_follow([cabin.entry_point, cabin.get_node("ApproachPoint") as Marker3D, routes.get_node(cabin_name + "TurnPoint") as Marker3D,
-		routes.get_node("CorridorEntry") as Marker3D, routes.get_node("RetreatPoint") as Marker3D, goal])
-	var settled := func() -> bool:
-		if close_cabin and cabin.has_exited_passage(ground.global_position):
-			cabin.close()
-		return _at(goal) and (not close_cabin or cabin.state == Cabin.State.CLOSED)
-	if not await _finish(settled, version):
+	var route: Array[Marker3D] = [
+		cabin.entry_point, cabin.get_node("ApproachPoint"),
+		routes.get_node(cabin_name + "TurnPoint"), routes.get_node("CorridorEntry"),
+		routes.get_node("RetreatPoint"), goal,
+	]
+	var version := _version
+	var texture := start_sprite if start_sprite else default_sprite
+	if not await _exit_cabin(texture, route, passenger_id, operation, sound):
+		return false
+	if not await _finish(func(): return _at(goal), version):
 		return false
 	if arrival_sprite:
 		sprite.apply_visit_texture(arrival_sprite)
@@ -148,26 +143,17 @@ func leave_through(door: Door, entrance: Marker3D) -> bool:
 
 ## Roteiro v4.1 (G06): out of this cabin and across the hall to leave through `door` (a visitor coming back
 ## down in cabin 2). Hidden in the vestibule; the door closes behind unless keep_door_open says otherwise.
-func exit_cabin_through(door: Door, entrance: Marker3D, texture: Texture2D, keep_door_open: Callable) -> bool:
+func exit_cabin_through(
+	door: Door, entrance: Marker3D, texture: Texture2D, keep_door_open: Callable,
+	visit_id: String, from_floor: int
+) -> bool:
 	var version := _version
-	busy = true
-	sprite.apply_visit_texture(texture)
-	orientation.face_when_idle(null)
-	movement.reset_at(cabin.cabin_stop_point)
-	ground.hide()
-	cabin.open()
-	Audio.play_sfx(Audio.CHEGOU_ELEVADOR, -6.0, 1.0)
-	if not await _until(func(): return cabin.state == Cabin.State.OPEN, version):
-		return false
-	ground.show()
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
-	_follow([cabin.entry_point, cabin.get_node("ApproachPoint") as Marker3D,
-		routes.get_node(cabin_name + "TurnPoint") as Marker3D, entrance])
-	var at_entrance := func() -> bool:
-		if cabin.has_exited_passage(ground.global_position):
-			cabin.close()
-		return _at(entrance)
-	if not await _until(at_entrance, version):
+	var route: Array[Marker3D] = [cabin.entry_point, cabin.get_node("ApproachPoint"),
+		routes.get_node(cabin_name + "TurnPoint"), entrance]
+	if not await _exit_cabin(texture, route, visit_id, 0, true, from_floor):
+		return false
+	if not await _until(func(): return _at(entrance), version):
 		return false
 	door.open()
 	if not await _until(func(): return door.state == Door.State.OPEN, version):
@@ -176,12 +162,70 @@ func exit_cabin_through(door: Door, entrance: Marker3D, texture: Texture2D, keep
 	if not await _until(func(): return _at(door.spawn_point), version):
 		return false
 	ground.hide()
-	if cabin.state != Cabin.State.CLOSED and cabin.state != Cabin.State.CLOSING:
-		cabin.close()
 	if not keep_door_open.call():
 		door.close()
 	busy = false
 	return true
+
+
+func _exit_cabin(
+	texture: Texture2D, route: Array[Marker3D], passenger: String, operation: int,
+	sound: bool, from_floor: int = 0
+) -> bool:
+	if busy:
+		return false
+	var own_operation := operation == 0
+	if own_operation:
+		operation = cabin.reserve([passenger], false, true)
+	if not cabin.has_passenger(operation, passenger) or passenger not in cabin.occupants:
+		return false
+	var version := _version
+	_cabin_operation = operation
+	busy = true
+	if own_operation and (cabin.floor != 0 or from_floor != 0):
+		if not await _bring_cabin_to_lobby(version, from_floor):
+			return false
+	if not await _until_cabin(func(): return cabin.begin_passage(operation, passenger), version):
+		return false
+	sprite.apply_visit_texture(texture)
+	orientation.face_when_idle(null)
+	movement.reset_at(cabin.cabin_stop_point)
+	ground.hide()
+	cabin.open()
+	if sound:
+		if from_floor != 0 or passenger != passenger_id:
+			Audio.play_sfx(Audio.CHEGOU_ELEVADOR, -6.0, 1.0)
+		else:
+			Audio.play_sfx(Audio.CHEGOU_ELEVADOR, 0.0, 0.7)
+	if not await _until_cabin(func(): return cabin.state == Cabin.State.OPEN, version):
+		return false
+	ground.show()
+	_follow(route)
+	if not await _until_cabin(func(): return cabin.has_exited_passage(ground.global_position), version):
+		return false
+	cabin.disembark(operation, passenger)
+	if cabin.occupants.is_empty():
+		cabin.close()
+		if not await _until_cabin(func(): return cabin.state == Cabin.State.CLOSED, version):
+			return false
+		cabin.release(operation)
+	_cabin_operation = 0
+	return true
+
+
+func _bring_cabin_to_lobby(version: int, from_floor: int = 0) -> bool:
+	var director: Node = presentation.get("director")
+	if director == null:
+		cancel()
+		return false
+	if from_floor != 0:
+		director._set_indicator(cabin_name, from_floor)
+	var arrived: bool = await director.travel(cabin_name, 0, false, _cabin_operation, true)
+	if version != _version:
+		return false
+	if not arrived:
+		cancel()
+	return arrived
 
 
 ## Skippable speech on her own paper; max_seconds <= 0 waits for the player only.
@@ -199,29 +243,47 @@ func speak(speaker: String, text: String, max_seconds: float = 0.0) -> bool:
 
 
 ## From the counter into cabin 2; hidden once the door is closed.
-func leave_into_cabin() -> bool:
+func leave_into_cabin(operation: int = 0) -> bool:
+	if busy:
+		return false
+	var own_operation := operation == 0
+	if own_operation:
+		operation = cabin.reserve([passenger_id], false)
+	if not cabin.has_passenger(operation, passenger_id) or passenger_id in cabin.occupants:
+		return false
 	var version := _version
+	_cabin_operation = operation
 	busy = true
+	if cabin.floor != 0 and not cabin.moving:
+		if not await _bring_cabin_to_lobby(version):
+			return false
 	orientation.face_when_idle(null)
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
 	var approach := cabin.get_node("ApproachPoint") as Marker3D
 	_follow([routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
 		routes.get_node(cabin_name + "TurnPoint") as Marker3D, approach])
-	if not await _until(func(): return _at(approach), version):
+	if not await _until_cabin(func(): return _at(approach), version):
+		return false
+	if not await _until_cabin(func(): return cabin.begin_passage(operation, passenger_id), version):
 		return false
 	orientation.face_when_idle(cabin)
 	cabin.open()
-	if not await _until(func(): return cabin.state == Cabin.State.OPEN, version):
+	if not await _until_cabin(func(): return cabin.state == Cabin.State.OPEN, version):
 		return false
 	orientation.face_when_idle(null)
 	_follow([cabin.entry_point, cabin.cabin_stop_point])
-	var inside := func() -> bool:
-		if cabin.has_cleared_passage(ground.global_position):
-			cabin.close()
-		return _at(cabin.cabin_stop_point) and cabin.state == Cabin.State.CLOSED
-	if not await _finish(inside, version):
+	if not await _until_cabin(func(): return _at(cabin.cabin_stop_point), version):
 		return false
 	ground.hide()
+	cabin.board(operation, passenger_id)
+	if cabin.all_aboard(operation):
+		cabin.close()
+		if not await _until_cabin(func(): return cabin.state == Cabin.State.CLOSED, version):
+			return false
+	if own_operation:
+		cabin.release(operation)
+	_cabin_operation = 0
+	busy = false
 	return true
 
 
@@ -231,7 +293,8 @@ func cancel() -> void:
 	if is_instance_valid(movement):
 		movement.set_process(false)
 	if is_instance_valid(cabin):
-		cabin.reset_closed()
+		cabin.release(_cabin_operation)
+	_cabin_operation = 0
 	if is_instance_valid(paper):
 		paper.clear()
 	if is_instance_valid(ground):
@@ -279,6 +342,17 @@ func _until(condition: Callable, version: int) -> bool:
 	while version == _version and is_inside_tree() and not condition.call():
 		await get_tree().process_frame
 	return version == _version and is_inside_tree()
+
+
+func _until_cabin(condition: Callable, version: int) -> bool:
+	var operation := _cabin_operation
+	var finished: bool = await _until(
+		func(): return not cabin.owns(operation) or condition.call(), version
+	)
+	if finished and not cabin.owns(operation):
+		cancel()
+		return false
+	return finished
 
 
 ## Last wait of a movement: also clears busy when it succeeds.

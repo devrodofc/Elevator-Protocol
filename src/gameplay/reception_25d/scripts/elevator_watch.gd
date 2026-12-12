@@ -14,12 +14,13 @@ signal anomaly_started
 
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const CABIN_NAME := "Elevator01"
+const Cabin = preload("res://src/gameplay/reception_25d/scripts/elevator_door.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
 
 var presentation: Node2D
 var director: Node
 var room: Node3D
-var cabin: Node3D
+var cabin: Cabin
 var feed: SubViewport
 var feed_camera: Camera3D
 var screen: MeshInstance3D
@@ -44,6 +45,8 @@ var _light_color: Color
 var _light_energy: float
 var _alarm_hit: bool = false
 var _version: int = 0
+var _cabin_operation: int = 0
+var _occupant_id: String = ""
 var _ride: Dictionary = {}
 var _started_visits: Dictionary = {}
 var _ride_outcome: String = ""
@@ -159,11 +162,20 @@ func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = C
 ## Starts the ride of the visitor who just boarded (the cabin door is closed behind him).
 func start_ride(
 	floor_code: int, texture: Texture2D, passenger: String, takeover: bool,
-	cleaner: bool = false, locked: bool = false, visit: Dictionary = {}
+	cleaner: bool = false, locked: bool = false, visit: Dictionary = {}, operation: int = 0
 ) -> void:
 	var visit_id: String = visit.get("visit_id", "")
 	if riding or has_started_visit(visit_id):
 		return
+	var occupant_id := visit_id if not visit_id.is_empty() else "monitor"
+	if operation == 0:
+		operation = cabin.reserve([occupant_id])
+	var aboard := occupant_id in cabin.occupants or cabin.board(operation, occupant_id)
+	if not aboard or not cabin.begin_travel(operation):
+		cabin.release(operation)
+		return
+	_cabin_operation = operation
+	_occupant_id = occupant_id
 	if not visit_id.is_empty():
 		_started_visits[visit_id] = true
 	_version += 1
@@ -375,8 +387,10 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	_rider_holder.hide()
 	_lurker_holder.hide()
 	var floor_code := _floor
+	cabin.disembark(_cabin_operation, _occupant_id)
+	_occupant_id = ""
 	if immediate:
-		_set_floor(0)
+		_release_cabin()
 	else:
 		_return_indicator(_version)
 	ride_resolved.emit(result)
@@ -385,21 +399,23 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 
 
 func _return_indicator(version: int) -> void:
-	var current := _shown_floor() if feed.render_target_update_mode != SubViewport.UPDATE_DISABLED else _indicator_now()
-	while current != 0:
+	while cabin.floor != 0:
 		await _wait(0.3)
-		if version != _version:
+		if version != _version or not cabin.owns(_cabin_operation):
 			return
-		current += 1 if current < 0 else -1
-		director._set_indicator(CABIN_NAME, current)
+		_set_floor(cabin.floor + (1 if cabin.floor < 0 else -1))
+	_release_cabin()
 
 
-func _indicator_now() -> int:
-	return director._indicator_floor.get(CABIN_NAME, 0)
+func _release_cabin() -> void:
+	if is_instance_valid(cabin) and cabin.owns(_cabin_operation):
+		_set_floor(0)
+		cabin.release(_cabin_operation)
+	_cabin_operation = 0
 
 
 func is_cabin_ready() -> bool:
-	return not riding and _indicator_now() == 0
+	return not riding and cabin.is_available()
 
 
 func has_started_visit(visit_id: String) -> bool:
@@ -439,8 +455,8 @@ func cancel() -> void:
 	_version += 1
 	if riding:
 		_end(true, true)
-	elif is_instance_valid(floor_label) and is_instance_valid(director):
-		_set_floor(0)
+	else:
+		_release_cabin()
 
 
 func _exit_tree() -> void:

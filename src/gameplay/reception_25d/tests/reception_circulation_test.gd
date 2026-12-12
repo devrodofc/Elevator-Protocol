@@ -9,6 +9,7 @@ extends SceneTree
 
 const SCENE = "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const Validator = preload("res://src/shared/scripts/rule_validator.gd")
+const TEXTURE = preload("res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png")
 const MAX_FRAMES: int = 60 * 420
 
 var checks: int = 0
@@ -55,9 +56,103 @@ func _config() -> DayScheduleConfig:
 
 
 func _run() -> void:
+	_finished(await _cabins_scenario(), "independent cabins")
 	_finished(await _scenario(), "F1_CIRCULATION")
 	print("F1_CIRCULATION_RESULT checks=%d failures=%d safe=%d returns=%d" % [checks, failures, safe_rides, returns_seen])
 	quit(1 if failures > 0 else 0)
+
+
+func _cabins_scenario() -> bool:
+	var scene: Node = load(SCENE).instantiate()
+	root.add_child(scene)
+	scene.session.close()
+	scene.set_process(false)
+	scene.story.set_process(false)
+	var watch: Node = scene.watch
+	var returns: Node = scene.returns
+	var e1: Node = watch.cabin
+	var e2: Node = returns.actor.cabin
+	var e3: Node = scene.marta.cabin
+	for id in ["first", "second"]:
+		watch.start_ride(3, TEXTURE, "Mesmo sprite", false, false, false, {
+			"visit_id": id, "generation": scene.session.generation,
+		})
+		watch.finish_now()
+	watch.start_ride(3, TEXTURE, "Não retorna", true, false, false, {
+		"visit_id": "taken", "generation": scene.session.generation,
+	})
+	watch.finish_now()
+	check(returns.pending.size() == 2 and returns.active_return.is_empty(),
+		"Only eligible results wait in E2, until a boarding triggers them")
+	watch.ride_resolved.emit(returns.pending[0])
+	check(returns.pending.size() == 2, "Resending a result does not queue another return")
+
+	var companion: Node = scene.story._lucas_actor()
+	var side := Marker3D.new()
+	scene.service_point.add_child(side)
+	side.position = Vector3(1.4, 0.0, 0.0)
+	var occupants: Array[String] = [companion.passenger_id, scene.marta.passenger_id]
+	var operation: int = e3.reserve(occupants, false, true)
+	scene.director.travel("Elevator03", 0, false, operation)
+	watch.start_ride(6, TEXTURE, "Embarque", false, false, false, {
+		"visit_id": "boarding", "generation": scene.session.generation,
+	})
+	returns.on_boarding()
+	check(e1.moving and e2.moving and e3.moving, "All three cabins can travel independently")
+	check(e1.occupants == ["boarding"] and e2.occupants == ["first"] and e3.occupants == occupants,
+		"Cabins track the occupants of their own operations")
+	e3.open()
+	check(e3.state == e3.State.CLOSED, "A traveling cabin keeps its doors closed")
+	check(not await scene.story.godofredo.arrive_from_cabin(),
+		"An actor outside the reservation cannot use E3")
+	companion.arrive_from_cabin(null, null, side, false, operation)
+	scene.marta.arrive_from_cabin(null, null, null, true, operation)
+	var overlapped := false
+	var return_ids: Array[String] = []
+	for frame in 1500:
+		await process_frame
+		if companion.ground.visible and scene.marta.ground.visible:
+			var distance: float = companion.ground.global_position.distance_to(
+				scene.marta.ground.global_position
+			)
+			overlapped = overlapped or distance < 0.1
+		if returns.actor.ground.visible:
+			var id: String = returns.actor.ground.get_meta("visit_id")
+			if id not in return_ids:
+				return_ids.append(id)
+		if e3.is_available() and returns.is_idle() and e1.is_available():
+			break
+	check(not overlapped and e3.is_available() and e3.occupants.is_empty(),
+		"Accompanied arrival exits in sequence and releases E3")
+	check(return_ids == ["first", "second"] and e2.is_available(),
+		"Visits sharing artwork return exactly once and keep their occurrence IDs")
+
+	var departure: int = e3.reserve(occupants)
+	companion.leave_into_cabin(departure)
+	scene.marta.leave_into_cabin(departure)
+	for frame in 660:
+		if e3.all_aboard(departure) and e3.state == e3.State.CLOSED:
+			break
+		await process_frame
+	check(e3.occupants.size() == 2 and e3.state == e3.State.CLOSED,
+		"The group can board in sequence and travel once the doors close")
+	scene.director.travel("Elevator03", -1, false, departure)
+	watch.start_ride(6, TEXTURE, "Cancelado", false, false, false, {"visit_id": "cancelled"})
+	returns.on_boarding()
+	check(e1.moving and e2.moving and e3.moving, "All cabins are in use before shift cancellation")
+	var e2_floor: int = e2.floor
+	scene.cancel_preview()
+	for frame in 90:
+		await process_frame
+	check(e1.is_available() and e2.is_available(false) and e3.is_available()
+		and not e1.moving and not e2.moving and not e3.moving
+		and e1.occupants.is_empty() and e2.occupants.is_empty() and e3.occupants.is_empty(),
+		"Cancellation releases all cabins and stale movement cannot resume")
+	check(e2.floor == e2_floor and returns.is_idle() and returns.active_return.is_empty(),
+		"An interrupted return cannot move the cabin or restart the walk")
+	scene.queue_free()
+	await process_frame
+	return true
 
 
 func _scenario() -> bool:

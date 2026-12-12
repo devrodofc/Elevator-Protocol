@@ -84,7 +84,7 @@ func setup(owner_scene: Node2D) -> void:
 		heard = {"day": day}
 	godofredo = MartaActorScript.new()
 	godofredo.name = "Godofredo"
-	godofredo.cabin_name = "Elevator03"
+	godofredo.cabin_name = presentation.story_cabin
 	godofredo.default_sprite = GODOFREDO_SPRITE
 	presentation.add_child(godofredo)
 	godofredo.setup(presentation)
@@ -486,10 +486,11 @@ func _sixth_floor_line() -> NPCDialogue:
 # --- elevator ------------------------------------------------------------------------------------
 
 ## The visitor just boarded cabin 1 to floor_code. Decides whether this ride is taken over.
-func begin_ride(visit_id: String, floor_code: int, texture: Texture2D) -> bool:
+func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation: int) -> bool:
 	var session = presentation.session
 	if visit_id.is_empty() or visit_id != session.current_visit_id \
-			or presentation.watch.has_started_visit(visit_id) or not presentation.watch.is_cabin_ready():
+			or presentation.watch.has_started_visit(visit_id) \
+			or not presentation.cabin.has_passenger(operation, visit_id):
 		return false
 	var entry: Dictionary = presentation.visit_entry
 	var visitor: VisitorData = entry.get("visitor")
@@ -517,7 +518,7 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D) -> bool:
 		"requested_floor": dialogue.andar_desejado if dialogue else 1,
 		"generation": session.generation,
 		"event": event,
-	})
+	}, operation)
 	return true
 
 
@@ -642,9 +643,11 @@ func run_custom_ending(generation: int) -> bool:
 	if day == 2:
 		return await _run_lucas_refused(generation)
 	var p = presentation
-	var marta = p.marta
+	var marta: MartaActorScript = p.marta
 	var director = p.director
 	var lucas: MartaActorScript = null
+	var story_cabin := marta.cabin
+	var operation := 0
 	# Lucas reaches the basement first.
 	while p.watch.riding and p._still(generation):
 		await get_tree().process_frame
@@ -668,29 +671,34 @@ func run_custom_ending(generation: int) -> bool:
 					return false
 				marta.orientation.face_when_idle(marta.orientation.camera)
 			"desce":
-				if not await marta.leave_into_cabin():
+				operation = story_cabin.reserve([marta.passenger_id])
+				if operation == 0 or not await marta.leave_into_cabin(operation):
 					return false
-				director.travel(marta.cabin_name, -1, false)
+				director.travel(marta.cabin_name, -1, false, operation)
 				Audio.stop_music()
 				if not await _pause(2.5, generation):
 					return false
+				story_cabin.release(operation)
 				director.ambience.knock(3)
 				if not await _pause(3.0, generation):
 					return false
-				director.travel(marta.cabin_name, 0, false)
+				lucas = _lucas_actor()
+				operation = story_cabin.reserve([lucas.passenger_id, marta.passenger_id], false, true)
+				if operation == 0:
+					return false
+				director.travel(marta.cabin_name, 0, false, operation)
 				if not await _pause(1.0, generation):
 					return false
 			"volta_com_lucas":
-				lucas = _lucas_actor()
 				# He steps out first, to the side of the counter; she follows and takes the counter.
 				var side := Marker3D.new()
 				side.name = "LucasSide"
 				p.get_node("RoomViewport/Room/VisitorPositions").add_child(side)
 				side.position = Vector3(1.4, 0.0, -1.9)
-				lucas.arrive_from_cabin(null, null, side, false, false)
+				lucas.arrive_from_cabin(null, null, side, false, operation)
 				if not await _pause(0.6, generation):
 					return false
-				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE):
+				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE, null, null, true, operation):
 					return false
 				while lucas.busy and p._still(generation):
 					await get_tree().process_frame
