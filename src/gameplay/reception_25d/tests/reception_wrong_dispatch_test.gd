@@ -139,8 +139,96 @@ func run() -> void:
 	check(current_scene.get_instance_id() != original_id, "Last complaint page reloads scene")
 	check(current_scene.session.day_number == selected_day, "Same day restarted")
 	check(current_scene.session.wrong_dispatches == 0, "Retry resets counter")
+	await check_incorrect_refusal(validator, selected_day)
 	current_scene.queue_free()
 	current_scene = null
 	await process_frame
 	print("WRONG_DISPATCH_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
+
+
+func check_incorrect_refusal(validator: GDScript, selected_day: int) -> void:
+	var scene := current_scene
+	scene.story.set_process(false)
+	var deny: int = validator.DENY_ACTION
+	var visit_id := ""
+	var found_eligible := false
+	for frame in 12000:
+		if frame % 3 == 0:
+			advance(scene)
+		if scene.session.state == scene.session.State.SERVING and scene.visit_id != visit_id:
+			visit_id = scene.visit_id
+			var entry: Dictionary = scene.session.current_entry
+			var expected: int = validator.andar_esperado(
+				entry.visitor, entry.dialogue, selected_day, scene.session.active_rules, entry
+			)
+			if not entry.get("fixo", false) and expected != deny:
+				found_eligible = true
+				break
+			scene.desk.select_floor(expected)
+			scene.desk.confirm_selection()
+		await process_frame
+	check(found_eligible, "A visitor with a valid destination reaches the desk")
+	if not found_eligible:
+		return
+
+	var served: int = scene.session.served_count
+	var refusals: int = scene.story.day_result().report.refusals
+	var errors: int = scene.session.wrong_dispatches
+	var warnings: int = scene.story.warnings
+	scene.desk.select_floor(deny)
+	scene.desk.confirm_selection()
+	for frame in 12:
+		await process_frame
+	check(
+		scene.desk.result.get("floor_code") == deny and not scene.desk.result.get("correct", true),
+		"Desk confirms an incorrect refusal"
+	)
+	check(scene.session.state == scene.session.State.FAILED, "Incorrect refusal fails the session")
+	check(
+		scene.stage == scene.Stage.FAILING,
+		"Incorrect refusal enters failure presentation (actual stage: %s)" % scene.stage
+	)
+	check(
+		scene.session.wrong_dispatches == errors and scene.story.warnings == warnings,
+		"Incorrect refusal uses the immediate penalty without incrementing either counter"
+	)
+	check(
+		(
+			scene.session.served_count == served
+			and scene.story.day_result().report.refusals == refusals
+		),
+		"Incorrect refusal is neither completed nor recorded as a valid refusal"
+	)
+
+	for frame in 6000:
+		if current_scene != scene:
+			break
+		if frame % 3 == 0:
+			advance(scene)
+		await process_frame
+	check(current_scene != scene, "Incorrect refusal restarts after Marta's complaint")
+	if current_scene == scene:
+		return
+	check(
+		(
+			current_scene.session.day_number == selected_day
+			and current_scene.session.served_count == 0
+		),
+		"Incorrect refusal resets the same shift without carrying over visits"
+	)
+	check(
+		current_scene.story.day_result().report.refusals == 0,
+		"Refusal tally is clean after restart"
+	)
+
+	for frame in 6000:
+		if current_scene.session.state == current_scene.session.State.SERVING:
+			break
+		if frame % 3 == 0:
+			advance(current_scene)
+		await process_frame
+	check(
+		current_scene.session.state == current_scene.session.State.SERVING,
+		"Desk accepts a new visit after restarting from the incorrect refusal"
+	)
