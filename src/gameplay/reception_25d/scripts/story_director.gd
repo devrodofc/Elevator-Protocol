@@ -423,14 +423,19 @@ func _stage_guest() -> String:
 	var session = presentation.session
 	var queue: Array = session.queue_data
 	# Names already seen today or repeated in the queue would make the 6th-floor sheet ambiguous.
-	var counts: Dictionary = {str(session.current_entry.get("nome", "")): 2}
+	var counts: Dictionary = {}
 	for entry in queue:
 		var key := str(entry.get("nome", ""))
 		counts[key] = counts.get(key, 0) + 1
 	var candidates: Array[int] = []
 	for i in range(1, queue.size()):
 		var entry: Dictionary = queue[i]
-		if not entry.get("fixo", false) and not entry.get("caso_regra", false) 				and counts.get(str(entry.get("nome", "")), 0) == 1 and not guard_has(str(entry.get("nome", ""))):
+		var display_name: String = entry.get("nome", "")
+		if (
+			not entry.get("fixo", false) and not entry.get("caso_regra", false)
+			and not display_name.is_empty() and counts[display_name] == 1
+			and not session.has_started_visit_named(display_name) and not guard_has(display_name)
+		):
 			candidates.append(i)
 	if candidates.is_empty():
 		# Nobody left to stage: a name that never shows up (whoever asks for the 6th is denied).

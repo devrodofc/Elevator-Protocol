@@ -71,8 +71,112 @@ func _run() -> void:
 	_finished(_session_checks(), "session")
 	_finished(_campaign_checks(), "campaign")
 	_finished(_legacy_checks(), "legacy")
+	_finished(_visitor_identity_checks(), "visitor identity")
+	_finished(_nominal_identity_checks(), "nominal identity")
+	await process_frame
 	print("F0_FOUNDATION_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _visitor_identity_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var days: Array[DayScheduleConfig] = []
+	var special_ids: Dictionary = {}
+	for number in [1, 2, 3]:
+		var day: DayScheduleConfig = run.schedule_for_day(number)
+		days.append(day)
+		special_ids[day.interacoes.back().visitante.id] = true
+	for day in days:
+		var names: Dictionary = {}
+		var sprites: Dictionary = {}
+		var fixed: DayInteraction = day.interacoes.back()
+		for index in SEEDS:
+			seed(6100 + index)
+			var queue: Array[Dictionary] = day.build_queue()
+			var last: Dictionary = queue.back()
+			_check(last.fixo and last.visitor == fixed.visitante and last.nome == fixed.visitante.nome
+				and last.sprite == fixed.sprite and last.dialogue == fixed.dialogo,
+				"Fixed character retains its name, sprite and original request")
+			for entry in queue.slice(0, -1):
+				names[entry.nome] = true
+				sprites[entry.sprite] = true
+				_check(not entry.fixo and not special_ids.has(entry.visitor.id),
+					"Common pool excludes the authored narrative identities")
+				_check(not entry.nome.is_empty() and entry.sprite in entry.visitor.sprites
+					and entry.cracha.sexo == entry.visitor.sexo and entry.dialogue != null,
+					"Common draw keeps name, badge, sprite and request on the same entry")
+		_check(names.size() > 1 and sprites.size() > 1, "Common names and sprites vary across seeds")
+
+	var day: DayScheduleConfig = days[0].duplicate()
+	var random: DayInteraction = day.interacoes[0].duplicate()
+	var fixed: DayInteraction = day.interacoes.back()
+	day.pool_padrao = [fixed.visitante, day.pool_padrao[0]]
+	day.interacoes = [random, fixed]
+	for explicit_pool in [false, true]:
+		if explicit_pool:
+			random.pool = [fixed.visitante.duplicate(), day.pool_padrao[1]]
+		seed(6100)
+		for entry in day.build_queue().slice(0, -1):
+			_check(entry.visitor.id != fixed.visitante.id,
+				"A fixed character cannot leak into a common pool, even as a copy")
+	return true
+
+
+func _nominal_identity_checks() -> bool:
+	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	root.add_child(scene)
+	var session: Node = scene.session
+	var day := DayScheduleConfig.new()
+	day.regras_por_dia = 0
+	var line := NPCDialogue.new()
+	line.texto = "Segundo andar."
+	line.andar_desejado = 2
+	for display_name in ["Homônimo", "Atendido", "Próximo", "Homônimo"]:
+		var template := VisitorData.new()
+		template.nome = display_name
+		var ordinary := DayInteraction.new()
+		ordinary.pool = [template]
+		ordinary.dialogo = line
+		day.interacoes.append(ordinary)
+	var authored: DayScheduleConfig = load("res://src/gameplay/schedules/campaign/campaign_day1.tres")
+	day.interacoes.append(authored.interacoes.back())
+	session.start_day(day)
+	session.finish_intro(session.generation)
+	var first_id := ""
+	for index in 2:
+		session.request_next_visit(session.generation)
+		var visit_id: String = session.current_visit_id
+		_check(not visit_id.is_empty() and visit_id != first_id, "Visit ID identifies the occurrence")
+		first_id = visit_id
+		session.service_reached(visit_id)
+		session.submit_decision(visit_id, 2)
+		session.complete_visit(visit_id)
+		session.finish_interval(visit_id)
+	var original: Dictionary = session.queue_data[1]
+	_check(scene.story._stage_guest() != original.nome and session.queue_data[1] == original,
+		"A nominal authorization cannot reuse a name already seen at the desk")
+	_check(not session.override_upcoming(1, {"nome": "Nome inconsistente"}),
+		"The phone cannot replace the visitor identity")
+	_check(not session.override_upcoming(2, {"dialogue": line}),
+		"The phone cannot change the fixed visitor's request")
+
+	day.interacoes.assign(day.interacoes.slice(2))
+	session.start_day(day)
+	original = session.queue_data[1]
+	_check(scene.story._stage_guest() == original.nome, "Restart clears the names seen this shift")
+	var updated: Dictionary = session.queue_data[1]
+	_check(updated.is_read_only() and updated.cracha.is_read_only()
+		and updated.nome == original.nome and updated.visitor == original.visitor
+		and updated.sprite == original.sprite and updated.cracha == original.cracha,
+		"Authorization replaces only the request on an immutable snapshot")
+	_check(updated.dialogue.andar_desejado == 6 and original.dialogue == line,
+		"The new request is for the sixth floor without rewriting the old dialogue")
+	session.finish_intro(session.generation)
+	session.request_next_visit(session.generation)
+	_check(session.current_visit_id != first_id and not session.service_reached(first_id),
+		"Restart invalidates the old service occurrence")
+	scene.queue_free()
+	return true
 
 
 func _schedule_checks(label: String, day: DayScheduleConfig, expected_rules: int) -> bool:

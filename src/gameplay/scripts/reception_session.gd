@@ -26,6 +26,7 @@ var _state: State = State.IDLE
 var _generation: int = 0
 var _visit_serial: int = 0
 var _visit_id: String = ""
+var _started_names: Dictionary = {}
 var _arrival_preview: bool = false
 var _service_preview: bool = false
 var _dispatch_preview: bool = false
@@ -91,6 +92,7 @@ func start_day(config: DayScheduleConfig) -> void:
 	wrong_dispatches = 0
 	_next_rule = 0
 	_visit_id = ""
+	_started_names.clear()
 	if config:
 		var day: Dictionary = config.montar_dia()
 		for generated: Dictionary in day["fila"]:
@@ -148,6 +150,7 @@ func request_next_visit(expected_generation: int) -> Dictionary:
 		_state = State.CONCLUDING
 		return {}
 	_entry = _queue.pop_front()
+	_started_names[_entry["nome"]] = true
 	_visit_serial += 1
 	_visit_id = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
 	_state = State.ARRIVING
@@ -279,13 +282,23 @@ func add_extra_rule(rule: MartaRule) -> void:
 		_active_rules.append(rule)
 
 
-## Recepção 3D: troca campos de uma visita que ainda não chegou (index 0 = a próxima), para a
-## história preparar convidados do telefone. Nunca mexe na visita atual nem em visitas fixas.
+func has_started_visit_named(display_name: String) -> bool:
+	return _started_names.has(display_name)
+
+
+## Troca apenas a fala de uma visita comum futura (index 0 = a próxima).
+## A autorização do telefone preserva a identidade e os casos de regra reservados.
 func override_upcoming(index: int, changes: Dictionary) -> bool:
-	if index < 0 or index >= _queue.size() or _queue[index].get("fixo", false):
+	if index < 0 or index >= _queue.size() or _state in [State.TRANSITION, State.CLOSED]:
 		return false
-	var entry: Dictionary = _queue[index].duplicate()
-	entry.merge(changes, true)
+	var original: Dictionary = _queue[index]
+	if original.get("fixo", false) or original.get("caso_regra", false):
+		return false
+	if changes.size() != 1 or not changes.get("dialogue") is NPCDialogue:
+		return false
+	var entry: Dictionary = original.duplicate()
+	entry["dialogue"] = changes["dialogue"]
+	entry.make_read_only()
 	_queue[index] = entry
 	return true
 

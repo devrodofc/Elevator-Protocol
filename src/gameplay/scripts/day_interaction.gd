@@ -43,10 +43,17 @@ enum Modo { ALEATORIO, FIXO }
 
 ## Gera as entradas da fila para esta interação.
 ## textos_usados: falas já sorteadas no dia, compartilhado entre as interações para não repetir.
-func build_entries(pool_padrao: Array[VisitorData], textos_usados: Dictionary = {}) -> Array[Dictionary]:
+func build_entries(
+	pool_padrao: Array[VisitorData], textos_usados: Dictionary = {}, visitantes_fixos: Dictionary = {}
+) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
+	var opcoes: Array[VisitorData] = pool if not pool.is_empty() else pool_padrao
+	if modo == Modo.ALEATORIO and not visitantes_fixos.is_empty():
+		opcoes = opcoes.filter(func(v: VisitorData) -> bool:
+			return v != null and not visitantes_fixos.has(v) and not visitantes_fixos.has(v.id)
+		)
 	for i in range(repeticoes):
-		var v: VisitorData = _escolher_visitante(pool_padrao)
+		var v: VisitorData = _escolher_visitante(opcoes)
 		if v == null:
 			push_warning("DayInteraction sem visitante: defina 'visitante' (Fixo) ou um pool (Aleatório).")
 			continue
@@ -70,10 +77,9 @@ func build_entries(pool_padrao: Array[VisitorData], textos_usados: Dictionary = 
 	return entries
 
 
-func _escolher_visitante(pool_padrao: Array[VisitorData]) -> VisitorData:
+func _escolher_visitante(opcoes: Array[VisitorData]) -> VisitorData:
 	if modo == Modo.FIXO:
 		return visitante
-	var opcoes: Array[VisitorData] = pool if not pool.is_empty() else pool_padrao
 	return opcoes.pick_random() if not opcoes.is_empty() else null
 
 

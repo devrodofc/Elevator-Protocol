@@ -72,10 +72,18 @@ func build_queue() -> Array[Dictionary]:
 ##   muda o jogo e tem um visitante depois dela pedindo o andar afetado (caso garantido).
 ##   O visitante logo depois de uma regra nunca é o caso dela: o caso vem mais tarde.
 func montar_dia() -> Dictionary:
+	var visitantes_fixos: Dictionary = {}
+	for interacao in interacoes:
+		if interacao and interacao.modo == DayInteraction.Modo.FIXO and interacao.visitante:
+			var visitante: VisitorData = interacao.visitante
+			visitantes_fixos[visitante] = true
+			if not visitante.id.is_empty():
+				visitantes_fixos[visitante.id] = true
+
 	var fila: Array[Dictionary] = []
 	for interacao in interacoes:
 		if interacao:
-			fila.append_array(interacao.build_entries(pool_padrao, {}))
+			fila.append_array(interacao.build_entries(pool_padrao, {}, visitantes_fixos))
 
 	var livres: Array[int] = [] # índices da fila dos visitantes que recebem andar e fala sorteados
 	for i in fila.size():
