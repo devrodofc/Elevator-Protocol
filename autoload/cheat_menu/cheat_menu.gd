@@ -43,7 +43,7 @@ func _input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	if is_open() or SceneTransition.is_busy():
+	if is_open() or CampaignRun.is_replay() or SceneTransition.is_busy():
 		return
 	_was_paused = get_tree().paused
 	get_tree().paused = true
@@ -74,7 +74,7 @@ func go_to_menu() -> void:
 
 
 func _go(scene_path: String, title: String) -> void:
-	if SceneTransition.is_busy():
+	if CampaignRun.is_replay() or SceneTransition.is_busy():
 		return
 	if scene_path == CampaignRun.return_menu_scene() and CampaignRun.is_active():
 		# Invalida esperas da etapa antes do fade para o menu.

@@ -12,6 +12,7 @@ const MAX_FILE_BYTES := 1024 * 1024
 const DELETION_MARKER_SUFFIX := ".deleted"
 
 static var _mutex := Mutex.new()
+static var _replay_write_blocked := false
 var _directory: String
 
 
@@ -51,45 +52,62 @@ func validate_slot(slot: int) -> Dictionary:
 
 
 func create_campaign(slot: int, start_at_tutorial := false) -> Dictionary:
-	return _with_slot(slot, _create.bind(start_at_tutorial))
+	return _with_slot(slot, _create.bind(start_at_tutorial), true)
 
 
 ## Entra na próxima etapa. Ao sair de um dia, exige o resultado consolidado desse dia.
 func register_checkpoint(slot: int, checkpoint: String, day_result: Dictionary = {}) -> Dictionary:
-	return _with_slot(slot, _advance.bind(checkpoint, day_result))
+	return _with_slot(slot, _advance.bind(checkpoint, day_result), true)
 
 
 ## Consolida o Dia 5 e marca a campanha concluída após o desfecho efetivo.
 func complete_campaign(slot: int, day_result: Dictionary) -> Dictionary:
-	return _with_slot(slot, _complete.bind(day_result))
+	return _with_slot(slot, _complete.bind(day_result), true)
 
 
 func get_snapshot(slot: int, checkpoint: String) -> Dictionary:
 	var result := load_slot(slot)
 	if result.error != OK:
 		return result
-	var data: Dictionary = result.data
+	var snapshot := snapshot_from_validated_save(result.data, checkpoint)
+	if snapshot.is_empty():
+		return _result(result.status, ERR_INVALID_PARAMETER, "Checkpoint indisponível neste slot.")
+	result.erase("data")
+	result.snapshot = snapshot
+	return result
+
+
+## Usa a mesma leitura validada para conferir a conclusão e extrair seus snapshots.
+static func snapshot_from_validated_save(data: Dictionary, checkpoint: String) -> Dictionary:
 	var index := CHECKPOINTS.find(checkpoint)
 	if index < 0 or index >= data.snapshots.size():
-		return _result(result.status, ERR_INVALID_PARAMETER, "Checkpoint indisponível neste slot.")
+		return {}
 	var count := maxi(0, index - Format.FIRST_DAY_INDEX)
-	result.erase("data")
-	result.snapshot = {
+	return {
 		"checkpoint": checkpoint, "entered_at": int(data.snapshots[index].entered_at),
-		"day_results": data.day_results.slice(0, count),
+		"day_results": data.day_results.slice(0, count, 1, true),
 	}
-	return result
 
 
 ## Exclusão explícita. A chamada também aceita slots corrompidos ou de versão incompatível.
 func delete_slot(slot: int) -> Dictionary:
-	return _with_slot(slot, _delete)
+	return _with_slot(slot, _delete, true)
 
 
-func _with_slot(slot: int, operation: Callable) -> Dictionary:
+## CampaignRun mantém esta proteção durante toda a sessão, inclusive entre reinícios.
+static func set_replay_write_blocked(blocked: bool) -> void:
+	_mutex.lock()
+	_replay_write_blocked = blocked
+	_mutex.unlock()
+
+
+func _with_slot(slot: int, operation: Callable, writes := false) -> Dictionary:
 	if slot < 1 or slot > SLOT_COUNT:
 		return _result(Status.INVALID_SLOT, ERR_INVALID_PARAMETER, "Slot fora do intervalo de 1 a 3.")
 	_mutex.lock()
+	if writes and _replay_write_blocked:
+		_mutex.unlock()
+		return _result(Status.IO_ERROR, ERR_UNAUTHORIZED, "O replay não grava campanhas.")
 	var result: Dictionary = operation.call(slot)
 	_mutex.unlock()
 	return result

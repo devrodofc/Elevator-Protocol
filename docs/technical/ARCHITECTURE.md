@@ -276,6 +276,11 @@ um relato de destino incerto. As escolhas do turno ficam em `StoryDirector` até
 resultado. O tutorial sem slot começa uma campanha nova em memória. Em scripts `-s`, acesse via
 `root.get_node("CampaignState")`.
 
+O replay de uma campanha concluída restaura a projeção pelo snapshot inicial da etapa. Os
+resultados da tentativa vivem em memória e são descartados ao retornar ao seletor do elevador de
+origem. O histórico persistido continua sendo o original. O [contrato do replay](CAMPAIGN_SAVES.md#seleção-de-etapas-e-replay)
+descreve as fronteiras de gravação e a navegação.
+
 ### Dados de visitantes e ator 2D
 
 - `VisitorData` (`@tool`): `nome`, `nome_aleatorio` + `lista_nomes` (padrão `male_names.tres`),

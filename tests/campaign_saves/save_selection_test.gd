@@ -154,14 +154,15 @@ func _states(panel: Control, first: Control, second: Control, third: Control) ->
 	_check(_detail(third).begins_with("Dia 5"), "concluído mantém o checkpoint no rodapé")
 	_check(_indicator(first) == "P" and _indicator(second) == "04" and _indicator(third) == "OK",
 		"progresso visível com as portas fechadas")
-	_check(_action(third).text == "Selecionar dia", "campanha concluída anuncia a ação futura")
+	_check(_action(third).text == "Selecionar etapa", "campanha concluída anuncia a seleção")
 	requests = _slots.size()
 	_key(KEY_ENTER)
 	_key(KEY_RIGHT)
 	_key(KEY_ENTER)
 	_key(KEY_RIGHT)
 	_key(KEY_ENTER)
-	_check(_slots.size() == requests, "etapas indisponíveis e campanha concluída não iniciam cena")
+	_check(_slots.size() == requests + 1 and _slots[-1] == 3,
+		"só a campanha concluída solicita a seleção")
 
 
 func _animated_layout(panel: Control, row: HBoxContainer) -> void:

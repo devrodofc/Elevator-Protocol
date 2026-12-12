@@ -136,7 +136,7 @@ na mesma cena. A campanha 3D usa `campaign_day1.tres`, `campaign_day2.tres` e `d
 agendas legadas dos Dias 1 e 2 continuam disponíveis para a recepção 2D e os fixtures.
 
 No fim do turno, a recepção termina as viagens e os retornos e congela o resultado. Com
-slot ativo, `CampaignRun` publica relatório, escolhas e próximo checkpoint em memória apenas
+uma campanha persistida, `CampaignRun` publica relatório, escolhas e próximo checkpoint em memória apenas
 após a gravação. **Tentar novamente** reenvia o mesmo resultado congelado. **Voltar ao menu**
 descarta o resultado pendente. Sem slot, o mesmo contrato publica o relatório somente em memória.
 
@@ -147,7 +147,7 @@ outro slot reconstrói a projeção exclusivamente com o histórico desse slot.
 
 A saída provisória do Dia 3 mantém os créditos existentes, consolida o Dia 3 e grava `day_4` com
 `completed = false`. Carregar prólogo, Dia 4 ou Dia 5 informa que a etapa está indisponível e
-preserva os dados. Uma campanha concluída aguarda a futura política de seleção de dias.
+preserva os dados. A seleção de etapas exige a conclusão validada no Dia 5.
 
 ## Homologação e próxima interface
 
@@ -203,7 +203,7 @@ criando no prólogo, e slots existentes mantêm seu checkpoint.
 
 **Continuar** delega a validação, a restauração e a troca de cena a `CampaignRun.continue_slot()`.
 Tutorial e Dias 1 a 3 podem ser retomados. O card mostra estados corrompidos, incompatíveis,
-recuperados, indisponíveis e concluídos. Selecionar dia continua indisponível.
+recuperados, indisponíveis e concluídos. Uma campanha concluída oferece **Selecionar etapa**.
 
 A confirmação de exclusão fica na própria cabine. Cancelar ou pressionar Esc preserva o
 save. Excluir chama `delete_slot()` e atualiza os metadados. Com `cleanup_pending`, o marcador
@@ -211,6 +211,44 @@ já confirmou a exclusão e o card aparece vazio com um aviso. A interface bloqu
 concorrentes enquanto confirma a operação ou troca de cena. **Voltar** restaura o foco em
 **Iniciar**. A pausa, o cancelamento após falha de gravação e a tela final retornam ao menu
 urbano quando a sessão partiu dele.
+
+## Seleção de etapas e replay
+
+**Iniciar → elevador com campanha concluída → Selecionar etapa** abre o painel integrado.
+O controlador revalida o slot ao abrir o painel, ao iniciar uma etapa e ao voltar de uma tentativa.
+`CampaignRun` consulta os checkpoints v1, as cenas e agendas implementadas e os snapshots.
+O painel mantém Prólogo e Dias 4 e 5 visíveis e bloqueados. Tutorial e Dias 1 a 3 podem ser
+revisitados quando a origem é válida. Os créditos provisórios e o checkpoint `day_4` mantêm a
+campanha em andamento. A conclusão segue as regras de `CampaignSaveFormat.valid_completion()`.
+
+No v1, cada snapshot contém o checkpoint e o instante de entrada. O contexto é o prefixo
+validado de `day_results` anterior à etapa. Tutorial e Dia 1 restauram histórico vazio de
+expedientes, Dia 2 restaura o Dia 1 e Dia 3 restaura os Dias 1 e 2. Assim, a decisão original de
+Lucas no Dia 2 aparece no replay do Dia 3 e fica ausente no replay do próprio Dia 2.
+O v1 exige uma sequência completa de snapshots até o checkpoint. Uma sequência ausente ou
+incompatível invalida a origem, salvo se o store encontrar um backup v1 válido. Campos narrativos
+opcionais ausentes em saves antigos permanecem ausentes.
+
+`CampaignRun.is_replay()` identifica o modo temporário, com etapa, slot de referência, cópia
+profunda independente do histórico inicial e resultado da tentativa. A referência de origem
+serve para reabrir o painel, enquanto `CampaignRun.slot` retorna zero. `CampaignState` é a
+projeção temporária e a recepção reconstrói os fatos de `StoryDirector` a cada inicialização.
+Quando a gameplay reinicia o expediente, a mesma etapa refaz a introdução e os sorteios e
+descarta as escolhas da tentativa anterior. Os marcos roteirizados seguem a agenda da etapa.
+
+O replay não altera o histórico original. O fluxo usa a leitura validada, inclusive quando
+ela recorre ao backup. Durante a sessão, o store bloqueia criação, atualização, conclusão e
+exclusão de campanha em todos os slots do processo, antes de qualquer operação no disco.
+Resultados são consolidados em memória. A recepção exibe o relatório e o encerramento existentes
+e retorna ao seletor, sem abrir o dia seguinte ou os créditos provisórios. No replay do tutorial,
+**F** pula a etapa e **Esc** abre a pausa. A conclusão natural também retorna ao seletor.
+**Menu principal**, na pausa, abandona a tentativa. Sair da sessão descarta o contexto temporário
+e libera as operações de gravação da campanha normal.
+
+O retorno reabre o painel do elevador de origem. Se a origem deixou de permitir replay, o
+controlador mostra os elevadores com foco no save afetado e uma mensagem em português. O painel
+trata falhas de carregamento e preserva a navegação. **Voltar** ou **Esc** retorna aos elevadores
+e depois ao menu urbano. Fechar o processo descarta a tentativa em memória.
 
 ## Homologação do fluxo real
 
@@ -226,6 +264,38 @@ Crie uma segunda campanha, volte e use a lixeira para cancelar com Esc e depois 
 a exclusão somente do segundo slot. Feche e relance com as mesmas variáveis para verificar
 os dois slots. No Linux, os saves ficam na pasta `godot/app_userdata` abaixo de
 `XDG_DATA_HOME`.
+
+### Homologação manual do replay no Linux
+
+Selecione a Godot 4.7.2 e execute da raiz de uma cópia do projeto já importada. Use um novo
+diretório temporário para cada preparação. O runner verifica e imprime o caminho de `user://`
+antes de criar os saves. As campanhas concluídas são sintéticas e usam as APIs v1 públicas. O
+elevador 01 tem Lucas S. O elevador 02 tem Lucas X. O terceiro elevador começa vazio.
+
+```bash
+qa="$(mktemp -d)"
+export ELEVATOR_REPLAY_QA_DIR="$qa"
+export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
+godot --headless --path . -s res://tests/campaign_saves/campaign_replay_test.gd -- --prepare
+save_dir="$XDG_DATA_HOME/godot/app_userdata/GamejamPlus-2026/campaign_saves"
+find "$save_dir" -mindepth 1 -printf '%P\n' | sort > "$qa/arquivos-antes.txt"
+sha256sum "$save_dir"/* > "$qa/sha256-antes.txt"
+godot --path . res://src/ui/menus/scenes/menu_urban_blockout.tscn
+```
+
+Em **Iniciar**, use Enter no elevador 01, navegue com as setas e confira as três etapas
+bloqueadas. Teste as resoluções 640×360, 960×540, 1280×720 e 1920×1080. Conclua ou pule o
+tutorial e confirme o retorno ao seletor. No Dia 2 do elevador 01, escolha X para Lucas, leia o
+relatório e confirme o retorno. No elevador 02, escolha S e confira a reação de Marta e o marcador
+`?` na linha de desaparecidos. Provoque um reinício por erro, abandone uma tentativa pelo menu
+de pausa e feche o jogo durante outra tentativa. Reabra o jogo com as mesmas variáveis e confirme
+que o menu urbano abre no nível inicial e que ambos os elevadores ainda oferecem a seleção.
+
+```bash
+find "$save_dir" -mindepth 1 -printf '%P\n' | sort > "$qa/arquivos-depois.txt"
+diff -u "$qa/arquivos-antes.txt" "$qa/arquivos-depois.txt"
+sha256sum -c "$qa/sha256-antes.txt"
+```
 
 ## Verificação automatizada
 

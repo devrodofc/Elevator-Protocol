@@ -68,6 +68,8 @@ func _ready() -> void:
 	var debug := get_node_or_null("DebugFreeCamera")
 	if debug:
 		debug.enable_debug_exploration = false
+	if CampaignRun.is_replay():
+		CampaignRun.restore_replay_attempt()
 	if tutorial_mode:
 		_ready_tutorial()
 		return
@@ -684,6 +686,9 @@ func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictiona
 	if saved.error != OK:
 		_offer_save_retry(saved.message, _commit_shift.bind(generation, proximo, result))
 		return
+	if CampaignRun.is_replay():
+		CampaignRun.return_from_replay()
+		return
 	var schedule: DayScheduleConfig = session.schedule_config
 	dia_em_andamento = proximo
 	stage = Stage.LEAVING_SCENE
@@ -744,8 +749,10 @@ func _ready_tutorial() -> void:
 	effects.setup(self)
 	_finish_setup()
 	var pause := get_node_or_null("Pause")
-	if pause:
+	if pause and not CampaignRun.is_replay():
 		pause.set_process_unhandled_key_input(false)
+	if CampaignRun.is_replay():
+		hud.skip_label.text = "Pular [F] · Pausa [Esc]"
 	hud.skip_label.show()
 	hud.set_day("")
 	hud.narration.show()
@@ -810,6 +817,9 @@ func _enter_first_day() -> void:
 	if saved.error != OK:
 		_offer_save_retry(saved.message, _enter_first_day)
 		return
+	if CampaignRun.is_replay():
+		CampaignRun.return_from_replay()
+		return
 	hud.dismiss_narration()
 	hud.skip_label.hide()
 	Audio.stop_loop()
@@ -856,9 +866,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if tutorial_mode and key.keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		_finish_tutorial()
+	if tutorial_mode:
+		var skip_key := KEY_F if CampaignRun.is_replay() else KEY_ESCAPE
+		if key.keycode == skip_key:
+			get_viewport().set_input_as_handled()
+			_finish_tutorial()
 	elif not tutorial_mode and key.keycode == SKIP_DAY_KEY:
 		get_viewport().set_input_as_handled()
 		_skip_day()

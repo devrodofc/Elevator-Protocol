@@ -78,6 +78,42 @@ draw_center = false
 border_width_bottom = 1
 border_color = Color(0.909804, 0.772549, 0.278431, 1)
 
+[sub_resource type="StyleBoxFlat" id="StageNormal"]
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 0.0
+bg_color = Color(0.14, 0.145, 0.143, 1)
+border_width_bottom = 1
+border_color = Color(0.36, 0.34, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StageHover"]
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 0.0
+bg_color = Color(0.34, 0.285, 0.155, 1)
+border_width_bottom = 1
+border_color = Color(0.64, 0.52, 0.27, 1)
+
+[sub_resource type="StyleBoxFlat" id="StagePressed"]
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 0.0
+bg_color = Color(0.23, 0.18, 0.09, 1)
+border_width_top = 1
+border_color = Color(0.55, 0.43, 0.19, 1)
+
+[sub_resource type="StyleBoxFlat" id="StageDisabled"]
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 0.0
+bg_color = Color(0.09, 0.094, 0.094, 1)
+border_width_bottom = 1
+border_color = Color(0.22, 0.22, 0.2, 1)
+
 [resource]
 default_font = ExtResource("1_regular")
 default_font_size = 15
@@ -146,6 +182,16 @@ PopupMenu/colors/font_hover_color = Color(0.909804, 0.772549, 0.278431, 1)
 PopupMenu/font_sizes/font_size = 11
 PopupMenu/styles/hover = SubResource("Highlight")
 PopupMenu/styles/panel = SubResource("Panel")
+StageAction/base_type = &"Button"
+StageAction/colors/font_disabled_color = Color(0.67, 0.66, 0.61, 1)
+StageAction/constants/outline_size = 0
+StageAction/font_sizes/font_size = 12
+StageAction/styles/normal = SubResource("StageNormal")
+StageAction/styles/hover = SubResource("StageHover")
+StageAction/styles/pressed = SubResource("StagePressed")
+StageAction/styles/hover_pressed = SubResource("StagePressed")
+StageAction/styles/focus = SubResource("Focus")
+StageAction/styles/disabled = SubResource("StageDisabled")
 TabContainer/colors/font_hovered_color = Color(0.909804, 0.772549, 0.278431, 1)
 TabContainer/colors/font_selected_color = Color(0.909804, 0.772549, 0.278431, 1)
 TabContainer/colors/font_unselected_color = Color(0.75, 0.74, 0.69, 1)

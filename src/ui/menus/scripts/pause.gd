@@ -60,6 +60,9 @@ func close_options() -> void:
 
 
 func go_to_main_menu() -> void:
+	if CampaignRun.is_replay():
+		CampaignRun.return_from_replay()
+		return
 	_hide_global_dialogue()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(CampaignRun.return_menu_scene())

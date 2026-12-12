@@ -42,6 +42,7 @@ Caminho histórico do executável na máquina do Gustavo:
 | F2 Dia 1 da campanha jogado inteiro | `src/gameplay/reception_25d/tests/reception_day1_test.gd` | `F2_DAY1_RESULT ... failures=0` |
 | F3 Dia 2 da campanha (Lucas S e Lucas X) | `src/gameplay/reception_25d/tests/reception_day2_test.gd` | `F3_DAY2_RESULT ... failures=0` |
 | Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |
+| Seletor e replay | `tests/campaign_saves/campaign_replay_test.gd` com o ambiente abaixo | `CAMPAIGN_REPLAY_RESULT ... failures=0` |
 
 Use `--fixed-fps 60` nas suítes de `reception_25d/tests/`. Para executar o teste do balcão, use
 `"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.
@@ -66,6 +67,34 @@ Quem tiver as skills públicas da seção 25 do roteiro instaladas (fora do vers
 ## Testes com janela e áudio
 
 Use F5 pelo menu para conferir a integração e F6 em `tutorial_3d.tscn` ou `reception_3d.tscn` para isolar a cena. Para abrir um dia específico, use P no jogo ou configure `dia_em_andamento` no script `reception_presentation.gd` por meio de um runner `-s`. Verifique separadamente a renderização, os cliques e o áudio quando afetados. O registro original informa que o volume de ambiência de −8 dB foi escolhido sem teste auditivo.
+
+### Replay com armazenamento isolado
+
+```bash
+qa="$(mktemp -d)"
+export ELEVATOR_REPLAY_QA_DIR="$qa"
+export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
+godot --headless --windowed --resolution 640x360 --fixed-fps 60 --path . \
+  -s res://tests/campaign_saves/campaign_replay_test.gd
+```
+
+O runner usa o menu urbano integrado e joga as etapas implementadas em cenas reais.
+As duas conclusões da campanha vêm de fixtures v1. As rotas de Lucas percorrem a gameplay,
+apresentam o relatório e alternam a escolha em relação à origem. A suíte compara o conteúdo
+binário e o inventário dos três slots em cada fase e imprime os SHA-256 dos principais e
+backups antes e depois. Também encerra um processo filho durante um replay.
+
+Para capturar o painel real, abra uma nova área de QA com o mesmo bloco de variáveis, crie
+`"$qa/capturas"` e execute com janela. Uma tela 1920×1080 permite capturar a última resolução
+em tela cheia quando o gerenciador de janelas limita a área útil.
+
+```bash
+godot --windowed --resolution 640x360 --path . \
+  -s res://tests/campaign_saves/campaign_replay_test.gd -- --capture "$qa/capturas"
+```
+
+O [procedimento manual](CAMPAIGN_SAVES.md#homologação-manual-do-replay-no-linux) prepara os
+saves concluídos sem atalhos de desenvolvimento na interface.
 
 ## Registros históricos
 

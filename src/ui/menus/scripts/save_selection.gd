@@ -106,14 +106,13 @@ func _presentation(entry: Dictionary, state: int, checkpoint: String) -> Diction
 			var completed: bool = entry.get("completed", false)
 			var stage: String = CHECKPOINT_LABELS.get(checkpoint, "Etapa desconhecida")
 			label.title = "Campanha concluída" if completed else stage
-			label.available = available and not completed
-			if label.available:
-				label.action = "Continuar"
-			elif completed:
-				label.action = "Selecionar dia"
+			label.available = available or completed
 			if completed:
-				label.detail = "%s · Seleção indisponível" % stage
-			elif not available:
+				label.action = "Selecionar etapa"
+				label.detail = stage
+			elif available:
+				label.action = "Continuar"
+			else:
 				label.detail = "Etapa indisponível"
 			if state == CampaignSaveStore.Status.RECOVERED:
 				if completed:
