@@ -299,6 +299,11 @@ sha256sum -c "$qa/sha256-antes.txt"
 
 ## Verificação automatizada
 
+A [homologação 19.1F](TESTING.md#homologação-dos-saves-na-sprint-191f) reúne as suítes de
+persistência, replay, navegação e preferências em armazenamento isolado. A verificação de
+replay compara os bytes dos três slots e de seus backups também após a saída e a reabertura
+em processos independentes.
+
 ```bash
 godot --headless --path . -s res://tests/campaign_saves/campaign_save_store_test.gd
 godot --headless --fixed-fps 60 --path . -s res://tests/campaign_saves/campaign_flow_test.gd

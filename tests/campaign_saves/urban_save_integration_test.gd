@@ -240,8 +240,10 @@ func _existing_campaigns() -> void:
 	_open_selection()
 	before = _bytes(3)
 	_select(3)
-	_check(_caption(3) == "Campanha concluída" and not _run().is_active() and _bytes(3) == before,
-		"campanha concluída preserva slot e aguarda seleção de dias")
+	var stages: Control = _menu.get_node("StageSelection")
+	_check(_caption(3) == "Campanha concluída" and stages.visible and not _selection.visible
+		and _menu._stage_slot == 3 and not _run().is_active() and _bytes(3) == before,
+		"campanha concluída abre seletor do elevador 3 e preserva o save")
 
 
 func _run() -> Node:

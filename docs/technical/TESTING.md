@@ -43,6 +43,7 @@ Caminho histórico do executável na máquina do Gustavo:
 | F3 Dia 2 da campanha (Lucas S e Lucas X) | `src/gameplay/reception_25d/tests/reception_day2_test.gd` | `F3_DAY2_RESULT ... failures=0` |
 | Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |
 | Seletor e replay | `tests/campaign_saves/campaign_replay_test.gd` com o ambiente abaixo | `CAMPAIGN_REPLAY_RESULT ... failures=0` |
+| Preferências do menu urbano | `tests/campaign_saves/menu_preferences_test.gd` com o ambiente abaixo | `MENU_PREFERENCES_RESULT ... failures=0` |
 
 Use `--fixed-fps 60` nas suítes de `reception_25d/tests/`. Para executar o teste do balcão, use
 `"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.
@@ -89,15 +90,70 @@ Para capturar o painel real, abra uma nova área de QA com o mesmo bloco de vari
 em tela cheia quando o gerenciador de janelas limita a área útil.
 
 ```bash
-godot --windowed --resolution 640x360 --path . \
+godot --windowed --resolution 640x360 --fixed-fps 60 --path . \
   -s res://tests/campaign_saves/campaign_replay_test.gd -- --capture "$qa/capturas"
 ```
 
 O [procedimento manual](CAMPAIGN_SAVES.md#homologação-manual-do-replay-no-linux) prepara os
 saves concluídos sem atalhos de desenvolvimento na interface.
 
+### Homologação dos saves na Sprint 19.1F
+
+Execute do diretório de uma cópia do projeto. O auxiliar abaixo abre um diretório de dados,
+configuração, cache e temporários por suíte. Os processos filhos compartilham apenas o
+armazenamento da própria suíte. Defina `GODOT_BIN` se a Godot 4.7.2 estiver fora do PATH.
+
+```bash
+qa="$(mktemp -d)"
+qa_run() (
+  run="$(mktemp -d "$qa/run.XXXXXX")" || exit 2
+  mkdir "$run/tmp" || exit 2
+  export TMPDIR="$run/tmp"
+  export ELEVATOR_QA_DIR="$run" ELEVATOR_REPLAY_QA_DIR="$run"
+  export XDG_DATA_HOME="$run/data" XDG_CONFIG_HOME="$run/config" XDG_CACHE_HOME="$run/cache"
+  "${GODOT_BIN:-godot}" --path . "$@"
+)
+
+qa_run --headless --import
+for suite in tests/campaign_saves/*_test.gd tests/gameplay_regression/*_test.gd \
+  src/gameplay/reception_25d/tests/*_test.gd
+do
+  qa_run --headless --windowed --resolution 640x360 --fixed-fps 60 -s "res://$suite" \
+    || printf 'Suíte com falha (%s) %s\n' "$?" "$suite" >&2
+done
+qa_run --headless -s res://addons/gut/gut_cmdln.gd \
+  -gtest=res://test/unit/test_rule_validator.gd -gexit
+
+mkdir "$qa/capturas"
+qa_run --windowed --resolution 640x360 --fixed-fps 60 \
+  -s res://tests/campaign_saves/campaign_replay_test.gd -- --capture "$qa/capturas"
+```
+
+O modo renderizado captura elevadores, confirmação de exclusão e seletor de etapas em
+640×360, 960×540, 1280×720 e 1920×1080. A comparação de pixels verifica o contorno de foco e
+os preenchimentos normal, hover, pressionado e desabilitado nas ações de confirmação e no
+seletor. A suíte também verifica geometria, foco do teclado, retorno e integridade dos arquivos
+durante a navegação. Use uma tela que permita atingir as quatro resoluções no renderer.
+
+Os runners históricos de renderização (67/67), botões (124/124), campanha complementar (155/155)
+e preferências (84/84) não apareceram no código versionado, no histórico Git local consultado
+ou nos artefatos disponíveis da 19.1E. A cobertura permanente da 19.1F é distribuída entre
+`save_selection_test.gd`, `campaign_flow_test.gd`, `campaign_replay_test.gd` e
+`menu_preferences_test.gd`. Os totais medem cenários atuais. As verificações adicionais cobrem
+avanço real do tutorial a partir de um backup, a reabertura em processo novo após sair em replay,
+persistência isolada de preferências, backup e proteção de versão futura do arquivo de preferências.
+
+O teste de vídeo em modo headless verifica a confirmação e a restauração dos valores,
+enquanto a execução renderizada mede a janela e o layout efetivos do seletor. A homologação
+manual ainda cobre mudanças de vídeo pelo painel em outros gerenciadores de janelas e a
+escuta do áudio. A garantia de gravação do store é local ao processo. Escrita simultânea
+de processos distintos e durabilidade em perda de energia continuam fora da cobertura.
+
 ## Registros históricos
 
+- Na Sprint 19.1F, a campanha salva passou 148/148, o replay 168/168, as preferências
+  27/27 e a execução renderizada 155/155. A rodada de regressão reproduziu as seis
+  divergências de hash nas agendas legadas. A compilação verificou 207 scripts.
 - Na Sprint 19.1C.5, em `4e89d69`, a Godot 4.7.2 compilou 203 scripts. Campanha salva
   142/142, persistência 209/209, interface 98/98, preferências 84/84, GUT 14/14 e as seis
   suítes adicionais de campanha passaram. Das 11 suítes comuns, 10 passaram. A suíte

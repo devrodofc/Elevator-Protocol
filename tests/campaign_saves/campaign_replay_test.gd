@@ -33,6 +33,15 @@ func _execute() -> void:
 	_run = root.get_node("CampaignRun")
 	_state = root.get_node("CampaignState")
 	var args := OS.get_cmdline_user_args()
+	if args == PackedStringArray(["--reopen-after-replay"]):
+		_check(await _open_urban(), "novo processo abre menu urbano")
+		_check(not _stages.visible and not _saves.visible and not _run.is_active()
+			and _state.snapshots.is_empty(), "novo processo começou sem sessão residual")
+		_open_elevators()
+		_check(_action(1) == "Selecionar etapa" and _action(2) == "Selecionar etapa"
+			and _action(3) == "Continuar", "novo processo lê os estados originais dos três slots")
+		_finish()
+		return
 	if args == PackedStringArray(["--quit-in-replay"]):
 		_check(await _open_urban(), "processo filho abre o menu")
 		_open_elevators()
@@ -344,14 +353,27 @@ func _invalid_on_return() -> bool:
 
 
 func _verify_exit_process() -> void:
+	_check(_run_replay_process("--quit-in-replay", "REPLAY_QUIT checks=6 failures=0"),
+		"encerra processo real com a tentativa ativa")
+	_integrity("encerramento do processo")
+	_check(_run_replay_process("--reopen-after-replay", "CAMPAIGN_REPLAY_RESULT checks=3 failures=0"),
+		"novo processo mostra o menu inicial e os três saves originais")
+	_integrity("reabertura depois do processo que executou replay")
+
+
+func _run_replay_process(mode: String, marker: String) -> bool:
 	var output: Array = []
 	var status := OS.execute(OS.get_executable_path(), [
 		"--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
-		"-s", SCRIPT, "--", "--quit-in-replay",
+		"-s", SCRIPT, "--", mode,
 	], output, true)
-	_check(status == 0 and "\n".join(output).contains("REPLAY_QUIT checks=6 failures=0"),
-		"encerra processo real com a tentativa ativa: " + str(output))
-	_integrity("encerramento do processo")
+	var transcript := "\n".join(output)
+	var passed := (
+		status == 0 and transcript.contains(marker) and not transcript.contains("SCRIPT ERROR")
+	)
+	if not passed:
+		printerr(transcript)
+	return passed
 
 
 func _history(days: Array) -> void:
@@ -524,11 +546,9 @@ func _write(path: String, content: String) -> void:
 
 
 func _capture(directory: String) -> bool:
-	if not await _open_urban():
+	if DisplayServer.get_name() == "headless" or not await _open_urban():
 		return false
-	_open_elevators()
-	if not await _select_slot(1):
-		return false
+	var before := _files()
 	root.mode = Window.MODE_WINDOWED
 	root.borderless = true
 	for resolution in [Vector2i(640, 360), Vector2i(960, 540),
@@ -537,16 +557,136 @@ func _capture(directory: String) -> bool:
 			root.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
 		else:
 			root.size = resolution
-		for frame in 12:
-			await RenderingServer.frame_post_draw
-		var image := root.get_texture().get_image()
+		await _draw_frames(12)
 		var name := "%dx%d" % [resolution.x, resolution.y]
-		var panel: Control = _stages.get_node("Center/Panel")
-		_check(root.get_visible_rect().encloses(panel.get_global_rect()), "painel inteiro em " + name)
-		_check(image.get_size() == resolution, "resolução efetiva " + name + ": " + str(image.get_size()))
-		_check(image.save_png(directory.path_join("selecao-" + name + ".png")) == OK,
-			"captura gravada em " + name)
+		_open_elevators()
+		if not await _capture_elevators(directory, resolution, name):
+			return false
+		if not await _select_slot(1):
+			return false
+		await _capture_stages(directory, resolution, name)
+		_key(KEY_ESCAPE)
+		_check(_saves.visible and root.gui_get_focus_owner() == _card(1).primary,
+			"Esc retorna ao elevador de origem em " + name)
+		_key(KEY_ESCAPE)
+		_check(_menu.get_node("Overlay").visible and not _saves.visible and not _stages.visible,
+			"Esc retorna ao menu urbano em " + name)
+		_check(_files() == before, "navegação renderizada preserva os arquivos em " + name)
 	return true
+
+
+func _capture_elevators(directory: String, resolution: Vector2i, name: String) -> bool:
+	await process_frame
+	var previous := Rect2()
+	for slot in range(1, CampaignSaveStore.SLOT_COUNT + 1):
+		var card := _card(slot)
+		var rect := card.get_global_rect()
+		_check(root.get_visible_rect().encloses(rect) and not previous.intersects(rect),
+			"cabine %d alinhada e contida em %s" % [slot, name])
+		previous = rect
+	_key(KEY_RIGHT)
+	_check(root.gui_get_focus_owner() == _card(2).primary, "seta seleciona outra cabine em " + name)
+	_key(KEY_LEFT)
+	_check(root.gui_get_focus_owner() == _card(1).primary, "seta volta à cabine em " + name)
+	await _draw_frames(36)
+	_capture_frame(directory, "elevadores-" + name, resolution)
+	var first := _card(1)
+	_click(first.trash.get_global_rect().get_center())
+	_check(first.confirming and root.gui_get_focus_owner() == first.cancel
+		and _card(2).trash.disabled, "confirmar protege o foco e o outro slot em " + name)
+	if not first.confirming:
+		return false
+	await _draw_frames(32)
+	await _check_rendered_button(first.cancel, name)
+	await _check_rendered_button(first.confirm, name)
+	first.cancel.grab_focus()
+	await _draw_frames(2)
+	_capture_frame(directory, "confirmacao-" + name, resolution)
+	_key(KEY_ESCAPE)
+	_check(not first.confirming and root.gui_get_focus_owner() == first.trash,
+		"Esc cancela a exclusão em " + name)
+	return true
+
+
+func _capture_stages(directory: String, resolution: Vector2i, name: String) -> void:
+	var panel: Control = _stages.get_node("Center/Panel")
+	_check(root.get_visible_rect().encloses(panel.get_global_rect()), "painel inteiro em " + name)
+	var previous := Rect2()
+	for entry in CampaignSaveStore.CHECKPOINTS:
+		var button := _button(entry)
+		var rect := button.get_global_rect()
+		_check(panel.get_global_rect().encloses(rect) and not previous.intersects(rect),
+			"etapa %s alinhada e contida em %s" % [entry, name])
+		previous = rect
+	_check(_button("prologue").disabled and _button("day_4").disabled and _button("day_5").disabled,
+		"etapas indisponíveis continuam bloqueadas em " + name)
+	var back: Button = _stages.get_node("Center/Panel/Content/Back")
+	_key(KEY_UP)
+	_check(root.gui_get_focus_owner() == back, "seta ignora Prólogo bloqueado em " + name)
+	_key(KEY_TAB)
+	_check(root.gui_get_focus_owner() == _button("tutorial"), "Tab circula entre ações em " + name)
+	await _check_rendered_button(_button("tutorial"), name)
+	await _check_rendered_button(back, name)
+	_button("tutorial").grab_focus()
+	await _draw_frames(2)
+	_capture_frame(directory, "selecao-" + name, resolution)
+
+
+func _check_rendered_button(button: Button, resolution: String) -> void:
+	var position := button.get_global_rect().get_center()
+	var fill := Vector2(5.0, button.size.y * 0.5)
+	# O contorno de 1 px pode cair entre pixels físicos na escala de 1,5×.
+	var edge: Array[Vector2] = [Vector2(5, -0.5), Vector2(5, 0.5), Vector2(5, 1.5)]
+	var outside := Vector2(4, 4)
+	button.release_focus()
+	_motion(outside)
+	await _draw_frames(2)
+	var normal := _button_pixel(button, fill)
+	var border := _button_pixels(button, edge)
+	button.grab_focus()
+	await _draw_frames(2)
+	_check(button.has_focus() and border != _button_pixels(button, edge),
+		"contorno de foco em %s · %s" % [button.text, resolution])
+	_motion(position)
+	await _draw_frames(2)
+	var hovered := _button_pixel(button, fill)
+	_mouse(position, true)
+	await _draw_frames(2)
+	var pressed := _button_pixel(button, fill)
+	_motion(outside)
+	_mouse(outside, false)
+	button.disabled = true
+	await _draw_frames(2)
+	var disabled := _button_pixel(button, fill)
+	button.disabled = false
+	var fills := [normal, hovered, pressed, disabled]
+	_check(fills.all(func(color: Color): return fills.count(color) == 1),
+		"preenchimento normal, hover, pressed e disabled de %s em %s" % [button.text, resolution])
+
+
+func _button_pixel(button: Button, offset: Vector2) -> Color:
+	return _button_pixels(button, [offset])[0]
+
+
+func _button_pixels(button: Button, offsets: Array[Vector2]) -> PackedColorArray:
+	var image := root.get_texture().get_image()
+	var origin := button.get_global_rect().position
+	var scale := Vector2(image.get_size()) / root.get_visible_rect().size
+	var pixels := PackedColorArray()
+	for offset in offsets:
+		pixels.append(image.get_pixelv(Vector2i((origin + offset) * scale)))
+	return pixels
+
+
+func _capture_frame(directory: String, name: String, resolution: Vector2i) -> void:
+	var image := root.get_texture().get_image()
+	_check(image.get_size() == resolution, "resolução efetiva de " + name)
+	_check(image.save_png(directory.path_join(name + ".png")) == OK, "captura gravada de " + name)
+
+
+func _draw_frames(count: int) -> void:
+	for frame in count:
+		await RenderingServer.frame_post_draw
 
 
 func _check(ok: bool, message: String) -> void:

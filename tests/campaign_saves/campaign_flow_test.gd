@@ -360,10 +360,27 @@ func _test_isolation() -> void:
 	var second_path := _dir.path_join("slot_2.json")
 	_check(_store.register_checkpoint(2, "day_1").error == OK, "prepara backup")
 	_write_fixture(second_path, "{")
+	var recovery_backup := FileAccess.get_file_as_bytes(second_path + ".bak")
+	var other_primary := _bytes(1)
+	var other_backup := FileAccess.get_file_as_bytes(_dir.path_join("slot_1.json.bak"))
 	var recovery: Dictionary = _run.continue_slot(2, _store)
 	_check(recovery.status == CampaignSaveStore.Status.RECOVERED, "comunica recuperação do backup")
 	await scene_changed
 	_check(current_scene.tutorial_mode, "backup abre seu checkpoint original")
+	_check(_bytes(2) == "{" and FileAccess.get_file_as_bytes(second_path + ".bak") == recovery_backup,
+		"retomar pelo backup preserva as duas cópias antes de confirmar um checkpoint")
+	_check(await _drive_until(func(): return not current_scene.tutorial_mode),
+		"tutorial recuperado avança pela gameplay")
+	var resumed: Dictionary = _store.load_slot(2)
+	_check(resumed.status == CampaignSaveStore.Status.READY and resumed.data.checkpoint == "day_1",
+		"checkpoint após recuperação publica um principal válido")
+	_check(_store.get_snapshot(2, "day_1").snapshot.day_results.is_empty(),
+		"snapshot publicado pelo tutorial recuperado corresponde ao início do Dia 1")
+	_check(FileAccess.get_file_as_bytes(second_path + ".bak") == recovery_backup,
+		"gravação após recuperação preserva a cópia válida anterior")
+	_check(_bytes(1) == other_primary
+		and FileAccess.get_file_as_bytes(_dir.path_join("slot_1.json.bak")) == other_backup,
+		"recuperar e avançar o segundo slot preserva principal e backup do primeiro")
 	await _abandon(true)
 	_check(_store.register_checkpoint(1, "day_5", {"day": 4}).error == OK, "fixture do Dia 5")
 	prior = _bytes(1)
