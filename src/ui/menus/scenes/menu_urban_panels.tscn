@@ -16,9 +16,38 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans.ttf" id="font_keycap"]
 
-[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits_silhouette.png" id="credits_silhouette"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/rodrigo.png" id="portrait_rodrigo"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/gustavo.png" id="portrait_gustavo"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/daniel.png" id="portrait_daniel"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/clara.png" id="portrait_clara"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/mari.png" id="portrait_mari"]
 
 [ext_resource type="Texture2D" path="res://src/ui/menus/assets/qr_code_beige.png" id="team_qr"]
+
+[sub_resource type="AtlasTexture" id="Portrait_rodrigo"]
+atlas = ExtResource("portrait_rodrigo")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_gustavo"]
+atlas = ExtResource("portrait_gustavo")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_daniel"]
+atlas = ExtResource("portrait_daniel")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_clara"]
+atlas = ExtResource("portrait_clara")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_mari"]
+atlas = ExtResource("portrait_mari")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
 
 [sub_resource type="StyleBoxFlat" id="TeamQrMargin"]
 content_margin_left = 12.0
@@ -934,7 +963,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("credits_silhouette")
+texture = SubResource("Portrait_rodrigo")
 expand_mode = 1
 stretch_mode = 5
 
@@ -964,7 +993,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("credits_silhouette")
+texture = SubResource("Portrait_gustavo")
 expand_mode = 1
 stretch_mode = 5
 
@@ -993,7 +1022,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("credits_silhouette")
+texture = SubResource("Portrait_daniel")
 expand_mode = 1
 stretch_mode = 5
 
@@ -1023,7 +1052,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("credits_silhouette")
+texture = SubResource("Portrait_clara")
 expand_mode = 1
 stretch_mode = 5
 
@@ -1052,7 +1081,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture_filter = 1
-texture = ExtResource("credits_silhouette")
+texture = SubResource("Portrait_mari")
 expand_mode = 1
 stretch_mode = 5
 
