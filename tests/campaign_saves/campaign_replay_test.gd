@@ -165,6 +165,9 @@ func _test() -> bool:
 	_history([1, 2])
 	_check(_state.get_choice("lucas_d2") == 999 and not _state.has_choice("tiao_d3"),
 		"Dia 3 restaura Lucas X do original e exclui o Tião posterior")
+	_check(await _dismiss_during_report(), "terceira advertência prevalece sobre relatório em replay")
+	_history([1, 2])
+	_integrity("demissão antes de confirmar o Dia 3")
 	_check(await _complete_shift(2, 3), "Dia 3 volta ao seletor após relatório e encerramento")
 	for slot in [1, 2]:
 		var saved: Dictionary = _store.load_slot(slot).data
@@ -245,6 +248,39 @@ func _retry_shift() -> bool:
 	_check(current_scene.session.queue_data[-1].get("evento") == "lucas_d2",
 		"recomeço preserva o visitante obrigatório")
 	_integrity("reinício do Dia 2")
+	return true
+
+
+func _dismiss_during_report() -> bool:
+	if not await _drive(func(): return current_scene.hud._report.visible):
+		return false
+	var scene := current_scene
+	var original := scene.get_instance_id()
+	var generation: int = scene.session.generation
+	var mistakes: int = scene.session.wrong_dispatches
+	var warnings: int = scene.story.warnings
+	# Recreate a ring that started before the report, then resolve its expiry in the report frame.
+	scene.devices.alarm_clicked.emit()
+	scene.devices.alarm_clicked.emit()
+	scene.story._ring({"caller": "Godofredo", "kind": "guest"})
+	scene.story._process(scene.story.RING_TIMEOUT)
+	scene.devices.alarm_clicked.emit()
+	await process_frame
+	_check(scene.story.warnings == warnings + 3 and scene.session.wrong_dispatches == mistakes,
+		"alarme e telefone somam três advertências sem alterar erros nem admitir uma quarta")
+	_check(not scene.hud._report.visible and scene.session.generation != generation,
+		"demissão invalida a publicação e retira o relatório")
+	if scene.stage != scene.Stage.FAILING:
+		return false
+	var reprimand := func() -> bool:
+		return scene.hud._call_box.visible and scene.hud._call_title.text == "TELEFONE · Marta"
+	_check(await _drive(reprimand), "Dia 3 apresenta a repreensão por telefone")
+	_check(not scene.devices.ringing, "a repreensão final não toca nem expira")
+	if not await _drive(func(): return current_scene.get_instance_id() != original):
+		return false
+	_check(_run.is_replay() and _run.checkpoint == "day_3", "reabre o mesmo dia em replay")
+	_check(current_scene.story.warnings == 0 and current_scene.story.missed == 0
+		and current_scene.session.served_count == 0, "reinício descarta a tentativa interrompida")
 	return true
 
 

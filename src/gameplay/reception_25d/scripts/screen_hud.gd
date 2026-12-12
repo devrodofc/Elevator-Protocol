@@ -292,6 +292,11 @@ func show_report(text: String) -> void:
 		await get_tree().process_frame
 
 
+func dismiss_report() -> void:
+	_report.hide()
+	_report_done = true
+
+
 ## A left click works like Space on the report and the tutorial narration (anywhere: they cover the screen) and
 ## on the phone call box (only inside it, so the desk stays clickable during a call).
 func _input(event: InputEvent) -> void:

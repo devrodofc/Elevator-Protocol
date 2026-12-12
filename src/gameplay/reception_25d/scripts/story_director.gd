@@ -351,7 +351,7 @@ func _missed_call() -> void:
 
 
 func _on_phone_clicked() -> void:
-	if not presentation.devices.ringing or call_active:
+	if _fired or not presentation.devices.ringing or call_active:
 		return
 	_stop_ringing()
 	_answer()
@@ -377,8 +377,10 @@ func _answer() -> void:
 		var rule = PhoneRule.convidado(guard, nome, "")
 		presentation.session.add_extra_rule(rule)
 		presentation.note.add_name(nome)
+	var completed := true
 	for line in lines:
 		if not await presentation.hud.show_call(caller, str(line).replace("{nome}", nome)):
+			completed = false
 			break
 	if not nome.is_empty():
 		presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
@@ -386,7 +388,7 @@ func _answer() -> void:
 	presentation.devices.set_off_hook(false)
 	call_active = false
 	call = {}
-	call_finished.emit(true)
+	call_finished.emit(completed)
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -400,7 +402,7 @@ func deliver_essential_call(caller: String, lines: Array, generation: int) -> bo
 		_ring({"caller": caller, "kind": "essential", "lines": lines})
 		var answered: bool = await call_finished
 		if answered:
-			return presentation._still(generation)
+			return not _fired and presentation._still(generation)
 	return false
 
 
@@ -486,6 +488,8 @@ func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
 
 
 func _on_alarm_clicked() -> void:
+	if _fired:
+		return
 	if presentation.watch.riding and presentation.watch.alarm_locked:
 		# Scripted ride (Lucas): the button does nothing and costs nothing.
 		return
@@ -697,11 +701,14 @@ func _pause(seconds: float, generation: int) -> bool:
 # --- warnings ------------------------------------------------------------------------------------
 
 func _warn(text: String) -> void:
+	if _fired:
+		return
 	warnings += 1
 	presentation.hud.toast(text)
 	presentation.director.pulse_red(0.4)
-	if warnings >= MAX_WARNINGS and not _fired:
+	if warnings >= MAX_WARNINGS:
 		_fired = true
+		_stop_ringing()
 		presentation.call_deferred("_run_fired")
 
 

@@ -67,11 +67,21 @@ func _scenario() -> bool:
 	var scene = load(SCENE).instantiate()
 	root.add_child(scene)
 	current_scene = scene
+	var effective_announcements := [0]
+	scene.rule_announced.connect(func(rule):
+		if rule.tem_efeito():
+			effective_announcements[0] += 1
+	)
 
 	var intro_checked := false
 	var essential_rings := 0
 	var was_ringing := false
+	var previous_missed := 0
 	var rule_ready_at_phone := -1
+	var missed_before := -1
+	var warnings_before := -1
+	var rules_before := -1
+	var interrupted := false
 	var fixed_seen := false
 	for frame in MAX_FRAMES:
 		await process_frame
@@ -83,13 +93,35 @@ func _scenario() -> bool:
 			check(session.active_rules.size() >= 1, "Opening rule active before the first visitor")
 			check(session.served_count == 0, "Opening rule came before any visit")
 		var ringing: bool = scene.devices.ringing
-		if ringing and not was_ringing and scene.story.call.get("kind") == "essential":
+		var new_ring: bool = ringing and (not was_ringing or scene.story.missed != previous_missed)
+		if new_ring and scene.story.call.get("kind") == "essential":
 			essential_rings += 1
 			rule_ready_at_phone = session.served_count
 			check(session.state == session.State.RULE, "Next decision waits for the essential call")
+			if essential_rings == 1:
+				missed_before = scene.story.missed
+				warnings_before = scene.story.warnings
+				rules_before = session.active_rules.size()
+			var expirations: int = scene.story.missed - missed_before
+			check(scene.story.warnings == warnings_before + expirations,
+				"Each expiration adds one warning, and an interrupted answer adds none")
+			check(session.active_rules.size() == rules_before, "Pending rule stays off the clipboard")
+			check(not scene.desk._can_choose(), "Desk stays locked while the phone rings")
 		was_ringing = ringing
+		previous_missed = scene.story.missed
 		if ringing and frame % 30 == 0:
-			scene.story._on_phone_clicked()
+			if scene.story.call.get("kind") != "essential":
+				scene.devices.phone_clicked.emit()
+			elif scene.story.missed == missed_before + 2:
+				check(session.wrong_dispatches == 0, "Missed calls are not wrong destinations")
+				scene.devices.phone_clicked.emit()
+				if not interrupted:
+					interrupted = true
+					scene.hud.hide_call()
+		if scene.story.call_active and scene.story.call.get("kind") == "essential":
+			if session.state != session.State.RULE or session.active_rules.size() != rules_before:
+				check(false, "Answering alone must not publish the rule or unlock the desk")
+				break
 		if frame % 8 == 0:
 			key(KEY_SPACE)
 		var desk = scene.desk
@@ -107,12 +139,17 @@ func _scenario() -> bool:
 			desk.select_floor(code)
 			desk.confirm_selection()
 	check(intro_checked, "Intro finished")
-	check(essential_rings >= 1 and rule_ready_at_phone == 2, "Essential phone rule after the 2nd visit (got %d at %d)" % [essential_rings, rule_ready_at_phone])
+	check(essential_rings == 4 and rule_ready_at_phone == 2,
+		"Two expirations and an interrupted answer retry the same milestone (got %d at %d)"
+		% [essential_rings, rule_ready_at_phone])
+	check(effective_announcements[0] == 2,
+		"The completed call adds exactly one effective rule")
 	check(fixed_seen, "Scripted S/X visit reached the desk")
 	check(campaign.get_choice("teste_escolha") == 999, "Free choice stored in CampaignState")
 	check(campaign.snapshots.has(1), "Day report recorded in CampaignState")
 	if campaign.snapshots.has(1):
 		check(campaign.snapshots[1].get("atendidos", 0) == 5, "Report counts the 5 visits")
+		check(campaign.snapshots[1].get("advertencias", 0) == 2, "Report counts two warnings")
 	Presenter.dia_em_andamento = null
 	return true
 

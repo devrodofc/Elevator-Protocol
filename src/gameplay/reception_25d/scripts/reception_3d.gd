@@ -488,22 +488,34 @@ func _run_dispatch_failure() -> void:
 
 ## Three warnings retain their existing, independent failure flow.
 func _run_fired() -> void:
-	if stage in [Stage.LEAVING_SCENE, Stage.CANCELLED, Stage.FAILING, Stage.CONCLUDING]:
+	if stage in [Stage.LEAVING_SCENE, Stage.CANCELLED, Stage.FAILING]:
 		return
+	# Invalidate the pending report, save retry and other continuations before the complaint.
+	session.begin_transition()
 	var generation: int = session.generation
+	_session_generation = generation
 	stage = Stage.FAILING
+	hud.dismiss_report()
+	var save_error := get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	if save_error:
+		save_error.hide()
+		save_error.queue_free()
 	desk.set_marta_present(true)
+	desk.cancel()
 	watch.cancel()
 	returns.cancel()
+	movement.set_process(false)
+	actor.hide()
+	marta.cancel()
+	story.godofredo.cancel()
 	await director.flicker(0.6, 0.9)
+	while story.call_active and _still(generation):
+		await get_tree().process_frame
 	if not _still(generation):
 		return
-	actor.hide()
+	story.cancel()
 	if session.day_number >= 3:
 		# Roteiro v4.1 (G08): from day 3 she complains by phone. Guaranteed: no ringing, no timeout.
-		while story.call_active and _still(generation):
-			await get_tree().process_frame
-		story.cancel()
 		devices.set_off_hook(true)
 		for line in story.fired_lines():
 			if not await hud.show_call("Marta", line):
@@ -609,6 +621,8 @@ func _shift_scene_path() -> String:
 ## End of day: as the presentation (suspense, Marta's end sprite, red stare), plus the basement indicator
 ## and, after the last day, the people who went down waiting in the dark.
 func _run_conclusion() -> void:
+	if story._fired:
+		return
 	var generation: int = session.generation
 	var schedule: DayScheduleConfig = session.schedule_config
 	stage = Stage.CONCLUDING
@@ -625,6 +639,8 @@ func _run_conclusion() -> void:
 	# The ending only starts once the last ride really arrived (day 2: Lucas in the basement).
 	while watch.riding and _still(generation):
 		await get_tree().process_frame
+	if not _still(generation):
+		return
 	var escuro: ColorRect = null
 	if schedule.suspense_antes_do_fim > 0.0:
 		director.flicker(1.2, 0.9)
@@ -660,6 +676,8 @@ func _run_conclusion() -> void:
 
 ## After the closing speech: the remaining returns leave, the day report, then the next day (or the ending).
 func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
+	if not _still(generation):
+		return
 	if returns:
 		await returns.flush()
 		while not returns.is_idle() and _still(generation):
@@ -680,13 +698,15 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 
 
 func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictionary) -> void:
-	if not _still(generation) or session.state != Session.State.CONCLUDING:
+	if not _still(generation) or session.state != Session.State.CONCLUDING or story._fired:
 		return
 	var saved := CampaignRun.finish_shift(result)
 	if saved.error != OK:
 		_offer_save_retry(saved.message, _commit_shift.bind(generation, proximo, result))
 		return
 	if CampaignRun.is_replay():
+		stage = Stage.LEAVING_SCENE
+		session.begin_transition()
 		CampaignRun.return_from_replay()
 		return
 	var schedule: DayScheduleConfig = session.schedule_config
