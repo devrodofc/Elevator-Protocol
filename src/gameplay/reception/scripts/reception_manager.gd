@@ -96,6 +96,9 @@ func _ready() -> void:
 		schedule_config = dia_em_andamento
 	_clear_dialogue_via_autoload() # nada da cena anterior fica no balão
 	_build_schedule_data()
+	if not session.agenda_error.is_empty():
+		push_error(session.agenda_error)
+		return
 	# Dias 1 e 2: música do gameplay; a partir do dia 3: música "errada"
 	var dia: int = schedule_config.dia_numero if schedule_config else 1
 	Audio.play_music(Audio.MUSICA_ERRADA if dia >= 3 else Audio.MUSICA_GAMEPLAY)

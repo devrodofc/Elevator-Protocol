@@ -69,6 +69,9 @@ func _day2_config() -> DayScheduleConfig:
 func _run() -> void:
 	_finished(_schedule_checks("day1", _day1_config(), 2), "schedule day1")
 	_finished(_schedule_checks("day2", _day2_config(), 3), "schedule day2")
+	_finished(_campaign_case_checks(), "campaign cases")
+	_finished(_case_scarcity_checks(), "case scarcity")
+	_finished(_reserved_case_call_checks(), "reserved cases and phone")
 	_finished(_session_checks(), "session")
 	_finished(_campaign_checks(), "campaign")
 	_finished(_legacy_checks(), "legacy")
@@ -81,6 +84,158 @@ func _run() -> void:
 	await process_frame
 	print("F0_FOUNDATION_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _campaign_case_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var guard: Resource = NominalRule.guarda("")
+	for number in [1, 2, 3]:
+		var day: DayScheduleConfig = run.schedule_for_day(number)
+		for sample in SEEDS:
+			seed(sample)
+			var built := day.montar_dia()
+			_check(built.get("agenda_error", "").is_empty(), "Active agenda passes preflight")
+			_check(built.fila.size() == [6, 10, 7][number - 1]
+				and built.fila.back().fixo and built.fila.back().visitor == day.interacoes.back().visitante,
+				"The campaign keeps the same total and final fixed visitor")
+			_check(built.regras.size() == [2, 3, 2][number - 1],
+				"The campaign keeps all scheduled announcements")
+			_check_effective_cases(built, day, guard)
+	return true
+
+
+func _check_effective_cases(built: Dictionary, day: DayScheduleConfig, guard: Resource) -> void:
+	var rules: Array[MartaRule] = built.regras
+	var covered: Dictionary = {}
+	for index in built.fila.size():
+		var entry: Dictionary = built.fila[index]
+		if not entry.get("caso_regra", false):
+			continue
+		var active: Array = [guard]
+		var tested: MartaRule
+		for k in rules.size():
+			var marco: int = built.marcos[k] if built.has("marcos") else (k + 1) * day.intervalo_regras
+			if marco <= index:
+				active.append(rules[k])
+				if rules[k].tem_efeito() and entry.dialogue.andar_desejado == rules[k].andar_pedido:
+					tested = rules[k]
+		_check(tested != null and not entry.fixo, "A common case follows its announcement")
+		if tested == null:
+			continue
+		_check(not covered.has(tested), "A reserved case covers a distinct rule")
+		covered[tested] = true
+		var actual := Validator.andar_esperado(
+			entry.visitor, entry.dialogue, day.dia_numero, active, entry
+		)
+		active.erase(tested)
+		var otherwise := Validator.andar_esperado(
+			entry.visitor, entry.dialogue, day.dia_numero, active, entry
+		)
+		_check(actual == tested.andar_destino and actual != otherwise,
+			"The reserved case is affected by its rule under effective precedence")
+	_check(covered.size() == rules.filter(func(rule): return rule.tem_efeito()).size(),
+		"Every announced gameplay rule has a distinct reserved case")
+
+
+func _case_scarcity_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var day: DayScheduleConfig = run.schedule_for_day(2).duplicate()
+	var viable := _rule(4, 2, "Valid")
+	var blocked := _rule(6, 2, "Masked by direct-access restriction")
+	day.marcos_regras = PackedInt32Array([8])
+	day.regras_marta = [blocked, viable]
+	for sample in 30:
+		seed(sample)
+		var built := day.montar_dia()
+		_check(built.regras == [viable] and built.marcos == [8]
+			and built.fila[8].get("caso_regra", false) and built.agenda_error.is_empty(),
+			"Use an eligible immediate case when it is the only common slot after the milestone")
+		_check_effective_cases(built, day, NominalRule.guarda(""))
+	day.marcos_regras = PackedInt32Array([9])
+	var diagnostic: String = day.montar_dia().agenda_error
+	_check("9 atendimentos concluídos" in diagnostic and "sem visita comum" in diagnostic,
+		"A fixed visitor cannot service a late common rule")
+
+	day.marcos_regras = PackedInt32Array([0])
+	day.regras_marta = [blocked]
+	_check("sem combinação de fala e regra com efeito" in day.montar_dia().agenda_error,
+		"A masked rule cannot be announced without a case")
+	day.regras_marta = [viable]
+	day.falas_comuns = []
+	day.usar_falas_do_visitante = false
+	var ordinary: DayInteraction = day.interacoes[0].duplicate()
+	var dialogue := NPCDialogue.new()
+	dialogue.andar_desejado = 2
+	ordinary.dialogo = dialogue
+	day.interacoes = [ordinary, day.interacoes.back()]
+	_check("sem combinação de fala e regra com efeito" in day.montar_dia().agenda_error,
+		"An origin without a matching dialogue is not a case")
+
+	# A repeated milestone requests a second required announcement, not optional lore.
+	day = run.schedule_for_day(2).duplicate()
+	day.marcos_regras = PackedInt32Array([0, 0])
+	day.regras_marta = [viable]
+	var session := Session.new()
+	root.add_child(session)
+	session.start_day(day)
+	_check("Marco 2 (0 atendimentos concluídos)" in session.agenda_error
+		and "origens distintas" in session.agenda_error, "Missing mandatory opening rule is diagnosed")
+	_check(session.state == Session.State.FAILED and session.queue_data.is_empty()
+		and not session.finish_intro(session.generation), "An invalid agenda cannot start")
+	var Presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
+	Presenter.dia_em_andamento = day
+	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	root.add_child(scene)
+	var dialog := scene.get_node_or_null("AgendaError") as AcceptDialog
+	_check(scene.stage == scene.Stage.UNSUPPORTED
+		and scene.presentation_error == session.agenda_error
+		and dialog != null and dialog.dialog_text == session.agenda_error,
+		"The reception rejects the shift and presents the same diagnostic")
+	scene.queue_free()
+	Presenter.dia_em_andamento = null
+	day.marcos_regras = PackedInt32Array([0])
+	day.chance_complemento = 0.0
+	_check(day.montar_dia().complementos == [null], "Optional lore may be absent")
+	session.start_day(day)
+	_check(session.agenda_error.is_empty() and session.finish_intro(session.generation),
+		"A viable retry starts even without optional lore")
+	day.marcos_regras = PackedInt32Array([4, 1, 10])
+	diagnostic = day.montar_dia().agenda_error
+	_check("ordem crescente" in diagnostic and "fora da fila" in diagnostic,
+		"Invalid milestone order and out-of-bounds milestones are diagnosed")
+	session.queue_free()
+	return true
+
+
+func _reserved_case_call_checks() -> bool:
+	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	root.add_child(scene)
+	var day: DayScheduleConfig = root.get_node("CampaignRun").schedule_for_day(1).duplicate()
+	day.marcos_regras = PackedInt32Array([3])
+	day.regras_marta = [day.regras_marta[0]]
+	for sample in [5, 17]:
+		seed(sample)
+		scene.session.start_day(day)
+		var session: Node = scene.session
+		session.finish_intro(session.generation)
+		for index in 3:
+			_serve(session)
+			session.complete_visit(session.current_visit_id)
+			session.finish_interval(session.current_visit_id)
+		var before: Array = session.queue_data
+		var guest: Dictionary = scene.story._plan_guest()
+		var fallbacks := ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]
+		_check(guest.name in fallbacks and guest.requests.is_empty(),
+			"With no eligible guest, reuse the existing fallbacks")
+		var request := NPCDialogue.new()
+		request.andar_desejado = 6
+		_check(before.size() == 3 and before[1].caso_regra and before[2].fixo
+			and not session.override_upcoming(1, {"dialogue": request})
+			and not session.override_upcoming(2, {"dialogue": request})
+			and session.queue_data == before,
+			"Restart reserves a new case; nominal changes cannot consume it or touch Lucas")
+	scene.queue_free()
+	return true
 
 
 func _precedence_checks() -> bool:

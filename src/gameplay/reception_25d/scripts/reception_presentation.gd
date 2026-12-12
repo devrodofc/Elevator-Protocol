@@ -97,6 +97,9 @@ func _ready() -> void:
 		session.start_service_preview(day)
 	else:
 		session.start_arrival_preview(day)
+	if not session.agenda_error.is_empty():
+		_reject_day_plan()
+		return
 	_session_generation = session.generation
 	var side: String = "EntranceLeft" if initial_entrance == 0 else "EntranceRight"
 	_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
@@ -460,6 +463,21 @@ func _on_movement_reset() -> void:
 func _on_route_started() -> void:
 	if not _issuing_route:
 		cancel_preview()
+
+
+func _reject_day_plan() -> void:
+	_reject_presentation(session.agenda_error)
+	var dialog := AcceptDialog.new()
+	dialog.name = "AgendaError"
+	dialog.title = "Agenda incompatível"
+	dialog.dialog_text = presentation_error
+	dialog.ok_button_text = "Voltar ao menu"
+	add_child(dialog)
+	var return_to_menu := func() -> void:
+		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
+	dialog.confirmed.connect(return_to_menu)
+	dialog.canceled.connect(return_to_menu)
+	dialog.popup_centered.call_deferred()
 
 
 func _reject_presentation(reason: String) -> void:

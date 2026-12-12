@@ -20,6 +20,7 @@ var _rule_return: State = State.READY
 ## Opt-in for the final 3D game; legacy presentations keep immediate failure.
 var allow_wrong_dispatches: bool = false
 var wrong_dispatches: int = 0
+var agenda_error: String = ""
 var _served: int = 0
 var _next_rule: int = 0
 var _state: State = State.IDLE
@@ -93,8 +94,13 @@ func start_day(config: DayScheduleConfig) -> void:
 	_next_rule = 0
 	_visit_id = ""
 	_started_names.clear()
+	agenda_error = ""
 	if config:
 		var day: Dictionary = config.montar_dia()
+		agenda_error = day.get("agenda_error", "")
+		if not agenda_error.is_empty():
+			_state = State.FAILED
+			return
 		for generated: Dictionary in day["fila"]:
 			# Copia somente os containers, mantendo identidade dos Resources autorais.
 			var snapshot: Dictionary = generated.duplicate(true)
@@ -115,6 +121,8 @@ func start_day(config: DayScheduleConfig) -> void:
 ## Usa a agenda real, permite uma ocorrência e bloqueia decisões nesta prévia.
 func start_arrival_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_arrival_preview = true
 	_state = State.READY
 
@@ -122,6 +130,8 @@ func start_arrival_preview(config: DayScheduleConfig) -> void:
 ## I3: one real decision without inventing Marta's introduction or completing a visit.
 func start_service_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_service_preview = true
 	_state = State.READY
 
@@ -129,6 +139,8 @@ func start_service_preview(config: DayScheduleConfig) -> void:
 ## I4: visitas em série com saída física, ainda sem Marta: nenhuma regra é anunciada ou ativada.
 func start_dispatch_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_dispatch_preview = true
 	_state = State.READY
 

@@ -33,7 +33,7 @@ extends Resource
 @export var regras_obrigatorias: Array[MartaRule]
 ## Roteiro v4.1: quantos atendimentos já concluídos quando cada regra é anunciada, em ordem.
 ## Ex.: dia 1 = [1, 3]; dia 2 = [0, 0, 6] (duas na abertura, uma depois do 6º). Vazio = usa
-## intervalo_regras/regras_por_dia (modo antigo). Cada marco recebe uma regra COM efeito, sorteada sem
+## intervalo_regras/regras_por_dia (modo antigo). Cada marco viável recebe uma regra COM efeito, sem
 ## repetir o andar de origem no dia; as regras sem efeito (lore) viram complemento opcional da fala.
 @export var marcos_regras: PackedInt32Array = PackedInt32Array()
 ## Marcos (mesmos valores de marcos_regras) em que a regra chega por telefone, não com a Marta no balcão.
@@ -70,7 +70,7 @@ func build_queue() -> Array[Dictionary]:
 ##   entregador) mantêm a fala definida na interação.
 ## - "regras": regras_por_dia regras sorteadas, na ordem em que a Marta vai ditar. Pelo menos uma
 ##   muda o jogo e tem um visitante depois dela pedindo o andar afetado (caso garantido).
-##   O visitante logo depois de uma regra nunca é o caso dela: o caso vem mais tarde.
+##   Quando há vagas, o caso fica depois da visita imediatamente seguinte ao anúncio.
 func montar_dia() -> Dictionary:
 	var visitantes_fixos: Dictionary = {}
 	for interacao in interacoes:
@@ -114,21 +114,72 @@ func usa_marcos() -> bool:
 ## Mesmo formato do modo antigo, mais:
 ## - "marcos": atendimentos concluídos no anúncio de cada regra (alinhado com "regras");
 ## - "complementos": fala de lore (MartaRule sem efeito) ou null, alinhado com "regras".
-## Cada regra tem um caso garantido (visitante aleatório pedindo o andar de origem dela), sempre depois
-## do visitante logo seguinte ao anúncio, e casos diferentes para regras diferentes.
+## Cada regra tem um caso comum distinto, de preferência após a visita seguinte ao anúncio.
 func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Array[int]) -> Dictionary:
-	var sorteio: Dictionary = _sortear_regras_por_marco(fila)
+	var candidatas := _candidatas_por_marco(fila)
+	var opcoes := _opcoes_de_caso(fila, livres, candidatas)
+	var sorteio := _sortear_regras_por_marco(candidatas, fila.size())
 	var regras: Array[MartaRule] = sorteio["regras"]
 	var marcos: Array[int] = sorteio["marcos"]
-	var casos: Dictionary = _garantir_casos_por_marco(regras, marcos, plano, livres)
+	plano.resize(livres.size())
+	var tentativa := plano.duplicate()
+	var casos := _garantir_casos_por_marco(regras, marcos, tentativa, livres, opcoes)
+	if casos.size() == marcos_regras.size():
+		plano = tentativa
+	else:
+		var ajuste := _redistribuir_casos(livres, opcoes)
+		regras = ajuste["regras"]
+		marcos = ajuste["marcos"]
+		casos = ajuste["casos"]
+		for j in casos:
+			_reservar_andar(plano, j, casos[j], casos)
 	_evitar_origem_no_proximo(regras, marcos, plano, livres, casos)
 	_aplicar_falas(fila, livres, plano, casos)
-	return {"fila": fila, "regras": regras, "marcos": marcos, "complementos": _sortear_complementos(regras.size())}
+	return {
+		"fila": fila,
+		"regras": regras,
+		"marcos": marcos,
+		"complementos": _sortear_complementos(regras.size()),
+		"agenda_error": _diagnosticar_marcos(marcos, fila.size(), livres, opcoes),
+	}
 
 
-## Uma regra com efeito por marco, sem repetir o andar de origem no dia. Ficam de fora as regras que
-## mudariam o destino de um visitante fixo sem escolha livre e os marcos sem visitante depois deles.
-func _sortear_regras_por_marco(fila: Array[Dictionary]) -> Dictionary:
+func _diagnosticar_marcos(
+	marcos: Array[int], tamanho_fila: int, livres: Array[int], opcoes: Array[Array]
+) -> String:
+	var restantes := marcos.duplicate()
+	var erros := PackedStringArray()
+	var anterior := -1
+	for k in marcos_regras.size():
+		var marco := marcos_regras[k]
+		var causa := ""
+		if marco < 0 or marco >= tamanho_fila:
+			causa = "fora da fila de %d atendimentos" % tamanho_fila
+		elif marco < anterior:
+			causa = "marcos devem estar em ordem crescente ou coincidir"
+		elif restantes.has(marco):
+			restantes.erase(marco)
+		else:
+			causa = "faltam vagas distintas ou regras de origens distintas para cobrir todos os marcos"
+			var vaga := false
+			var elegivel := false
+			for j in livres.size():
+				if livres[j] >= marco:
+					vaga = true
+					if not opcoes[j].is_empty():
+						elegivel = true
+						break
+			if not vaga:
+				causa = "sem visita comum após o anúncio"
+			elif not elegivel:
+				causa = "sem combinação de fala e regra com efeito após o anúncio"
+		if not causa.is_empty():
+			erros.append("Marco %d (%d atendimentos concluídos): %s." % [k + 1, marco, causa])
+		anterior = marco
+	return "\n".join(erros)
+
+
+func _candidatas_por_marco(fila: Array[Dictionary]) -> Array[MartaRule]:
 	var andares_fixos: Dictionary = {}
 	for entry in fila:
 		if entry.get("fixo", false) and not entry.get("escolha_livre", false) and entry.get("dialogue"):
@@ -138,12 +189,17 @@ func _sortear_regras_por_marco(fila: Array[Dictionary]) -> Dictionary:
 		if regra and regra.tem_efeito() and not andares_fixos.has(regra.andar_pedido):
 			candidatas.append(regra)
 	candidatas.shuffle()
+	return candidatas
 
+
+## Sorteio inicial preservado quando todos os marcos recebem um caso elegível.
+func _sortear_regras_por_marco(banco: Array[MartaRule], tamanho_fila: int) -> Dictionary:
+	var candidatas := banco.duplicate()
 	var regras: Array[MartaRule] = []
 	var marcos: Array[int] = []
 	var origens: Dictionary = {}
 	for marco in marcos_regras:
-		if marco < 0 or marco >= fila.size():
+		if marco < 0 or marco >= tamanho_fila:
 			continue
 		for i in candidatas.size():
 			if not origens.has(candidatas[i].andar_pedido):
@@ -155,14 +211,44 @@ func _sortear_regras_por_marco(fila: Array[Dictionary]) -> Dictionary:
 	return {"regras": regras, "marcos": marcos}
 
 
+## A origem precisa de uma fala e de um efeito mesmo com a restrição nominal ativa.
+func _opcoes_de_caso(
+	fila: Array[Dictionary], livres: Array[int], banco: Array[MartaRule]
+) -> Array[Array]:
+	var opcoes: Array[Array] = []
+	var acesso: Resource = preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
+	for i in livres:
+		var entry: Dictionary = fila[i]
+		var visitante: VisitorData = entry["visitor"]
+		var falas: Array[NPCDialogue] = falas_comuns.duplicate()
+		if usar_falas_do_visitante:
+			falas.append_array(visitante.dialogos)
+		falas.append(entry["dialogue"])
+		var elegiveis: Array[MartaRule] = []
+		for regra in banco:
+			for fala in falas + regra.falas_caso:
+				if not fala or fala.andar_desejado != regra.andar_pedido:
+					continue
+				var antes := RuleValidator.andar_esperado(visitante, fala, dia_numero, [acesso], entry)
+				var depois := RuleValidator.andar_esperado(visitante, fala, dia_numero, [acesso, regra], entry)
+				if antes != depois and depois == regra.andar_destino:
+					elegiveis.append(regra)
+				break
+		opcoes.append(elegiveis)
+	return opcoes
+
+
 ## {posição em "livres": regra} — um caso por regra, depois do visitante logo seguinte ao anúncio.
-func _garantir_casos_por_marco(regras: Array[MartaRule], marcos: Array[int], plano: Array[int], livres: Array[int]) -> Dictionary:
+func _garantir_casos_por_marco(
+	regras: Array[MartaRule], marcos: Array[int], plano: Array[int],
+	livres: Array[int], opcoes: Array[Array]
+) -> Dictionary:
 	var casos: Dictionary = {}
 	for k in regras.size():
 		var regra: MartaRule = regras[k]
 		var vagas: Array[int] = []
 		for j in mini(livres.size(), plano.size()):
-			if livres[j] > marcos[k] and not casos.has(j):
+			if livres[j] > marcos[k] and not casos.has(j) and regra in opcoes[j]:
 				vagas.append(j)
 		if vagas.is_empty():
 			continue
@@ -173,14 +259,59 @@ func _garantir_casos_por_marco(regras: Array[MartaRule], marcos: Array[int], pla
 				break
 		if alvo == -1:
 			alvo = vagas.pick_random()
-			# Troca com outro visitante que pedia o andar, para a distribuição do dia continuar igual.
-			for t in plano.size():
-				if t != alvo and plano[t] == regra.andar_pedido and not casos.has(t):
-					plano[t] = plano[alvo]
-					break
-			plano[alvo] = regra.andar_pedido
+			_reservar_andar(plano, alvo, regra, casos)
 		casos[alvo] = regra
 	return casos
+
+
+func _reservar_andar(plano: Array[int], alvo: int, regra: MartaRule, casos: Dictionary) -> void:
+	if plano[alvo] == regra.andar_pedido:
+		return
+	for t in plano.size():
+		if plano[t] == regra.andar_pedido and not casos.has(t):
+			plano[t] = plano[alvo]
+			break
+	plano[alvo] = regra.andar_pedido
+
+
+## Preserva primeiro os marcos tardios. Se necessário, usa o atendimento logo após o marco.
+## Uma vaga já reservada pode trocar de regra sem deslocar a ocorrência ou o anúncio.
+func _redistribuir_casos(livres: Array[int], opcoes: Array[Array]) -> Dictionary:
+	var vagas_por_marco: Dictionary = {}
+	var origens: Dictionary = {}
+	var casos: Dictionary = {}
+	for k in range(marcos_regras.size() - 1, -1, -1):
+		var marco := marcos_regras[k]
+		if marco < 0:
+			continue
+		for j in range(livres.size() - 1, -1, -1):
+			if livres[j] < marco:
+				break
+			if not casos.has(j) and _encaixar_caso(j, opcoes, origens, casos, {}):
+				vagas_por_marco[k] = j
+				break
+	var regras: Array[MartaRule] = []
+	var marcos: Array[int] = []
+	for k in marcos_regras.size():
+		if vagas_por_marco.has(k):
+			regras.append(casos[vagas_por_marco[k]])
+			marcos.append(marcos_regras[k])
+	return {"regras": regras, "marcos": marcos, "casos": casos}
+
+
+func _encaixar_caso(
+	vaga: int, opcoes: Array[Array], origens: Dictionary, casos: Dictionary, tentadas: Dictionary
+) -> bool:
+	for regra: MartaRule in opcoes[vaga]:
+		var origem := regra.andar_pedido
+		if tentadas.has(origem):
+			continue
+		tentadas[origem] = true
+		if not origens.has(origem) or _encaixar_caso(origens[origem], opcoes, origens, casos, tentadas):
+			origens[origem] = vaga
+			casos[vaga] = regra
+			return true
+	return false
 
 
 ## O visitante logo depois de um anúncio não pede o andar de origem de nenhuma regra dita naquele marco.
@@ -193,7 +324,7 @@ func _evitar_origem_no_proximo(regras: Array[MartaRule], marcos: Array[int], pla
 				proibido[j] = {}
 			proibido[j][regras[k].andar_pedido] = true
 	for j in proibido:
-		if not proibido[j].has(plano[j]):
+		if casos.has(j) or not proibido[j].has(plano[j]):
 			continue
 		var trocas: Array[int] = []
 		for t in plano.size():
@@ -368,6 +499,8 @@ func _aplicar_falas(fila: Array[Dictionary], livres: Array[int], plano: Array[in
 	for j in livres.size():
 		if j >= plano.size():
 			break
+		if plano[j] == MartaRule.SEM_EFEITO:
+			continue
 		var entry: Dictionary = fila[livres[j]]
 		var preferidas: Array[NPCDialogue] = []
 		if casos.has(j):
@@ -387,6 +520,7 @@ func _sortear_fala(visitante: VisitorData, andar: int, usados: Dictionary, prefe
 	if usar_falas_do_visitante:
 		do_dia = visitante.dialogos + falas_comuns
 	var grupos: Array = [preferidas, do_dia]
+	var fallback: Array[NPCDialogue] = []
 	for grupo in grupos:
 		var livres: Array[NPCDialogue] = []
 		var do_andar: Array[NPCDialogue] = []
@@ -397,6 +531,6 @@ func _sortear_fala(visitante: VisitorData, andar: int, usados: Dictionary, prefe
 					livres.append(fala)
 		if not livres.is_empty():
 			return livres.pick_random()
-		if grupo != preferidas and not do_andar.is_empty():
-			return do_andar.pick_random()
-	return null
+		if not do_andar.is_empty():
+			fallback = do_andar
+	return fallback.pick_random() if not fallback.is_empty() else null

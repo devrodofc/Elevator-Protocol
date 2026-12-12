@@ -78,7 +78,8 @@ func _ready() -> void:
 		_retry_day = 0
 		StoryScript.restore_continuity(CampaignRun.history())
 	super()
-	_finish_setup()
+	if stage != Stage.UNSUPPORTED:
+		_finish_setup()
 
 
 func _setup_view() -> void:
@@ -843,6 +844,12 @@ func _enter_first_day() -> void:
 	if CampaignRun.is_replay():
 		CampaignRun.return_from_replay()
 		return
+	session.start_day(CampaignRun.schedule_for_day(1))
+	if not session.agenda_error.is_empty():
+		hud.dismiss_narration()
+		hud.skip_label.hide()
+		_reject_day_plan()
+		return
 	hud.dismiss_narration()
 	hud.skip_label.hide()
 	Audio.stop_loop()
@@ -852,7 +859,6 @@ func _enter_first_day() -> void:
 	tutorial_mode = false
 	_continuous_intro = true
 	session.allow_wrong_dispatches = true
-	session.start_day(CampaignRun.schedule_for_day(1))
 	_session_generation = session.generation
 	_day_total = session.queue_data.size()
 	movement.movement_reset.connect(_on_movement_reset)
