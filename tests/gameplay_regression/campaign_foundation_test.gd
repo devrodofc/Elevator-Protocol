@@ -7,6 +7,7 @@ const Session := preload("res://src/gameplay/scripts/reception_session.gd")
 const Validator := preload("res://src/shared/scripts/rule_validator.gd")
 const Campaign := preload("res://autoload/campaign/campaign_state.gd")
 const NominalRule := preload("res://src/gameplay/scripts/phone_rule.gd")
+const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const SEEDS: int = 300
 
 var checks: int = 0
@@ -77,6 +78,7 @@ func _run() -> void:
 	_finished(_legacy_checks(), "legacy")
 	_finished(_visitor_identity_checks(), "visitor identity")
 	_finished(await _nominal_identity_checks(), "nominal identity")
+	_finished(await _nominal_lifecycle_checks(), "nominal lifecycle")
 	_finished(_precedence_checks(), "precedence")
 	_finished(_shared_destination_checks(), "shared destination")
 	_finished(_rule_activation_conflicts(), "rule activation conflicts")
@@ -184,7 +186,7 @@ func _case_scarcity_checks() -> bool:
 		and not session.finish_intro(session.generation), "An invalid agenda cannot start")
 	var Presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
 	Presenter.dia_em_andamento = day
-	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	var scene = load(RECEPTION_SCENE).instantiate()
 	root.add_child(scene)
 	var dialog := scene.get_node_or_null("AgendaError") as AcceptDialog
 	_check(scene.stage == scene.Stage.UNSUPPORTED
@@ -208,7 +210,7 @@ func _case_scarcity_checks() -> bool:
 
 
 func _reserved_case_call_checks() -> bool:
-	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	var scene = load(RECEPTION_SCENE).instantiate()
 	root.add_child(scene)
 	var day: DayScheduleConfig = root.get_node("CampaignRun").schedule_for_day(1).duplicate()
 	day.marcos_regras = PackedInt32Array([3])
@@ -316,7 +318,7 @@ func _rule_activation_conflicts() -> bool:
 func _unannounced_retry_checks() -> bool:
 	var script = load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")
 	script._retry_day = 2
-	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	var scene = load(RECEPTION_SCENE).instantiate()
 	scene.test_day = 2
 	root.add_child(scene)
 	for frame in 6:
@@ -376,7 +378,7 @@ func _visitor_identity_checks() -> bool:
 
 
 func _nominal_identity_checks() -> bool:
-	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	var scene = load(RECEPTION_SCENE).instantiate()
 	root.add_child(scene)
 	var session: Node = scene.session
 	var day := DayScheduleConfig.new()
@@ -449,6 +451,83 @@ func _nominal_identity_checks() -> bool:
 		"Restart invalidates the old service occurrence")
 	scene.queue_free()
 	return true
+
+
+func _nominal_lifecycle_checks() -> bool:
+	var scene = load(RECEPTION_SCENE).instantiate()
+	root.add_child(scene)
+	var session: Node = scene.session
+	var day := DayScheduleConfig.new()
+	day.regras_por_dia = 0
+	for display_name in ["Próximo", "Convidado"]:
+		var visitor := VisitorData.new()
+		visitor.nome = display_name
+		var interaction := DayInteraction.new()
+		interaction.pool = [visitor]
+		day.interacoes.append(interaction)
+	session.start_day(day)
+	scene._session_generation = session.generation
+	session.finish_intro(session.generation)
+	var call := {"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]}
+	var before: Array = session.queue_data
+	scene.story._ring(call)
+	scene.story._process(scene.story.RING_TIMEOUT)
+	_check(scene.story.warnings == 1 and scene.story.missed == 1 and not scene.devices.ringing,
+		"A missed Godofredo guest call warns once and does not repeat")
+	_check(scene.note._list.is_empty() and session.queue_data == before,
+		"A missed call leaves the queue and authorizations intact")
+
+	scene.story._ring(call)
+	scene.devices.phone_clicked.emit()
+	for index in 2:
+		_serve(session)
+		session.complete_visit(session.current_visit_id)
+		session.finish_interval(session.current_visit_id)
+	scene.visit_id = session.current_visit_id
+	await _finish_nominal_test_call(scene)
+	_check(scene.note._list.is_empty() and not scene.story.guard_has("Convidado"),
+		"An announcement cannot grant access to a guest who already left the queue")
+
+	for index in 2:
+		scene.story._rng.seed = 42
+		scene.story._ring(call)
+		scene.devices.phone_clicked.emit()
+		await _finish_nominal_test_call(scene)
+	var fallback: String = scene.note._list.back()
+	var registrations: Array = session.active_rules.filter(func(rule):
+		return rule.get("final") == true
+	)
+	_check(registrations.size() == 1 and scene.note._list == [fallback]
+		and scene.story.guard_has(fallback),
+		"Repeated fallback calls publish one rule and one name for the same fallback")
+	_check(session.queue_data.is_empty(), "Fallback does not create a visitor")
+
+	day.interacoes.resize(1)
+	day.interacoes[0].pool[0].nome = fallback
+	session.start_day(day)
+	scene._session_generation = session.generation
+	scene.visit_id = ""
+	scene.story._rng.seed = 42
+	_check(scene.story._plan_guest().name != fallback,
+		"A fallback name cannot match a real visitor already in the queue")
+	day.interacoes.clear()
+	for display_name in ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]:
+		var fixed := DayInteraction.new()
+		fixed.modo = DayInteraction.Modo.FIXO
+		fixed.visitante = VisitorData.new()
+		fixed.visitante.nome = display_name
+		day.interacoes.append(fixed)
+	session.start_day(day)
+	_check(scene.story._plan_guest().is_empty(),
+		"When every fallback would match a real visitor, withhold the authorization")
+	scene.queue_free()
+	return true
+
+
+func _finish_nominal_test_call(scene: Node) -> void:
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
 
 
 func _schedule_checks(label: String, day: DayScheduleConfig, expected_rules: int) -> bool:

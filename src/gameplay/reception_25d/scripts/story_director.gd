@@ -372,28 +372,44 @@ func _answer() -> void:
 	var caller: String = call.get("caller", "")
 	var session = presentation.session
 	var generation: int = session.generation
-	var guest: Dictionary = _plan_guest() if call.get("kind") == "guest" else {}
+	var is_guest: bool = call.get("kind") == "guest"
+	var guest: Dictionary = _plan_guest() if is_guest else {}
 	var nome: String = guest.get("name", "")
 	var completed := true
+	if is_guest and nome.is_empty():
+		lines = []
+		presentation.hud.toast("Sem candidato disponível para o 6º andar.")
 	for line in lines:
 		if not await presentation.hud.show_call(caller, str(line).replace("{nome}", nome)):
 			completed = false
 			break
 	if completed and not nome.is_empty() and not _fired and presentation._still(generation):
-		var queue: Array = session.queue_data
-		for request: Dictionary in guest["requests"]:
-			var index: int = queue.find(request["entry"])
-			if index != -1:
-				session.override_upcoming(index, {"dialogue": request["dialogue"]})
-		_add_guard()
-		session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
-		presentation.note.add_name(nome)
-		presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
+		_publish_guest(guest)
 	presentation.hud.hide_call()
 	presentation.devices.set_off_hook(false)
 	call_active = false
 	call = {}
 	call_finished.emit(completed)
+
+
+func _publish_guest(guest: Dictionary) -> void:
+	var nome: String = guest["name"]
+	if guard_has(nome):
+		return
+	var session = presentation.session
+	var queue: Array = session.queue_data
+	var requests: Array = guest["requests"]
+	for i in requests.size():
+		var request: Dictionary = requests[i]
+		var index: int = queue.find(request["entry"])
+		var staged: bool = session.override_upcoming(index, {"dialogue": request["dialogue"]})
+		# The first request is the announced guest. A copycat alone cannot complete the plan.
+		if i == 0 and not staged:
+			return
+	_add_guard()
+	session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
+	presentation.note.add_name(nome)
+	presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -442,9 +458,13 @@ func _plan_guest() -> Dictionary:
 		):
 			candidates.append(i)
 	if candidates.is_empty():
-		# Nobody left to stage: a name that never shows up (whoever asks for the 6th is denied).
-		var fallback: String = ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"][_rng.randi() % 3]
-		return {"name": fallback, "requests": []}
+		var fallbacks: Array[String] = []
+		for fallback in ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]:
+			if not counts.has(fallback) and not session.has_started_visit_named(fallback):
+				fallbacks.append(fallback)
+		if fallbacks.is_empty():
+			return {}
+		return {"name": fallbacks[_rng.randi() % fallbacks.size()], "requests": []}
 	var index: int = candidates[mini(_rng.randi() % 2, candidates.size() - 1)]
 	var guest: Dictionary = queue[index]
 	var requests: Array[Dictionary] = [{"entry": guest, "dialogue": _sixth_floor_line()}]
