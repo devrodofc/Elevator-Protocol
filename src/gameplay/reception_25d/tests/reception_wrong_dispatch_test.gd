@@ -139,6 +139,15 @@ func run() -> void:
 	check(current_scene.get_instance_id() != original_id, "Last complaint page reloads scene")
 	check(current_scene.session.day_number == selected_day, "Same day restarted")
 	check(current_scene.session.wrong_dispatches == 0, "Retry resets counter")
+	check(
+		(
+			current_scene.watch.active_ride.is_empty()
+			and current_scene.watch.is_cabin_ready()
+			and current_scene.returns.is_idle()
+			and current_scene.returns.pending.is_empty()
+		),
+		"Retry starts with a free cabin and no pending ride or return"
+	)
 	await check_incorrect_refusal(validator, selected_day)
 	current_scene.queue_free()
 	current_scene = null

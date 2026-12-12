@@ -48,8 +48,6 @@ var _calls: Array = []
 var _ring_time: float = 0.0
 var _beat_done: bool = false
 var _takeovers_left: int = 0
-var _ride_texture: Texture2D
-var _ride_character := ""
 var _refusals := 0
 var _outcomes: Dictionary = {}
 var _choices: Dictionary = {}
@@ -61,8 +59,6 @@ var _day3_alarms: int = 0
 var _reactions: int = 0
 var _taken_comments: int = 0
 var _fired: bool = false
-## Story event of the ride now on the monitor ("" = ordinary visitor), from the visit's DayInteraction.evento.
-var _ride_event: String = ""
 ## Day 1: Lucas went down; the day ends with Marta bringing him back (run_custom_ending).
 var _lucas_down: bool = false
 ## Day 2: Lucas was sent away (X); the day ends with Marta's complaint instead of the bloody scene.
@@ -95,7 +91,7 @@ func setup(owner_scene: Node2D) -> void:
 	var devices = presentation.devices
 	devices.phone_clicked.connect(_on_phone_clicked)
 	devices.alarm_clicked.connect(_on_alarm_clicked)
-	presentation.watch.ride_ended.connect(_on_ride_ended)
+	presentation.watch.ride_resolved.connect(_on_ride_resolved)
 	# Days 2 and 3: the 6th-floor rule is already on the clipboard when the shift starts.
 	if day >= 2:
 		_add_guard()
@@ -205,8 +201,6 @@ func has_pending_beat() -> bool:
 ## Godofredo comes down to complain; Marta comes up, they argue across the counter, he leaves, and she gives
 ## the instruction about the delivery (Lucas) before going back down.
 func run_beat(generation: int) -> bool:
-	_beat_done = true
-	heard["beat"] = true
 	var p = presentation
 	var desk = p.desk
 	var director = p.director
@@ -217,6 +211,8 @@ func run_beat(generation: int) -> bool:
 		await get_tree().process_frame
 	if not p._still(generation) or not await godofredo.arrive_from_cabin():
 		return false
+	_beat_done = true
+	heard["beat"] = true
 	for line in (Lines.DAY2_GODOFREDO_ALARM if _sabotage_alarmed else Lines.DAY2_GODOFREDO_NO_ALARM):
 		if not await godofredo.speak("Godofredo", line):
 			return false
@@ -490,18 +486,18 @@ func _sixth_floor_line() -> NPCDialogue:
 # --- elevator ------------------------------------------------------------------------------------
 
 ## The visitor just boarded cabin 1 to floor_code. Decides whether this ride is taken over.
-func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
-	# Termina a viagem anterior antes de trocar a identidade e a textura de seu passageiro.
-	presentation.watch.finish_now()
-	_ride_texture = texture
-	var visitor: VisitorData = presentation.visit_entry.get("visitor")
-	_ride_character = _character_id(visitor)
+func begin_ride(visit_id: String, floor_code: int, texture: Texture2D) -> bool:
+	var session = presentation.session
+	if visit_id.is_empty() or visit_id != session.current_visit_id \
+			or presentation.watch.has_started_visit(visit_id) or not presentation.watch.is_cabin_ready():
+		return false
+	var entry: Dictionary = presentation.visit_entry
+	var visitor: VisitorData = entry.get("visitor")
+	var dialogue: NPCDialogue = entry.get("dialogue")
 	var cleaner: bool = visitor != null and visitor.has_tag("send_to_basement")
-	var locked: bool = presentation.visit_entry.get("alarme_bloqueado", false)
-	_ride_event = str(presentation.visit_entry.get("evento", ""))
-	if _ride_event in ["lucas_d1", "lucas_d2"]:
-		_ride_character = "lucas"
-	if _ride_event == "lucas_d1":
+	var locked: bool = entry.get("alarme_bloqueado", false)
+	var event: String = entry.get("evento", "")
+	if event == "lucas_d1":
 		_lucas_down = true
 	var takeover := false
 	if not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
@@ -514,7 +510,15 @@ func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
 	if takeover:
 		_takeovers_left -= 1
 		_sabotaged = true
-	presentation.watch.start_ride(floor_code, texture, passenger, takeover, cleaner, locked)
+	presentation.watch.start_ride(floor_code, texture, entry.get("nome", ""), takeover, cleaner, locked, {
+		"visit_id": visit_id,
+		"character_id": visitor.id if visitor else "",
+		"story_character": "lucas" if event in ["lucas_d1", "lucas_d2"] else _character_id(visitor),
+		"requested_floor": dialogue.andar_desejado if dialogue else 1,
+		"generation": session.generation,
+		"event": event,
+	})
+	return true
 
 
 func _on_alarm_clicked() -> void:
@@ -541,18 +545,23 @@ func _on_alarm_clicked() -> void:
 	_warn("Alarme falso · advertência")
 
 
-func _on_ride_ended(outcome: String, passenger: String, floor: int) -> void:
-	presentation.devices.stop_alarm_flash()
-	if not _ride_character.is_empty():
-		_outcomes[_ride_character] = {"destination": floor, "ride_outcome": outcome}
-	_ride_character = ""
-	var event := _ride_event
-	_ride_event = ""
+func _on_ride_resolved(result: Dictionary) -> void:
+	if is_instance_valid(presentation.devices):
+		presentation.devices.stop_alarm_flash()
+	var outcome: String = result["ride_outcome"]
+	var generation: int = presentation.session.generation
+	if outcome == "cancelled" or _fired or result.get("generation", generation) != generation:
+		return
+	var passenger: String = result["passenger"]
+	var character: String = result.get("story_character", "")
+	var event: String = result.get("event", "")
+	if not character.is_empty():
+		_outcomes[character] = {"destination": result["dispatched_floor"], "ride_outcome": outcome}
 	if not event.is_empty():
 		# Scripted ride (Lucas): counted as sent to the basement, never as a victim.
 		if outcome == "basement":
 			basement += 1
-			if event == "lucas_d2":
+			if result["outcome"] == "uncertain":
 				_lucas_down_d2 = true
 				_outcomes["lucas"]["outcome"] = "uncertain"
 		return
@@ -573,11 +582,12 @@ func _on_ride_ended(outcome: String, passenger: String, floor: int) -> void:
 				presentation.hud.toast("%s sumiu no elevador" % passenger)
 			else:
 				basement += 1
-			Director.victims.append(_ride_texture)
+			var texture: Texture2D = result["texture"]
+			Director.victims.append(texture)
 			Director.victim_names.append(passenger)
-			if _ride_texture and _is_npc_art(_ride_texture.resource_path):
+			if texture and _is_npc_art(texture.resource_path):
 				_basement_visitors.append({
-					"name": passenger, "texture": _ride_texture.resource_path, "outcome": outcome,
+					"name": passenger, "texture": texture.resource_path, "outcome": outcome,
 				})
 			while Director.victims.size() > 4:
 				Director.victims.pop_front()

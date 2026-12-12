@@ -4,9 +4,12 @@ extends Node
 ## floor indicator climbs. Some rides are taken over: the cabin turns back and goes DOWN to the basement on its
 ## own, the light turns red and someone appears behind the passenger. Pressing ALARM before it reaches S stops
 ## it (saved); otherwise the passenger is taken. Rides the rules send to the basement can also be stopped.
-## Outcomes: "arrived", "basement" (sent down by the rules), "saved", "saved_basement", "taken".
+## The physical result and the narrative outcome share the same visit snapshot.
 
+## Physical outcome and dispatched floor for the existing visuals.
 signal ride_ended(outcome: String, passenger: String, floor_code: int)
+## Visit snapshot with physical and narrative outcomes. A cancellation has no effective floor.
+signal ride_resolved(result: Dictionary)
 signal anomaly_started
 
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
@@ -27,6 +30,11 @@ var riding: bool = false
 var alarm_open: bool = false
 ## Viagem roteirizada (ex.: Lucas): o alarme não interrompe nem abre janela de resgate.
 var alarm_locked: bool = false
+var active_ride: Dictionary:
+	get:
+		var snapshot := _ride.duplicate()
+		snapshot.make_read_only()
+		return snapshot
 var _mat: StandardMaterial3D
 var _static_tex: ImageTexture
 var _rider_holder: Node3D
@@ -36,7 +44,9 @@ var _light_color: Color
 var _light_energy: float
 var _alarm_hit: bool = false
 var _version: int = 0
-var _passenger: String = ""
+var _ride: Dictionary = {}
+var _started_visits: Dictionary = {}
+var _ride_outcome: String = ""
 ## Seu Tião: goes down to clean, and comes back out of the feed alive.
 var _cleaner: bool = false
 var _floor: int = 0
@@ -147,19 +157,34 @@ func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = C
 
 
 ## Starts the ride of the visitor who just boarded (the cabin door is closed behind him).
-func start_ride(floor_code: int, texture: Texture2D, passenger: String, takeover: bool, cleaner: bool = false, locked: bool = false) -> void:
-	finish_now()
+func start_ride(
+	floor_code: int, texture: Texture2D, passenger: String, takeover: bool,
+	cleaner: bool = false, locked: bool = false, visit: Dictionary = {}
+) -> void:
+	var visit_id: String = visit.get("visit_id", "")
+	if riding or has_started_visit(visit_id):
+		return
+	if not visit_id.is_empty():
+		_started_visits[visit_id] = true
 	_version += 1
 	var version := _version
 	riding = true
 	_alarm_hit = false
 	alarm_open = false
 	alarm_locked = locked
-	if locked:
-		takeover = false
-	_passenger = passenger
+	takeover = takeover and not locked and floor_code > 0
+	_ride = visit.duplicate()
+	_ride.merge({
+		"passenger": passenger, "texture": texture, "cabin": cabin.name,
+		"dispatched_floor": floor_code,
+	}, true)
+	if floor_code == -1:
+		_ride_outcome = "cleaner" if cleaner else "basement"
+	else:
+		_ride_outcome = "taken" if takeover else "arrived"
 	_floor = floor_code
 	_cleaner = cleaner
+	_static_time = 0.0
 	_place_camera()
 	_figure(_rider_holder, texture, Vector3(0.0, 0.0, -2.1))
 	_lurker_holder.hide()
@@ -201,9 +226,8 @@ func start_ride(floor_code: int, texture: Texture2D, passenger: String, takeover
 	Audio.play_sfx(Audio.CHEGOU_ELEVADOR, -14.0, 1.1)
 	_rider_holder.hide()
 	await _wait(0.9)
-	if version != _version:
-		return
-	_end("saved" if _alarm_hit else "arrived")
+	if version == _version:
+		_end()
 
 
 ## Going down to S. sabotage: the cabin turned on its own (red light, someone behind the passenger).
@@ -241,9 +265,9 @@ func _descend(version: int, sabotage: bool) -> void:
 		_rider_holder.hide()
 		await _wait(0.8)
 		if version == _version:
-			_end("cleaner")
+			_end()
 		return
-	await _taken(version, sabotage)
+	await _taken(version)
 
 
 func _shown_floor() -> int:
@@ -251,7 +275,7 @@ func _shown_floor() -> int:
 	return -1 if text == "S" else (0 if text == "T" else int(text))
 
 
-func _taken(version: int, sabotage: bool) -> void:
+func _taken(version: int) -> void:
 	_red_light(true)
 	# She is there when the doors open downstairs.
 	var marta_texture: Texture2D = Director.MARTA_BLOODY if director.day >= 2 else Director.MARTA_SPRITE
@@ -271,7 +295,7 @@ func _taken(version: int, sabotage: bool) -> void:
 	_lurker_holder.hide()
 	_red_light(false)
 	director.event_heart = 0.0
-	_end("taken" if sabotage else "basement")
+	_end()
 
 
 ## ALARM pressed. Returns true when it stopped a descending cabin.
@@ -285,6 +309,7 @@ func press_alarm() -> bool:
 		return false
 	_alarm_hit = true
 	alarm_open = false
+	_ride_outcome = "saved_basement" if _floor == -1 else "saved"
 	_red_light(false)
 	_lurker_holder.hide()
 	director.event_heart = 0.0
@@ -305,7 +330,7 @@ func _finish_saved_basement(version: int) -> void:
 	_rider_holder.hide()
 	await _wait(0.6)
 	if version == _version:
-		_end("saved_basement")
+		_end()
 
 
 func _red_light(on: bool) -> void:
@@ -320,17 +345,43 @@ func _set_floor(floor_code: int) -> void:
 	director._set_indicator(CABIN_NAME, floor_code)
 
 
-func _end(outcome: String) -> void:
+func _end(immediate: bool = false, cancelled: bool = false) -> void:
+	if not riding:
+		return
+	var result := _ride
+	var outcome := "cancelled" if cancelled else _ride_outcome
+	result["ride_outcome"] = outcome
+	var uncertain: bool = outcome == "basement" and result.get("event") == "lucas_d2"
+	result["outcome"] = "uncertain" if uncertain else outcome
+	match outcome:
+		"taken", "basement", "cleaner":
+			result["effective_floor"] = -1
+		"saved_basement":
+			result["effective_floor"] = 0
+		"cancelled":
+			result["effective_floor"] = null
+		_:
+			result["effective_floor"] = _floor
+	result.make_read_only()
+	if _ride_outcome == "taken":
+		director.event_heart = 0.0
+	_ride = {}
+	_ride_outcome = ""
 	riding = false
 	alarm_open = false
+	alarm_locked = false
 	_show_feed(false)
 	_red_light(false)
 	_rider_holder.hide()
 	_lurker_holder.hide()
-	var passenger := _passenger
 	var floor_code := _floor
-	_return_indicator(_version)
-	ride_ended.emit(outcome, passenger, floor_code)
+	if immediate:
+		_set_floor(0)
+	else:
+		_return_indicator(_version)
+	ride_resolved.emit(result)
+	if not cancelled:
+		ride_ended.emit(outcome, result["passenger"], floor_code)
 
 
 func _return_indicator(version: int) -> void:
@@ -347,23 +398,20 @@ func _indicator_now() -> int:
 	return director._indicator_floor.get(CABIN_NAME, 0)
 
 
-## The next visitor needs cabin 1: whatever is still running ends now (an open takeover is lost).
+func is_cabin_ready() -> bool:
+	return not riding and _indicator_now() == 0
+
+
+func has_started_visit(visit_id: String) -> bool:
+	return _started_visits.has(visit_id)
+
+
+## Explicitly skip the remaining presentation, retaining the outcome of the ride and its alarm.
 func finish_now() -> void:
 	if not riding:
 		return
-	var taken := alarm_open
 	_version += 1
-	alarm_open = false
-	riding = false
-	_show_feed(false)
-	_red_light(false)
-	_rider_holder.hide()
-	_lurker_holder.hide()
-	director._set_indicator(CABIN_NAME, 0)
-	var outcome := "taken" if taken else ("saved" if _alarm_hit else "arrived")
-	if _alarm_hit and _floor == -1:
-		outcome = "saved_basement"
-	ride_ended.emit(outcome, _passenger, _floor)
+	_end(true)
 
 
 func _process(delta: float) -> void:
@@ -389,8 +437,10 @@ func _wait(seconds: float) -> void:
 
 func cancel() -> void:
 	_version += 1
-	riding = false
-	alarm_open = false
+	if riding:
+		_end(true, true)
+	elif is_instance_valid(floor_label) and is_instance_valid(director):
+		_set_floor(0)
 
 
 func _exit_tree() -> void:

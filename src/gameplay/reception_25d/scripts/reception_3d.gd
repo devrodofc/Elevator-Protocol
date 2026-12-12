@@ -236,9 +236,6 @@ func _process(delta: float) -> void:
 	hud.set_status(status)
 	hud.set_warnings(story.warnings, story.MAX_WARNINGS)
 	hud.set_wrong_dispatches(session.wrong_dispatches)
-	# The next boarding needs cabin 1: a ride still running ends now.
-	if stage == Stage.TO_CABIN and watch.riding:
-		watch.finish_now()
 	hud.set_day("DIA %d   ·   Atendidos %d/%d" % [session.day_number, session.served_count, _day_total])
 
 
@@ -451,12 +448,16 @@ func _on_decision_processed(result: Dictionary) -> void:
 	super(result)
 
 
+func _advance_departure() -> void:
+	if stage == Stage.TO_CABIN and watch and not watch.is_cabin_ready():
+		return
+	super()
+
+
 func _release() -> void:
 	if stage == Stage.ENTERING_CABIN and story:
 		# The ride is watched on the desk monitor while the next visitor comes in.
-		story.begin_ride(_last_floor, visual.source_texture, str(visit_entry.get("nome", "")))
-		# After begin_ride: the previous ride has ended, so whoever was safe upstairs comes down in cabin 2 now.
-		if returns:
+		if story.begin_ride(visit_id, _last_floor, visual.source_texture) and returns:
 			returns.on_boarding(visual.source_texture)
 	elif stage == Stage.CLOSING_EXIT and story and _refused_visit:
 		story.record_refusal()
@@ -930,6 +931,8 @@ static func clear_campaign_context() -> void:
 
 
 func cancel_preview() -> void:
+	if is_instance_valid(watch):
+		watch.cancel()
 	if is_instance_valid(returns):
 		returns.cancel()
 	super()

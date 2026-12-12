@@ -76,7 +76,18 @@ func _scenario() -> bool:
 	var entered_right := 0
 	var exit_x: Array[float] = []
 	var last_stage: int = -1
-	scene.watch.ride_ended.connect(func(outcome: String, _p: String, _f: int):
+	var confirmed: Dictionary = {}
+	var resolved: Dictionary = {}
+	scene.watch.ride_resolved.connect(func(result: Dictionary):
+		var id: String = result.visit_id
+		check(confirmed.has(id) and not resolved.has(id), "Each ride resolves one confirmed occurrence")
+		var identity := [result.character_id, result.passenger, result.requested_floor,
+			result.dispatched_floor]
+		check(confirmed.get(id) == identity, "The ride carries that visit's identity and floors")
+		check(result.cabin == &"Elevator01" and result.effective_floor == result.dispatched_floor,
+			"A normal arrival reaches the selected floor in cabin 1")
+		resolved[id] = true
+		var outcome: String = result.outcome
 		if outcome in ["arrived", "saved", "saved_basement"]:
 			safe_rides += 1)
 	for frame in MAX_FRAMES:
@@ -109,9 +120,14 @@ func _scenario() -> bool:
 			var entry: Dictionary = scene.visit_entry
 			var code: int = 999 if entry.get("escolha_livre", false) \
 				else Validator.andar_esperado(entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry)
+			if code != Validator.DENY_ACTION:
+				confirmed[session.current_visit_id] = [
+					entry.visitor.id, entry.nome, entry.dialogue.andar_desejado, code,
+				]
 			desk.select_floor(code)
 			desk.confirm_selection()
 	check(campaign.snapshots.has(1), "Day finished")
+	check(confirmed.size() == resolved.size(), "Each boarding resolves once. Refusals create no ride.")
 	check(entered_left == 6 and entered_right == 0, "All 6 visitors came in by the left door (L %d, R %d)" % [entered_left, entered_right])
 	check(not exit_x.is_empty(), "A refused visitor walked out")
 	if not exit_x.is_empty():
