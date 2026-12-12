@@ -186,6 +186,9 @@ func _test() -> void:
 	_check(_bytes(1) == before, "carregar e jogar outro slot preserva os bytes do primeiro")
 	_check(current_scene.session.served_count == 0 and _run.history() == second.day_results,
 		"Dia 3 reabre com os dois resultados anteriores")
+	if not await _verify_day_three_save(block):
+		_finish()
+		return
 	var at_credits := func(): return current_scene.scene_file_path.ends_with("/end_screen.tscn")
 	_check(await _drive_until(at_credits), "encerramento provisório abre os créditos existentes")
 	var provisional: Dictionary = _store.load_slot(1).data
@@ -210,6 +213,48 @@ func _test() -> void:
 		_check(false, "Esc permite voltar após os créditos")
 	await _test_isolation()
 	_finish()
+
+
+func _verify_day_three_save(block: String) -> bool:
+	var scene := current_scene
+	var before := _bytes(1)
+	var history: Array = _run.history()
+	_check(DirAccess.make_dir_absolute(block) == OK, "bloqueia a escrita do Dia 3")
+	var report_visible := await _drive_until(func(): return scene.hud._report.visible)
+	_check(report_visible, "Dia 3 exibe o relatório antes de gravar")
+	if not report_visible:
+		return false
+	var result: Dictionary = scene.story.day_result()
+	_check(scene.hud._report_text.text.contains("RELATÓRIO DO TURNO · DIA 3")
+		and scene.hud._report_text.text.contains("Atendidos: %d" % result.report.served),
+		"relatório do Dia 3 mostra o total da tentativa")
+	var save_error := await _drive_until(func(): return scene.has_node("CampaignSaveError"))
+	_check(save_error, "falha do Dia 3 oferece nova tentativa")
+	if not save_error:
+		return false
+	var first := scene.get_node("CampaignSaveError") as ConfirmationDialog
+	first.confirmed.emit()
+	first.confirmed.emit()
+	await process_frame
+	var retry := scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	var dialogs := scene.get_children().filter(func(child): return child is ConfirmationDialog)
+	_check(retry != null and retry.visible and dialogs.size() == 1,
+		"falha persistente mantém um único diálogo de retry identificável")
+	_check(_run.checkpoint == "day_3" and _run.history() == history
+		and not _state.snapshots.has(3) and _bytes(1) == before,
+		"tentativas com falha preservam histórico, bytes e checkpoint")
+	_check(DirAccess.remove_absolute(block) == OK, "restaura a escrita do Dia 3")
+	if retry == null:
+		return false
+	retry.confirmed.emit()
+	retry.confirmed.emit()
+	var stored: Dictionary = _store.load_slot(1).data
+	var expected: Variant = JSON.parse_string(JSON.stringify(result))
+	var results: Array = JSON.parse_string(JSON.stringify(stored.day_results))
+	_check(stored.checkpoint == "day_4" and not stored.completed
+		and results.size() == history.size() + 1 and results.back() == expected,
+		"confirmação duplicada grava uma vez o resultado congelado do relatório")
+	return true
 
 
 func _resume(slot: int, checkpoint: String) -> bool:

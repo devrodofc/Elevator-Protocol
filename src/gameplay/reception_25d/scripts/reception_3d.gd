@@ -869,11 +869,13 @@ func _offer_save_retry(message: String, retry: Callable) -> void:
 	dialog.ok_button_text = "Tentar novamente"
 	dialog.cancel_button_text = "Voltar ao menu"
 	add_child(dialog)
-	dialog.confirmed.connect(func() -> void:
+	var confirm_retry := func() -> void:
 		dialog.hide()
+		# A persistent write error can open the next dialog in this same frame.
+		remove_child(dialog)
 		dialog.queue_free()
 		retry.call()
-	)
+	dialog.confirmed.connect(confirm_retry, CONNECT_ONE_SHOT)
 	dialog.canceled.connect(func() -> void:
 		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
 	)
