@@ -59,6 +59,23 @@ func _test() -> void:
 	DirAccess.remove_absolute(temp_save)
 	await process_frame
 	await _create_in_ui(1)
+	_check(DirAccess.make_dir_absolute(temp_save) == OK, "bloqueia o avanço do tutorial")
+	_key(KEY_ESCAPE)
+	var save_error := current_scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	_check(save_error != null, "avanço bloqueado oferece voltar ao menu")
+	if save_error == null:
+		_finish()
+		return
+	var before := _bytes(1)
+	save_error.canceled.emit()
+	await scene_changed
+	_check(current_scene.scene_file_path == URBAN and not _run().is_active()
+		and _bytes(1) == before, "cancelar a gravação volta ao menu e preserva o tutorial")
+	_check(DirAccess.remove_absolute(temp_save) == OK, "restaura escrita antes de continuar")
+	await _bind_menu()
+	_open_selection()
+	_select(1)
+	await scene_changed
 	var tutorial := current_scene
 	_key(KEY_ESCAPE)
 	_check(current_scene == tutorial and _run().checkpoint == "day_1",
@@ -85,7 +102,11 @@ func _test() -> void:
 
 
 func _open_menu() -> void:
-	change_scene_to_file(URBAN)
+	var main: String = ProjectSettings.get_setting("application/run/main_scene")
+	if main != URBAN or change_scene_to_file(main) != OK:
+		_check(false, "entrada oficial deve abrir o menu urbano")
+		_finish()
+		return
 	await scene_changed
 	await _bind_menu()
 
@@ -225,9 +246,18 @@ func _existing_campaigns() -> void:
 	change_scene_to_file(credits)
 	await scene_changed
 	_check(not _run().is_active(), "tela final libera o slot")
-	current_scene._voltar_ao_menu()
+	var back := current_scene.get_node("%Voltar") as LinkButton
+	_key(KEY_ESCAPE)
+	for frame in 240:
+		if back.visible:
+			break
+		await process_frame
+	_check(back.visible, "Esc conclui a exibição dos créditos")
+	if not back.visible:
+		return
+	back.pressed.emit()
 	await scene_changed
-	_check(current_scene.scene_file_path == URBAN, "tela final retorna ao menu de origem")
+	_check(current_scene.scene_file_path == URBAN, "tela final retorna ao menu oficial")
 	await _bind_menu()
 	var transition := root.get_node("SceneTransition")
 	if transition.is_busy():

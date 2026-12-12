@@ -238,7 +238,7 @@ func _open_slot(slot: int) -> void:
 	if creating:
 		result = CampaignRun.start_new_campaign(slot, _store)
 	else:
-		result = CampaignRun.continue_slot(slot, _store, true)
+		result = CampaignRun.continue_slot(slot, _store)
 	if result.error == OK:
 		_starting = true
 		MusicMenu.stop_music()

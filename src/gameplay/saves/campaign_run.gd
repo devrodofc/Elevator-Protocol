@@ -14,9 +14,7 @@ class Replay:
 
 const TUTORIAL_SCENE := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
 const URBAN_MENU_SCENE := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
-const CREDITS_SCENE := "res://src/ui/menus/scenes/end_screen.tscn"
 const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
 const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
 	preload("res://src/gameplay/schedules/campaign/campaign_day1.tres"),
@@ -32,7 +30,6 @@ var checkpoint: String:
 	get: return _replay.checkpoint if is_replay() else _data.get("checkpoint", "")
 var _store: CampaignSaveStore
 var _data: Dictionary = {}
-var _from_urban := false
 var _launch_pending := false
 var _replay: Replay
 var _replay_return_slot := 0
@@ -69,10 +66,6 @@ func history() -> Array:
 func is_checkpoint_available(entry: String) -> bool:
 	var path := _scene_for(entry)
 	return not path.is_empty() and ResourceLoader.exists(path, "PackedScene")
-
-
-func return_menu_scene() -> String:
-	return URBAN_MENU_SCENE if is_replay() or _from_urban else MENU_SCENE
 
 
 func replay_stages(id: int, store: CampaignSaveStore) -> Dictionary:
@@ -123,7 +116,7 @@ func return_from_replay() -> void:
 	if not is_replay() or _transition_pending():
 		return
 	_launch_pending = true
-	var error := get_tree().change_scene_to_file(return_menu_scene())
+	var error := get_tree().change_scene_to_file(URBAN_MENU_SCENE)
 	if error != OK:
 		_launch_pending = false
 		_offer_return_retry(error)
@@ -180,12 +173,12 @@ func _offer_return_retry(error: Error) -> void:
 	dialog.popup_centered()
 
 
-func continue_slot(id: int, store: CampaignSaveStore = null, from_urban := false) -> Dictionary:
+func continue_slot(id: int, store: CampaignSaveStore = null) -> Dictionary:
 	if is_replay():
 		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
 	if store == null:
 		store = CampaignSaveStore.new()
-	return _launch(store, store.load_slot(id), from_urban)
+	return _launch(store, store.load_slot(id))
 
 
 ## Entrada provisória até existir uma cena para o prólogo.
@@ -195,7 +188,7 @@ func start_new_campaign(id: int, store: CampaignSaveStore) -> Dictionary:
 	var tutorial_scene := load(TUTORIAL_SCENE) as PackedScene
 	if tutorial_scene == null or not tutorial_scene.can_instantiate():
 		return _failure(ERR_UNAVAILABLE, "Não foi possível abrir o tutorial.")
-	return _launch(store, store.create_campaign(id, true), true, tutorial_scene)
+	return _launch(store, store.create_campaign(id, true), tutorial_scene)
 
 
 ## Entrada explícita para desenvolvimento, enquanto não existe um prólogo jogável.
@@ -255,7 +248,6 @@ func _finish_replay_stage(entry: String, day_result: Dictionary) -> Dictionary:
 func _launch(
 	store: CampaignSaveStore,
 	result: Dictionary,
-	from_urban := false,
 	packed_scene: PackedScene = null
 ) -> Dictionary:
 	if result.error != OK:
@@ -280,7 +272,6 @@ func _launch(
 	if error != OK:
 		return _failure(error, "Falha ao abrir a etapa %s." % entry)
 	_store = store
-	_from_urban = from_urban
 	_launch_pending = true
 	_apply_confirmed(data)
 	return result
@@ -309,8 +300,6 @@ func _on_scene_changed() -> void:
 		if is_replay():
 			_replay = null
 			CampaignSaveStore.set_replay_write_blocked(false)
-		if scene.scene_file_path != CREDITS_SCENE:
-			_from_urban = false
 		_store = null
 		_data = {}
 		get_node("/root/CampaignState").reset()

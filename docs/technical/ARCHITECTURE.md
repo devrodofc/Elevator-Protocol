@@ -2,19 +2,20 @@
 
 ## Implementação atual
 
-`project.godot` inicia [menu.tscn](../../src/ui/menus/scenes/menu.tscn) (`uid://b6hgpbqqj2j76`).
-**Jogar** abre `tutorial_3d.tscn` sem associar um slot. Ao terminar o tutorial ou pressionar Esc, o
+`project.godot` inicia o [menu urbano](../../src/ui/menus/scenes/menu_urban_blockout.tscn) pelo
+F5 e pela execução padrão. **Iniciar** abre o seletor dos três elevadores. Um slot vazio
+publica o save antes de abrir `tutorial_3d.tscn`. Ao terminar o tutorial ou pressionar Esc, o
 expediente começa na mesma sala e no mesmo viewport. A recepção 3D usa `campaign_day1.tres`,
 `campaign_day2.tres` e o `day3.tres` legado, que abre a tela final pelo campo `cena_final`.
 As agendas legadas continuam disponíveis para a recepção 2D e os testes I0–I6. O fim de turno
 usa a transição “Dia N”, e uma falha terminal reinicia o expediente atual.
 
-O [menu urbano](../../src/ui/menus/scenes/menu_urban_blockout.tscn) abre a seleção dos três
-slots reais pelo botão **Iniciar**. Seu controlador coordena a interface, o store e
-`CampaignRun`. Pausa, cancelamento após falha de gravação e tela final usam a origem da
-sessão para retornar ao menu correspondente. As preferências gráficas e de efeitos são globais.
+O controlador urbano coordena interface, store e `CampaignRun`. Pausa, cancelamento após
+falha de gravação, créditos da campanha e menu de testes retornam à cena oficial. O replay
+conserva o elevador de origem para reabrir o seletor de etapas. A abertura do menu restaura
+as preferências e inicia a música. As preferências gráficas e de efeitos são globais.
 A [prévia](../../src/ui/menus/scenes/save_selection_preview.tscn) continua disponível com
-dados sintéticos. O ponto de entrada oficial continua sendo o menu anterior.
+dados sintéticos.
 
 `CampaignRun` coordena slot e checkpoint. `CampaignSaveStore` grava o JSON v1 que
 `CampaignSaveFormat` valida. `StoryDirector` produz o resultado do turno a partir da execução
@@ -373,11 +374,12 @@ Para tirar da build final: remover a linha `CheatMenu` de `[autoload]` no `proje
 - `src/npcs/scenes/visitor.tscn`: nó base do visitante (script `visitor.gd`).
 - `src/npcs/scenes/marta.tscn`: Marta = `visitor.gd` + Sprite2D 256 px.
 - `src/npcs/scenes/characters/*`: cenas visuais dos NPCs (jose, CommonNPCs, PassaroTeste).
-- `src/ui/menus/scenes/menu.tscn`: fundo animado com os 3 quadros `tela inicial do game N frame.jpg`
+- `src/ui/menus/scenes/menu.tscn`: menu legado preservado para abertura direta. Tem fundo
+  animado com os 3 quadros `tela inicial do game N frame.jpg`
   (`AnimationPlayer`) e botões `TextureButton` (`Play`, `Options`, `Quit`, arte em `assets/buttons/`).
   `menu.gd` chama `MusicMenu.play_if_stopped()`.
-- `options.tscn` (tela cheia, volumes Master/Music/SFX), `credits.tscn` (texto centralizado dentro da tela
-  azul do computador do fundo: x 100–553, y 73–250).
+- `options.tscn`, `credits.tscn` e `menu_qr_code.tscn` fazem parte da cadeia isolada do
+  menu legado. As opções, os créditos e o QR do menu oficial ficam nos painéis urbanos.
 - `end_screen.tscn` + `scripts/end_screen.gd`: tela de fim de jogo. Epílogo em tela escura (const `EPILOGO`,
   Espaço acelera/continua, como a narração do tutorial), "Fim.", créditos subindo (const `CREDITOS`,
   `[estilo, texto]` com estilos titulo/sub/secao/nome/espaco) e "Voltar ao menu". Esc pula para o fim dos

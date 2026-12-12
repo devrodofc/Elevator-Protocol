@@ -154,7 +154,8 @@ func _run_child(mode: String) -> void:
 
 
 func _open_menu() -> bool:
-	if change_scene_to_file(URBAN) != OK:
+	var main: String = ProjectSettings.get_setting("application/run/main_scene")
+	if main != URBAN or change_scene_to_file(main) != OK:
 		return false
 	await scene_changed
 	_menu = current_scene.get_node("MainMenuInterface")

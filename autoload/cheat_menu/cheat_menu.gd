@@ -70,13 +70,13 @@ func go_to_day(dia: int) -> void:
 
 
 func go_to_menu() -> void:
-	_go(CampaignRun.return_menu_scene(), "")
+	_go(CampaignRun.URBAN_MENU_SCENE, "")
 
 
 func _go(scene_path: String, title: String) -> void:
 	if CampaignRun.is_replay() or SceneTransition.is_busy():
 		return
-	if scene_path == CampaignRun.return_menu_scene() and CampaignRun.is_active():
+	if scene_path == CampaignRun.URBAN_MENU_SCENE and CampaignRun.is_active():
 		# Invalida esperas da etapa antes do fade para o menu.
 		get_tree().current_scene.session.begin_transition()
 	_root.visible = false
@@ -84,7 +84,7 @@ func _go(scene_path: String, title: String) -> void:
 	# Encerra falas e esperas pendentes da cena atual e os sons que não são da próxima
 	Dialogue.clear_dialogue()
 	Audio.stop_loop()
-	if scene_path != CampaignRun.return_menu_scene():
+	if scene_path != CampaignRun.URBAN_MENU_SCENE:
 		MusicMenu.stop_music()
 	var cena_antiga: int = get_tree().current_scene.get_instance_id() if get_tree().current_scene else 0
 	SceneTransition.transition_to(scene_path, title)

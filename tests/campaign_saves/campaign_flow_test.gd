@@ -197,6 +197,17 @@ func _test() -> void:
 	before = _bytes(1)
 	_check(_run.continue_slot(1, _store).error == ERR_UNAVAILABLE and _bytes(1) == before,
 		"Dia 4 indisponível preserva save")
+	var transition := root.get_node("SceneTransition")
+	if transition.is_busy():
+		await transition.finished
+	_press_key(KEY_ESCAPE)
+	if await _drive_until(func(): return current_scene.get_node("%Voltar").visible):
+		_press_key(KEY_ESCAPE)
+		await scene_changed
+		_check(current_scene.scene_file_path == CampaignRun.URBAN_MENU_SCENE and _bytes(1) == before,
+			"créditos após relatório do Dia 3 retornam ao menu oficial e preservam o save")
+	else:
+		_check(false, "Esc permite voltar após os créditos")
 	await _test_isolation()
 	_finish()
 
@@ -219,7 +230,7 @@ func _abandon(tutorial := false) -> void:
 	await scene_changed
 	if transition.is_busy():
 		await transition.finished
-	_check(not _run.is_active() and current_scene.scene_file_path.ends_with("/menu.tscn"),
+	_check(not _run.is_active() and current_scene.scene_file_path == CampaignRun.URBAN_MENU_SCENE,
 		"retorno ao menu libera a campanha em execução")
 	var presenter = load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")
 	var story = load("res://src/gameplay/reception_25d/scripts/story_director.gd")
@@ -325,10 +336,10 @@ func _verify_lucas_refusal() -> void:
 	_check(_run.continue_slot(2, _store).error != OK and _run.slot == 3 and current_scene == scene
 		and _state.get_choice("lucas_d2") == 999, "carregamento inválido preserva a campanha ativa")
 	await _abandon()
-	current_scene.get_node("Play").pressed.emit()
+	change_scene_to_file(CampaignRun.TUTORIAL_SCENE)
 	await scene_changed
 	_check(await _drive_until(func(): return not current_scene.tutorial_mode),
-		"Jogar inicia campanha sem slot depois de abandonar uma campanha salva")
+		"tutorial aberto diretamente inicia sessão sem slot após abandonar uma campanha salva")
 	_check(not _run.is_active() and _is_agenda(DAY_ONE)
 		and _state.snapshots.is_empty() and _state.choices.is_empty(),
 		"campanha sem slot usa agenda atualizada e começa sem histórico residual")
@@ -397,8 +408,8 @@ func _drive_until(done: Callable, wrong := false) -> bool:
 			continue
 		if done.call():
 			return true
-		if step % 8 == 0 and current_scene.scene_file_path != CampaignRun.MENU_SCENE:
-			_press_space()
+		if step % 8 == 0 and current_scene.scene_file_path != CampaignRun.URBAN_MENU_SCENE:
+			_press_key(KEY_SPACE)
 			var game = current_scene
 			if game.get("story") and game.devices.ringing:
 				if not _ignore_marta_call or game.story.call.get("kind") != "essential":
@@ -425,10 +436,10 @@ func _drive_until(done: Callable, wrong := false) -> bool:
 	return false
 
 
-func _press_space() -> void:
+func _press_key(code: Key) -> void:
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
-		event.keycode = KEY_SPACE
+		event.keycode = code
 		event.pressed = pressed
 		root.push_input(event, true)
 

@@ -65,7 +65,7 @@ func go_to_main_menu() -> void:
 		return
 	_hide_global_dialogue()
 	get_tree().paused = false
-	get_tree().change_scene_to_file(CampaignRun.return_menu_scene())
+	get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
 
 
 func quit_game() -> void:

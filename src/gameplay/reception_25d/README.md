@@ -3,8 +3,10 @@
 ## Cena de referência do jogo
 
 Abra **`scenes/reception_3d.tscn`** na Godot **4.7.2** e use **F6** para conferir
-alterações do jogo. O fluxo real é `menu.tscn` → `tutorial_3d.tscn` →
-`reception_3d.tscn`; o cheat também aponta para esta última.
+alterações do jogo. O fluxo real abre `menu_urban_blockout.tscn` e passa pelo seletor
+dos elevadores. Um slot vazio abre `tutorial_3d.tscn`. O primeiro expediente começa
+na mesma sala e os próximos usam `reception_3d.tscn`. O menu de testes também abre
+essa última cena.
 A recepção 2D em `src/gameplay/reception/` é independente desta cadeia.
 
 ### Arquitetura definitiva — Etapa C (07/11/2026)

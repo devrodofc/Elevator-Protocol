@@ -67,7 +67,12 @@ Quem tiver as skills públicas da seção 25 do roteiro instaladas (fora do vers
 
 ## Testes com janela e áudio
 
-Use F5 pelo menu para conferir a integração e F6 em `tutorial_3d.tscn` ou `reception_3d.tscn` para isolar a cena. Para abrir um dia específico, use P no jogo ou configure `dia_em_andamento` no script `reception_presentation.gd` por meio de um runner `-s`. Verifique separadamente a renderização, os cliques e o áudio quando afetados. O registro original informa que o volume de ambiência de −8 dB foi escolhido sem teste auditivo.
+F5 abre o menu urbano. Para conferir a entrada padrão e os retornos com armazenamento
+isolado, siga o [procedimento da campanha](CAMPAIGN_SAVES.md#homologação-do-fluxo-real). Use
+F6 em `tutorial_3d.tscn` ou `reception_3d.tscn` para isolar a cena. Para abrir um dia específico,
+use P no jogo ou configure `dia_em_andamento` no script `reception_presentation.gd` por meio de
+um runner `-s`. Verifique separadamente a renderização, os cliques e o áudio quando afetados.
+O registro original informa que o volume de ambiência de −8 dB foi escolhido sem teste auditivo.
 
 ### Replay com armazenamento isolado
 

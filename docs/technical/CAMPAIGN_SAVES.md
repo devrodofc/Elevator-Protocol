@@ -163,8 +163,9 @@ godot --path . -s res://tools/run_campaign.gd -- continue 1
 `create` cria o slot no prólogo. `tutorial` é a promoção explícita de teste a partir do prólogo,
 ainda sem cena. `continue` abre o checkpoint gravado. Troque o número por 2 ou 3 para alternar
 as campanhas. Durante o tutorial, use **P → Menu inicial** para voltar ao menu e **Esc** para
-pular ao Dia 1. Durante o expediente, volte pelo menu de pausa. O botão **Jogar** no menu oficial
-continua abrindo o tutorial sem associação a um slot.
+pular ao Dia 1. Durante o expediente, volte pelo menu de pausa. Os dois caminhos retornam
+ao menu urbano, cujo seletor mostra os saves de produção. O tutorial sem slot continua acessível
+pela abertura direta da cena em desenvolvimento.
 
 ### Seleção de saves
 
@@ -209,8 +210,8 @@ A confirmação de exclusão fica na própria cabine. Cancelar ou pressionar Esc
 save. Excluir chama `delete_slot()` e atualiza os metadados. Com `cleanup_pending`, o marcador
 já confirmou a exclusão e o card aparece vazio com um aviso. A interface bloqueia ações
 concorrentes enquanto confirma a operação ou troca de cena. **Voltar** restaura o foco em
-**Iniciar**. A pausa, o cancelamento após falha de gravação e a tela final retornam ao menu
-urbano quando a sessão partiu dele.
+**Iniciar**. A pausa, o cancelamento após falha de gravação e a tela final retornam ao
+menu oficial urbano. O retorno especial do replay reabre o seletor do elevador de origem.
 
 ## Seleção de etapas e replay
 
@@ -255,7 +256,7 @@ e depois ao menu urbano. Fechar o processo descarta a tentativa em memória.
 ```bash
 qa="$(mktemp -d)"
 export XDG_DATA_HOME="$qa/data" XDG_CONFIG_HOME="$qa/config" XDG_CACHE_HOME="$qa/cache"
-godot --path . res://src/ui/menus/scenes/menu_urban_blockout.tscn
+godot --path .
 ```
 
 Abra **Iniciar**, selecione o slot 1 e pressione Esc no tutorial para confirmar a entrada
@@ -280,7 +281,7 @@ godot --headless --path . -s res://tests/campaign_saves/campaign_replay_test.gd 
 save_dir="$XDG_DATA_HOME/godot/app_userdata/GamejamPlus-2026/campaign_saves"
 find "$save_dir" -mindepth 1 -printf '%P\n' | sort > "$qa/arquivos-antes.txt"
 sha256sum "$save_dir"/* > "$qa/sha256-antes.txt"
-godot --path . res://src/ui/menus/scenes/menu_urban_blockout.tscn
+godot --path .
 ```
 
 Em **Iniciar**, use Enter no elevador 01, navegue com as setas e confira as três etapas

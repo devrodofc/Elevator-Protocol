@@ -198,9 +198,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _voltar_ao_menu() -> void:
 	var transicao = get_node_or_null("/root/SceneTransition")
 	if transicao:
-		transicao.transition_to(CampaignRun.return_menu_scene())
+		transicao.transition_to(CampaignRun.URBAN_MENU_SCENE)
 	else:
-		get_tree().change_scene_to_file(CampaignRun.return_menu_scene())
+		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
 
 
 func _montar_creditos() -> void:
