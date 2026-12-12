@@ -1,0 +1,1253 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/menus/scripts/menu_urban_panels.gd" id="1_panels"]
+
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_left.png" id="icon_mouse_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_look_left.png" id="icon_mouse_look_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_a.png" id="icon_key_a"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_d.png" id="icon_key_d"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_left.png" id="icon_key_arrow_left"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_right.png" id="icon_key_arrow_right"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_enter.png" id="icon_key_enter"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_esc.png" id="icon_key_esc"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_up.png" id="icon_key_arrow_up"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_arrow_down.png" id="icon_key_arrow_down"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/key_tab.png" id="icon_key_tab"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/pixeloid_sans.ttf" id="font_keycap"]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/rodrigo.png" id="portrait_rodrigo"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/gustavo.png" id="portrait_gustavo"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/daniel.png" id="portrait_daniel"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/clara.png" id="portrait_clara"]
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/mari.png" id="portrait_mari"]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/qr_code_beige.png" id="team_qr"]
+
+[sub_resource type="AtlasTexture" id="Portrait_rodrigo"]
+atlas = ExtResource("portrait_rodrigo")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_gustavo"]
+atlas = ExtResource("portrait_gustavo")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_daniel"]
+atlas = ExtResource("portrait_daniel")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_clara"]
+atlas = ExtResource("portrait_clara")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Portrait_mari"]
+atlas = ExtResource("portrait_mari")
+region = Rect2(40, 0, 160, 256)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="TeamQrMargin"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.90980392, 0.86274510, 0.77254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="CreditsBackdrop"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.064, 0.068, 0.071, 0.78)
+
+[node name="Panels" type="Control"]
+visible = false
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_panels")
+
+[node name="Settings" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 46.0
+offset_right = 382.0
+offset_top = -136.0
+offset_bottom = 136.0
+
+[node name="Content" type="VBoxContainer" parent="Settings"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Settings/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalHeading"
+text = "Configurações"
+
+[node name="Rule" type="ColorRect" parent="Settings/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.909804, 0.772549, 0.278431, 0.68)
+
+[node name="Tabs" type="TabContainer" parent="Settings/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+theme_override_font_sizes/font_size = 9
+
+[node name="Áudio" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 0
+
+[node name="Rows" type="VBoxContainer" parent="Settings/Content/Tabs/Áudio"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Master" type="HBoxContainer" parent="Settings/Content/Tabs/Áudio/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/Master"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Volume geral"
+custom_minimum_size = Vector2(138, 0)
+
+[node name="Slider" type="HSlider" parent="Settings/Content/Tabs/Áudio/Rows/Master"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 1.0
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/Master"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "100%"
+custom_minimum_size = Vector2(41, 0)
+horizontal_alignment = 2
+
+[node name="Music" type="HBoxContainer" parent="Settings/Content/Tabs/Áudio/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/Music"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Volume da música"
+custom_minimum_size = Vector2(138, 0)
+
+[node name="Slider" type="HSlider" parent="Settings/Content/Tabs/Áudio/Rows/Music"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 1.0
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/Music"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "100%"
+custom_minimum_size = Vector2(41, 0)
+horizontal_alignment = 2
+
+[node name="SFX" type="HBoxContainer" parent="Settings/Content/Tabs/Áudio/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/SFX"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Volume dos efeitos"
+custom_minimum_size = Vector2(138, 0)
+
+[node name="Slider" type="HSlider" parent="Settings/Content/Tabs/Áudio/Rows/SFX"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 1.0
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Áudio/Rows/SFX"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "100%"
+custom_minimum_size = Vector2(41, 0)
+horizontal_alignment = 2
+
+[node name="Vídeo" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 1
+
+[node name="Rows" type="VBoxContainer" parent="Settings/Content/Tabs/Vídeo"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Mode" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/Mode"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Modo de exibição"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/Mode"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="Resolution" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/Resolution"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Resolução da janela"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/Resolution"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="VSync" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/VSync"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "VSync"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/VSync"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="FPS" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/FPS"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Limite de FPS"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/FPS"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="Detail" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Tela cheia usa a resolução da área de trabalho."
+autowrap_mode = 2
+
+[node name="Gráficos" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 2
+
+[node name="Rows" type="VBoxContainer" parent="Settings/Content/Tabs/Gráficos"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Quality" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/Rows/Quality"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Predefinição"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Gráficos/Rows/Quality"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+
+[node name="Shadows" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/Rows/Shadows"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Qualidade das sombras"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Gráficos/Rows/Shadows"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Ajusta o detalhe dos mapas de sombra."
+mouse_default_cursor_shape = 2
+
+[node name="Antialiasing" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/Rows/Antialiasing"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Antialiasing"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Gráficos/Rows/Antialiasing"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Suaviza bordas. Original da cena mantém o ajuste de cada ambiente."
+mouse_default_cursor_shape = 2
+
+[node name="Scale" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/Rows/Scale"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Escala de renderização"
+custom_minimum_size = Vector2(154, 0)
+
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Gráficos/Rows/Scale"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Ajusta a resolução interna da cena 3D."
+mouse_default_cursor_shape = 2
+
+[node name="Navigation" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Detail" type="Label" parent="Settings/Content/Tabs/Gráficos/Rows/Navigation"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ModalMuted"
+text = "A escala 3D preserva a nitidez da interface."
+autowrap_mode = 2
+
+[node name="ShowEffects" type="Button" parent="Settings/Content/Tabs/Gráficos/Rows/Navigation"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+text = "Efeitos visuais ›"
+flat = true
+
+[node name="EffectRows" type="VBoxContainer" parent="Settings/Content/Tabs/Gráficos"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Efeitos visuais"
+
+[node name="Grain" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grain"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_type_variation = &"ModalText"
+text = "Granulação"
+
+[node name="Enabled" type="Button" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grain"]
+custom_minimum_size = Vector2(71, 18)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ModalAction"
+toggle_mode = true
+flat = true
+tooltip_text = "Ajusta a granulação ambiente do menu, do tutorial e da recepção."
+mouse_default_cursor_shape = 2
+
+[node name="Intensity" type="HSlider" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grain"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 1.0
+tooltip_text = "100% mantém a intensidade original deste efeito."
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grain"]
+layout_mode = 2
+custom_minimum_size = Vector2(35, 0)
+theme_type_variation = &"ModalMuted"
+horizontal_alignment = 2
+text = "100%"
+
+[node name="Dithering" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Dithering"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_type_variation = &"ModalText"
+text = "Dithering"
+
+[node name="Enabled" type="Button" parent="Settings/Content/Tabs/Gráficos/EffectRows/Dithering"]
+custom_minimum_size = Vector2(71, 18)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ModalAction"
+toggle_mode = true
+flat = true
+tooltip_text = "Ajusta o padrão retrô de pontos do menu urbano."
+mouse_default_cursor_shape = 2
+
+[node name="Intensity" type="HSlider" parent="Settings/Content/Tabs/Gráficos/EffectRows/Dithering"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 1.0
+tooltip_text = "100% mantém a intensidade original deste efeito."
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Dithering"]
+layout_mode = 2
+custom_minimum_size = Vector2(35, 0)
+theme_type_variation = &"ModalMuted"
+horizontal_alignment = 2
+text = "100%"
+
+[node name="Vignette" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Vignette"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_type_variation = &"ModalText"
+text = "Vinheta"
+
+[node name="Enabled" type="Button" parent="Settings/Content/Tabs/Gráficos/EffectRows/Vignette"]
+custom_minimum_size = Vector2(71, 18)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ModalAction"
+toggle_mode = true
+flat = true
+tooltip_text = "Ajusta o escurecimento ambiente das bordas no menu, no tutorial e na recepção."
+mouse_default_cursor_shape = 2
+
+[node name="Intensity" type="HSlider" parent="Settings/Content/Tabs/Gráficos/EffectRows/Vignette"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 1.0
+tooltip_text = "100% mantém a intensidade original deste efeito."
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Vignette"]
+layout_mode = 2
+custom_minimum_size = Vector2(35, 0)
+theme_type_variation = &"ModalMuted"
+horizontal_alignment = 2
+text = "100%"
+
+[node name="Grading" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grading"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_type_variation = &"ModalText"
+text = "Correção de cores"
+
+[node name="Enabled" type="Button" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grading"]
+custom_minimum_size = Vector2(71, 18)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ModalAction"
+toggle_mode = true
+flat = true
+tooltip_text = "Ajusta a intensidade da paleta do menu urbano."
+mouse_default_cursor_shape = 2
+
+[node name="Intensity" type="HSlider" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grading"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 1.0
+tooltip_text = "100% mantém a intensidade original deste efeito."
+
+[node name="Percent" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Grading"]
+layout_mode = 2
+custom_minimum_size = Vector2(35, 0)
+theme_type_variation = &"ModalMuted"
+horizontal_alignment = 2
+text = "100%"
+
+[node name="Navigation" type="HBoxContainer" parent="Settings/Content/Tabs/Gráficos/EffectRows"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Detail" type="Label" parent="Settings/Content/Tabs/Gráficos/EffectRows/Navigation"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ModalMuted"
+text = "Dithering e correção de cores\nsó no menu urbano."
+autowrap_mode = 2
+
+[node name="ShowQuality" type="Button" parent="Settings/Content/Tabs/Gráficos/EffectRows/Navigation"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+text = "‹ Qualidade"
+flat = true
+
+[node name="Teclado" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 3
+
+[node name="Pages" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="First" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Command0" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Interagir no balcão"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command0/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_left")
+stretch_mode = 3
+
+[node name="Command1" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Olhar para os lados"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command1/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_look_left")
+stretch_mode = 3
+
+[node name="Command2" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Girar a câmera na recepção"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_a")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon1" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_d")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons/Icon1"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon3" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_left")
+stretch_mode = 3
+
+[node name="Icon4" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/First/Command2/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_right")
+stretch_mode = 3
+
+[node name="Second" type="VBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 6
+
+[node name="Command3" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Avançar falas"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_enter")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Enter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon2" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command3/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_mouse_left")
+stretch_mode = 3
+
+[node name="Command4" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Fechar, pausar ou pular o tutorial"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_esc")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4/Icons/Icon0"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Esc"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Command5" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Navegar no menu"
+size_flags_horizontal = 3
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Icons" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 2
+size_flags_vertical = 4
+
+[node name="Icon0" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_up")
+stretch_mode = 3
+
+[node name="Icon1" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_down")
+stretch_mode = 3
+
+[node name="Icon2" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_left")
+stretch_mode = 3
+
+[node name="Icon3" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_arrow_right")
+stretch_mode = 3
+
+[node name="Or" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+custom_minimum_size = Vector2(17, 0)
+theme_type_variation = &"ModalMuted"
+text = "ou"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon5" type="TextureRect" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons"]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("icon_key_tab")
+stretch_mode = 3
+
+[node name="KeyLabel" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command5/Icons/Icon5"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.898039, 0.882353, 0.835294, 1)
+theme_override_fonts/font = ExtResource("font_keycap")
+theme_override_font_sizes/font_size = 9
+text = "Tab"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Pager" type="HBoxContainer" parent="Settings/Content/Tabs/Teclado/Pages"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+[node name="Previous" type="Button" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "‹"
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(20, 18)
+flat = true
+disabled = true
+
+[node name="Number" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "1/2"
+theme_type_variation = &"ModalMuted"
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Settings/Content/Tabs/Teclado/Pages/Pager"]
+layout_mode = 2
+text = "›"
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(20, 18)
+flat = true
+
+[node name="Controles" type="MarginContainer" parent="Settings/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+metadata/_tab_index = 4
+
+[node name="ComingSoon" type="Label" parent="Settings/Content/Tabs/Controles"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Em breve"
+horizontal_alignment = 1
+vertical_alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Status" type="Label" parent="Settings/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+custom_minimum_size = Vector2(0, 15)
+autowrap_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Settings/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Settings/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(72, 23)
+mouse_default_cursor_shape = 2
+text = "Voltar"
+flat = true
+
+[node name="Space" type="Control" parent="Settings/Content/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Defaults" type="Button" parent="Settings/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(85, 23)
+mouse_default_cursor_shape = 2
+text = "Padrões"
+flat = true
+
+[node name="Apply" type="Button" parent="Settings/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(85, 23)
+mouse_default_cursor_shape = 2
+text = "Aplicar"
+flat = true
+
+[node name="Credits" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_right = 280.0
+offset_top = -116.0
+offset_bottom = 116.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CreditsBackdrop")
+
+[node name="Content" type="VBoxContainer" parent="Credits"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalHeading"
+text = "Créditos"
+horizontal_alignment = 1
+
+[node name="Team" type="HBoxContainer" parent="Credits/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Rodrigo" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Rodrigo"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("Portrait_rodrigo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Rodrigo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Rodrigo"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Rodrigo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Game Designer
+e Programador"
+horizontal_alignment = 1
+
+[node name="Gustavo" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Gustavo"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("Portrait_gustavo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Gustavo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Gustavo"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Gustavo"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Programador"
+horizontal_alignment = 1
+
+[node name="Daniel" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Daniel"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("Portrait_daniel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Daniel"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Daniel"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Daniel"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Programador,
+Músico e SFX"
+horizontal_alignment = 1
+
+[node name="Clara" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Clara"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("Portrait_clara")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Clara"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Clara"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Clara"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Artista 2D"
+horizontal_alignment = 1
+
+[node name="Mari" type="VBoxContainer" parent="Credits/Content/Team"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Mari"]
+custom_minimum_size = Vector2(64, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("Portrait_mari")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Credits/Content/Team/Mari"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+theme_override_font_sizes/font_size = 13
+text = "Mari"
+horizontal_alignment = 1
+
+[node name="Roles" type="Label" parent="Credits/Content/Team/Mari"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "UI/UX e
+3D Designer"
+horizontal_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Credits/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Back" type="Button" parent="Credits/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(84, 23)
+mouse_default_cursor_shape = 2
+text = "Voltar"
+flat = true
+
+[node name="TeamLinks" type="Button" parent="Credits/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(110, 23)
+mouse_default_cursor_shape = 2
+text = "Redes da equipe"
+flat = true
+
+[node name="TeamLinks" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -176.0
+offset_top = -165.0
+offset_right = 176.0
+offset_bottom = 165.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("CreditsBackdrop")
+
+[node name="Content" type="VBoxContainer" parent="TeamLinks"]
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Title" type="Label" parent="TeamLinks/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalHeading"
+theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
+text = "Coffee & Games Studios"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="TeamLinks/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalText"
+text = "Acompanhe nossos projetos"
+horizontal_alignment = 1
+
+[node name="QrMargin" type="PanelContainer" parent="TeamLinks/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("TeamQrMargin")
+
+[node name="Code" type="TextureRect" parent="TeamLinks/Content/QrMargin"]
+texture_filter = 1
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("team_qr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Footer" type="HBoxContainer" parent="TeamLinks/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Back" type="Button" parent="TeamLinks/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(72, 23)
+mouse_default_cursor_shape = 2
+text = "Voltar"
+flat = true
+
+[node name="Open" type="Button" parent="TeamLinks/Content/Footer"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(96, 23)
+mouse_default_cursor_shape = 2
+text = "Abrir Linktree"
+flat = true
+
+[node name="Error" type="Label" parent="TeamLinks/Content"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"ModalMuted"
+text = "Não foi possível abrir o navegador."
+horizontal_alignment = 1
+
+[node name="Quit" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 46.0
+offset_right = 348.0
+offset_top = -56.0
+offset_bottom = 56.0
+
+[node name="Content" type="VBoxContainer" parent="Quit"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Quit/Content"]
+layout_mode = 2
+theme_type_variation = &"ModalHeading"
+text = "Deseja sair do jogo?"
+
+[node name="Rule" type="ColorRect" parent="Quit/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+mouse_filter = 2
+color = Color(0.909804, 0.772549, 0.278431, 0.68)
+
+[node name="Gap" type="Control" parent="Quit/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Quit/Content"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Yes" type="Button" parent="Quit/Content/Buttons"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(72, 23)
+mouse_default_cursor_shape = 2
+text = "Sim"
+flat = true
+
+[node name="No" type="Button" parent="Quit/Content/Buttons"]
+layout_mode = 2
+theme_type_variation = &"ModalAction"
+custom_minimum_size = Vector2(72, 23)
+mouse_default_cursor_shape = 2
+text = "Não"
+flat = true
+
+[node name="AudioSaveTimer" type="Timer" parent="."]
+wait_time = 0.35
+one_shot = true

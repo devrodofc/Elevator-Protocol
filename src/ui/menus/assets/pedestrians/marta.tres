@@ -1,0 +1,54 @@
+[gd_resource type="Resource" format=3 uid="uid://y4hyouw2xs1t"]
+
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://cf6fdhph148i3" path="res://src/npcs/assets/marta/marta_1_frame.png" id="frame_0"]
+[ext_resource type="Texture2D" uid="uid://b5jq3p1dxdjnf" path="res://src/npcs/assets/marta/marta_2_frame.png" id="frame_1"]
+[ext_resource type="Texture2D" uid="uid://crgrrrsma23pr" path="res://src/npcs/assets/marta/marta_3_frame.png" id="frame_2"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("frame_0")
+region = Rect2(0, 8, 256, 240)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("frame_1")
+region = Rect2(0, 8, 256, 248)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("frame_2")
+region = Rect2(0, 8, 256, 248)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}],
+"loop": 1,
+"name": &"idle_front",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_2")
+}],
+"loop": 1,
+"name": &"walk_front",
+"speed": 4.0
+}]
+
+[resource]
+script = ExtResource("1_look")
+frames = SubResource("Frames")
+pixel_size = 0.0067917

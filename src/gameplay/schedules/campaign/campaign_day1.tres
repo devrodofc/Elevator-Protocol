@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="DayScheduleConfig" format=3]
+
+[ext_resource type="Script" uid="uid://30jqbkcb4q5" path="res://src/npcs/dialogue/npc_dialogue.gd" id="1_7wgci"]
+[ext_resource type="Script" uid="uid://c8k1xw7vuahns" path="res://src/npcs/resources/scripts/visitor_data.gd" id="1_ha2se"]
+[ext_resource type="Resource" uid="uid://c6u578611k2mr" path="res://src/npcs/resources/birdTest.tres" id="2_00xs8"]
+[ext_resource type="Script" uid="uid://dw560omsfs2go" path="res://src/gameplay/scripts/day_schedule.gd" id="2_1agin"]
+[ext_resource type="Script" uid="uid://brn4guv252f6e" path="res://src/gameplay/scripts/day_interaction.gd" id="3_inter"]
+[ext_resource type="Texture2D" uid="uid://brwssu6vo4wn4" path="res://src/npcs/assets/lucas/lucas_entregrador.png" id="4_1mxdf"]
+[ext_resource type="Resource" uid="uid://cqu76s68bvugf" path="res://src/npcs/resources/Day1/common_npc_male1.tres" id="4_3djo4"]
+[ext_resource type="Resource" uid="uid://ylajsyngiss5" path="res://src/npcs/resources/Day1/common_npc_female1.tres" id="5_3djo4"]
+[ext_resource type="Script" uid="uid://dvpyfvnwc78bh" path="res://src/gameplay/scripts/marta_rule.gd" id="9_rule"]
+[ext_resource type="Resource" path="res://src/gameplay/schedules/campaign/campaign_day2.tres" id="10_dia2"]
+[ext_resource type="Resource" uid="uid://b5qa6blw8wptq" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4a.tres" id="d4a"]
+[ext_resource type="Resource" uid="uid://cruf2n81kiwg0" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4b.tres" id="d4b"]
+[ext_resource type="Resource" uid="uid://g184fibsps7x" path="res://src/npcs/dialogue/dialoguesCommon/5 andar/common5a.tres" id="d5a"]
+[ext_resource type="Resource" uid="uid://daexj4ac2b52e" path="res://src/npcs/dialogue/dialoguesCommon/5 andar/common5b.tres" id="d5b"]
+[ext_resource type="Resource" uid="uid://bsnwfhgg8a3ta" path="res://src/npcs/dialogue/dialoguesCommon/1 andar/common1a.tres" id="fc_common1a"]
+[ext_resource type="Resource" uid="uid://un6ed3n6rug6" path="res://src/npcs/dialogue/dialoguesCommon/1 andar/common1b.tres" id="fc_common1b"]
+[ext_resource type="Resource" uid="uid://cm12lr1uaarn1" path="res://src/npcs/dialogue/dialoguesCommon/1 andar/common1c.tres" id="fc_common1c"]
+[ext_resource type="Resource" uid="uid://blwwdvjuaj2u5" path="res://src/npcs/dialogue/dialoguesCommon/1 andar/common1d.tres" id="fc_common1d"]
+[ext_resource type="Resource" uid="uid://d08fhsp3l45pm" path="res://src/npcs/dialogue/dialoguesCommon/2 andar/common2a.tres" id="fc_common2a"]
+[ext_resource type="Resource" uid="uid://bkxaschsiredw" path="res://src/npcs/dialogue/dialoguesCommon/2 andar/common2b.tres" id="fc_common2b"]
+[ext_resource type="Resource" uid="uid://u6dd5hxe7b6w" path="res://src/npcs/dialogue/dialoguesCommon/2 andar/common2c.tres" id="fc_common2c"]
+[ext_resource type="Resource" uid="uid://c1kx18xbhdnwf" path="res://src/npcs/dialogue/dialoguesCommon/2 andar/common2d.tres" id="fc_common2d"]
+[ext_resource type="Resource" uid="uid://c73a14xpcxu3y" path="res://src/npcs/dialogue/dialoguesCommon/3 andar/common3a.tres" id="fc_common3a"]
+[ext_resource type="Resource" uid="uid://c5xldf8nx3yb4" path="res://src/npcs/dialogue/dialoguesCommon/3 andar/common3b.tres" id="fc_common3b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/3 andar/common3c.tres" id="fc_common3c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/3 andar/common3d.tres" id="fc_common3d"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4c.tres" id="fc_common4c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4d.tres" id="fc_common4d"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/5 andar/common5c.tres" id="fc_common5c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/5 andar/common5d.tres" id="fc_common5d"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/6 andar/common6a.tres" id="fc_common6a"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/6 andar/common6b.tres" id="fc_common6b"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/6 andar/common6c.tres" id="fc_common6c"]
+[ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesCommon/6 andar/common6d.tres" id="fc_common6d"]
+
+[sub_resource type="Resource" id="Interaction_aleatorios"]
+script = ExtResource("3_inter")
+repeticoes = 5
+
+[sub_resource type="Resource" id="Fala_lucas"]
+script = ExtResource("1_7wgci")
+texto = "Opa, boa tarde! Tenho uma entrega aqui pro... subsolo. É, subsolo mesmo. Pra falar a verdade, nem sabia que esse prédio tinha um. Mas foi o endereço que passaram pra mim. Consegue me mandar pra lá?"
+andar_desejado = -1
+
+[sub_resource type="Resource" id="Interaction_lucas"]
+script = ExtResource("3_inter")
+modo = 1
+visitante = ExtResource("2_00xs8")
+sprite = ExtResource("4_1mxdf")
+dialogo = SubResource("Fala_lucas")
+botoes_permitidos = PackedInt32Array(-1)
+alarme_bloqueado = true
+evento = "lucas_d1"
+fala_saida = "Valeu! É rapidinho."
+
+[sub_resource type="Resource" id="Regra_marketing"]
+script = ExtResource("9_rule")
+fala = "O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador."
+texto_prancheta = "Pediu o 4º andar? Negar acesso."
+andar_pedido = 4
+falas_caso = Array[ExtResource("1_7wgci")]([ExtResource("d4a"), ExtResource("d4b"), ExtResource("fc_common4c"), ExtResource("fc_common4d")])
+
+[sub_resource type="Resource" id="Regra_rh"]
+script = ExtResource("9_rule")
+fala = "O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada."
+texto_prancheta = "Pediu o 2º andar? Mande para o 5º."
+andar_pedido = 2
+andar_destino = 5
+falas_caso = Array[ExtResource("1_7wgci")]([ExtResource("fc_common2a"), ExtResource("fc_common2b"), ExtResource("fc_common2c"), ExtResource("fc_common2d")])
+
+[sub_resource type="Resource" id="Lore_rogerio"]
+script = ExtResource("9_rule")
+fala = "Se alguém procurar um tal de Rogério, diga que não tem ninguém com esse nome aqui."
+texto_prancheta = "Ninguém chamado Rogério trabalha aqui."
+
+[sub_resource type="Resource" id="Lore_batidas"]
+script = ExtResource("9_rule")
+fala = "Se ouvir umas batidas no poço do elevador, é a tubulação. Prédio velho. Não precisa chamar ninguém."
+texto_prancheta = "Batidas no poço do elevador são normais."
+
+[sub_resource type="Resource" id="Lore_cameras"]
+script = ExtResource("9_rule")
+fala = "E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia."
+texto_prancheta = "Sorria. As câmeras gravam a recepção."
+
+[resource]
+script = ExtResource("2_1agin")
+proximo_dia = ExtResource("10_dia2")
+regras_por_dia = 0
+regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras")])
+marcos_regras = PackedInt32Array(1, 3)
+pool_padrao = Array[ExtResource("1_ha2se")]([ExtResource("4_3djo4"), ExtResource("5_3djo4")])
+interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_lucas")])
+falas_comuns = Array[ExtResource("1_7wgci")]([ExtResource("fc_common1a"), ExtResource("fc_common1b"), ExtResource("fc_common1c"), ExtResource("fc_common1d"), ExtResource("fc_common2a"), ExtResource("fc_common2b"), ExtResource("fc_common2c"), ExtResource("fc_common2d"), ExtResource("fc_common3a"), ExtResource("fc_common3b"), ExtResource("fc_common3c"), ExtResource("fc_common3d"), ExtResource("d4a"), ExtResource("d4b"), ExtResource("fc_common4c"), ExtResource("fc_common4d"), ExtResource("d5a"), ExtResource("d5b"), ExtResource("fc_common5c"), ExtResource("fc_common6a"), ExtResource("fc_common6b"), ExtResource("fc_common6c"), ExtResource("fc_common5d"), ExtResource("fc_common6d")])

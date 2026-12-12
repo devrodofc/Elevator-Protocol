@@ -4,16 +4,11 @@ extends CanvasLayer
 ## Enquanto está aberta o jogo fica pausado; P ou Esc fecham e devolvem o estado anterior.
 ## A interface é montada em código (sem .tscn) para não depender de uid.
 
-const RECEPTION_SCENE := "res://src/levels/scenes/reception.tscn"
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
-const RECEPTION_SCRIPT := "res://src/levels/scripts/reception_manager.gd"
-const DIAS: Array[String] = [
-	"res://src/levels/schedules/day1.tres",
-	"res://src/levels/schedules/day2.tres",
-	"res://src/levels/schedules/day3.tres",
-]
-const FONTE := preload("res://fonts/PixeloidSans.ttf")
-const FONTE_BOLD := preload("res://fonts/PixeloidSans-Bold.ttf")
+## Recepção 3D (a do jogo). A 2D antiga: src/gameplay/reception/scenes/reception.tscn.
+const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
+const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")
+const FONTE_BOLD := preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 
 var _root: Control
 var _first_button: Button
@@ -48,7 +43,7 @@ func _input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	if is_open() or SceneTransition.is_busy():
+	if is_open() or CampaignRun.is_replay() or SceneTransition.is_busy():
 		return
 	_was_paused = get_tree().paused
 	get_tree().paused = true
@@ -65,23 +60,31 @@ func close() -> void:
 
 ## dia: 1 a 3. Recarrega a recepção com a agenda do dia (mesmo caminho do fim de dia).
 func go_to_day(dia: int) -> void:
-	load(RECEPTION_SCRIPT).dia_em_andamento = load(DIAS[dia - 1])
+	if CampaignRun.is_active():
+		return
+	var schedule := CampaignRun.schedule_for_day(dia)
+	if schedule == null:
+		return
+	load(RECEPTION_SCRIPT).dia_em_andamento = schedule
 	_go(RECEPTION_SCENE, "Dia %d" % dia)
 
 
 func go_to_menu() -> void:
-	_go(MENU_SCENE, "")
+	_go(CampaignRun.URBAN_MENU_SCENE, "")
 
 
 func _go(scene_path: String, title: String) -> void:
-	if SceneTransition.is_busy():
+	if CampaignRun.is_replay() or SceneTransition.is_busy():
 		return
+	if scene_path == CampaignRun.URBAN_MENU_SCENE and CampaignRun.is_active():
+		# Invalida esperas da etapa antes do fade para o menu.
+		get_tree().current_scene.session.begin_transition()
 	_root.visible = false
 	get_tree().paused = false
 	# Encerra falas e esperas pendentes da cena atual e os sons que não são da próxima
 	Dialogue.clear_dialogue()
 	Audio.stop_loop()
-	if scene_path != MENU_SCENE:
+	if scene_path != CampaignRun.URBAN_MENU_SCENE:
 		MusicMenu.stop_music()
 	var cena_antiga: int = get_tree().current_scene.get_instance_id() if get_tree().current_scene else 0
 	SceneTransition.transition_to(scene_path, title)

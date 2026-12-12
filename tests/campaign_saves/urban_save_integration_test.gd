@@ -1,0 +1,333 @@
+extends SceneTree
+## Menu urbano real com arquivos de campanha criados em diretório temporário.
+
+const URBAN := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
+const SCRIPT := "res://tests/campaign_saves/urban_save_integration_test.gd"
+
+class PendingCleanupStore extends CampaignSaveStore:
+	func _cleanup_deleted_slot(_directory: DirAccess, _files: Array[String], _marker: String) -> Error:
+		return ERR_FILE_CANT_WRITE
+
+var _store: CampaignSaveStore
+var _dir: String
+var _menu: CanvasLayer
+var _selection: Control
+var _start: Button
+var _row: HBoxContainer
+var _checks := 0
+var _failures := 0
+
+
+func _initialize() -> void:
+	call_deferred("_test")
+
+
+func _test() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() == 2 and args[0] == "--reopen":
+		_dir = args[1]
+		_store = CampaignSaveStore.new(_dir)
+		await _open_menu()
+		_open_selection()
+		_check(_caption(1) == "Dia 1" and _caption(2) == "Novo jogo" and _caption(3) == "Tutorial",
+			"novo processo lê progresso, exclusão e slot independente")
+		_finish()
+		return
+	var temp := DirAccess.create_temp("elevator-urban-save-integration")
+	if temp == null:
+		quit(2)
+		return
+	_dir = temp.get_current_dir()
+	_store = CampaignSaveStore.new(_dir)
+	await _open_menu()
+	_key(KEY_ENTER)
+	_check(_selection.visible and not _start.is_visible_in_tree(),
+		"Jogar substitui os comandos do menu")
+	_check(root.gui_get_focus_owner() == _card(1).primary, "seletor recebe o foco")
+	_check(_caption(1) == "Novo jogo" and _caption(2) == "Novo jogo" and _caption(3) == "Novo jogo",
+		"lê três slots vazios do store")
+	_key(KEY_ESCAPE)
+	_check(not _selection.visible and root.gui_get_focus_owner() == _start,
+		"Esc devolve foco para Jogar")
+	_open_selection()
+	var temp_save := _dir.path_join("slot_1.json.tmp")
+	DirAccess.make_dir_absolute(temp_save)
+	_key(KEY_ENTER)
+	_check(_selection.visible and _feedback().contains("criar") and _caption(1) == "Novo jogo",
+		"falha atômica de criação deixa o slot vazio e a seleção disponível")
+	_check(_store.load_slot(1).status == CampaignSaveStore.Status.EMPTY, "nenhum prólogo órfão")
+	DirAccess.remove_absolute(temp_save)
+	await process_frame
+	await _create_in_ui(1)
+	_check(DirAccess.make_dir_absolute(temp_save) == OK, "bloqueia o avanço do tutorial")
+	_key(KEY_ESCAPE)
+	var save_error := current_scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	_check(save_error != null, "avanço bloqueado oferece voltar ao menu")
+	if save_error == null:
+		_finish()
+		return
+	var before := _bytes(1)
+	save_error.canceled.emit()
+	await scene_changed
+	_check(current_scene.scene_file_path == URBAN and not _run().is_active()
+		and _bytes(1) == before, "cancelar a gravação volta ao menu e preserva o tutorial")
+	_check(DirAccess.remove_absolute(temp_save) == OK, "restaura escrita antes de continuar")
+	await _bind_menu()
+	_open_selection()
+	_select(1)
+	await scene_changed
+	var tutorial := current_scene
+	_key(KEY_ESCAPE)
+	_check(current_scene == tutorial and _run().checkpoint == "day_1",
+		"tutorial grava Dia 1 na mesma cena")
+	await _return_to_urban()
+	_open_selection()
+	_check(_caption(1) == "Dia 1", "reabertura lê o checkpoint real")
+	_select(1)
+	await scene_changed
+	_check(_run().slot == 1 and _run().checkpoint == "day_1"
+		and not current_scene.get("tutorial_mode"),
+		"Continuar abre diretamente o Dia 1")
+	_check(not root.get_node("MusicMenu").playing, "música do menu encerra ao continuar")
+	await _return_to_urban()
+	for slot in [2, 3]:
+		_open_selection()
+		await _create_in_ui(slot)
+		await _return_to_urban()
+	await _delete_in_ui()
+	await _reopen_process()
+	await _special_states()
+	await _existing_campaigns()
+	_finish()
+
+
+func _open_menu() -> void:
+	var main: String = ProjectSettings.get_setting("application/run/main_scene")
+	if main != URBAN or change_scene_to_file(main) != OK:
+		_check(false, "entrada oficial deve abrir o menu urbano")
+		_finish()
+		return
+	await scene_changed
+	await _bind_menu()
+
+
+func _bind_menu() -> void:
+	_menu = current_scene.get_node("MainMenuInterface")
+	_menu._store = _store
+	_selection = _menu.get_node("SaveSelection")
+	_row = _selection.get_node("Layout/Column/Elevators")
+	_start = _menu.get_node("Overlay/SafeArea/Stack/Actions/Start")
+	for frame in 120:
+		if not _menu._loading:
+			return
+		await process_frame
+	_check(false, "menu terminou de carregar")
+
+
+func _return_to_urban() -> void:
+	current_scene.get_node("Pause").go_to_main_menu()
+	await scene_changed
+	_check(current_scene.scene_file_path == URBAN and not _run().is_active(),
+		"pausa de campanha urbana volta ao menu urbano e libera o slot")
+	await _bind_menu()
+
+
+func _open_selection() -> void:
+	_start.pressed.emit()
+
+
+func _create_in_ui(slot: int) -> void:
+	var panel := _selection
+	_select(slot)
+	panel.slot_requested.emit(slot)
+	panel.slot_requested.emit(slot % 3 + 1)
+	await scene_changed
+	var data: Dictionary = _store.load_slot(slot).data
+	_check(_run().slot == slot and data.checkpoint == "tutorial" and data.snapshots.size() == 2,
+		"slot %d abre tutorial com os dois snapshots publicados" % slot)
+	_check(_store.load_slot(slot).data.day_results.is_empty(), "campanha nova sem histórico")
+	if slot == 1:
+		_check(_store.load_slot(2).status == CampaignSaveStore.Status.EMPTY,
+			"duplo acionamento e clique em outro slot não criam um segundo save")
+
+
+func _delete_in_ui() -> void:
+	var first := _bytes(1)
+	var second := _bytes(2)
+	var third := _bytes(3)
+	_open_selection()
+	var card := _card(2)
+	card.trash.pressed.emit()
+	_check(card.confirming and root.gui_get_focus_owner() == card.cancel,
+		"confirmação local começa em Cancelar")
+	_select(3)
+	_check(not _run().is_active(), "confirmação bloqueia os outros slots")
+	_key(KEY_ESCAPE)
+	_check(not card.confirming and _selection.visible and _bytes(2) == second,
+		"Esc cancela sem apagar o save")
+	card.trash.pressed.emit()
+	DirAccess.make_dir_absolute(_dir.path_join("slot_2.json.tmp"))
+	card.confirm.pressed.emit()
+	_check(_bytes(2) == second and _caption(2) == "Tutorial" and _feedback().contains("excluir"),
+		"falha de exclusão preserva o slot ocupado e informa o jogador")
+	DirAccess.remove_absolute(_dir.path_join("slot_2.json.tmp"))
+	await process_frame
+	_menu._store = PendingCleanupStore.new(_dir)
+	card.trash.pressed.emit()
+	card.confirm.pressed.emit()
+	_selection.delete_requested.emit(3)
+	_check(_caption(2) == "Novo jogo" and _feedback().contains("pendente"),
+		"marcador confirmado deixa slot vazio mesmo com limpeza pendente")
+	_check(_store.load_slot(2).get("cleanup_pending", false) and _bytes(2) == second,
+		"arquivo residual existe e fica invisível para o carregamento")
+	_check(_bytes(1) == first and _bytes(3) == third, "exclusão afeta apenas o slot confirmado")
+
+
+func _reopen_process() -> void:
+	var output: Array = []
+	var exit := OS.execute(OS.get_executable_path(), [
+		"--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"-s", SCRIPT, "--", "--reopen", _dir,
+	], output, true)
+	_check(exit == 0 and "\n".join(output).contains("URBAN_SAVES_RESULT checks=1 failures=0"),
+		"reabertura do processo preserva metadados: %s" % str(output))
+
+
+func _special_states() -> void:
+	await process_frame
+	_menu._store = _store
+	_check(_store.delete_slot(2).error == OK, "retoma limpeza do marcador")
+	_check(_store.create_campaign(2).error == OK, "prepara prólogo indisponível")
+	_write(1, "{")
+	_write(3, '{"version":2}')
+	_key(KEY_ESCAPE)
+	_open_selection()
+	_check(_caption(1) == "Tutorial" and _detail(1) == "Backup recuperado",
+		"backup jogável tem aviso no card")
+	_check(_caption(2) == "Prólogo" and _detail(2) == "Etapa indisponível"
+		and _caption(3) == "Versão incompatível", "distingue etapa indisponível e versão")
+	_select(2)
+	_select(3)
+	_check(not _run().is_active() and _bytes(3) == '{"version":2}',
+		"estados bloqueados preservam dados")
+	_select(1)
+	await scene_changed
+	_check(_run().slot == 1 and _run().checkpoint == "tutorial",
+		"continua usando checkpoint do backup")
+	await _return_to_urban()
+	_write(3, "{")
+	_open_selection()
+	_check(_caption(3) == "Save corrompido", "corrupção sem backup aparece no card")
+	_select(3)
+	_check(not _run().is_active() and _bytes(3) == "{", "save corrompido não é sobrescrito")
+	_card(3).trash.pressed.emit()
+	_card(3).confirm.pressed.emit()
+	_check(_caption(3) == "Novo jogo" and not FileAccess.file_exists(_slot_path(3)),
+		"exclusão explícita de save inválido atualiza o card")
+
+
+func _existing_campaigns() -> void:
+	await process_frame
+	_check(_store.create_campaign(3, true).error == OK, "cria campanha depois de abrir a seleção")
+	_check(_store.register_checkpoint(3, "day_1").error == OK, "prepara Dia 1")
+	var day_one := {"day": 1, "report": {"served": 6}}
+	_check(_store.register_checkpoint(3, "day_2", day_one).error == OK, "prepara Dia 2 com histórico")
+	var before := _bytes(3)
+	_select(3)
+	_check(_caption(3) == "Dia 2" and _feedback().contains("mudou") and _bytes(3) == before
+		and not _run().is_active(), "clique no antigo slot vazio atualiza sem abrir ou sobrescrever")
+	await process_frame
+	_select(3)
+	await scene_changed
+	_check(_run().checkpoint == "day_2" and _run().history() == [day_one]
+		and root.get_node("CampaignState").totals().atendidos == 6,
+		"continua Dia 2 e restaura o relatório")
+	var credits := "res://src/ui/menus/scenes/end_screen.tscn"
+	change_scene_to_file(credits)
+	await scene_changed
+	_check(not _run().is_active(), "tela final libera o slot")
+	var back := current_scene.get_node("%Voltar") as LinkButton
+	_key(KEY_ESCAPE)
+	for frame in 240:
+		if back.visible:
+			break
+		await process_frame
+	_check(back.visible, "Esc conclui a exibição dos créditos")
+	if not back.visible:
+		return
+	back.pressed.emit()
+	await scene_changed
+	_check(current_scene.scene_file_path == URBAN, "tela final retorna ao menu oficial")
+	await _bind_menu()
+	var transition := root.get_node("SceneTransition")
+	if transition.is_busy():
+		await transition.finished
+	for day in range(2, 5):
+		_check(_store.register_checkpoint(3, "day_%d" % (day + 1), {"day": day}).error == OK,
+			"prepara avanço sintético do Dia %d" % day)
+	_check(_store.complete_campaign(3, {"day": 5, "story": {"pursuit": "escaped"}}).error == OK,
+		"prepara campanha concluída")
+	_open_selection()
+	before = _bytes(3)
+	_select(3)
+	var stages: Control = _menu.get_node("StageSelection")
+	_check(_caption(3) == "Campanha concluída" and stages.visible and not _selection.visible
+		and _menu._stage_slot == 3 and not _run().is_active() and _bytes(3) == before,
+		"campanha concluída abre seletor do elevador 3 e preserva o save")
+
+
+func _run() -> Node:
+	return root.get_node("CampaignRun")
+
+
+func _select(slot: int) -> void:
+	_card(slot).primary.pressed.emit()
+
+
+func _card(slot: int) -> Control:
+	return _row.get_child(slot - 1)
+
+
+func _caption(slot: int) -> String:
+	return _card(slot).get_node("Content/Body/Display/Status/Text/Caption").text
+
+
+func _detail(slot: int) -> String:
+	return _card(slot).get_node("Content/Body/Display/Status/Text/Detail").text
+
+
+func _feedback() -> String:
+	return _selection.get_node("Layout/Column/Footer/Feedback").text
+
+
+func _slot_path(slot: int) -> String:
+	return _dir.path_join("slot_%d.json" % slot)
+
+
+func _bytes(slot: int) -> String:
+	return FileAccess.get_file_as_string(_slot_path(slot))
+
+
+func _write(slot: int, contents: String) -> void:
+	var file := FileAccess.open(_slot_path(slot), FileAccess.WRITE)
+	file.store_string(contents)
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = down
+		root.push_input(event, true)
+
+
+func _check(ok: bool, description: String) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+		push_error(description)
+
+
+func _finish() -> void:
+	print("URBAN_SAVES_RESULT checks=%d failures=%d" % [_checks, _failures])
+	quit(int(_failures > 0))

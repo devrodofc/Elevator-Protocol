@@ -1,0 +1,912 @@
+extends "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
+## The game's reception, in 3D (main flow: menu → tutorial_3d → reception_3d, days 1 → 2 → 3 → end screen).
+## Built on the tested 2.5D presentation (session, rules, Marta, departures); this layer adds:
+## - full-resolution 3D, fixed world-space speech, a 2D HUD and gameplay camera controls;
+## - the desk dressed with the HUD art (desk_dressing.gd) and the horror layer (horror_director.gd);
+## - the failure jump scare, the end of day with the indicator rising from the basement, the final scene;
+## - tutorial_mode: the tutorial script played in the same room; F9 skips the day (test hack, like the 2D).
+
+const PaperScript = preload("res://src/gameplay/reception_25d/scripts/paper_dialogue.gd")
+const DressingScript = preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
+const DirectorScript = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
+const HudScript = preload("res://src/gameplay/reception_25d/scripts/screen_hud.gd")
+const DevicesScript = preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
+const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_watch.gd")
+const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
+const NoteScript = preload("res://src/gameplay/reception_25d/scripts/sixth_floor_note.gd")
+const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
+const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+## Roteiro v4.1 (G06), by distance from the desk: E1 = Elevator01 (boarding), E2 = Elevator02 (visitors coming
+## back down), E3 = Elevator03 (Marta, Godofredo and the other story characters).
+const STORY_CABIN := "Elevator03"
+const RETURN_CABIN := "Elevator02"
+const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+const ReturnsScript = preload("res://src/gameplay/reception_25d/scripts/visitor_returns.gd")
+const SKIP_DAY_KEY := KEY_F9
+## Camera framing of the game (the experimental scenes keep theirs).
+const CAMERA_PITCH_DEG: float = -14.0
+const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
+
+## Plays the tutorial in this room before starting Day 1.
+@export var tutorial_mode: bool = false
+## Time the alarm remains down, excluding its press and return animations.
+@export_range(0.0, 60.0, 0.1, "or_greater", "suffix:s") var alarm_hold_seconds: float = 5.0
+
+var dressing: DressingScript
+var director: DirectorScript
+var hud: HudScript
+var devices: DevicesScript
+var watch: WatchScript
+var story: StoryScript
+var note: NoteScript
+## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
+var returns: ReturnsScript
+var _last_floor: int = 0
+var _refused_visit := false
+var _day_total: int = 0
+var _tutorial_done: bool = false
+var _continuous_intro := false
+var _scare_point: Marker3D
+var _names: Dictionary = {}
+## Day that failed (wrong floor or fired): its reload skips the intro and goes straight to the visitors.
+static var _retry_day: int = 0
+var retrying: bool = false
+
+
+func _ready() -> void:
+	session.allow_wrong_dispatches = not tutorial_mode
+	PaperScript.screen_space = false
+	_setup_view()
+	visual.shaded = true
+	# Human size (the 256 px art at 0.01 m/px made everyone ~2.3 m tall) and no odd sprite shadows.
+	visual.pixel_size = 0.0084
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	orientation.allow_mode_key = false
+	# Roteiro v4.1: in by the left door, out by the right one; Marta uses the farthest cabin (E3).
+	exit_right = true
+	story_cabin = STORY_CABIN
+	var debug := get_node_or_null("DebugFreeCamera")
+	if debug:
+		debug.enable_debug_exploration = false
+	if CampaignRun.is_replay():
+		CampaignRun.restore_replay_attempt()
+	if tutorial_mode:
+		_ready_tutorial()
+		return
+	if CampaignRun.is_active():
+		dia_em_andamento = CampaignRun.schedule_for_day(CampaignRun.get_checkpoint_day())
+		_retry_day = 0
+		StoryScript.restore_continuity(CampaignRun.history())
+	super()
+	_finish_setup()
+
+
+func _setup_view() -> void:
+	var view: SubViewport = $RoomViewport
+	Preferences.new().attach_campaign_view(view)
+	view.audio_listener_enable_3d = true
+	($RoomView as Sprite2D).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_apply_resolution()
+	get_tree().root.size_changed.connect(_apply_resolution)
+	var camera: Camera3D = $RoomViewport/Room/ReceptionCamera
+	camera.position = CAMERA_POSITION
+	camera.rotation.x = deg_to_rad(CAMERA_PITCH_DEG)
+	camera._base_pitch = camera.rotation.x
+	camera.keyboard_look = true
+	camera.edge_width = 0.035
+	camera.rotation_limit = 62.0
+	camera.rotation_speed = 80.0
+	camera.far = 60.0
+
+
+## The 3D renders at the window's real size (not 640x360): sharp geometry and 3D text.
+func _apply_resolution() -> void:
+	var window := Vector2(get_tree().root.size)
+	var factor := clampf(minf(window.x / 640.0, window.y / 360.0), 1.0, 4.0)
+	var size := Vector2i(roundi(640.0 * factor), roundi(360.0 * factor))
+	($RoomViewport as SubViewport).size = size
+	($RoomView as Sprite2D).scale = Vector2(640.0 / size.x, 360.0 / size.y)
+
+
+func _create_desk() -> void:
+	super()
+	dressing = DressingScript.new()
+	dressing.name = "DeskDressing"
+	add_child(dressing)
+	dressing.dress(self, desk)
+	devices = DevicesScript.new()
+	devices.name = "DeskDevices"
+	add_child(devices)
+	devices.alarm_hold_seconds = alarm_hold_seconds
+	devices.cabin_occupied = _has_elevator_occupant
+	devices.dialogue_active = _alarm_dialogue_active
+	devices.build($RoomViewport/Room)
+	note = NoteScript.new()
+	note.name = "SixthFloorNote"
+	add_child(note)
+	note.build($RoomViewport/Room)
+	_names = {desk.book: "Livro de andares", desk.clipboard: "Regras do dia", desk.badge: "Crachá do visitante",
+		desk.confirm: "Confirmar", devices.phone: "Telefone", devices.alarm: "ALARME do elevador",
+		note.body: "Quem pode subir ao 6º andar"}
+	for code in desk.buttons:
+		_names[desk.buttons[code]] = "Negar acesso" if code == 999 else ("Subsolo" if code == -1 else "%dº andar" % code)
+
+
+func _finish_setup() -> void:
+	var room: Node3D = $RoomViewport/Room
+	_scare_point = Marker3D.new()
+	_scare_point.name = "ScarePoint"
+	room.get_node("VisitorPositions").add_child(_scare_point)
+	_scare_point.position = Vector3(0.0, 0.0, -0.3)
+	director = DirectorScript.new()
+	director.name = "HorrorDirector"
+	add_child(director)
+	director.setup(self)
+	hud = HudScript.new()
+	hud.name = "ScreenHUD"
+	add_child(hud)
+	watch = WatchScript.new()
+	watch.name = "ElevatorWatch"
+	add_child(watch)
+	watch.setup(self, director, dressing.monitor_screen.get_parent())
+	if not tutorial_mode:
+		_setup_story()
+	_day_total = session.queue_data.size()
+	if not rule_announced.is_connected(_on_rule_announced):
+		rule_announced.connect(_on_rule_announced)
+	var indicator := get_node_or_null("ElevatorUI/ExplorationIndicator") as CanvasItem
+	if indicator:
+		indicator.hide()
+
+
+func _setup_story() -> void:
+	story = StoryScript.new()
+	story.name = "Story"
+	add_child(story)
+	story.setup(self)
+	watch.anomaly_started.connect(story.on_anomaly)
+	returns = ReturnsScript.new()
+	returns.name = "VisitorReturns"
+	add_child(returns)
+	returns.setup(self, RETURN_CABIN)
+	visit_reached_service.connect(_on_visit_at_desk)
+
+
+## Roteiro v4.1 (G06, final return): when the day's last visitor (Lucas, Tião) reaches the desk, whoever is
+## still safe upstairs comes down in cabin 2 and leaves. The end-of-day flush stays as a fallback.
+func _on_visit_at_desk(_id: String) -> void:
+	if returns and session.queue_data.is_empty():
+		returns.flush()
+
+
+func _first_day() -> DayScheduleConfig:
+	return CampaignRun.schedule_for_day(clampi(test_day, 1, CampaignRun.CAMPAIGN_DAYS.size()))
+
+
+func _alarm_dialogue_active() -> bool:
+	if marta and marta.paper and marta.paper.visible:
+		return true
+	return story != null and story.godofredo.paper.visible
+
+
+func _has_elevator_occupant() -> bool:
+	if not is_inside_tree() or stage in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]:
+		return false
+	if watch and watch.has_passenger():
+		return true
+	# Only the session's visitor boards through I4; named actors use separate MartaActor instances.
+	return stage == Stage.ENTERING_CABIN and _route_finished(cabin.cabin_stop_point)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if hud == null or desk == null:
+		return
+	# A consultation (book, rules, badge) hides the speech balloon instead of fighting it for space.
+	var papers: Array = [desk.paper]
+	if marta:
+		papers.append(marta.paper)
+	if story:
+		papers.append(story.godofredo.paper)
+	for balloon in papers:
+		var board: CanvasItem = balloon.dialogue.get_node("Board")
+		var target_alpha := 0.0 if not desk.modal.kind.is_empty() else 1.0
+		board.modulate.a = move_toward(board.modulate.a, target_alpha, delta * 8.0)
+	var hovered: Node = desk.picker.hovered if is_instance_valid(desk.picker.hovered) else null
+	hud.set_tooltip(_names.get(hovered, "") if hovered else "")
+	$RoomViewport/Room/ReceptionCamera.edge_hold = hovered != null
+	if tutorial_mode:
+		return
+	var status: String = desk.status.text
+	if stage == Stage.LEAVING_SCENE or (desk._marta_present and not marta.ground.visible and not story.godofredo.ground.visible):
+		status = ""
+	if desk._marta_present and story.godofredo.ground.visible and not marta.ground.visible:
+		status = "O Godofredo está falando  ·  [Espaço/clique] continuar"
+	if watch.alarm_open:
+		var alone: bool = watch.title.text.begins_with("!!")
+		if session.day_number >= 3:
+			# Marta forbade the alarm: the bar no longer tells the player to press it.
+			status = "O elevador está descendo sozinho." if alone else "Elevador descendo ao subsolo."
+		else:
+			status = "O elevador está descendo sozinho!  Aperte o ALARME." if alone \
+				else "Elevador descendo ao subsolo  ·  ALARME para impedir"
+	elif devices.ringing:
+		status = "O telefone está tocando  ·  clique nele para atender"
+	hud.set_status(status)
+	hud.set_warnings(story.warnings, story.MAX_WARNINGS)
+	hud.set_wrong_dispatches(session.wrong_dispatches)
+	# The next boarding needs cabin 1: a ride still running ends now.
+	if stage == Stage.TO_CABIN and watch.riding:
+		watch.finish_now()
+	hud.set_day("DIA %d   ·   Atendidos %d/%d" % [session.day_number, session.served_count, _day_total])
+
+
+# --- day flow (horror versions of the presentation's beats) ------------------------------------
+
+## Each day starts in the dark: the lamps stutter on before Marta comes in.
+func _run_intro() -> void:
+	stage = Stage.MARTA
+	var generation: int = session.generation
+	await get_tree().process_frame
+	if not _still(generation) or director == null:
+		return
+	retrying = _retry_day == session.day_number
+	_retry_day = 0
+	if retrying:
+		_skip_intro(generation)
+		return
+	desk.set_marta_present(true)
+	if not _continuous_intro:
+		await director.lights_on()
+	if not _still(generation):
+		return
+	if not await story.intro_before_marta(generation) or not _still(generation):
+		return
+	# Roteiro v4.1 (G06): Marta comes by her cabin (E3); only on day 1 (end of the tutorial) and day 3 (with
+	# her suitcase) she walks in through the left door.
+	if session.day_number in [1, 3]:
+		if not await marta.arrive_from_entrance(_door, _entrance):
+			return
+	else:
+		await director.marta_incoming()
+		if not _still(generation) or not await marta.arrive_from_cabin():
+			return
+	var lines: Array = story.marta_intro_lines()
+	lines.append(session.schedule_config.mensagem_inicio)
+	lines.append_array(story.marta_intro_after())
+	for line in lines:
+		if not await marta.speak("Marta", line):
+			return
+	# Roteiro v4.1: rules due before the first visitor (day 2: two of them) come in this same talk.
+	while _still(generation):
+		var opening: MartaRule = session.take_waiting_rule(generation)
+		if opening == null:
+			break
+		if not await _say_rule(opening, generation):
+			return
+	if not await marta.leave_into_cabin():
+		return
+	director.marta_gone()
+	# Day 1 (roteiro v4.1, D1-00A): Godofredo comes down after she leaves.
+	if not _still(generation) or not await story.intro_after_marta(generation):
+		return
+	if not _still(generation) or not session.finish_intro(generation):
+		return
+	director.marta_gone()
+	desk.set_marta_present(false)
+	_begin_visit()
+
+
+## Retry after a failure: no lights stutter, no Godofredo or Marta speeches. The day's rules (the 6th-floor
+## rule included) are already on the clipboard and the first visitor walks in.
+func _skip_intro(generation: int) -> void:
+	director.lights_now()
+	story.on_retry()
+	# The opening rules were already heard: they go straight back to the clipboard.
+	while true:
+		var opening: MartaRule = session.take_waiting_rule(generation)
+		if opening == null:
+			break
+		if not session.activate_pending_rule(generation, opening) or not session.finish_rule(generation, opening):
+			return
+	if not session.finish_intro(generation):
+		return
+	director.marta_gone()
+	desk.set_marta_present(false)
+	hud.toast("Dia %d · de novo" % session.day_number, 2.0)
+	_begin_visit()
+
+
+## Before every rule her cabin climbs out of the basement.
+func _announce_rule(rule: MartaRule) -> void:
+	var generation: int = session.generation
+	stage = Stage.MARTA
+	if session.is_phone_rule(rule):
+		await _announce_rules_by_phone(rule, generation)
+		return
+	desk.set_marta_present(true)
+	await director.marta_incoming()
+	if not _still(generation):
+		return
+	if not await marta.arrive_from_cabin():
+		return
+	for line in story.take_marta_comments():
+		if not await marta.speak("Marta", line):
+			return
+	# Roteiro v4.1: more than one rule can be due at the same milestone; she says them all.
+	var current: MartaRule = rule
+	while current != null:
+		if not await _say_rule(current, generation):
+			return
+		current = session.take_waiting_rule(generation)
+		if current != null and session.is_phone_rule(current):
+			break
+	if not await marta.leave_into_cabin():
+		return
+	director.marta_gone()
+	desk.set_marta_present(false)
+	if current != null:
+		await _announce_rules_by_phone(current, generation)
+		return
+	_begin_visit()
+
+
+## Marta speaks one rule (and its lore complement, if any); the rule counts once the last line is heard.
+func _say_rule(rule: MartaRule, generation: int) -> bool:
+	for line in _rule_lines(rule):
+		if not await marta.speak("Marta", line):
+			return false
+	if not _still(generation) or not session.activate_pending_rule(generation, rule):
+		return false
+	rule_announced.emit(rule)
+	desk.flash_rules(1.8)
+	return _still(generation) and session.finish_rule(generation, rule)
+
+
+## Everything Marta says for the rule just reserved: the day's talk around it (story_lines.RULE_TALK), the rule
+## and its lore complement, if any.
+func _rule_lines(rule: MartaRule) -> Array:
+	var talk: Dictionary = story.rule_talk(session.next_rule_index - 1) if story else {}
+	var lines: Array = (talk.get("antes", []) as Array).duplicate()
+	lines.append(rule.fala)
+	var extra: MartaRule = session.complement_for(rule)
+	if extra:
+		lines.append(extra.fala)
+	lines.append_array(talk.get("depois", []))
+	return lines
+
+
+## Roteiro v4.1 (G08): the rule comes by phone. Essential call: the next visitor waits until it is heard;
+## a missed call is a warning and rings again.
+func _announce_rules_by_phone(rule: MartaRule, generation: int) -> void:
+	var current: MartaRule = rule
+	while current != null:
+		if not await story.deliver_essential_call("Marta", _rule_lines(current), generation):
+			return
+		if not _still(generation) or not session.activate_pending_rule(generation, current):
+			return
+		rule_announced.emit(current)
+		desk.flash_rules(1.8)
+		if not session.finish_rule(generation, current):
+			return
+		current = session.take_waiting_rule(generation)
+	_begin_visit()
+
+
+## Story beats (Godofredo's visit on day 2) happen between visits, like Marta's rules.
+func _begin_visit() -> bool:
+	if story and story.has_pending_beat() and stage not in [Stage.CANCELLED, Stage.LEAVING_SCENE]:
+		_run_beat_then_visit()
+		return true
+	return super()
+
+
+func _run_beat_then_visit() -> void:
+	var generation: int = session.generation
+	stage = Stage.MARTA
+	if not await story.run_beat(generation) or not _still(generation):
+		return
+	super._begin_visit()
+
+
+func _on_rule_announced(rule: MartaRule) -> void:
+	director.flicker(0.35, 0.6, true)
+	director.glitch(0.35)
+	if "câmera" in rule.texto_prancheta.to_lower():
+		director._set_monitor("SORRIA.", "", Color(1.0, 0.25, 0.2), 4.0)
+
+
+func _on_decision_processed(result: Dictionary) -> void:
+	if stage != Stage.AT_SERVICE or result.get("visit_id") != visit_id:
+		return
+	_refused_visit = (
+		result.get("correct", false) and result.floor_code == RuleValidator.DENY_ACTION
+	)
+	if result.has("escolha") and story:
+		story.on_choice(visit_entry, result["escolha"])
+	# A scripted visitor's line on the way to the elevator (cleared when the next visit is prepared).
+	var parting: String = str(visit_entry.get("fala_saida", ""))
+	if not parting.is_empty() and result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
+		desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
+		desk.paper.dialogue.display_dialogue(str(visit_entry.get("nome", "")), parting)
+	if not result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
+		hud.set_wrong_dispatches(session.wrong_dispatches)
+		if session.wrong_dispatches >= 3:
+			_run_dispatch_failure()
+		elif session.complete_visit(visit_id):
+			_last_floor = result.floor_code
+			_pending_result = result
+			# Day 1 (roteiro v4.1): only Lucas goes down. A wrong S is an error and the visitor just leaves.
+			if session.day_number == 1 and result.floor_code == -1:
+				_pending_result = result.duplicate()
+				_pending_result["floor_code"] = RuleValidator.DENY_ACTION
+			Audio.play_sfx(Audio.ERRO)
+		return
+	if result.get("visit_id") == visit_id and result.get("correct", false):
+		_last_floor = result.get("floor_code", 0)
+	super(result)
+
+
+func _release() -> void:
+	if stage == Stage.ENTERING_CABIN and story:
+		# The ride is watched on the desk monitor while the next visitor comes in.
+		story.begin_ride(_last_floor, visual.source_texture, str(visit_entry.get("nome", "")))
+		# After begin_ride: the previous ride has ended, so whoever was safe upstairs comes down in cabin 2 now.
+		if returns:
+			returns.on_boarding(visual.source_texture)
+	elif stage == Stage.CLOSING_EXIT and story and _refused_visit:
+		story.record_refusal()
+	super()
+
+
+## Third confirmed wrong destination: a dedicated, player-completed complaint.
+func _run_dispatch_failure() -> void:
+	if stage in [Stage.FAILING, Stage.LEAVING_SCENE, Stage.CANCELLED, Stage.CONCLUDING]:
+		return
+	var generation: int = session.generation
+	stage = Stage.FAILING
+	desk.cancel()
+	watch.cancel()
+	returns.cancel()
+	story.set_process(false)
+	story.cancel()
+	story.godofredo.cancel()
+	movement.set_process(false)
+	actor.hide()
+	marta.cancel()
+	if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
+		return
+	if not await marta.speak(
+		"Marta",
+		"Três visitantes no lugar errado! Preste atenção aos andares. Vamos recomeçar este dia."
+	):
+		return
+	if not _still(generation):
+		return
+	_restart_shift()
+
+
+## Three warnings retain their existing, independent failure flow.
+func _run_fired() -> void:
+	if stage in [Stage.LEAVING_SCENE, Stage.CANCELLED, Stage.FAILING, Stage.CONCLUDING]:
+		return
+	var generation: int = session.generation
+	stage = Stage.FAILING
+	desk.set_marta_present(true)
+	watch.cancel()
+	returns.cancel()
+	await director.flicker(0.6, 0.9)
+	if not _still(generation):
+		return
+	actor.hide()
+	if session.day_number >= 3:
+		# Roteiro v4.1 (G08): from day 3 she complains by phone. Guaranteed: no ringing, no timeout.
+		while story.call_active and _still(generation):
+			await get_tree().process_frame
+		story.cancel()
+		devices.set_off_hook(true)
+		for line in story.fired_lines():
+			if not await hud.show_call("Marta", line):
+				return
+		hud.hide_call()
+		devices.set_off_hook(false)
+	else:
+		await director.marta_incoming()
+		if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
+			return
+		for line in story.fired_lines():
+			if not await marta.speak("Marta", line):
+				return
+	if not _still(generation):
+		return
+	_restart_shift()
+
+
+## Wrong floor: the lights die, the visitor is gone, and Marta is right at the counter when they return.
+## Day 1 is gentle (everything still looks normal): the visitor leaves and Marta comes to talk.
+func _run_failure() -> void:
+	if session.day_number == 1:
+		_run_gentle_failure()
+		return
+	var generation: int = session.generation
+	stage = Stage.FAILING
+	Audio.play_sfx(Audio.ERRO)
+	desk.set_marta_present(true)
+	director.flicker(0.7, 0.6, true)
+	await get_tree().create_timer(0.9, false).timeout
+	if not _still(generation):
+		return
+	Audio.fade_out_music(0.25)
+	director.light_level = 0.0
+	director.ambience.hum_level = 0.0
+	director.ambience.crackle(1.3)
+	director.event_heart = 0.9
+	director.ambience.heartbeat_bpm = 110.0
+	actor.hide()
+	await get_tree().create_timer(1.5, false).timeout
+	if not _still(generation):
+		return
+	marta.movement.reset_at(_scare_point)
+	marta.sprite.apply_visit_texture(MartaActor.ANGER_SPRITE)
+	marta.orientation.face_when_idle(marta.orientation.camera)
+	marta.ground.show()
+	director.light_level = 1.0
+	director.scare_impact()
+	var red: ColorRect = effects._overlay(Color(0.7, 0.0, 0.0, 0.0))
+	var tint := create_tween()
+	tint.tween_property(red, "color:a", 0.22, 0.25)
+	await get_tree().create_timer(0.9, false).timeout
+	if not _still(generation):
+		return
+	director.event_heart = 0.6
+	if not await marta.speak("Marta", session.schedule_config.mensagem_falha, 6.0):
+		return
+	if not _still(generation):
+		return
+	_restart_shift()
+
+
+func _run_gentle_failure() -> void:
+	var generation: int = session.generation
+	stage = Stage.FAILING
+	Audio.play_sfx(Audio.ERRO)
+	desk.set_marta_present(true)
+	await get_tree().create_timer(0.8, false).timeout
+	if not _still(generation):
+		return
+	# The visitor goes back the way he came; then Marta's cabin comes up.
+	stage = Stage.TO_EXIT
+	orientation.face_when_idle(null)
+	_exit_door.open()
+	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance])
+	var retreat_z: float = ($RoomViewport/Room/ElevatorRoutes/RetreatPoint as Marker3D).global_position.z
+	while actor.visible and actor.global_position.z > retreat_z - 0.5:
+		await get_tree().process_frame
+		if not _still(generation):
+			return
+	await director.marta_incoming()
+	if not _still(generation) or not await marta.arrive_from_cabin():
+		return
+	if not await marta.speak("Marta", session.schedule_config.mensagem_falha, 6.0):
+		return
+	if not _still(generation):
+		return
+	_restart_shift()
+
+
+func _restart_shift() -> void:
+	dia_em_andamento = session.schedule_config
+	_retry_day = 0 if CampaignRun.is_active() else session.day_number
+	stage = Stage.LEAVING_SCENE
+	session.begin_transition()
+	get_tree().change_scene_to_file(_shift_scene_path())
+
+
+func _shift_scene_path() -> String:
+	return GAME_SCENE if scene_file_path == CampaignRun.TUTORIAL_SCENE else scene_file_path
+
+
+## End of day: as the presentation (suspense, Marta's end sprite, red stare), plus the basement indicator
+## and, after the last day, the people who went down waiting in the dark.
+func _run_conclusion() -> void:
+	var generation: int = session.generation
+	var schedule: DayScheduleConfig = session.schedule_config
+	stage = Stage.CONCLUDING
+	actor.hide()
+	desk.set_marta_present(true)
+	if story and story.has_custom_ending():
+		# Day 1: Lucas went down; Marta fetches him and the day ends with her warning about the basement.
+		if returns:
+			returns.flush()
+		if not await story.run_custom_ending(generation):
+			return
+		await _close_day(generation, schedule)
+		return
+	# The ending only starts once the last ride really arrived (day 2: Lucas in the basement).
+	while watch.riding and _still(generation):
+		await get_tree().process_frame
+	var escuro: ColorRect = null
+	if schedule.suspense_antes_do_fim > 0.0:
+		director.flicker(1.2, 0.9)
+		escuro = await effects.apagar_luzes(schedule.suspense_antes_do_fim, schedule.som_no_escuro)
+		if not _still(generation):
+			return
+		director.light_level = 0.35
+	await director.marta_incoming()
+	if not _still(generation):
+		return
+	if not await marta.arrive_from_cabin(null, schedule.sprite_marta_fim):
+		return
+	if escuro and schedule.som_no_escuro:
+		effects.stare_red(escuro)
+		director.pulse_red(0.9)
+		await get_tree().create_timer(1.8, false).timeout
+		if not _still(generation):
+			return
+	elif escuro:
+		effects.dim_partial(escuro)
+	# Roteiro v4.1 (G06): the ones still safe upstairs come down in cabin 2 and leave while she talks.
+	if returns:
+		returns.flush()
+	var closing: Array = story.end_lines() if story else [schedule.mensagem_fim]
+	if not session.has_next_day():
+		marta.speak("Marta", closing.back())
+		return
+	for line in closing:
+		if not await marta.speak("Marta", line):
+			return
+	await _close_day(generation, schedule)
+
+
+## After the closing speech: the remaining returns leave, the day report, then the next day (or the ending).
+func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
+	if returns:
+		await returns.flush()
+		while not returns.is_idle() and _still(generation):
+			await get_tree().process_frame
+	if not _still(generation):
+		return
+	var proximo: DayScheduleConfig = schedule.proximo_dia
+	var result := story.day_result()
+	marta.ground.hide()
+	await hud.show_report(story.report_text())
+	if not _still(generation):
+		return
+	if proximo == null:
+		await _finale(generation)
+		if not _still(generation):
+			return
+	_commit_shift(generation, proximo, result)
+
+
+func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictionary) -> void:
+	if not _still(generation) or session.state != Session.State.CONCLUDING:
+		return
+	var saved := CampaignRun.finish_shift(result)
+	if saved.error != OK:
+		_offer_save_retry(saved.message, _commit_shift.bind(generation, proximo, result))
+		return
+	if CampaignRun.is_replay():
+		CampaignRun.return_from_replay()
+		return
+	var schedule: DayScheduleConfig = session.schedule_config
+	dia_em_andamento = proximo
+	stage = Stage.LEAVING_SCENE
+	session.begin_transition()
+	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
+		"Dia %d" % proximo.dia_numero if proximo else "")
+
+
+## Last day: the lights go out and Marta's cabin descends with you watching; the ones you sent down wait.
+func _finale(generation: int) -> void:
+	await director.flicker(0.8, 1.0)
+	if not _still(generation):
+		return
+	director.light_level = 0.12
+	director.event_heart = 1.0
+	director.ambience.heartbeat_bpm = 120.0
+	marta.ground.hide()
+	director.travel(STORY_CABIN, -1, false)
+	await get_tree().create_timer(2.6, false).timeout
+	if not _still(generation):
+		return
+	marta.movement.reset_at(_scare_point)
+	marta.sprite.apply_visit_texture(DirectorScript.MARTA_BLOODY)
+	marta.ground.show()
+	director.light_level = 0.7
+	director.scare_impact()
+	await get_tree().create_timer(0.35, false).timeout
+	director.light_level = 0.0
+	marta.ground.hide()
+	await get_tree().create_timer(1.2, false).timeout
+
+
+# --- tutorial --------------------------------------------------------------------------------------
+
+func _ready_tutorial() -> void:
+	MusicMenu.stop_music()
+	Audio.stop_music()
+	clear_campaign_context()
+	if not CampaignRun.is_active():
+		CampaignState.reset()
+	_incoming_transition = SceneTransition.is_busy()
+	actor.hide()
+	session.start_day(null)
+	_session_generation = session.generation
+	_door = $RoomViewport/Room/Entrances/EntranceLeft
+	_entrance = $RoomViewport/Room/VisitorPositions/EntranceLeft
+	_set_exit()
+	_create_desk()
+	Dialogue.clear_dialogue()
+	marta = MartaActor.new()
+	marta.name = "Marta"
+	marta.cabin_name = story_cabin
+	add_child(marta)
+	marta.setup(self)
+	effects = Effects.new()
+	effects.name = "Effects"
+	add_child(effects)
+	effects.setup(self)
+	_finish_setup()
+	var pause := get_node_or_null("Pause")
+	if pause and not CampaignRun.is_replay():
+		pause.set_process_unhandled_key_input(false)
+	if CampaignRun.is_replay():
+		hud.skip_label.text = "Pular [F] · Pausa [Esc]"
+	hud.skip_label.show()
+	hud.set_day("")
+	hud.narration.show()
+	_run_tutorial()
+
+
+func _run_tutorial() -> void:
+	var generation: int = session.generation
+	desk.set_marta_present(true)
+	for step in Lines.TUTORIAL:
+		var falante: String = step[0]
+		var texto: String = step[1]
+		if _tutorial_done or not _still(generation):
+			return
+		if falante.is_empty():
+			await hud.show_narration(texto)
+			continue
+		if hud.narration.visible:
+			hud.narration_label.text = ""
+			hud.narration_hint.text = ""
+			await director.lights_on()
+			if _tutorial_done or not _still(generation):
+				continue
+			await hud.hide_narration(0.9)
+			if _tutorial_done:
+				return
+			hud.set_status("[Espaço/clique na fala] continuar   ·   clique no livro ou na prancheta para consultar")
+			hud._hint_time = 14.0
+			if not await marta.arrive_from_entrance(_door, _entrance):
+				return
+		_tutorial_highlight(step[2])
+		if not await marta.speak(falante, texto):
+			return
+	if _tutorial_done or not _still(generation):
+		return
+	# Day 1 must feel normal: she just goes back to work, down her elevator.
+	dressing.highlight("")
+	if not await marta.leave_into_cabin():
+		return
+	director.marta_gone()
+	await get_tree().create_timer(0.8, false).timeout
+	_finish_tutorial()
+
+
+func _tutorial_highlight(destaque: int) -> void:
+	var kinds := ["", "", "book", "rules", "badge", "panel"]
+	var kind: String = kinds[clampi(destaque, 0, kinds.size() - 1)]
+	dressing.highlight(kind)
+	if kind == "badge":
+		desk.badge.show()
+
+
+func _finish_tutorial() -> void:
+	if _tutorial_done or SceneTransition.is_busy():
+		return
+	_tutorial_done = true
+	_enter_first_day()
+
+
+func _enter_first_day() -> void:
+	var saved := CampaignRun.enter_first_day()
+	if saved.error != OK:
+		_offer_save_retry(saved.message, _enter_first_day)
+		return
+	if CampaignRun.is_replay():
+		CampaignRun.return_from_replay()
+		return
+	hud.dismiss_narration()
+	hud.skip_label.hide()
+	Audio.stop_loop()
+	Dialogue.clear_dialogue()
+	marta.cancel()
+	dressing.highlight("")
+	tutorial_mode = false
+	_continuous_intro = true
+	session.allow_wrong_dispatches = true
+	session.start_day(CampaignRun.schedule_for_day(1))
+	_session_generation = session.generation
+	_day_total = session.queue_data.size()
+	movement.movement_reset.connect(_on_movement_reset)
+	movement.route_started.connect(_on_route_started)
+	$Pause.set_process_unhandled_key_input(true)
+	director.lights_now(true)
+	Audio.play_music(Audio.MUSICA_GAMEPLAY)
+	_setup_story()
+	_run_intro()
+
+
+func _offer_save_retry(message: String, retry: Callable) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "CampaignSaveError"
+	dialog.title = "Falha ao salvar"
+	dialog.dialog_text = message + "\nA próxima etapa ainda não foi iniciada."
+	dialog.ok_button_text = "Tentar novamente"
+	dialog.cancel_button_text = "Voltar ao menu"
+	add_child(dialog)
+	dialog.confirmed.connect(func() -> void:
+		dialog.hide()
+		dialog.queue_free()
+		retry.call()
+	)
+	dialog.canceled.connect(func() -> void:
+		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
+	)
+	dialog.popup_centered()
+
+
+# --- keys ------------------------------------------------------------------------------------------
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if tutorial_mode:
+		var skip_key := KEY_F if CampaignRun.is_replay() else KEY_ESCAPE
+		if key.keycode == skip_key:
+			get_viewport().set_input_as_handled()
+			_finish_tutorial()
+	elif not tutorial_mode and key.keycode == SKIP_DAY_KEY:
+		get_viewport().set_input_as_handled()
+		_skip_day()
+
+
+## Test hack (same as the 2D F9): ends the day now and opens the next one (or the end screen).
+func _skip_day() -> void:
+	if CampaignRun.is_active() or SceneTransition.is_busy() or get_tree().paused:
+		return
+	if stage == Stage.LEAVING_SCENE:
+		return
+	var schedule: DayScheduleConfig = session.schedule_config
+	var proximo: DayScheduleConfig = schedule.proximo_dia
+	dia_em_andamento = proximo
+	stage = Stage.LEAVING_SCENE
+	session.begin_transition()
+	Dialogue.clear_dialogue()
+	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
+		"Dia %d" % proximo.dia_numero if proximo else "")
+
+
+static func clear_campaign_context() -> void:
+	dia_em_andamento = null
+	_retry_day = 0
+	StoryScript.restore_continuity([])
+
+
+func cancel_preview() -> void:
+	if is_instance_valid(returns):
+		returns.cancel()
+	super()
+
+
+func _exit_tree() -> void:
+	super()
+	PaperScript.screen_space = false
+	var board := Dialogue.get_node_or_null("Board") as CanvasItem
+	if board:
+		board.modulate.a = 1.0

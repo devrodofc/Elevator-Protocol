@@ -1,0 +1,54 @@
+[gd_resource type="Resource" format=3 uid="uid://c8g6t7thd0tfj"]
+
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://2pn5jqcktxsw" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="frame_0"]
+[ext_resource type="Texture2D" uid="uid://cgdcoisvlittj" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png" id="frame_1"]
+[ext_resource type="Texture2D" uid="uid://tkelhqjxmmhk" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png" id="frame_2"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("frame_0")
+region = Rect2(0, 8, 256, 224)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("frame_1")
+region = Rect2(0, 8, 256, 224)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("frame_2")
+region = Rect2(0, 8, 256, 220)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}],
+"loop": 1,
+"name": &"idle_front",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_2")
+}],
+"loop": 1,
+"name": &"walk_front",
+"speed": 4.0
+}]
+
+[resource]
+script = ExtResource("1_look")
+frames = SubResource("Frames")
+pixel_size = 0.0077232

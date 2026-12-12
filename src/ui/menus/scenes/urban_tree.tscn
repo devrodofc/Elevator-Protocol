@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+resource_name = "Bark"
+albedo_color = Color(0.3, 0.265, 0.22, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="LeafShadow"]
+resource_name = "LeafShadow"
+albedo_color = Color(0.239, 0.304, 0.243, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Canopy"]
+resource_name = "Canopy"
+albedo_color = Color(0.315, 0.386, 0.286, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="LeafLight"]
+resource_name = "LeafLight"
+albedo_color = Color(0.363, 0.427, 0.312, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="Mesh_Trunk"]
+top_radius = 0.087
+bottom_radius = 0.16
+height = 2.45
+radial_segments = 6
+rings = 0
+material = SubResource("Bark")
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyBase"]
+radius = 1.37
+height = 1.85
+radial_segments = 7
+rings = 3
+material = SubResource("LeafShadow")
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyWest"]
+radius = 1.03
+height = 1.61
+radial_segments = 7
+rings = 3
+material = SubResource("Canopy")
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyEast"]
+radius = 1.11
+height = 1.8
+radial_segments = 7
+rings = 3
+material = SubResource("Canopy")
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyTop"]
+radius = 0.99
+height = 1.65
+radial_segments = 7
+rings = 3
+material = SubResource("LeafLight")
+
+[node name="UrbanTree" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.23, 0)
+mesh = SubResource("Mesh_Trunk")
+
+[node name="BranchWest" type="MeshInstance3D" parent="."]
+position = Vector3(-0.37, 1.98, 0)
+rotation = Vector3(0, 0, -0.506145)
+scale = Vector3(0.55, 0.64, 0.55)
+mesh = SubResource("Mesh_Trunk")
+
+[node name="BranchEast" type="MeshInstance3D" parent="."]
+position = Vector3(0.43, 2.09, -0.2)
+rotation = Vector3(0.20944, 0, 0.558505)
+scale = Vector3(0.5, 0.61, 0.5)
+mesh = SubResource("Mesh_Trunk")
+
+[node name="CanopyBase" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.98, 0.06)
+rotation = Vector3(0, 0.0872665, 0)
+scale = Vector3(1.04, 1, 0.87)
+mesh = SubResource("Mesh_CanopyBase")
+
+[node name="CanopyWest" type="MeshInstance3D" parent="."]
+position = Vector3(-0.83, 3.46, 0.07)
+rotation = Vector3(0, 0.471239, 0)
+scale = Vector3(1, 1, 0.95)
+mesh = SubResource("Mesh_CanopyWest")
+
+[node name="CanopyEast" type="MeshInstance3D" parent="."]
+position = Vector3(0.77, 3.55, -0.12)
+rotation = Vector3(0, 0.174533, 0)
+scale = Vector3(1, 1, 0.94)
+mesh = SubResource("Mesh_CanopyEast")
+
+[node name="CanopyTop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.04, 4.01, -0.21)
+rotation = Vector3(0, 0.750492, 0)
+scale = Vector3(1, 1, 0.89)
+mesh = SubResource("Mesh_CanopyTop")

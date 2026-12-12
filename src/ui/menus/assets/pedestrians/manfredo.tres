@@ -1,0 +1,25 @@
+[gd_resource type="Resource" format=3 uid="uid://6h8iob1fkslc"]
+
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://du6ovn8c072cc" path="res://src/npcs/assets/manfredo/manfredo_diretor.png" id="frame_0"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("frame_0")
+region = Rect2(0, 8, 256, 240)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}],
+"loop": 1,
+"name": &"idle_front",
+"speed": 4.0
+}]
+
+[resource]
+script = ExtResource("1_look")
+frames = SubResource("Frames")
+pixel_size = 0.0072083

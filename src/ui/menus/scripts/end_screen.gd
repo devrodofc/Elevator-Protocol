@@ -3,8 +3,6 @@ extends Control
 ## Espaço acelera/continua o epílogo; Esc pula direto para o fim dos créditos.
 ## Aberta pela recepção quando o último dia termina (DayScheduleConfig.cena_final).
 
-const MENU_SCENE := "res://src/ui/menus/scenes/menu.tscn"
-
 ## Epílogo (cada item é uma tela de narração). Constante, e não @export, para o editor não
 ## descartar a lista (ver CLAUDE.md, problema 1).
 const EPILOGO := [
@@ -73,6 +71,10 @@ var _pulou: bool = false
 func _ready() -> void:
 	# Jogo novo depois daqui começa do dia 1
 	ReceptionManager.dia_em_andamento = null
+	# Recepção 3D (a do jogo): dia e quem foi mandado ao subsolo
+	load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd").dia_em_andamento = null
+	load("res://src/gameplay/reception_25d/scripts/horror_director.gd").victims.clear()
+	load("res://src/gameplay/reception_25d/scripts/horror_director.gd").victim_names.clear()
 	var dialogo = get_node_or_null("/root/Dialogue")
 	if dialogo:
 		dialogo.clear_dialogue()
@@ -107,10 +109,10 @@ func _narrar(texto: String) -> void:
 	_narracao.text = texto
 	_narracao.visible_ratio = 0.0
 	_narracao.modulate.a = 1.0
-	_dica.text = "[Espaço] acelerar"
+	_dica.text = "[Espaço/clique] acelerar"
 	_digitando = create_tween()
 	_digitando.tween_property(_narracao, "visible_ratio", 1.0, texto.length() / chars_per_second)
-	_digitando.tween_callback(func(): _dica.text = "[Espaço] continuar")
+	_digitando.tween_callback(func(): _dica.text = "[Espaço/clique] continuar")
 	while not _avancar and not _nos_creditos:
 		await get_tree().process_frame
 	_na_narracao = false
@@ -183,7 +185,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_pular()
 		return
-	if _na_narracao and event.is_action_pressed("ui_accept"):
+	var clique := event as InputEventMouseButton
+	var clicou: bool = clique != null and clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT
+	if _na_narracao and (event.is_action_pressed("ui_accept") or clicou):
 		get_viewport().set_input_as_handled()
 		if _digitando and _digitando.is_running():
 			_digitando.custom_step(9999.0) # completa o texto
@@ -194,14 +198,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _voltar_ao_menu() -> void:
 	var transicao = get_node_or_null("/root/SceneTransition")
 	if transicao:
-		transicao.transition_to(MENU_SCENE)
+		transicao.transition_to(CampaignRun.URBAN_MENU_SCENE)
 	else:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
 
 
 func _montar_creditos() -> void:
-	var fonte: Font = load("res://fonts/PixeloidSans.ttf")
-	var negrito: Font = load("res://fonts/PixeloidSans-Bold.ttf")
+	var fonte: Font = load("res://assets/fonts/pixeloid_sans.ttf")
+	var negrito: Font = load("res://assets/fonts/pixeloid_sans_bold.ttf")
 	for item in CREDITOS:
 		var estilo: String = item[0]
 		var label := Label.new()

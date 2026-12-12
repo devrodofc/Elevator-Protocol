@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/urban_surface_grain.tres" id="1_grain"]
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_tree.tscn" id="2_tree"]
+
+[sub_resource type="StandardMaterial3D" id="Paving"]
+albedo_color = Color(0.51, 0.49, 0.443, 1)
+albedo_texture = ExtResource("1_grain")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.54, 0.54, 0.54)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Soil"]
+albedo_color = Color(0.279, 0.248, 0.19, 1)
+albedo_texture = ExtResource("1_grain")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="ShrubLeaves"]
+albedo_color = Color(0.265, 0.34, 0.26, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="PaintedWood"]
+albedo_color = Color(0.36, 0.269, 0.195, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="BenchSteel"]
+albedo_color = Color(0.205, 0.229, 0.227, 1)
+roughness = 0.76
+
+[sub_resource type="BoxMesh" id="Walkway"]
+material = SubResource("Paving")
+size = Vector3(35, 0.14, 2.9)
+
+[sub_resource type="BoxMesh" id="SidewalkConnector"]
+material = SubResource("Paving")
+size = Vector3(2.7, 0.14, 7.1)
+
+[sub_resource type="CylinderMesh" id="GardenBed"]
+material = SubResource("Soil")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.13
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="Shrub"]
+material = SubResource("ShrubLeaves")
+radius = 0.55
+height = 0.76
+radial_segments = 7
+rings = 3
+
+[sub_resource type="BoxMesh" id="BenchSeat"]
+material = SubResource("PaintedWood")
+size = Vector3(1.9, 0.088, 0.42)
+
+[sub_resource type="BoxMesh" id="BenchBack"]
+material = SubResource("PaintedWood")
+size = Vector3(1.86, 0.23, 0.075)
+
+[sub_resource type="BoxMesh" id="BenchStand"]
+material = SubResource("BenchSteel")
+size = Vector3(0.094, 0.43, 0.38)
+
+[sub_resource type="BoxMesh" id="BackSupport"]
+material = SubResource("BenchSteel")
+size = Vector3(0.068, 0.47, 0.067)
+
+[node name="UrbanForegroundPlaza" type="Node3D"]
+
+[node name="Promenade" type="MeshInstance3D" parent="."]
+position = Vector3(1, 0.053, 0)
+mesh = SubResource("Walkway")
+cast_shadow = 0
+
+[node name="SidewalkConnector" type="MeshInstance3D" parent="."]
+position = Vector3(2.5, 0.038, -5.35)
+mesh = SubResource("SidewalkConnector")
+cast_shadow = 0
+
+[node name="WestGarden" type="MeshInstance3D" parent="."]
+position = Vector3(-10.8, 0.027, 3.6)
+rotation = Vector3(0, -0.15, 0)
+scale = Vector3(4, 1, 2.05)
+mesh = SubResource("GardenBed")
+cast_shadow = 0
+
+[node name="EastGarden" type="MeshInstance3D" parent="."]
+position = Vector3(12.6, 0.026, 4.1)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(4.55, 1, 2.5)
+mesh = SubResource("GardenBed")
+cast_shadow = 0
+
+[node name="WestShrub" type="MeshInstance3D" parent="."]
+position = Vector3(-9.15, 0.36, 3.07)
+scale = Vector3(1.35, 0.9, 1.16)
+mesh = SubResource("Shrub")
+
+[node name="WestLowShrub" type="MeshInstance3D" parent="."]
+position = Vector3(-8.31, 0.24, 3.43)
+scale = Vector3(0.86, 0.58, 0.84)
+mesh = SubResource("Shrub")
+
+[node name="EastShrub" type="MeshInstance3D" parent="."]
+position = Vector3(10.68, 0.38, 4.16)
+scale = Vector3(1.41, 0.92, 1.08)
+mesh = SubResource("Shrub")
+
+[node name="EastLowShrub" type="MeshInstance3D" parent="."]
+position = Vector3(11.52, 0.24, 4.52)
+scale = Vector3(0.83, 0.6, 0.89)
+mesh = SubResource("Shrub")
+
+[node name="PlazaTree" parent="." instance=ExtResource("2_tree")]
+position = Vector3(14.76, 0.09, 4.54)
+scale = Vector3(0.69, 0.71, 0.7)
+
+[node name="Bench" type="Node3D" parent="."]
+position = Vector3(-6.6, 0.12, 0.99)
+
+[node name="Seat" type="MeshInstance3D" parent="Bench"]
+position = Vector3(0, 0.46, 0)
+mesh = SubResource("BenchSeat")
+
+[node name="Back" type="MeshInstance3D" parent="Bench"]
+position = Vector3(0, 0.75, 0.2)
+rotation = Vector3(0.14, 0, 0)
+mesh = SubResource("BenchBack")
+
+[node name="WestStand" type="MeshInstance3D" parent="Bench"]
+position = Vector3(-0.69, 0.22, 0)
+mesh = SubResource("BenchStand")
+
+[node name="EastStand" type="MeshInstance3D" parent="Bench"]
+position = Vector3(0.69, 0.22, 0)
+mesh = SubResource("BenchStand")
+
+[node name="WestBackSupport" type="MeshInstance3D" parent="Bench"]
+position = Vector3(-0.69, 0.61, 0.18)
+rotation = Vector3(0.14, 0, 0)
+mesh = SubResource("BackSupport")
+
+[node name="EastBackSupport" type="MeshInstance3D" parent="Bench"]
+position = Vector3(0.69, 0.61, 0.18)
+rotation = Vector3(0.14, 0, 0)
+mesh = SubResource("BackSupport")

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GamejamPlus-2026"
-run/main_scene="uid://b6hgpbqqj2j76"
+run/main_scene="res://src/ui/menus/scenes/menu_urban_blockout.tscn"
 config/features=PackedStringArray("4.7")
 config/icon="res://icon.svg"
 
@@ -19,9 +19,11 @@ config/icon="res://icon.svg"
 
 Dialogue="*res://autoload/dialogue/dialogue.tscn"
 SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
+CampaignRun="*res://src/gameplay/saves/campaign_run.gd"
 MusicMenu="*res://sounds/music/menu/music_menu.tscn"
 Audio="*res://autoload/audio/audio.gd"
 CheatMenu="*res://autoload/cheat_menu/cheat_menu.gd"
+CampaignState="*res://autoload/campaign/campaign_state.gd"
 
 [display]
 
@@ -31,6 +33,10 @@ window/size/mode=3
 window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [input]
 

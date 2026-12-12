@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Pole"]
+resource_name = "Pole"
+albedo_color = Color(0.34, 0.371, 0.35, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="LampCase"]
+resource_name = "LampCase"
+albedo_color = Color(0.3, 0.33, 0.316, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Lens"]
+resource_name = "Lens"
+albedo_color = Color(0.735, 0.647, 0.462, 1)
+roughness = 0.88
+emission_enabled = true
+emission = Color(0.735, 0.647, 0.462, 1)
+emission_energy_multiplier = 0.58
+
+[sub_resource type="CylinderMesh" id="Mesh_Pole"]
+top_radius = 0.070
+bottom_radius = 0.127
+height = 5.7
+radial_segments = 7
+rings = 0
+material = SubResource("Pole")
+
+[sub_resource type="BoxMesh" id="Mesh_Foot"]
+material = SubResource("LampCase")
+size = Vector3(0.3, 0.4, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_Outreach"]
+material = SubResource("Pole")
+size = Vector3(0.095, 0.092, 1.32)
+
+[sub_resource type="BoxMesh" id="Mesh_Head"]
+material = SubResource("LampCase")
+size = Vector3(0.38, 0.16, 0.63)
+
+[sub_resource type="BoxMesh" id="Mesh_Diffuser"]
+material = SubResource("Lens")
+size = Vector3(0.29, 0.023, 0.52)
+
+[node name="UrbanStreetLight" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.85, 0)
+mesh = SubResource("Mesh_Pole")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+mesh = SubResource("Mesh_Foot")
+
+[node name="Outreach" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.58, 0.62)
+rotation = Vector3(-0.20944, 0, 0)
+mesh = SubResource("Mesh_Outreach")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.69, 1.33)
+mesh = SubResource("Mesh_Head")
+
+[node name="Diffuser" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.602, 1.35)
+mesh = SubResource("Mesh_Diffuser")
+cast_shadow = 0

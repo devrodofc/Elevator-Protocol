@@ -1,0 +1,3917 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/urban_surface_grain.tres" id="texture"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/enterprise_office_window.tscn" id="window"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/enterprise_office_window_lit.tscn" id="lit"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_tree.tscn" id="tree"]
+
+[ext_resource type="FontFile" uid="uid://diu3d6k46wgvo" path="res://assets/fonts/pixeloid_sans_bold.ttf" id="font"]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/urban_horizon_atlas.png" id="horizon_atlas"]
+
+[sub_resource type="StandardMaterial3D" id="LimePlaster"]
+resource_name = "LimePlaster"
+albedo_color = Color(0.645, 0.606, 0.51, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="TerracottaPlaster"]
+resource_name = "TerracottaPlaster"
+albedo_color = Color(0.51, 0.374, 0.314, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="SagePaint"]
+resource_name = "SagePaint"
+albedo_color = Color(0.48, 0.517, 0.455, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="BluePaint"]
+resource_name = "BluePaint"
+albedo_color = Color(0.422, 0.496, 0.516, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="SandConcrete"]
+resource_name = "SandConcrete"
+albedo_color = Color(0.53, 0.516, 0.457, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="AgedPaint"]
+resource_name = "AgedPaint"
+albedo_color = Color(0.494, 0.473, 0.414, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="BrownTile"]
+resource_name = "BrownTile"
+albedo_color = Color(0.366, 0.282, 0.248, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="SlateTile"]
+resource_name = "SlateTile"
+albedo_color = Color(0.286, 0.306, 0.304, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="ZincRoof"]
+resource_name = "ZincRoof"
+albedo_color = Color(0.346, 0.368, 0.354, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StoneFooting"]
+resource_name = "StoneFooting"
+albedo_color = Color(0.289, 0.314, 0.305, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="WoodPaint"]
+resource_name = "WoodPaint"
+albedo_color = Color(0.358, 0.275, 0.217, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+resource_name = "Glass"
+albedo_color = Color(0.157, 0.228, 0.238, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="WarmGlass"]
+resource_name = "WarmGlass"
+albedo_color = Color(0.578, 0.468, 0.315, 1)
+roughness = 0.88
+emission_enabled = true
+emission = Color(0.578, 0.468, 0.315, 1)
+emission_energy_multiplier = 0.49
+
+[sub_resource type="StandardMaterial3D" id="Shutter"]
+resource_name = "Shutter"
+albedo_color = Color(0.257, 0.318, 0.303, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Joinery"]
+resource_name = "Joinery"
+albedo_color = Color(0.31, 0.337, 0.326, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Railing"]
+resource_name = "Railing"
+albedo_color = Color(0.254, 0.28, 0.264, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="AgedSteel"]
+resource_name = "AgedSteel"
+albedo_color = Color(0.409, 0.421, 0.396, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Threshold"]
+resource_name = "Threshold"
+albedo_color = Color(0.529, 0.512, 0.455, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Plaque"]
+resource_name = "Plaque"
+albedo_color = Color(0.2, 0.284, 0.265, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Awning"]
+resource_name = "Awning"
+albedo_color = Color(0.484, 0.404, 0.306, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Soil"]
+resource_name = "Soil"
+albedo_color = Color(0.328, 0.311, 0.254, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Lawn"]
+resource_name = "Lawn"
+albedo_color = Color(0.341, 0.387, 0.313, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="DryLawn"]
+resource_name = "DryLawn"
+albedo_color = Color(0.391, 0.413, 0.329, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="FarTint"]
+resource_name = "FarTint"
+albedo_color = Color(0.406, 0.445, 0.438, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Hedge"]
+resource_name = "Hedge"
+albedo_color = Color(0.299, 0.376, 0.281, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="FreshHedge"]
+resource_name = "FreshHedge"
+albedo_color = Color(0.354, 0.415, 0.297, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface"]
+material = SubResource("Lawn")
+size = Vector3(8, 0.05, 15.75)
+
+[sub_resource type="BoxMesh" id="Mesh_Foundation"]
+material = SubResource("StoneFooting")
+size = Vector3(6.54, 0.28, 6.2)
+
+[sub_resource type="BoxMesh" id="Mesh_LimewashedWalls"]
+material = SubResource("LimePlaster")
+size = Vector3(6.18, 2.93, 5.94)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontRebate"]
+material = SubResource("LimePlaster")
+size = Vector3(5.86, 2.16, 0.29)
+
+[sub_resource type="PrismMesh" id="Mesh_PitchedRoof"]
+material = SubResource("BrownTile")
+size = Vector3(6.72, 1.65, 6.67)
+
+[sub_resource type="BoxMesh" id="Mesh_Eaves"]
+material = SubResource("Joinery")
+size = Vector3(6.77, 0.14, 6.69)
+
+[sub_resource type="BoxMesh" id="Mesh_Gutter"]
+material = SubResource("ZincRoof")
+size = Vector3(6.81, 0.103, 0.118)
+
+[sub_resource type="BoxMesh" id="Mesh_Downpipe"]
+material = SubResource("ZincRoof")
+size = Vector3(0.086, 3.22, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_Chimney"]
+material = SubResource("AgedPaint")
+size = Vector3(0.58, 1.14, 0.63)
+
+[sub_resource type="BoxMesh" id="Mesh_ChimneyCap"]
+material = SubResource("SlateTile")
+size = Vector3(0.72, 0.11, 0.75)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorInset"]
+material = SubResource("StoneFooting")
+size = Vector3(1.16, 2.09, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLeaf"]
+material = SubResource("WoodPaint")
+size = Vector3(0.94, 1.93, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLites"]
+material = SubResource("Glass")
+size = Vector3(0.54, 0.57, 0.022)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorHandle"]
+material = SubResource("AgedSteel")
+size = Vector3(0.12, 0.055, 0.07)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorThreshold"]
+material = SubResource("Threshold")
+size = Vector3(1.43, 0.15, 0.54)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftShutter"]
+material = SubResource("Shutter")
+size = Vector3(0.26, 1.23, 0.072)
+
+[sub_resource type="BoxMesh" id="Mesh_GardenWalk"]
+material = SubResource("Threshold")
+size = Vector3(1.18, 0.04, 5.13)
+
+[sub_resource type="BoxMesh" id="Mesh_SoilBed"]
+material = SubResource("Soil")
+size = Vector3(2.28, 0.086, 1.27)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceBase01"]
+material = SubResource("SandConcrete")
+size = Vector3(2.985, 0.47, 0.27)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceTopRail01"]
+material = SubResource("Railing")
+size = Vector3(2.985, 0.052, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_FencePicket100"]
+material = SubResource("Railing")
+size = Vector3(0.049, 0.46, 0.058)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceBase02"]
+material = SubResource("SandConcrete")
+size = Vector3(3.425, 0.47, 0.27)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceTopRail02"]
+material = SubResource("Railing")
+size = Vector3(3.425, 0.052, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_FencePost1"]
+material = SubResource("SandConcrete")
+size = Vector3(0.28, 1.07, 0.32)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceCap1"]
+material = SubResource("Threshold")
+size = Vector3(0.36, 0.095, 0.38)
+
+[sub_resource type="BoxMesh" id="Mesh_GateTopRail"]
+material = SubResource("Railing")
+size = Vector3(1.06, 0.065, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_GateBottomRail"]
+material = SubResource("Railing")
+size = Vector3(1.06, 0.056, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_GatePicket0"]
+material = SubResource("Railing")
+size = Vector3(0.054, 0.68, 0.064)
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface_28"]
+material = SubResource("DryLawn")
+size = Vector3(8.75, 0.05, 15.75)
+
+[sub_resource type="BoxMesh" id="Mesh_GroundMasonry"]
+material = SubResource("SandConcrete")
+size = Vector3(6.53, 2.8, 6.09)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperMasonry"]
+material = SubResource("TerracottaPlaster")
+size = Vector3(6.49, 2.69, 5.71)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperCornice"]
+material = SubResource("SandConcrete")
+size = Vector3(6.86, 0.26, 6.06)
+
+[sub_resource type="BoxMesh" id="Mesh_TerraceParapet"]
+material = SubResource("TerracottaPlaster")
+size = Vector3(6.69, 0.42, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_TerraceRoof"]
+material = SubResource("SlateTile")
+size = Vector3(6.61, 0.17, 5.73)
+
+[sub_resource type="BoxMesh" id="Mesh_WestPillar"]
+material = SubResource("SandConcrete")
+size = Vector3(0.21, 4.02, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_EastPillar"]
+material = SubResource("SandConcrete")
+size = Vector3(0.24, 4.02, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_BalconySlab"]
+material = SubResource("SandConcrete")
+size = Vector3(4.82, 0.26, 1.69)
+
+[sub_resource type="BoxMesh" id="Mesh_LowerBalconyRail"]
+material = SubResource("Railing")
+size = Vector3(4.82, 0.065, 0.074)
+
+[sub_resource type="BoxMesh" id="Mesh_BalconyPicket00"]
+material = SubResource("Railing")
+size = Vector3(0.056, 0.76, 0.053)
+
+[sub_resource type="BoxMesh" id="Mesh_WestReturnBalconyRail"]
+material = SubResource("Railing")
+size = Vector3(0.06, 0.065, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_WestReturnPicket0"]
+material = SubResource("Railing")
+size = Vector3(0.055, 0.76, 0.055)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLeaf_41"]
+material = SubResource("Shutter")
+size = Vector3(0.94, 1.93, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_VerticalDrain"]
+material = SubResource("ZincRoof")
+size = Vector3(0.083, 5.31, 0.083)
+
+[sub_resource type="BoxMesh" id="Mesh_EntryWalk"]
+material = SubResource("Threshold")
+size = Vector3(1.38, 0.04, 5.23)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceBase01_44"]
+material = SubResource("SandConcrete")
+size = Vector3(5.07, 0.47, 0.27)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceTopRail01_45"]
+material = SubResource("Railing")
+size = Vector3(5.07, 0.052, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceBase02_46"]
+material = SubResource("SandConcrete")
+size = Vector3(1.81, 0.47, 0.27)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceTopRail02_47"]
+material = SubResource("Railing")
+size = Vector3(1.81, 0.052, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface_48"]
+material = SubResource("Lawn")
+size = Vector3(9.93, 0.05, 16.25)
+
+[sub_resource type="BoxMesh" id="Mesh_HorizontalWing"]
+material = SubResource("SagePaint")
+size = Vector3(4.64, 2.95, 6.37)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontFascia"]
+material = SubResource("SandConcrete")
+size = Vector3(4.92, 0.37, 6.43)
+
+[sub_resource type="BoxMesh" id="Mesh_LowFrontWall"]
+material = SubResource("SandConcrete")
+size = Vector3(0.34, 0.88, 3.35)
+
+[sub_resource type="BoxMesh" id="Mesh_GarageVolume"]
+material = SubResource("AgedPaint")
+size = Vector3(3.66, 2.64, 6.52)
+
+[sub_resource type="BoxMesh" id="Mesh_GarageRoof"]
+material = SubResource("ZincRoof")
+size = Vector3(3.99, 0.245, 6.77)
+
+[sub_resource type="BoxMesh" id="Mesh_GarageDoor"]
+material = SubResource("Shutter")
+size = Vector3(2.89, 2.29, 0.128)
+
+[sub_resource type="BoxMesh" id="Mesh_GarageHorizontalJoint1"]
+material = SubResource("Railing")
+size = Vector3(2.86, 0.037, 0.027)
+
+[sub_resource type="BoxMesh" id="Mesh_GarageLintel"]
+material = SubResource("SandConcrete")
+size = Vector3(3.12, 0.19, 0.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Driveway"]
+material = SubResource("Threshold")
+size = Vector3(3.32, 0.047, 5.62)
+
+[sub_resource type="BoxMesh" id="Mesh_DrivewayJoint"]
+material = SubResource("StoneFooting")
+size = Vector3(0.035, 0.01, 5.36)
+
+[sub_resource type="BoxMesh" id="Mesh_EntryLanding"]
+material = SubResource("SandConcrete")
+size = Vector3(3.55, 0.28, 1.12)
+
+[sub_resource type="BoxMesh" id="Mesh_DoorLeaf_60"]
+material = SubResource("Joinery")
+size = Vector3(0.94, 1.93, 0.078)
+
+[sub_resource type="BoxMesh" id="Mesh_AmberNumeralPlate"]
+material = SubResource("AgedSteel")
+size = Vector3(0.22, 0.19, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_WalkToEntry"]
+material = SubResource("Threshold")
+size = Vector3(1.18, 0.045, 3.25)
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface_63"]
+material = SubResource("Lawn")
+size = Vector3(9.2, 0.05, 15.43)
+
+[sub_resource type="BoxMesh" id="Mesh_BlueMainVolume"]
+material = SubResource("BluePaint")
+size = Vector3(6.54, 2.9, 6.34)
+
+[sub_resource type="PrismMesh" id="Mesh_PitchedRoof_65"]
+material = SubResource("SlateTile")
+size = Vector3(7.04, 1.65, 7.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Eaves_66"]
+material = SubResource("Joinery")
+size = Vector3(7.09, 0.14, 7.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Gutter_67"]
+material = SubResource("ZincRoof")
+size = Vector3(7.13, 0.103, 0.118)
+
+[sub_resource type="BoxMesh" id="Mesh_Downpipe_68"]
+material = SubResource("ZincRoof")
+size = Vector3(0.086, 3.15, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_PorchDeck"]
+material = SubResource("SandConcrete")
+size = Vector3(6.62, 0.42, 1.64)
+
+[sub_resource type="BoxMesh" id="Mesh_PorchStep"]
+material = SubResource("Threshold")
+size = Vector3(2.31, 0.26, 0.62)
+
+[sub_resource type="BoxMesh" id="Mesh_PorchLeanTo"]
+material = SubResource("ZincRoof")
+size = Vector3(6.89, 0.19, 1.83)
+
+[sub_resource type="BoxMesh" id="Mesh_PorchColumn1"]
+material = SubResource("LimePlaster")
+size = Vector3(0.13, 2.44, 0.135)
+
+[sub_resource type="BoxMesh" id="Mesh_WestPorchRail"]
+material = SubResource("Joinery")
+size = Vector3(1.18, 0.087, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_WestPicket0"]
+material = SubResource("Joinery")
+size = Vector3(0.055, 0.68, 0.052)
+
+[sub_resource type="BoxMesh" id="Mesh_PorchFrontWalk"]
+material = SubResource("Threshold")
+size = Vector3(1.89, 0.04, 3.61)
+
+[sub_resource type="BoxMesh" id="Mesh_GardenSoil"]
+material = SubResource("Soil")
+size = Vector3(2.21, 0.075, 2.23)
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface_77"]
+material = SubResource("Lawn")
+size = Vector3(7.45, 0.05, 12.54)
+
+[sub_resource type="BoxMesh" id="Mesh_OldMasonry"]
+material = SubResource("AgedPaint")
+size = Vector3(6.1, 2.91, 6.2)
+
+[sub_resource type="PrismMesh" id="Mesh_PitchedRoof_79"]
+material = SubResource("BrownTile")
+size = Vector3(6.66, 1.65, 6.77)
+
+[sub_resource type="BoxMesh" id="Mesh_Eaves_80"]
+material = SubResource("Joinery")
+size = Vector3(6.71, 0.14, 6.79)
+
+[sub_resource type="BoxMesh" id="Mesh_Gutter_81"]
+material = SubResource("ZincRoof")
+size = Vector3(6.75, 0.103, 0.118)
+
+[sub_resource type="BoxMesh" id="Mesh_Downpipe_82"]
+material = SubResource("ZincRoof")
+size = Vector3(0.086, 3.18, 0.09)
+
+[sub_resource type="BoxMesh" id="Mesh_SideShed"]
+material = SubResource("TerracottaPlaster")
+size = Vector3(1.59, 2.29, 3.97)
+
+[sub_resource type="BoxMesh" id="Mesh_ShedRoof"]
+material = SubResource("ZincRoof")
+size = Vector3(1.85, 0.16, 4.23)
+
+[sub_resource type="BoxMesh" id="Mesh_Patio"]
+material = SubResource("Threshold")
+size = Vector3(6.36, 0.054, 2.21)
+
+[sub_resource type="BoxMesh" id="Mesh_YardSurface_86"]
+material = SubResource("Lawn")
+size = Vector3(8.82, 0.05, 13.54)
+
+[sub_resource type="BoxMesh" id="Mesh_LowerStorey"]
+material = SubResource("LimePlaster")
+size = Vector3(6.69, 2.7, 6.41)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperStorey"]
+material = SubResource("SagePaint")
+size = Vector3(4.84, 2.31, 5.14)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperRoof"]
+material = SubResource("ZincRoof")
+size = Vector3(5.23, 0.18, 5.58)
+
+[sub_resource type="BoxMesh" id="Mesh_LowerRoof"]
+material = SubResource("ZincRoof")
+size = Vector3(2.12, 0.2, 6.56)
+
+[sub_resource type="BoxMesh" id="Mesh_ParcelWall"]
+material = SubResource("SandConcrete")
+size = Vector3(2.23, 0.86, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Foundation_92"]
+material = SubResource("StoneFooting")
+size = Vector3(10.15, 0.3, 7.67)
+
+[sub_resource type="BoxMesh" id="Mesh_GroundVolume"]
+material = SubResource("SagePaint")
+size = Vector3(9.76, 3.74, 7.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet"]
+material = SubResource("SandConcrete")
+size = Vector3(10.04, 0.31, 7.33)
+
+[sub_resource type="BoxMesh" id="Mesh_Storefront"]
+material = SubResource("Glass")
+size = Vector3(8.75, 2.69, 0.17)
+
+[sub_resource type="BoxMesh" id="Mesh_MarketInteriorTint"]
+material = SubResource("WarmGlass")
+size = Vector3(3.1, 2.36, 0.043)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopClosedShutter"]
+material = SubResource("Shutter")
+size = Vector3(3.29, 2.38, 0.074)
+
+[sub_resource type="BoxMesh" id="Mesh_ShutterSlat00"]
+material = SubResource("Railing")
+size = Vector3(3.27, 0.039, 0.044)
+
+[sub_resource type="BoxMesh" id="Mesh_StorefrontPost1"]
+material = SubResource("Railing")
+size = Vector3(0.108, 2.72, 0.118)
+
+[sub_resource type="BoxMesh" id="Mesh_Canopy"]
+material = SubResource("Awning")
+size = Vector3(9.28, 0.17, 1.28)
+
+[sub_resource type="BoxMesh" id="Mesh_CanopyValance"]
+material = SubResource("Awning")
+size = Vector3(9.31, 0.225, 0.085)
+
+[sub_resource type="BoxMesh" id="Mesh_SignBacking"]
+material = SubResource("Plaque")
+size = Vector3(7.52, 0.68, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_MarketEntryWalk"]
+material = SubResource("Threshold")
+size = Vector3(7.72, 0.09, 4.41)
+
+[sub_resource type="BoxMesh" id="Mesh_Foundation_104"]
+material = SubResource("StoneFooting")
+size = Vector3(10.78, 0.26, 6.63)
+
+[sub_resource type="BoxMesh" id="Mesh_BrickStore"]
+material = SubResource("TerracottaPlaster")
+size = Vector3(10.49, 3.56, 6.23)
+
+[sub_resource type="BoxMesh" id="Mesh_CornerStack"]
+material = SubResource("LimePlaster")
+size = Vector3(2.78, 2.34, 4.48)
+
+[sub_resource type="BoxMesh" id="Mesh_CornerCap"]
+material = SubResource("ZincRoof")
+size = Vector3(3.06, 0.19, 4.78)
+
+[sub_resource type="BoxMesh" id="Mesh_Coping"]
+material = SubResource("SandConcrete")
+size = Vector3(10.67, 0.23, 6.58)
+
+[sub_resource type="BoxMesh" id="Mesh_ShowroomGlass"]
+material = SubResource("Glass")
+size = Vector3(9.37, 2.35, 0.19)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopLight"]
+material = SubResource("WarmGlass")
+size = Vector3(3.28, 1.43, 0.047)
+
+[sub_resource type="BoxMesh" id="Mesh_ShopFrontFrame1"]
+material = SubResource("Railing")
+size = Vector3(0.088, 2.36, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_ClosedServicePanel"]
+material = SubResource("Shutter")
+size = Vector3(2.01, 2.35, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_AwningSlab"]
+material = SubResource("Awning")
+size = Vector3(9.73, 0.17, 1.42)
+
+[sub_resource type="BoxMesh" id="Mesh_SignBacking_114"]
+material = SubResource("Plaque")
+size = Vector3(7.68, 0.68, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_ServiceApron"]
+material = SubResource("Threshold")
+size = Vector3(9.4, 0.104, 3.58)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline"]
+material = SubResource("ZincRoof")
+size = Vector3(12.26, 0.184, 8.22)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPlant"]
+material = SubResource("FarTint")
+size = Vector3(4.32, 1.01, 3.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_123"]
+material = SubResource("ZincRoof")
+size = Vector3(8.26, 0.184, 8.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_128"]
+material = SubResource("ZincRoof")
+size = Vector3(10.26, 0.184, 8.22)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPlant_131"]
+material = SubResource("FarTint")
+size = Vector3(3.6, 1.01, 3.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_133"]
+material = SubResource("ZincRoof")
+size = Vector3(9.76, 0.184, 8.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_141"]
+material = SubResource("ZincRoof")
+size = Vector3(12.26, 0.184, 7.72)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_144"]
+material = SubResource("ZincRoof")
+size = Vector3(9.26, 0.184, 10.22)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPlant_148"]
+material = SubResource("FarTint")
+size = Vector3(3.24, 1.01, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_150"]
+material = SubResource("ZincRoof")
+size = Vector3(11.26, 0.184, 8.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_155"]
+material = SubResource("ZincRoof")
+size = Vector3(10.86, 0.184, 10.22)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPlant_158"]
+material = SubResource("FarTint")
+size = Vector3(3.816, 1.01, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_Roofline_161"]
+material = SubResource("ZincRoof")
+size = Vector3(12.26, 0.184, 9.22)
+
+[sub_resource type="BoxMesh" id="Mesh_RoofPlant_162"]
+material = SubResource("FarTint")
+size = Vector3(4.32, 1.01, 3.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof"]
+material = SubResource("ZincRoof")
+size = Vector3(17.32, 0.3, 11.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_168"]
+material = SubResource("ZincRoof")
+size = Vector3(16.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_172"]
+material = SubResource("ZincRoof")
+size = Vector3(16.32, 0.3, 14.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant"]
+material = SubResource("FarTint")
+size = Vector3(6.72, 1.44, 5.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_175"]
+material = SubResource("ZincRoof")
+size = Vector3(12.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_179"]
+material = SubResource("ZincRoof")
+size = Vector3(16.32, 0.3, 10.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_181"]
+material = SubResource("ZincRoof")
+size = Vector3(13.32, 0.3, 11.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant_182"]
+material = SubResource("FarTint")
+size = Vector3(5.46, 1.44, 4.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_186"]
+material = SubResource("ZincRoof")
+size = Vector3(17.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_188"]
+material = SubResource("ZincRoof")
+size = Vector3(15.32, 0.3, 11.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant_192"]
+material = SubResource("FarTint")
+size = Vector3(6.72, 1.44, 4.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_195"]
+material = SubResource("ZincRoof")
+size = Vector3(15.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_197"]
+material = SubResource("ZincRoof")
+size = Vector3(16.32, 0.3, 13.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant_198"]
+material = SubResource("FarTint")
+size = Vector3(6.72, 1.44, 5.2)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_201"]
+material = SubResource("ZincRoof")
+size = Vector3(20.32, 0.3, 11.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_203"]
+material = SubResource("ZincRoof")
+size = Vector3(17.32, 0.3, 15.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant_204"]
+material = SubResource("FarTint")
+size = Vector3(7.14, 1.44, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_206"]
+material = SubResource("ZincRoof")
+size = Vector3(20.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_208"]
+material = SubResource("ZincRoof")
+size = Vector3(14.32, 0.3, 12.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_211"]
+material = SubResource("ZincRoof")
+size = Vector3(14.32, 0.3, 13.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_213"]
+material = SubResource("ZincRoof")
+size = Vector3(17.32, 0.3, 14.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_215"]
+material = SubResource("ZincRoof")
+size = Vector3(19.32, 0.3, 14.38)
+
+[sub_resource type="BoxMesh" id="Mesh_UpperPlant_216"]
+material = SubResource("FarTint")
+size = Vector3(7.98, 1.44, 5.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Roof_218"]
+material = SubResource("ZincRoof")
+size = Vector3(18.32, 0.3, 13.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_222"]
+material = SubResource("ZincRoof")
+size = Vector3(9.76, 0.144, 8.21)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk"]
+material = SubResource("Threshold")
+size = Vector3(8.645, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_StreetCanopy"]
+material = SubResource("Awning")
+size = Vector3(8.455, 0.19, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_229"]
+material = SubResource("ZincRoof")
+size = Vector3(11.26, 0.144, 9.21)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_230"]
+material = SubResource("Threshold")
+size = Vector3(10.01, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_234"]
+material = SubResource("ZincRoof")
+size = Vector3(10.56, 0.144, 8.21)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_235"]
+material = SubResource("Threshold")
+size = Vector3(9.373, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_StreetCanopy_238"]
+material = SubResource("Awning")
+size = Vector3(9.167, 0.19, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_240"]
+material = SubResource("ZincRoof")
+size = Vector3(11.16, 0.144, 8.51)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_241"]
+material = SubResource("Threshold")
+size = Vector3(9.919, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_245"]
+material = SubResource("ZincRoof")
+size = Vector3(15.26, 0.144, 11.21)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_246"]
+material = SubResource("Threshold")
+size = Vector3(13.65, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_StreetCanopy_249"]
+material = SubResource("Awning")
+size = Vector3(13.35, 0.19, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_251"]
+material = SubResource("ZincRoof")
+size = Vector3(14.26, 0.144, 8.71)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_252"]
+material = SubResource("Threshold")
+size = Vector3(12.74, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_256"]
+material = SubResource("ZincRoof")
+size = Vector3(13.26, 0.144, 10.21)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWalk_257"]
+material = SubResource("Threshold")
+size = Vector3(11.83, 0.086, 2.29)
+
+[sub_resource type="BoxMesh" id="Mesh_StreetCanopy_260"]
+material = SubResource("Awning")
+size = Vector3(11.57, 0.19, 1.56)
+
+[sub_resource type="BoxMesh" id="Mesh_Parapet_263"]
+material = SubResource("ZincRoof")
+size = Vector3(15.26, 0.144, 9.01)
+
+[sub_resource type="SphereMesh" id="Mesh_LowHedge"]
+radius = 0.73
+height = 1.0
+radial_segments = 7
+rings = 3
+material = SubResource("Hedge")
+
+[sub_resource type="SphereMesh" id="Mesh_HedgeTips"]
+radius = 0.60
+height = 1.0
+radial_segments = 6
+rings = 3
+material = SubResource("FreshHedge")
+
+[sub_resource type="CylinderMesh" id="Mesh_IrregularSoil"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.048
+radial_segments = 7
+rings = 0
+material = SubResource("Soil")
+
+[sub_resource type="CylinderMesh" id="Mesh_IrregularGrass"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.043
+radial_segments = 8
+rings = 0
+material = SubResource("DryLawn")
+
+[sub_resource type="PrismMesh" id="Mesh_GrassBlade"]
+size = Vector3(0.074, 0.165, 0.05)
+material = SubResource("FreshHedge")
+
+[sub_resource type="StandardMaterial3D" id="HorizonFacadeMaterial"]
+resource_name = "Urban horizon atlas"
+albedo_texture = ExtResource("horizon_atlas")
+roughness = 0.93
+texture_filter = 2
+
+[sub_resource type="PrismMesh" id="HorizonPitchedCap"]
+material = SubResource("ZincRoof")
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_0_0"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AAAwPAAAez4AAHc+AAAwPAAAdz4AAHs+AAAwPAAAez4AADA8AAAwPAAAdz4AADA8AAAwPAAAez4AAHc+AAAwPAAAdz4AAHs+AAAwPAAAez4AADA8AAAwPAAAdz4AADA8AAAwPAAAez4AAHc+AAAwPAAAdz4AAHs+AAAwPAAAez4AADA8AAAwPAAAdz4AADA8AAAwPAAAez4AAHc+AAAwPAAAdz4AAHs+AAAwPAAAez4AADA8AAAwPAAAdz4AADA8AAAQPAAAyDwAAFA8AACIPAAAUDwAAMg8AAAQPAAAyDwAABA8AACIPAAAUDwAAIg8AAAQPAAAyDwAAFA8AACIPAAAUDwAAMg8AAAQPAAAyDwAABA8AACIPAAAUDwAAIg8"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_0_1"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AICFPgAAez4AgPs+AAAwPACA+z4AAHs+AICFPgAAez4AgIU+AAAwPACA+z4AADA8AICFPgAAez4AgPs+AAAwPACA+z4AAHs+AICFPgAAez4AgIU+AAAwPACA+z4AADA8AICFPgAAez4AgPs+AAAwPACA+z4AAHs+AICFPgAAez4AgIU+AAAwPACA+z4AADA8AICFPgAAez4AgPs+AAAwPACA+z4AAHs+AICFPgAAez4AgIU+AAAwPACA+z4AADA8AICEPgAAyDwAgIY+AACIPACAhj4AAMg8AICEPgAAyDwAgIQ+AACIPACAhj4AAIg8AICEPgAAyDwAgIY+AACIPACAhj4AAMg8AICEPgAAyDwAgIQ+AACIPACAhj4AAIg8"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_0_2"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMACPwAAez4AwD0/AAAwPADAPT8AAHs+AMACPwAAez4AwAI/AAAwPADAPT8AADA8AMACPwAAez4AwD0/AAAwPADAPT8AAHs+AMACPwAAez4AwAI/AAAwPADAPT8AADA8AMACPwAAez4AwD0/AAAwPADAPT8AAHs+AMACPwAAez4AwAI/AAAwPADAPT8AADA8AMACPwAAez4AwD0/AAAwPADAPT8AAHs+AMACPwAAez4AwAI/AAAwPADAPT8AADA8AEACPwAAyDwAQAM/AACIPABAAz8AAMg8AEACPwAAyDwAQAI/AACIPABAAz8AAIg8AEACPwAAyDwAQAM/AACIPABAAz8AAMg8AEACPwAAyDwAQAI/AACIPABAAz8AAIg8"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_0_3"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMBCPwAAez4AwH0/AAAwPADAfT8AAHs+AMBCPwAAez4AwEI/AAAwPADAfT8AADA8AMBCPwAAez4AwH0/AAAwPADAfT8AAHs+AMBCPwAAez4AwEI/AAAwPADAfT8AADA8AMBCPwAAez4AwH0/AAAwPADAfT8AAHs+AMBCPwAAez4AwEI/AAAwPADAfT8AADA8AMBCPwAAez4AwH0/AAAwPADAfT8AAHs+AMBCPwAAez4AwEI/AAAwPADAfT8AADA8AEBCPwAAyDwAQEM/AACIPABAQz8AAMg8AEBCPwAAyDwAQEI/AACIPABAQz8AAIg8AEBCPwAAyDwAQEM/AACIPABAQz8AAMg8AEBCPwAAyDwAQEI/AACIPABAQz8AAIg8"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_1_0"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AAAwPACA/T4AAHc+AICFPgAAdz4AgP0+AAAwPACA/T4AADA8AICFPgAAdz4AgIU+AAAwPACA/T4AAHc+AICFPgAAdz4AgP0+AAAwPACA/T4AADA8AICFPgAAdz4AgIU+AAAwPACA/T4AAHc+AICFPgAAdz4AgP0+AAAwPACA/T4AADA8AICFPgAAdz4AgIU+AAAwPACA/T4AAHc+AICFPgAAdz4AgP0+AAAwPACA/T4AADA8AICFPgAAdz4AgIU+AAAQPACAjD4AAFA8AICIPgAAUDwAgIw+AAAQPACAjD4AABA8AICIPgAAUDwAgIg+AAAQPACAjD4AAFA8AICIPgAAUDwAgIw+AAAQPACAjD4AABA8AICIPgAAUDwAgIg+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_1_1"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AICFPgCA/T4AgPs+AICFPgCA+z4AgP0+AICFPgCA/T4AgIU+AICFPgCA+z4AgIU+AICFPgCA/T4AgPs+AICFPgCA+z4AgP0+AICFPgCA/T4AgIU+AICFPgCA+z4AgIU+AICFPgCA/T4AgPs+AICFPgCA+z4AgP0+AICFPgCA/T4AgIU+AICFPgCA+z4AgIU+AICFPgCA/T4AgPs+AICFPgCA+z4AgP0+AICFPgCA/T4AgIU+AICFPgCA+z4AgIU+AICEPgCAjD4AgIY+AICIPgCAhj4AgIw+AICEPgCAjD4AgIQ+AICIPgCAhj4AgIg+AICEPgCAjD4AgIY+AICIPgCAhj4AgIw+AICEPgCAjD4AgIQ+AICIPgCAhj4AgIg+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_1_2"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMACPwCA/T4AwD0/AICFPgDAPT8AgP0+AMACPwCA/T4AwAI/AICFPgDAPT8AgIU+AMACPwCA/T4AwD0/AICFPgDAPT8AgP0+AMACPwCA/T4AwAI/AICFPgDAPT8AgIU+AMACPwCA/T4AwD0/AICFPgDAPT8AgP0+AMACPwCA/T4AwAI/AICFPgDAPT8AgIU+AMACPwCA/T4AwD0/AICFPgDAPT8AgP0+AMACPwCA/T4AwAI/AICFPgDAPT8AgIU+AEACPwCAjD4AQAM/AICIPgBAAz8AgIw+AEACPwCAjD4AQAI/AICIPgBAAz8AgIg+AEACPwCAjD4AQAM/AICIPgBAAz8AgIw+AEACPwCAjD4AQAI/AICIPgBAAz8AgIg+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_1_3"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMBCPwCA/T4AwH0/AICFPgDAfT8AgP0+AMBCPwCA/T4AwEI/AICFPgDAfT8AgIU+AMBCPwCA/T4AwH0/AICFPgDAfT8AgP0+AMBCPwCA/T4AwEI/AICFPgDAfT8AgIU+AMBCPwCA/T4AwH0/AICFPgDAfT8AgP0+AMBCPwCA/T4AwEI/AICFPgDAfT8AgIU+AMBCPwCA/T4AwH0/AICFPgDAfT8AgP0+AMBCPwCA/T4AwEI/AICFPgDAfT8AgIU+AEBCPwCAjD4AQEM/AICIPgBAQz8AgIw+AEBCPwCAjD4AQEI/AICIPgBAQz8AgIg+AEBCPwCAjD4AQEM/AICIPgBAQz8AgIw+AEBCPwCAjD4AQEI/AICIPgBAQz8AgIg+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_2_0"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AAAwPADAPj8AAHc+AMACPwAAdz4AwD4/AAAwPADAPj8AADA8AMACPwAAdz4AwAI/AAAwPADAPj8AAHc+AMACPwAAdz4AwD4/AAAwPADAPj8AADA8AMACPwAAdz4AwAI/AAAwPADAPj8AAHc+AMACPwAAdz4AwD4/AAAwPADAPj8AADA8AMACPwAAdz4AwAI/AAAwPADAPj8AAHc+AMACPwAAdz4AwD4/AAAwPADAPj8AADA8AMACPwAAdz4AwAI/AAAQPABABj8AAFA8AEAEPwAAUDwAQAY/AAAQPABABj8AABA8AEAEPwAAUDwAQAQ/AAAQPABABj8AAFA8AEAEPwAAUDwAQAY/AAAQPABABj8AABA8AEAEPwAAUDwAQAQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_2_1"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AICFPgDAPj8AgPs+AMACPwCA+z4AwD4/AICFPgDAPj8AgIU+AMACPwCA+z4AwAI/AICFPgDAPj8AgPs+AMACPwCA+z4AwD4/AICFPgDAPj8AgIU+AMACPwCA+z4AwAI/AICFPgDAPj8AgPs+AMACPwCA+z4AwD4/AICFPgDAPj8AgIU+AMACPwCA+z4AwAI/AICFPgDAPj8AgPs+AMACPwCA+z4AwD4/AICFPgDAPj8AgIU+AMACPwCA+z4AwAI/AICEPgBABj8AgIY+AEAEPwCAhj4AQAY/AICEPgBABj8AgIQ+AEAEPwCAhj4AQAQ/AICEPgBABj8AgIY+AEAEPwCAhj4AQAY/AICEPgBABj8AgIQ+AEAEPwCAhj4AQAQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_2_2"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMACPwDAPj8AwD0/AMACPwDAPT8AwD4/AMACPwDAPj8AwAI/AMACPwDAPT8AwAI/AMACPwDAPj8AwD0/AMACPwDAPT8AwD4/AMACPwDAPj8AwAI/AMACPwDAPT8AwAI/AMACPwDAPj8AwD0/AMACPwDAPT8AwD4/AMACPwDAPj8AwAI/AMACPwDAPT8AwAI/AMACPwDAPj8AwD0/AMACPwDAPT8AwD4/AMACPwDAPj8AwAI/AMACPwDAPT8AwAI/AEACPwBABj8AQAM/AEAEPwBAAz8AQAY/AEACPwBABj8AQAI/AEAEPwBAAz8AQAQ/AEACPwBABj8AQAM/AEAEPwBAAz8AQAY/AEACPwBABj8AQAI/AEAEPwBAAz8AQAQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_2_3"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMBCPwDAPj8AwH0/AMACPwDAfT8AwD4/AMBCPwDAPj8AwEI/AMACPwDAfT8AwAI/AMBCPwDAPj8AwH0/AMACPwDAfT8AwD4/AMBCPwDAPj8AwEI/AMACPwDAfT8AwAI/AMBCPwDAPj8AwH0/AMACPwDAfT8AwD4/AMBCPwDAPj8AwEI/AMACPwDAfT8AwAI/AMBCPwDAPj8AwH0/AMACPwDAfT8AwD4/AMBCPwDAPj8AwEI/AMACPwDAfT8AwAI/AEBCPwBABj8AQEM/AEAEPwBAQz8AQAY/AEBCPwBABj8AQEI/AEAEPwBAQz8AQAQ/AEBCPwBABj8AQEM/AEAEPwBAQz8AQAY/AEBCPwBABj8AQEI/AEAEPwBAQz8AQAQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_3_0"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AAAwPADAfj8AAHc+AMBCPwAAdz4AwH4/AAAwPADAfj8AADA8AMBCPwAAdz4AwEI/AAAwPADAfj8AAHc+AMBCPwAAdz4AwH4/AAAwPADAfj8AADA8AMBCPwAAdz4AwEI/AAAwPADAfj8AAHc+AMBCPwAAdz4AwH4/AAAwPADAfj8AADA8AMBCPwAAdz4AwEI/AAAwPADAfj8AAHc+AMBCPwAAdz4AwH4/AAAwPADAfj8AADA8AMBCPwAAdz4AwEI/AAAQPABARj8AAFA8AEBEPwAAUDwAQEY/AAAQPABARj8AABA8AEBEPwAAUDwAQEQ/AAAQPABARj8AAFA8AEBEPwAAUDwAQEY/AAAQPABARj8AABA8AEBEPwAAUDwAQEQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_3_1"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AICFPgDAfj8AgPs+AMBCPwCA+z4AwH4/AICFPgDAfj8AgIU+AMBCPwCA+z4AwEI/AICFPgDAfj8AgPs+AMBCPwCA+z4AwH4/AICFPgDAfj8AgIU+AMBCPwCA+z4AwEI/AICFPgDAfj8AgPs+AMBCPwCA+z4AwH4/AICFPgDAfj8AgIU+AMBCPwCA+z4AwEI/AICFPgDAfj8AgPs+AMBCPwCA+z4AwH4/AICFPgDAfj8AgIU+AMBCPwCA+z4AwEI/AICEPgBARj8AgIY+AEBEPwCAhj4AQEY/AICEPgBARj8AgIQ+AEBEPwCAhj4AQEQ/AICEPgBARj8AgIY+AEBEPwCAhj4AQEY/AICEPgBARj8AgIQ+AEBEPwCAhj4AQEQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_3_2"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMACPwDAfj8AwD0/AMBCPwDAPT8AwH4/AMACPwDAfj8AwAI/AMBCPwDAPT8AwEI/AMACPwDAfj8AwD0/AMBCPwDAPT8AwH4/AMACPwDAfj8AwAI/AMBCPwDAPT8AwEI/AMACPwDAfj8AwD0/AMBCPwDAPT8AwH4/AMACPwDAfj8AwAI/AMBCPwDAPT8AwEI/AMACPwDAfj8AwD0/AMBCPwDAPT8AwH4/AMACPwDAfj8AwAI/AMBCPwDAPT8AwEI/AEACPwBARj8AQAM/AEBEPwBAAz8AQEY/AEACPwBARj8AQAI/AEBEPwBAAz8AQEQ/AEACPwBARj8AQAM/AEBEPwBAAz8AQEY/AEACPwBARj8AQAI/AEBEPwBAAz8AQEQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="HorizonFacade_3_3"]
+_surfaces = [{
+"aabb": AABB(-0.5, -0.5, -0.5, 1, 1, 1),
+"attribute_data": PackedByteArray("AMBCPwDAfj8AwH0/AMBCPwDAfT8AwH4/AMBCPwDAfj8AwEI/AMBCPwDAfT8AwEI/AMBCPwDAfj8AwH0/AMBCPwDAfT8AwH4/AMBCPwDAfj8AwEI/AMBCPwDAfT8AwEI/AMBCPwDAfj8AwH0/AMBCPwDAfT8AwH4/AMBCPwDAfj8AwEI/AMBCPwDAfT8AwEI/AMBCPwDAfj8AwH0/AMBCPwDAfT8AwH4/AMBCPwDAfj8AwEI/AMBCPwDAfT8AwEI/AEBCPwBARj8AQEM/AEBEPwBAQz8AQEY/AEBCPwBARj8AQEI/AEBEPwBAQz8AQEQ/AEBCPwBARj8AQEM/AEBEPwBAQz8AQEY/AEBCPwBARj8AQEI/AEBEPwBAQz8AQEQ/"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAD8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
+
+[node name="UrbanNeighborhood" type="Node3D"]
+
+[node name="Residential" type="Node3D" parent="."]
+
+[node name="CasaCal" type="Node3D" parent="Residential"]
+position = Vector3(-25.05, 0, -15.8)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 0.025, 0.475)
+mesh = SubResource("Mesh_YardSurface")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="LimewashedWalls" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 1.72, -0.15)
+mesh = SubResource("Mesh_LimewashedWalls")
+
+[node name="FrontRebate" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 1.99, 2.89)
+mesh = SubResource("Mesh_FrontRebate")
+
+[node name="PitchedRoof" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 4.04, 0)
+mesh = SubResource("Mesh_PitchedRoof")
+
+[node name="Eaves" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 3.22, 0)
+mesh = SubResource("Mesh_Eaves")
+
+[node name="Gutter" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0, 3.178, 3.335)
+mesh = SubResource("Mesh_Gutter")
+
+[node name="Downpipe" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(3.08, 1.61, 3.255)
+mesh = SubResource("Mesh_Downpipe")
+
+[node name="Chimney" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(1.58, 3.91, -0.16)
+mesh = SubResource("Mesh_Chimney")
+
+[node name="ChimneyCap" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(1.58, 4.51, -0.16)
+mesh = SubResource("Mesh_ChimneyCap")
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.21, 1.28, 3.055)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.21, 1.28, 3.158)
+mesh = SubResource("Mesh_DoorLeaf")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.21, 1.68, 3.205)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.12, 1.19, 3.214)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.21, 0.226, 3.35)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="WestCasement" parent="Residential/CasaCal" instance=ExtResource("lit")]
+position = Vector3(-1.95, 1.82, 3.29)
+scale = Vector3(0.652361, 0.753086, 0.59)
+
+[node name="EastCasement" parent="Residential/CasaCal" instance=ExtResource("window")]
+position = Vector3(1.68, 1.82, 3.29)
+scale = Vector3(0.613734, 0.722222, 0.59)
+
+[node name="SideCasement" parent="Residential/CasaCal" instance=ExtResource("window")]
+position = Vector3(-3.33, 1.88, 0.46)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.622318, 0.783951, 0.59)
+
+[node name="LeftShutter" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.84, 1.82, 3.12)
+mesh = SubResource("Mesh_LeftShutter")
+
+[node name="RightShutter" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.54, 1.82, 3.12)
+mesh = SubResource("Mesh_LeftShutter")
+
+[node name="GardenWalk" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.2, 0.055, 5.79)
+mesh = SubResource("Mesh_GardenWalk")
+
+[node name="SoilBed" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.25, 0.072, 4.95)
+mesh = SubResource("Mesh_SoilBed")
+
+[node name="FenceBase01" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.3725, 0.235, 6.25)
+mesh = SubResource("Mesh_FenceBase01")
+
+[node name="FenceTopRail01" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.3725, 0.985, 6.25)
+mesh = SubResource("Mesh_FenceTopRail01")
+
+[node name="FenceBottomRail01" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.3725, 0.53, 6.25)
+mesh = SubResource("Mesh_FenceTopRail01")
+
+[node name="FencePicket100" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-3.695, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket101" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-3.355, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket102" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-3.015, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket103" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.675, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket104" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-2.335, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket105" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-1.995, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket106" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-1.655, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket107" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-1.315, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket108" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.975, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FenceBase02" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.1525, 0.235, 6.25)
+mesh = SubResource("Mesh_FenceBase02")
+
+[node name="FenceTopRail02" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.1525, 0.985, 6.25)
+mesh = SubResource("Mesh_FenceTopRail02")
+
+[node name="FenceBottomRail02" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.1525, 0.53, 6.25)
+mesh = SubResource("Mesh_FenceTopRail02")
+
+[node name="FencePicket200" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.61, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket201" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.95, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket202" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(1.29, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket203" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(1.63, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket204" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(1.97, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket205" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.31, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket206" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.65, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket207" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(2.99, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket208" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(3.33, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket209" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(3.67, 0.77, 6.25)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePost1" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-3.865, 0.53, 6.25)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap1" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-3.865, 1.08, 6.25)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost2" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.88, 0.53, 6.25)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap2" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.88, 1.08, 6.25)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost3" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.44, 0.53, 6.25)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap3" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.44, 1.08, 6.25)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost4" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(3.865, 0.53, 6.25)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap4" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(3.865, 1.08, 6.25)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="GateTopRail" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.22, 0.98, 6.24)
+mesh = SubResource("Mesh_GateTopRail")
+
+[node name="GateBottomRail" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.22, 0.27, 6.24)
+mesh = SubResource("Mesh_GateBottomRail")
+
+[node name="GatePicket0" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.5875, 0.625, 6.24)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket1" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.3425, 0.625, 6.24)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket2" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(-0.0975, 0.625, 6.24)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket3" type="MeshInstance3D" parent="Residential/CasaCal"]
+position = Vector3(0.1475, 0.625, 6.24)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="SobradoDaEsquina" type="Node3D" parent="Residential"]
+position = Vector3(-16.05, 0, -15.75)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 0.025, 0.475)
+mesh = SubResource("Mesh_YardSurface_28")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="GroundMasonry" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 1.65, 0)
+mesh = SubResource("Mesh_GroundMasonry")
+
+[node name="UpperMasonry" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 4.42, -0.2)
+mesh = SubResource("Mesh_UpperMasonry")
+
+[node name="UpperCornice" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 5.82, -0.14)
+mesh = SubResource("Mesh_UpperCornice")
+
+[node name="TerraceParapet" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 6.09, 2.91)
+mesh = SubResource("Mesh_TerraceParapet")
+
+[node name="TerraceRoof" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0, 5.99, -0.16)
+mesh = SubResource("Mesh_TerraceRoof")
+
+[node name="WestPillar" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-3.12, 3.73, 2.98)
+mesh = SubResource("Mesh_WestPillar")
+
+[node name="EastPillar" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.1, 3.73, 2.98)
+mesh = SubResource("Mesh_EastPillar")
+
+[node name="BalconySlab" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.45, 3.21, 3.57)
+mesh = SubResource("Mesh_BalconySlab")
+
+[node name="LowerBalconyRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.45, 3.47, 4.36)
+mesh = SubResource("Mesh_LowerBalconyRail")
+
+[node name="UpperBalconyRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.45, 4.22, 4.36)
+mesh = SubResource("Mesh_LowerBalconyRail")
+
+[node name="BalconyPicket00" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.74, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket01" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.387, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket02" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.034, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket03" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.681, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket04" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.328, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket05" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.975, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket06" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.622, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket07" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.269, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket08" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.084, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket09" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.437, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket10" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.79, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket11" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.143, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket12" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.496, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="BalconyPicket13" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.849, 3.84, 4.36)
+mesh = SubResource("Mesh_BalconyPicket00")
+cast_shadow = 0
+
+[node name="WestReturnBalconyRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.83, 4.22, 3.58)
+mesh = SubResource("Mesh_WestReturnBalconyRail")
+
+[node name="WestReturnPicket0" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.83, 3.84, 3.14)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="WestReturnPicket1" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.83, 3.84, 3.51)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="WestReturnPicket2" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.83, 3.84, 3.88)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="EastReturnBalconyRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.93, 4.22, 3.58)
+mesh = SubResource("Mesh_WestReturnBalconyRail")
+
+[node name="EastReturnPicket0" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.93, 3.84, 3.14)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="EastReturnPicket1" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.93, 3.84, 3.51)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="EastReturnPicket2" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.93, 3.84, 3.88)
+mesh = SubResource("Mesh_WestReturnPicket0")
+cast_shadow = 0
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.62, 1.28, 3.055)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.62, 1.28, 3.158)
+mesh = SubResource("Mesh_DoorLeaf_41")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.62, 1.68, 3.205)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.95, 1.19, 3.214)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.62, 0.226, 3.35)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="GroundWindow" parent="Residential/SobradoDaEsquina" instance=ExtResource("window")]
+position = Vector3(-1.08, 1.92, 3.3)
+scale = Vector3(0.961373, 0.796296, 0.59)
+
+[node name="BalconyLeft" parent="Residential/SobradoDaEsquina" instance=ExtResource("window")]
+position = Vector3(-1.5, 4.4, 2.93)
+scale = Vector3(0.613734, 1.10494, 0.59)
+
+[node name="BalconyRight" parent="Residential/SobradoDaEsquina" instance=ExtResource("lit")]
+position = Vector3(0.67, 4.4, 2.93)
+scale = Vector3(0.695279, 1.10494, 0.59)
+
+[node name="UpperEastWindow" parent="Residential/SobradoDaEsquina" instance=ExtResource("window")]
+position = Vector3(2.47, 4.59, 2.93)
+scale = Vector3(0.360515, 0.777778, 0.59)
+
+[node name="VerticalDrain" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-3.15, 2.73, 3.18)
+mesh = SubResource("Mesh_VerticalDrain")
+
+[node name="EntryWalk" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.63, 0.056, 5.94)
+mesh = SubResource("Mesh_EntryWalk")
+
+[node name="FenceBase01" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.565, 0.235, 6.38)
+mesh = SubResource("Mesh_FenceBase01_44")
+
+[node name="FenceTopRail01" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.565, 0.985, 6.38)
+mesh = SubResource("Mesh_FenceTopRail01_45")
+
+[node name="FenceBottomRail01" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.565, 0.53, 6.38)
+mesh = SubResource("Mesh_FenceTopRail01_45")
+
+[node name="FencePicket100" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-3.93, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket101" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-3.59, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket102" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-3.25, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket103" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.91, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket104" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.57, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket105" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-2.23, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket106" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.89, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket107" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.55, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket108" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-1.21, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket109" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.87, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket110" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.53, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket111" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-0.19, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket112" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.15, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket113" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.49, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket114" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.83, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FenceBase02" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.195, 0.235, 6.38)
+mesh = SubResource("Mesh_FenceBase02_46")
+
+[node name="FenceTopRail02" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.195, 0.985, 6.38)
+mesh = SubResource("Mesh_FenceTopRail02_47")
+
+[node name="FenceBottomRail02" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.195, 0.53, 6.38)
+mesh = SubResource("Mesh_FenceTopRail02_47")
+
+[node name="FencePicket200" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(2.46, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket201" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(2.8, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket202" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.14, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket203" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.48, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePicket204" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(3.82, 0.77, 6.38)
+mesh = SubResource("Mesh_FencePicket100")
+cast_shadow = 0
+
+[node name="FencePost1" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-4.1, 0.53, 6.38)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap1" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(-4.1, 1.08, 6.38)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost2" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.97, 0.53, 6.38)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap2" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(0.97, 1.08, 6.38)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost3" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(2.29, 0.53, 6.38)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap3" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(2.29, 1.08, 6.38)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="FencePost4" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(4.1, 0.53, 6.38)
+mesh = SubResource("Mesh_FencePost1")
+
+[node name="FenceCap4" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(4.1, 1.08, 6.38)
+mesh = SubResource("Mesh_FenceCap1")
+
+[node name="GateTopRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.63, 0.98, 6.37)
+mesh = SubResource("Mesh_GateTopRail")
+
+[node name="GateBottomRail" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.63, 0.27, 6.37)
+mesh = SubResource("Mesh_GateBottomRail")
+
+[node name="GatePicket0" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.2625, 0.625, 6.37)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket1" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.5075, 0.625, 6.37)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket2" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.7525, 0.625, 6.37)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="GatePicket3" type="MeshInstance3D" parent="Residential/SobradoDaEsquina"]
+position = Vector3(1.9975, 0.625, 6.37)
+mesh = SubResource("Mesh_GatePicket0")
+
+[node name="CasaComGaragem" type="Node3D" parent="Residential"]
+position = Vector3(-6.48, 0, -16.15)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(0, 0.025, 0.725)
+mesh = SubResource("Mesh_YardSurface_48")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="HorizontalWing" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-1.43, 1.72, -0.28)
+mesh = SubResource("Mesh_HorizontalWing")
+
+[node name="FrontFascia" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-1.43, 3.29, 0.023)
+mesh = SubResource("Mesh_FrontFascia")
+
+[node name="LowFrontWall" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-3.82, 0.44, 5.08)
+mesh = SubResource("Mesh_LowFrontWall")
+
+[node name="GarageVolume" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 1.57, 0.02)
+mesh = SubResource("Mesh_GarageVolume")
+
+[node name="GarageRoof" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 2.99, 0.18)
+mesh = SubResource("Mesh_GarageRoof")
+
+[node name="GarageDoor" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 1.32, 3.32)
+mesh = SubResource("Mesh_GarageDoor")
+
+[node name="GarageHorizontalJoint1" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 0.34, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint2" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 0.63, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint3" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 0.92, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint4" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 1.21, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint5" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 1.5, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint6" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 1.79, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint7" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 2.08, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageHorizontalJoint8" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 2.37, 3.398)
+mesh = SubResource("Mesh_GarageHorizontalJoint1")
+cast_shadow = 0
+
+[node name="GarageLintel" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 2.52, 3.43)
+mesh = SubResource("Mesh_GarageLintel")
+
+[node name="Driveway" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 0.06, 6.09)
+mesh = SubResource("Mesh_Driveway")
+
+[node name="DrivewayJoint" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(2.6, 0.087, 6.12)
+mesh = SubResource("Mesh_DrivewayJoint")
+cast_shadow = 0
+
+[node name="EntryLanding" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-1.35, 0.18, 3.37)
+mesh = SubResource("Mesh_EntryLanding")
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.52, 1.28, 2.915)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.52, 1.28, 3.018)
+mesh = SubResource("Mesh_DoorLeaf_60")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.52, 1.68, 3.065)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.19, 1.19, 3.074)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.52, 0.226, 3.21)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="WideLivingRoom" parent="Residential/CasaComGaragem" instance=ExtResource("lit")]
+position = Vector3(-0.72, 1.86, 3.2)
+scale = Vector3(1, 0.654321, 0.59)
+
+[node name="WestBedroom" parent="Residential/CasaComGaragem" instance=ExtResource("window")]
+position = Vector3(-3.976, 1.91, 1)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.643777, 0.765432, 0.59)
+
+[node name="AmberNumeralPlate" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-3.37, 2.1, 3.01)
+mesh = SubResource("Mesh_AmberNumeralPlate")
+
+[node name="WalkToEntry" type="MeshInstance3D" parent="Residential/CasaComGaragem"]
+position = Vector3(-2.53, 0.062, 5.17)
+mesh = SubResource("Mesh_WalkToEntry")
+
+[node name="CasaDaVaranda" type="Node3D" parent="Residential"]
+position = Vector3(28.7, 0, -15.5)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 0.025, 0.315)
+mesh = SubResource("Mesh_YardSurface_63")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="BlueMainVolume" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 1.66, -0.47)
+mesh = SubResource("Mesh_BlueMainVolume")
+
+[node name="PitchedRoof" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 3.97, 0)
+mesh = SubResource("Mesh_PitchedRoof_65")
+
+[node name="Eaves" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 3.15, 0)
+mesh = SubResource("Mesh_Eaves_66")
+
+[node name="Gutter" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 3.108, 3.69)
+mesh = SubResource("Mesh_Gutter_67")
+
+[node name="Downpipe" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(3.24, 1.575, 3.61)
+mesh = SubResource("Mesh_Downpipe_68")
+
+[node name="PorchDeck" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 0.25, 3.33)
+mesh = SubResource("Mesh_PorchDeck")
+
+[node name="PorchStep" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 0.14, 4.19)
+mesh = SubResource("Mesh_PorchStep")
+
+[node name="PorchLeanTo" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0, 2.76, 3.64)
+rotation = Vector3(0.15708, 0, 0)
+mesh = SubResource("Mesh_PorchLeanTo")
+
+[node name="PorchColumn1" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-3.02, 1.69, 4.11)
+mesh = SubResource("Mesh_PorchColumn1")
+
+[node name="PorchColumn2" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-1.89, 1.69, 4.11)
+mesh = SubResource("Mesh_PorchColumn1")
+
+[node name="PorchColumn3" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(1.93, 1.69, 4.11)
+mesh = SubResource("Mesh_PorchColumn1")
+
+[node name="PorchColumn4" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(3.02, 1.69, 4.11)
+mesh = SubResource("Mesh_PorchColumn1")
+
+[node name="WestPorchRail" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-2.5, 1.2, 4.11)
+mesh = SubResource("Mesh_WestPorchRail")
+
+[node name="WestPicket0" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-2.79, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="WestPicket1" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-2.5, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="WestPicket2" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-2.21, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="EastPorchRail" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(2.49, 1.2, 4.11)
+mesh = SubResource("Mesh_WestPorchRail")
+
+[node name="EastPicket0" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(2.2, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="EastPicket1" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(2.49, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="EastPicket2" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(2.78, 0.824, 4.11)
+mesh = SubResource("Mesh_WestPicket0")
+cast_shadow = 0
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 1.49, 2.715)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 1.49, 2.818)
+mesh = SubResource("Mesh_DoorLeaf")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 1.89, 2.865)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.66, 1.4, 2.874)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 0.436, 3.01)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="PorchRightWindow" parent="Residential/CasaDaVaranda" instance=ExtResource("lit")]
+position = Vector3(1.91, 1.94, 2.96)
+scale = Vector3(0.67382, 0.703704, 0.59)
+
+[node name="PorchLeftWindow" parent="Residential/CasaDaVaranda" instance=ExtResource("window")]
+position = Vector3(-1.81, 1.94, 2.96)
+scale = Vector3(0.639485, 0.697531, 0.59)
+
+[node name="PorchFrontWalk" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(0.33, 0.057, 6.23)
+mesh = SubResource("Mesh_PorchFrontWalk")
+
+[node name="GardenSoil" type="MeshInstance3D" parent="Residential/CasaDaVaranda"]
+position = Vector3(-2.81, 0.064, 5.73)
+mesh = SubResource("Mesh_GardenSoil")
+
+[node name="CasaPatio" type="Node3D" parent="Residential"]
+position = Vector3(-40.4, 0, -29.2)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 0.025, -1.13)
+mesh = SubResource("Mesh_YardSurface_77")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="OldMasonry" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 1.68, 0)
+mesh = SubResource("Mesh_OldMasonry")
+
+[node name="PitchedRoof" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 4, 0)
+mesh = SubResource("Mesh_PitchedRoof_79")
+
+[node name="Eaves" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 3.18, 0)
+mesh = SubResource("Mesh_Eaves_80")
+
+[node name="Gutter" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0, 3.138, 3.385)
+mesh = SubResource("Mesh_Gutter_81")
+
+[node name="Downpipe" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(3.05, 1.59, 3.305)
+mesh = SubResource("Mesh_Downpipe_82")
+
+[node name="SideShed" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(3.53, 1.145, -0.34)
+mesh = SubResource("Mesh_SideShed")
+
+[node name="ShedRoof" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(3.55, 2.32, -0.34)
+mesh = SubResource("Mesh_ShedRoof")
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0.82, 1.28, 3.105)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0.82, 1.28, 3.208)
+mesh = SubResource("Mesh_DoorLeaf")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0.82, 1.68, 3.255)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(1.15, 1.19, 3.264)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0.82, 0.226, 3.4)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="FrontWindow" parent="Residential/CasaPatio" instance=ExtResource("lit")]
+position = Vector3(-1.39, 1.89, 3.33)
+scale = Vector3(0.763948, 0.753086, 0.59)
+
+[node name="SideWindow" parent="Residential/CasaPatio" instance=ExtResource("window")]
+position = Vector3(-3.3, 1.89, -0.1)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.618026, 0.740741, 0.59)
+
+[node name="Patio" type="MeshInstance3D" parent="Residential/CasaPatio"]
+position = Vector3(0.29, 0.054, 4.43)
+mesh = SubResource("Mesh_Patio")
+
+[node name="CasaDaTravessa" type="Node3D" parent="Residential"]
+position = Vector3(39.85, 0, -24.1)
+
+[node name="YardSurface" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(0, 0.025, -0.63)
+mesh = SubResource("Mesh_YardSurface_86")
+cast_shadow = 0
+
+[node name="Foundation" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("Mesh_Foundation")
+
+[node name="LowerStorey" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(0, 1.61, 0.21)
+mesh = SubResource("Mesh_LowerStorey")
+
+[node name="UpperStorey" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.91, 4.12, -0.48)
+mesh = SubResource("Mesh_UpperStorey")
+
+[node name="UpperRoof" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.91, 5.34, -0.48)
+mesh = SubResource("Mesh_UpperRoof")
+
+[node name="LowerRoof" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(2.43, 3.02, 0.2)
+mesh = SubResource("Mesh_LowerRoof")
+
+[node name="DoorInset" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.43, 1.28, 3.425)
+mesh = SubResource("Mesh_DoorInset")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.43, 1.28, 3.528)
+mesh = SubResource("Mesh_DoorLeaf_41")
+
+[node name="DoorLites" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.43, 1.68, 3.575)
+mesh = SubResource("Mesh_DoorLites")
+
+[node name="DoorHandle" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.1, 1.19, 3.584)
+mesh = SubResource("Mesh_DoorHandle")
+cast_shadow = 0
+
+[node name="DoorThreshold" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(-0.43, 0.226, 3.72)
+mesh = SubResource("Mesh_DoorThreshold")
+
+[node name="Living" parent="Residential/CasaDaTravessa" instance=ExtResource("window")]
+position = Vector3(-2.18, 1.85, 3.67)
+scale = Vector3(0.678112, 0.790123, 0.59)
+
+[node name="Upper" parent="Residential/CasaDaTravessa" instance=ExtResource("lit")]
+position = Vector3(-1.99, 4.17, 2.32)
+scale = Vector3(0.716738, 0.728395, 0.59)
+
+[node name="UpperSecond" parent="Residential/CasaDaTravessa" instance=ExtResource("window")]
+position = Vector3(0.18, 4.17, 2.32)
+scale = Vector3(0.613734, 0.728395, 0.59)
+
+[node name="ParcelWall" type="MeshInstance3D" parent="Residential/CasaDaTravessa"]
+position = Vector3(2.64, 0.43, 4.69)
+mesh = SubResource("Mesh_ParcelWall")
+
+[node name="Commerce" type="Node3D" parent="."]
+
+[node name="MercadoDoPatio" type="Node3D" parent="Commerce"]
+position = Vector3(-41.65, 0, -15.7)
+
+[node name="Foundation" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 0.15, 0.16)
+mesh = SubResource("Mesh_Foundation_92")
+
+[node name="GroundVolume" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 2.07, -0.29)
+mesh = SubResource("Mesh_GroundVolume")
+
+[node name="Parapet" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 4.06, -0.24)
+mesh = SubResource("Mesh_Parapet")
+
+[node name="Storefront" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 1.61, 3.37)
+mesh = SubResource("Mesh_Storefront")
+
+[node name="MarketInteriorTint" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(-2.31, 1.73, 3.47)
+mesh = SubResource("Mesh_MarketInteriorTint")
+
+[node name="ShopClosedShutter" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 1.47, 3.52)
+mesh = SubResource("Mesh_ShopClosedShutter")
+
+[node name="ShutterSlat00" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 0.43, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat01" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 0.715, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat02" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 1, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat03" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 1.285, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat04" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 1.57, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat05" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 1.855, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat06" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 2.14, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="ShutterSlat07" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(2.44, 2.425, 3.567)
+mesh = SubResource("Mesh_ShutterSlat00")
+cast_shadow = 0
+
+[node name="StorefrontPost1" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(-4.3, 1.67, 3.53)
+mesh = SubResource("Mesh_StorefrontPost1")
+
+[node name="StorefrontPost2" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(-2.34, 1.67, 3.53)
+mesh = SubResource("Mesh_StorefrontPost1")
+
+[node name="StorefrontPost3" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(-0.45, 1.67, 3.53)
+mesh = SubResource("Mesh_StorefrontPost1")
+
+[node name="StorefrontPost4" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0.92, 1.67, 3.53)
+mesh = SubResource("Mesh_StorefrontPost1")
+
+[node name="StorefrontPost5" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(4.3, 1.67, 3.53)
+mesh = SubResource("Mesh_StorefrontPost1")
+
+[node name="Canopy" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 3.1, 3.91)
+rotation = Vector3(0.139626, 0, 0)
+mesh = SubResource("Mesh_Canopy")
+
+[node name="CanopyValance" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 3.01, 4.49)
+mesh = SubResource("Mesh_CanopyValance")
+
+[node name="SignBacking" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 3.68, 3.46)
+mesh = SubResource("Mesh_SignBacking")
+
+[node name="ShopSign" type="Label3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 3.68, 3.535)
+text = "MERCADO DO PÁTIO"
+font = ExtResource("font")
+font_size = 43
+pixel_size = 0.0105
+outline_size = 0
+modulate = Color(0.89, 0.828, 0.655, 1)
+alpha_cut = 1
+
+[node name="MarketEntryWalk" type="MeshInstance3D" parent="Commerce/MercadoDoPatio"]
+position = Vector3(0, 0.05, 6.65)
+mesh = SubResource("Mesh_MarketEntryWalk")
+
+[node name="PadariaSantaRosa" type="Node3D" parent="Commerce"]
+position = Vector3(39.25, 0, -14.55)
+
+[node name="Foundation" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 0.13, 0)
+mesh = SubResource("Mesh_Foundation_104")
+
+[node name="BrickStore" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 2.01, -0.15)
+mesh = SubResource("Mesh_BrickStore")
+
+[node name="CornerStack" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-3.61, 3.67, -1.13)
+mesh = SubResource("Mesh_CornerStack")
+
+[node name="CornerCap" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-3.61, 4.905, -1.13)
+mesh = SubResource("Mesh_CornerCap")
+
+[node name="Coping" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 3.86, -0.15)
+mesh = SubResource("Mesh_Coping")
+
+[node name="ShowroomGlass" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 1.77, 3.049)
+mesh = SubResource("Mesh_ShowroomGlass")
+
+[node name="ShopLight" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-2.45, 1.97, 3.16)
+mesh = SubResource("Mesh_ShopLight")
+
+[node name="ShopFrontFrame1" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-4.54, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ShopFrontFrame2" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-2.65, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ShopFrontFrame3" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(-0.82, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ShopFrontFrame4" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(1.28, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ShopFrontFrame5" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(3.28, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ShopFrontFrame6" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(4.52, 1.81, 3.2)
+mesh = SubResource("Mesh_ShopFrontFrame1")
+
+[node name="ClosedServicePanel" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(3.18, 1.57, 3.215)
+mesh = SubResource("Mesh_ClosedServicePanel")
+
+[node name="AwningSlab" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 3.08, 3.67)
+rotation = Vector3(0.15708, 0, 0)
+mesh = SubResource("Mesh_AwningSlab")
+
+[node name="SignBacking" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 3.57, 3.15)
+mesh = SubResource("Mesh_SignBacking_114")
+
+[node name="ShopSign" type="Label3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 3.57, 3.225)
+text = "PADARIA SANTA ROSA"
+font = ExtResource("font")
+font_size = 43
+pixel_size = 0.0101
+outline_size = 0
+modulate = Color(0.89, 0.828, 0.655, 1)
+alpha_cut = 1
+
+[node name="ServiceApron" type="MeshInstance3D" parent="Commerce/PadariaSantaRosa"]
+position = Vector3(0, 0.057, 5.56)
+mesh = SubResource("Mesh_ServiceApron")
+
+[node name="WindowAboveShop" parent="Commerce/PadariaSantaRosa" instance=ExtResource("window")]
+position = Vector3(-3.6, 4.15, 1.35)
+scale = Vector3(0.587983, 0.666667, 0.59)
+
+[node name="NeighborhoodDepth" type="Node3D" parent="."]
+
+[node name="BackStreet" type="Node3D" parent="NeighborhoodDepth"]
+
+[node name="SecondaryBlock01" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(-55, 0, -31)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock01"]
+position = Vector3(0, 3.344, 0)
+scale = Vector3(12, 6.688, 8)
+mesh = SubResource("HorizonFacade_0_1")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock01"]
+position = Vector3(0, 6.78, 0)
+mesh = SubResource("Mesh_Roofline")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock01"]
+position = Vector3(2.28, 7.188, -0.35)
+mesh = SubResource("Mesh_RoofPlant")
+
+[node name="SecondaryBlock02" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(-45, 0, -43)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock02"]
+position = Vector3(0, 2.464, 0)
+scale = Vector3(8, 4.928, 8)
+mesh = SubResource("HorizonFacade_0_2")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock02"]
+position = Vector3(0, 5.02, 0)
+mesh = SubResource("Mesh_Roofline_123")
+
+[node name="PitchedCap" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock02"]
+position = Vector3(0, 5.31000, 0)
+scale = Vector3(8.2600, 0.45, 8.2200)
+mesh = SubResource("HorizonPitchedCap")
+
+[node name="SecondaryBlock03" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(-24, 0, -35)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock03"]
+position = Vector3(0, 3.41, 0)
+scale = Vector3(10, 6.82, 8)
+mesh = SubResource("HorizonFacade_0_3")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock03"]
+position = Vector3(0, 6.912, 0)
+mesh = SubResource("Mesh_Roofline_128")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock03"]
+position = Vector3(1.9, 7.32, -0.35)
+mesh = SubResource("Mesh_RoofPlant_131")
+
+[node name="SecondaryBlock04" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(-13, 0, -39)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock04"]
+position = Vector3(0, 2.596, 0)
+scale = Vector3(9.5, 5.192, 8)
+mesh = SubResource("HorizonFacade_0_0")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock04"]
+position = Vector3(0, 5.284, 0)
+mesh = SubResource("Mesh_Roofline_133")
+
+[node name="SecondaryBlock05" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(-5, 0, -33)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock05"]
+position = Vector3(0, 3.476, 0)
+scale = Vector3(10, 6.952, 8)
+mesh = SubResource("HorizonFacade_0_1")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock05"]
+position = Vector3(0, 7.044, 0)
+mesh = SubResource("Mesh_Roofline_128")
+
+[node name="PitchedCap" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock05"]
+position = Vector3(0, 7.33400, 0)
+scale = Vector3(10.2600, 0.45, 8.2200)
+mesh = SubResource("HorizonPitchedCap")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock05"]
+position = Vector3(1.9, 7.452, -0.35)
+mesh = SubResource("Mesh_RoofPlant_131")
+
+[node name="SecondaryBlock06" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(9, 0, -38)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock06"]
+position = Vector3(0, 4.325, 0)
+scale = Vector3(12, 8.65, 7.5)
+mesh = SubResource("HorizonFacade_1_2")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock06"]
+position = Vector3(0, 8.742, 0)
+mesh = SubResource("Mesh_Roofline_141")
+
+[node name="SecondaryBlock07" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(22, 0, -31)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock07"]
+position = Vector3(0, 3.725, 0)
+scale = Vector3(9, 7.45, 10)
+mesh = SubResource("HorizonFacade_0_3")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock07"]
+position = Vector3(0, 7.542, 0)
+mesh = SubResource("Mesh_Roofline_144")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock07"]
+position = Vector3(1.71, 7.95, -0.35)
+mesh = SubResource("Mesh_RoofPlant_148")
+
+[node name="SecondaryBlock08" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(33, 0, -43)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock08"]
+position = Vector3(0, 3.35, 0)
+scale = Vector3(11, 6.7, 8)
+mesh = SubResource("HorizonFacade_0_0")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock08"]
+position = Vector3(0, 6.792, 0)
+mesh = SubResource("Mesh_Roofline_150")
+
+[node name="SecondaryBlock09" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(46, 0, -37)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock09"]
+position = Vector3(0, 3.625, 0)
+scale = Vector3(10.6, 7.25, 10)
+mesh = SubResource("HorizonFacade_0_1")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock09"]
+position = Vector3(0, 7.342, 0)
+mesh = SubResource("Mesh_Roofline_155")
+
+[node name="PitchedCap" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock09"]
+position = Vector3(0, 7.63200, 0)
+scale = Vector3(10.8600, 0.45, 10.2200)
+mesh = SubResource("HorizonPitchedCap")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock09"]
+position = Vector3(2.014, 7.75, -0.35)
+mesh = SubResource("Mesh_RoofPlant_158")
+
+[node name="SecondaryBlock10" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(56, 0, -28)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock10"]
+position = Vector3(0, 3.225, 0)
+scale = Vector3(11, 6.45, 8)
+mesh = SubResource("HorizonFacade_0_2")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock10"]
+position = Vector3(0, 6.542, 0)
+mesh = SubResource("Mesh_Roofline_150")
+
+[node name="SecondaryBlock11" type="Node3D" parent="NeighborhoodDepth/BackStreet"]
+position = Vector3(67, 0, -37)
+
+[node name="Masonry" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock11"]
+position = Vector3(0, 3.25, 0)
+scale = Vector3(12, 6.5, 9)
+mesh = SubResource("HorizonFacade_0_3")
+material_override = SubResource("HorizonFacadeMaterial")
+
+[node name="Roofline" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock11"]
+position = Vector3(0, 6.592, 0)
+mesh = SubResource("Mesh_Roofline_161")
+
+[node name="RoofPlant" type="MeshInstance3D" parent="NeighborhoodDepth/BackStreet/SecondaryBlock11"]
+position = Vector3(2.28, 7, -0.35)
+mesh = SubResource("Mesh_RoofPlant_162")
+
+[node name="SimplifiedSkyline" type="Node3D" parent="NeighborhoodDepth"]
+
+[node name="DistantBlock01" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-89, 0, -65)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock01"]
+position = Vector3(0, 3.9525, 0)
+scale = Vector3(17, 7.905, 11)
+mesh = SubResource("HorizonFacade_1_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock01"]
+position = Vector3(0, 8.055, 0)
+mesh = SubResource("Mesh_Roof")
+cast_shadow = 0
+
+[node name="DistantBlock02" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-72, 0, -55)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock02"]
+position = Vector3(0, 3.655, 0)
+scale = Vector3(16, 7.31, 12)
+mesh = SubResource("HorizonFacade_0_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock02"]
+position = Vector3(0, 7.46, 0)
+mesh = SubResource("Mesh_Roof_168")
+cast_shadow = 0
+
+[node name="DistantBlock03" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-58, 0, -63)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock03"]
+position = Vector3(0, 4.675, 0)
+scale = Vector3(16, 9.35, 14)
+mesh = SubResource("HorizonFacade_1_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock03"]
+position = Vector3(0, 9.5, 0)
+mesh = SubResource("Mesh_Roof_172")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock03"]
+position = Vector3(2.08, 10.07, -2.24)
+mesh = SubResource("Mesh_UpperPlant")
+cast_shadow = 0
+
+[node name="DistantBlock04" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-44, 0, -69)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock04"]
+position = Vector3(0, 4.59, 0)
+scale = Vector3(12, 9.18, 12)
+mesh = SubResource("HorizonFacade_1_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock04"]
+position = Vector3(0, 9.33, 0)
+mesh = SubResource("Mesh_Roof_175")
+cast_shadow = 0
+
+[node name="DistantBlock05" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-28, 0, -68)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock05"]
+position = Vector3(0, 4.93, 0)
+scale = Vector3(16, 9.86, 10)
+mesh = SubResource("HorizonFacade_1_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock05"]
+position = Vector3(0, 10.01, 0)
+mesh = SubResource("Mesh_Roof_179")
+cast_shadow = 0
+
+[node name="DistantBlock06" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-12, 0, -64)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock06"]
+position = Vector3(0, 4.0375, 0)
+scale = Vector3(13, 8.075, 11)
+mesh = SubResource("HorizonFacade_1_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock06"]
+position = Vector3(0, 8.225, 0)
+mesh = SubResource("Mesh_Roof_181")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock06"]
+position = Vector3(1.69, 8.795, -1.76)
+mesh = SubResource("Mesh_UpperPlant_182")
+cast_shadow = 0
+
+[node name="DistantBlock07" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(2, 0, -71)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock07"]
+position = Vector3(0, 6.2, 0)
+scale = Vector3(17, 12.4, 12)
+mesh = SubResource("HorizonFacade_2_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock07"]
+position = Vector3(0, 12.55, 0)
+mesh = SubResource("Mesh_Roof_186")
+cast_shadow = 0
+
+[node name="DistantBlock08" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(18, 0, -69)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock08"]
+position = Vector3(0, 5.1, 0)
+scale = Vector3(15, 10.2, 11)
+mesh = SubResource("HorizonFacade_1_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock08"]
+position = Vector3(0, 10.35, 0)
+mesh = SubResource("Mesh_Roof_188")
+cast_shadow = 0
+
+[node name="DistantBlock09" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(34, 0, -72)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock09"]
+position = Vector3(0, 6.95, 0)
+scale = Vector3(16, 13.9, 12)
+mesh = SubResource("HorizonFacade_3_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock09"]
+position = Vector3(0, 14.05, 0)
+mesh = SubResource("Mesh_Roof_168")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock09"]
+position = Vector3(2.08, 14.62, -1.92)
+mesh = SubResource("Mesh_UpperPlant_192")
+cast_shadow = 0
+
+[node name="DistantBlock10" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(51, 0, -67)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock10"]
+position = Vector3(0, 4.55, 0)
+scale = Vector3(16, 9.1, 10)
+mesh = SubResource("HorizonFacade_1_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock10"]
+position = Vector3(0, 9.25, 0)
+mesh = SubResource("Mesh_Roof_179")
+cast_shadow = 0
+
+[node name="DistantBlock11" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(67, 0, -65)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock11"]
+position = Vector3(0, 6.55, 0)
+scale = Vector3(15, 13.1, 12)
+mesh = SubResource("HorizonFacade_2_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock11"]
+position = Vector3(0, 13.25, 0)
+mesh = SubResource("Mesh_Roof_195")
+cast_shadow = 0
+
+[node name="DistantBlock12" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(84, 0, -61)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock12"]
+position = Vector3(0, 4.7, 0)
+scale = Vector3(16, 9.4, 13)
+mesh = SubResource("HorizonFacade_1_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock12"]
+position = Vector3(0, 9.55, 0)
+mesh = SubResource("Mesh_Roof_197")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock12"]
+position = Vector3(2.08, 10.12, -2.08)
+mesh = SubResource("Mesh_UpperPlant_198")
+cast_shadow = 0
+
+[node name="DistantBlock13" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(99, 0, -70)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock13"]
+position = Vector3(0, 5.55, 0)
+scale = Vector3(16, 11.1, 10)
+mesh = SubResource("HorizonFacade_2_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock13"]
+position = Vector3(0, 11.25, 0)
+mesh = SubResource("Mesh_Roof_179")
+cast_shadow = 0
+
+[node name="DistantBlock14" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-94, 0, -109)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock14"]
+position = Vector3(0, 6.46, 0)
+scale = Vector3(20, 12.92, 11)
+mesh = SubResource("HorizonFacade_2_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock14"]
+position = Vector3(0, 13.07, 0)
+mesh = SubResource("Mesh_Roof_201")
+cast_shadow = 0
+
+[node name="DistantBlock15" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-75, 0, -116)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock15"]
+position = Vector3(0, 7.16125, 0)
+scale = Vector3(17, 14.3225, 15)
+mesh = SubResource("HorizonFacade_3_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock15"]
+position = Vector3(0, 14.4725, 0)
+mesh = SubResource("Mesh_Roof_203")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock15"]
+position = Vector3(2.21, 15.0425, -2.4)
+mesh = SubResource("Mesh_UpperPlant_204")
+cast_shadow = 0
+
+[node name="DistantBlock16" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-56, 0, -114)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock16"]
+position = Vector3(0, 6.26875, 0)
+scale = Vector3(20, 12.5375, 12)
+mesh = SubResource("HorizonFacade_2_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock16"]
+position = Vector3(0, 12.6875, 0)
+mesh = SubResource("Mesh_Roof_206")
+cast_shadow = 0
+
+[node name="DistantBlock17" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-37, 0, -108)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock17"]
+position = Vector3(0, 6.12, 0)
+scale = Vector3(14, 12.24, 12)
+mesh = SubResource("HorizonFacade_2_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock17"]
+position = Vector3(0, 12.39, 0)
+mesh = SubResource("Mesh_Roof_208")
+cast_shadow = 0
+
+[node name="DistantBlock18" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-20, 0, -118)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock18"]
+position = Vector3(0, 8.2875, 0)
+scale = Vector3(16, 16.575, 14)
+mesh = SubResource("HorizonFacade_3_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock18"]
+position = Vector3(0, 16.725, 0)
+mesh = SubResource("Mesh_Roof_172")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock18"]
+position = Vector3(2.08, 17.295, -2.24)
+mesh = SubResource("Mesh_UpperPlant")
+cast_shadow = 0
+
+[node name="DistantBlock19" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(-4, 0, -111)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock19"]
+position = Vector3(0, 6.97, 0)
+scale = Vector3(14, 13.94, 13)
+mesh = SubResource("HorizonFacade_3_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock19"]
+position = Vector3(0, 14.09, 0)
+mesh = SubResource("Mesh_Roof_211")
+cast_shadow = 0
+
+[node name="DistantBlock20" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(12, 0, -121)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock20"]
+position = Vector3(0, 9.3, 0)
+scale = Vector3(17, 18.6, 14)
+mesh = SubResource("HorizonFacade_3_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock20"]
+position = Vector3(0, 18.75, 0)
+mesh = SubResource("Mesh_Roof_213")
+cast_shadow = 0
+
+[node name="DistantBlock21" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(32, 0, -114)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock21"]
+position = Vector3(0, 8.05, 0)
+scale = Vector3(19, 16.1, 14)
+mesh = SubResource("HorizonFacade_3_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock21"]
+position = Vector3(0, 16.25, 0)
+mesh = SubResource("Mesh_Roof_215")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock21"]
+position = Vector3(2.47, 16.82, -2.24)
+mesh = SubResource("Mesh_UpperPlant_216")
+cast_shadow = 0
+
+[node name="DistantBlock22" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(53, 0, -119)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock22"]
+position = Vector3(0, 8.9, 0)
+scale = Vector3(18, 17.8, 13)
+mesh = SubResource("HorizonFacade_3_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock22"]
+position = Vector3(0, 17.95, 0)
+mesh = SubResource("Mesh_Roof_218")
+cast_shadow = 0
+
+[node name="DistantBlock23" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(72, 0, -111)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock23"]
+position = Vector3(0, 6.95, 0)
+scale = Vector3(17, 13.9, 14)
+mesh = SubResource("HorizonFacade_3_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock23"]
+position = Vector3(0, 14.05, 0)
+mesh = SubResource("Mesh_Roof_213")
+cast_shadow = 0
+
+[node name="DistantBlock24" type="Node3D" parent="NeighborhoodDepth/SimplifiedSkyline"]
+position = Vector3(90, 0, -111)
+
+[node name="Volume" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock24"]
+position = Vector3(0, 8.1, 0)
+scale = Vector3(16, 16.2, 13)
+mesh = SubResource("HorizonFacade_3_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Roof" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock24"]
+position = Vector3(0, 16.35, 0)
+mesh = SubResource("Mesh_Roof_197")
+cast_shadow = 0
+
+[node name="UpperPlant" type="MeshInstance3D" parent="NeighborhoodDepth/SimplifiedSkyline/DistantBlock24"]
+position = Vector3(2.08, 16.92, -2.08)
+mesh = SubResource("Mesh_UpperPlant_198")
+cast_shadow = 0
+
+[node name="OppositeFrontage" type="Node3D" parent="NeighborhoodDepth"]
+
+[node name="AvenueFrontage01" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(34, 0, 15.3)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage01"]
+position = Vector3(0, 2.6, 0)
+scale = Vector3(9.5, 5.2, 8)
+mesh = SubResource("HorizonFacade_0_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage01"]
+position = Vector3(0, 5.272, 0)
+mesh = SubResource("Mesh_Parapet_222")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage01"]
+position = Vector3(0, 0.043, -5.13)
+mesh = SubResource("Mesh_FrontWalk")
+cast_shadow = 0
+
+[node name="StreetCanopy" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage01"]
+position = Vector3(0, 3.03, -4.62)
+mesh = SubResource("Mesh_StreetCanopy")
+cast_shadow = 0
+
+[node name="AvenueFrontage02" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(45.7, 0, 15.8)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage02"]
+position = Vector3(0, 3.55, 0)
+scale = Vector3(11, 7.1, 9)
+mesh = SubResource("HorizonFacade_0_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage02"]
+position = Vector3(0, 7.172, 0)
+mesh = SubResource("Mesh_Parapet_229")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage02"]
+position = Vector3(0, 0.043, -5.63)
+mesh = SubResource("Mesh_FrontWalk_230")
+cast_shadow = 0
+
+[node name="AvenueFrontage03" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(58, 0, 16.9)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage03"]
+position = Vector3(0, 2.85, 0)
+scale = Vector3(10.3, 5.7, 8)
+mesh = SubResource("HorizonFacade_0_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage03"]
+position = Vector3(0, 5.772, 0)
+mesh = SubResource("Mesh_Parapet_234")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage03"]
+position = Vector3(0, 0.043, -5.13)
+mesh = SubResource("Mesh_FrontWalk_235")
+cast_shadow = 0
+
+[node name="StreetCanopy" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage03"]
+position = Vector3(0, 3.03, -4.62)
+mesh = SubResource("Mesh_StreetCanopy_238")
+cast_shadow = 0
+
+[node name="AvenueFrontage04" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(70.2, 0, 15.9)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage04"]
+position = Vector3(0, 4.135, 0)
+scale = Vector3(10.9, 8.27, 8.3)
+mesh = SubResource("HorizonFacade_1_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage04"]
+position = Vector3(0, 8.342, 0)
+mesh = SubResource("Mesh_Parapet_240")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage04"]
+position = Vector3(0, 0.043, -5.28)
+mesh = SubResource("Mesh_FrontWalk_241")
+cast_shadow = 0
+
+[node name="AvenueFrontage05" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(84.5, 0, 18)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage05"]
+position = Vector3(0, 4.45, 0)
+scale = Vector3(15, 8.9, 11)
+mesh = SubResource("HorizonFacade_1_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage05"]
+position = Vector3(0, 8.972, 0)
+mesh = SubResource("Mesh_Parapet_245")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage05"]
+position = Vector3(0, 0.043, -6.63)
+mesh = SubResource("Mesh_FrontWalk_246")
+cast_shadow = 0
+
+[node name="StreetCanopy" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage05"]
+position = Vector3(0, 3.03, -6.12)
+mesh = SubResource("Mesh_StreetCanopy_249")
+cast_shadow = 0
+
+[node name="AvenueFrontage06" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(99.7, 0, 16)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage06"]
+position = Vector3(0, 3.825, 0)
+scale = Vector3(14, 7.65, 8.5)
+mesh = SubResource("HorizonFacade_1_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage06"]
+position = Vector3(0, 7.722, 0)
+mesh = SubResource("Mesh_Parapet_251")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage06"]
+position = Vector3(0, 0.043, -5.38)
+mesh = SubResource("Mesh_FrontWalk_252")
+cast_shadow = 0
+
+[node name="AvenueFrontage07" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(114, 0, 17.6)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage07"]
+position = Vector3(0, 3.225, 0)
+scale = Vector3(13, 6.45, 10)
+mesh = SubResource("HorizonFacade_0_3")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage07"]
+position = Vector3(0, 6.522, 0)
+mesh = SubResource("Mesh_Parapet_256")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage07"]
+position = Vector3(0, 0.043, -6.13)
+mesh = SubResource("Mesh_FrontWalk_257")
+cast_shadow = 0
+
+[node name="StreetCanopy" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage07"]
+position = Vector3(0, 3.03, -5.62)
+mesh = SubResource("Mesh_StreetCanopy_260")
+cast_shadow = 0
+
+[node name="AvenueFrontage08" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(129, 0, 18.6)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage08"]
+position = Vector3(0, 5.025, 0)
+scale = Vector3(15, 10.05, 11)
+mesh = SubResource("HorizonFacade_1_0")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage08"]
+position = Vector3(0, 10.122, 0)
+mesh = SubResource("Mesh_Parapet_245")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage08"]
+position = Vector3(0, 0.043, -6.63)
+mesh = SubResource("Mesh_FrontWalk_246")
+cast_shadow = 0
+
+[node name="AvenueFrontage09" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(145.1, 0, 16.3)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage09"]
+position = Vector3(0, 4.325, 0)
+scale = Vector3(15, 8.65, 8.8)
+mesh = SubResource("HorizonFacade_1_1")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage09"]
+position = Vector3(0, 8.722, 0)
+mesh = SubResource("Mesh_Parapet_263")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage09"]
+position = Vector3(0, 0.043, -5.53)
+mesh = SubResource("Mesh_FrontWalk_246")
+cast_shadow = 0
+
+[node name="StreetCanopy" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage09"]
+position = Vector3(0, 3.03, -5.02)
+mesh = SubResource("Mesh_StreetCanopy_249")
+cast_shadow = 0
+
+[node name="AvenueFrontage10" type="Node3D" parent="NeighborhoodDepth/OppositeFrontage"]
+position = Vector3(159.7, 0, 17.9)
+
+[node name="FrontageVolume" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage10"]
+position = Vector3(0, 5.25, 0)
+scale = Vector3(13, 10.5, 10)
+mesh = SubResource("HorizonFacade_2_2")
+material_override = SubResource("HorizonFacadeMaterial")
+cast_shadow = 0
+
+[node name="Parapet" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage10"]
+position = Vector3(0, 10.572, 0)
+mesh = SubResource("Mesh_Parapet_256")
+cast_shadow = 0
+
+[node name="FrontWalk" type="MeshInstance3D" parent="NeighborhoodDepth/OppositeFrontage/AvenueFrontage10"]
+position = Vector3(0, 0.043, -6.13)
+mesh = SubResource("Mesh_FrontWalk_257")
+cast_shadow = 0
+
+[node name="Vegetation" type="Node3D" parent="."]
+
+[node name="Tree01" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-28.4, 0, 12.3)
+rotation = Vector3(0, 0.349066, 0)
+scale = Vector3(1.14, 1.14, 1.14)
+
+[node name="Tree02" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(26, 0, 8.35)
+rotation = Vector3(0, -0.942478, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Tree03" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-20.8, 0, -22.5)
+rotation = Vector3(0, 0.296706, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Tree04" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-9.65, 0, -26.4)
+rotation = Vector3(0, -0.767945, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Tree05" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-31.5, 0, -32.2)
+rotation = Vector3(0, 0.855211, 0)
+scale = Vector3(1.12, 1.12, 1.12)
+
+[node name="Tree06" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(25.1, 0, -21.9)
+rotation = Vector3(0, 1.44862, 0)
+scale = Vector3(0.97, 0.97, 0.97)
+
+[node name="Tree07" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(35.1, 0, -23.8)
+rotation = Vector3(0, 0.855211, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Tree08" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(44.3, 0, -15.1)
+rotation = Vector3(0, -0.191986, 0)
+scale = Vector3(0.77, 0.77, 0.77)
+
+[node name="Tree09" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(11.7, 0, -34.2)
+rotation = Vector3(0, -0.802851, 0)
+scale = Vector3(1.06, 1.06, 1.06)
+
+[node name="Tree10" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-59.6, 0, -38.5)
+rotation = Vector3(0, 0.750492, 0)
+scale = Vector3(1.09, 1.09, 1.09)
+
+[node name="Tree11" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(51.3, 0, -30.1)
+rotation = Vector3(0, -1.0821, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="Tree12" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-30.8, 0, -10.5)
+rotation = Vector3(0, 1.22173, 0)
+scale = Vector3(0.79, 0.79, 0.79)
+
+[node name="Tree13" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(-18.5, 0, 14.8)
+rotation = Vector3(0, 1.44862, 0)
+scale = Vector3(0.74, 0.74, 0.74)
+
+[node name="Tree14" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(20.8, 0, 18.6)
+rotation = Vector3(0, -1.25664, 0)
+scale = Vector3(1.08, 1.08, 1.08)
+
+[node name="Tree15" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(39.7, 0, 12.2)
+rotation = Vector3(0, 0.837758, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Tree16" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(54.2, 0, 11.4)
+rotation = Vector3(0, 1.22173, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Tree17" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(78, 0, 12)
+rotation = Vector3(0, -0.418879, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="Tree18" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(94.4, 0, 13.1)
+rotation = Vector3(0, 0.890118, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Tree19" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(118.5, 0, 11)
+rotation = Vector3(0, -0.663225, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Tree20" parent="Vegetation" instance=ExtResource("tree")]
+position = Vector3(147, 0, 12.4)
+rotation = Vector3(0, 1.0821, 0)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="PlantingBeds" type="Node3D" parent="Vegetation"]
+
+[node name="Shrub01" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-26.75, 0.34, -10.96)
+rotation = Vector3(0, 0.226893, 0)
+scale = Vector3(1.3, 0.58, 1)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub02" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-26.02, 0.34, -10.249)
+rotation = Vector3(0, 0.453786, 0)
+scale = Vector3(0.9, 0.58, 0.82)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub03" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-23.45, 0.34, -10.6)
+rotation = Vector3(0, 0.680678, 0)
+scale = Vector3(0.97, 0.77, 0.85)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub04" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-22.52, 0.34, -10.1)
+rotation = Vector3(0, 0.907571, 0)
+scale = Vector3(0.72, 0.58, 0.75)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="Shrub05" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-19.65, 0.34, -9.82)
+rotation = Vector3(0, 1.13446, 0)
+scale = Vector3(1.63, 0.58, 0.95)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub06" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-18.25, 0.34, -9.68)
+rotation = Vector3(0, 1.36136, 0)
+scale = Vector3(1.08, 0.77, 0.88)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub07" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-17.24, 0.34, -10.15)
+rotation = Vector3(0, 1.58825, 0)
+scale = Vector3(0.67, 0.58, 1.09)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub08" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-11.76, 0.34, -11.1)
+rotation = Vector3(0, 1.81514, 0)
+scale = Vector3(1, 0.58, 0.98)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="Shrub09" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-10.91, 0.34, -10.99)
+rotation = Vector3(0, 2.04204, 0)
+scale = Vector3(0.68, 0.77, 0.82)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub10" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-9.82, 0.34, -12.6)
+rotation = Vector3(0, 2.26893, 0)
+scale = Vector3(0.83, 0.58, 0.95)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub11" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(25.6, 0.34, -9.67)
+rotation = Vector3(0, 2.49582, 0)
+scale = Vector3(1.08, 0.58, 0.89)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub12" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(26.45, 0.34, -10.23)
+rotation = Vector3(0, 2.72271, 0)
+scale = Vector3(0.8, 0.77, 1.07)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="Shrub13" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(32.27, 0.34, -9.6)
+rotation = Vector3(0, 0.15708, 0)
+scale = Vector3(1.04, 0.58, 0.93)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub14" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(33.02, 0.34, -9.68)
+rotation = Vector3(0, 0.383972, 0)
+scale = Vector3(0.94, 0.58, 1.09)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub15" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-22.6, 0.34, 8.3)
+rotation = Vector3(0, 0.610865, 0)
+scale = Vector3(1.38, 0.77, 0.99)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub16" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-21.57, 0.34, 8.26)
+rotation = Vector3(0, 0.837758, 0)
+scale = Vector3(0.93, 0.58, 1.01)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="Shrub17" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-28.64, 0.34, 10.7)
+rotation = Vector3(0, 1.06465, 0)
+scale = Vector3(2.11, 0.58, 1.47)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub18" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-27, 0.34, 9.59)
+rotation = Vector3(0, 1.29154, 0)
+scale = Vector3(1.15, 0.77, 0.98)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub19" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(18.2, 0.34, 9.94)
+rotation = Vector3(0, 1.51844, 0)
+scale = Vector3(1.31, 0.58, 1.03)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub20" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(19.02, 0.34, 10.26)
+rotation = Vector3(0, 1.74533, 0)
+scale = Vector3(1.43, 0.58, 1.06)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="Shrub21" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(19.76, 0.34, 9.89)
+rotation = Vector3(0, 1.97222, 0)
+scale = Vector3(0.83, 0.77, 0.87)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub22" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-47.9, 0.34, -15.48)
+rotation = Vector3(0, 2.19911, 0)
+scale = Vector3(1.56, 0.58, 1.23)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub23" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(43.8, 0.34, -10.35)
+rotation = Vector3(0, 2.42601, 0)
+scale = Vector3(1.45, 0.58, 0.94)
+mesh = SubResource("Mesh_LowHedge")
+
+[node name="Shrub24" type="MeshInstance3D" parent="Vegetation/PlantingBeds"]
+position = Vector3(-8.6, 0.34, -18.65)
+rotation = Vector3(0, 2.6529, 0)
+scale = Vector3(1.09, 0.77, 0.74)
+mesh = SubResource("Mesh_HedgeTips")
+
+[node name="GrassAndSoilPatches" type="Node3D" parent="Vegetation"]
+
+[node name="Soil01" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-28.1, 0.031, 12.1)
+rotation = Vector3(0, 0.296706, 0)
+scale = Vector3(3.25, 1, 1.63)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="GrassPatch02" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-23.1, 0.02, 12.6)
+rotation = Vector3(0, 0.593412, 0)
+scale = Vector3(3.44, 1, 2.13)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="Soil03" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-21.7, 0.031, 8.85)
+rotation = Vector3(0, 0.890118, 0)
+scale = Vector3(3.41, 1, 1.9)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="GrassPatch04" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-28.8, 0.02, 18.3)
+rotation = Vector3(0, 1.18682, 0)
+scale = Vector3(8.8, 1, 4.32)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch05" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-14.1, 0.02, 18.9)
+rotation = Vector3(0, 1.48353, 0)
+scale = Vector3(7.5, 1, 4.37)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch06" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-2.31, 0.02, 14.89)
+rotation = Vector3(0, 1.78024, 0)
+scale = Vector3(6.78, 1, 2.6)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="Soil07" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(1.3, 0.031, 12.63)
+rotation = Vector3(0, 2.07694, 0)
+scale = Vector3(3.9, 1, 2.65)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="GrassPatch08" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(10.1, 0.02, 16)
+rotation = Vector3(0, 2.37365, 0)
+scale = Vector3(7.5, 1, 3.78)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="Soil09" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(20.1, 0.031, 9.89)
+rotation = Vector3(0, 2.67035, 0)
+scale = Vector3(4.31, 1, 1.6)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="GrassPatch10" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(24.21, 0.02, 12.6)
+rotation = Vector3(0, 2.96706, 0)
+scale = Vector3(7.02, 1, 3.45)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch11" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(8.1, 0.02, 25.5)
+rotation = Vector3(0, 0.122173, 0)
+scale = Vector3(12.5, 1, 5.53)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch12" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-3.1, 0.02, 24.1)
+rotation = Vector3(0, 0.418879, 0)
+scale = Vector3(11.6, 1, 4.61)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="Soil13" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-29.9, 0.031, -11.8)
+rotation = Vector3(0, 0.715585, 0)
+scale = Vector3(2.42, 1, 1.17)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="Soil14" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-10.12, 0.031, -12.5)
+rotation = Vector3(0, 1.01229, 0)
+scale = Vector3(1.6, 1, 1.4)
+mesh = SubResource("Mesh_IrregularSoil")
+cast_shadow = 0
+
+[node name="GrassPatch15" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(23.61, 0.02, -8.95)
+rotation = Vector3(0, 1.309, 0)
+scale = Vector3(1.8, 1, 1.4)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch16" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-36.3, 0.02, -30.6)
+rotation = Vector3(0, 1.6057, 0)
+scale = Vector3(3.49, 1, 2.12)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="GrassPatch17" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-49, 0.02, -26.1)
+rotation = Vector3(0, 1.90241, 0)
+scale = Vector3(4.98, 1, 2.73)
+mesh = SubResource("Mesh_IrregularGrass")
+cast_shadow = 0
+
+[node name="Tuft01" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-21.3, 0.034, 8.93)
+rotation = Vector3(0, 0.645772, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft01"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft01"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft01"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft02" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-21.86, 0.034, 9.7)
+rotation = Vector3(0, 1.29154, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft02"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft02"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft02"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft03" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-26.5, 0.034, 11.2)
+rotation = Vector3(0, 1.93732, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft03"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft03"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft03"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft04" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(3.9, 0.034, 13.62)
+rotation = Vector3(0, 2.58309, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft04"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft04"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft04"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft05" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(5.29, 0.034, 15.2)
+rotation = Vector3(0, 0.0872665, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft05"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft05"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft05"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft06" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(19.5, 0.034, 8.92)
+rotation = Vector3(0, 0.733038, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft06"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft06"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft06"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft07" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(20.2, 0.034, 9.48)
+rotation = Vector3(0, 1.37881, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft07"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft07"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft07"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft08" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-2.3, 0.034, 8.11)
+rotation = Vector3(0, 2.02458, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft08"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft08"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft08"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft09" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-7.14, 0.034, 10.5)
+rotation = Vector3(0, 2.67035, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft09"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft09"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft09"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft10" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-14.3, 0.034, 9.41)
+rotation = Vector3(0, 0.174533, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft10"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft10"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft10"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft11" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-10.1, 0.034, -7.54)
+rotation = Vector3(0, 0.820305, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft11"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft11"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft11"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft12" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-9.5, 0.034, -9.2)
+rotation = Vector3(0, 1.46608, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft12"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft12"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft12"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft13" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(23.14, 0.034, -7.77)
+rotation = Vector3(0, 2.11185, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft13"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft13"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft13"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft14" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(-23.8, 0.034, -9.53)
+rotation = Vector3(0, 2.75762, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft14"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft14"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft14"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Tuft15" type="Node3D" parent="Vegetation/GrassAndSoilPatches"]
+position = Vector3(32.1, 0.034, -8)
+rotation = Vector3(0, 0.261799, 0)
+
+[node name="Blade1" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft15"]
+position = Vector3(-0.044, 0.074, 0)
+rotation = Vector3(0, 0.575959, 0.20944)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade2" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft15"]
+position = Vector3(0.024, 0.065, 0.063)
+rotation = Vector3(0, 1.15192, -0.349066)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0
+
+[node name="Blade3" type="MeshInstance3D" parent="Vegetation/GrassAndSoilPatches/Tuft15"]
+position = Vector3(0.051, 0.058, -0.052)
+rotation = Vector3(0, 1.72788, -0.15708)
+mesh = SubResource("Mesh_GrassBlade")
+cast_shadow = 0

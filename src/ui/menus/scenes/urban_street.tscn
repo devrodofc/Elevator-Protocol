@@ -1,0 +1,2049 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/urban_surface_grain.tres" id="texture"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_parked_car.tscn" id="car"]
+
+[ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_street_light.tscn" id="lamp"]
+
+[ext_resource type="FontFile" uid="uid://diu3d6k46wgvo" path="res://assets/fonts/pixeloid_sans_bold.ttf" id="font"]
+
+[sub_resource type="StandardMaterial3D" id="Terrain"]
+resource_name = "Terrain"
+albedo_color = Color(0.3, 0.355, 0.321, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Asphalt"]
+resource_name = "Asphalt"
+albedo_color = Color(0.269, 0.282, 0.287, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="AsphaltPatch"]
+resource_name = "AsphaltPatch"
+albedo_color = Color(0.233, 0.251, 0.259, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Paving"]
+resource_name = "Paving"
+albedo_color = Color(0.504, 0.493, 0.455, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Forecourt"]
+resource_name = "Forecourt"
+albedo_color = Color(0.435, 0.433, 0.413, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Curb"]
+resource_name = "Curb"
+albedo_color = Color(0.539, 0.519, 0.485, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="ExpansionJoint"]
+resource_name = "ExpansionJoint"
+albedo_color = Color(0.391, 0.397, 0.372, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="GarageApron"]
+resource_name = "GarageApron"
+albedo_color = Color(0.489, 0.458, 0.42, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="LaneYellow"]
+resource_name = "LaneYellow"
+albedo_color = Color(0.56, 0.503, 0.344, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="CrosswalkPaint"]
+resource_name = "CrosswalkPaint"
+albedo_color = Color(0.688, 0.666, 0.596, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="Drain"]
+resource_name = "Drain"
+albedo_color = Color(0.242, 0.269, 0.272, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="DrainRecess"]
+resource_name = "DrainRecess"
+albedo_color = Color(0.143, 0.163, 0.172, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="PoleWood"]
+resource_name = "PoleWood"
+albedo_color = Color(0.337, 0.3, 0.246, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="PoleSteel"]
+resource_name = "PoleSteel"
+albedo_color = Color(0.326, 0.361, 0.353, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Wire"]
+resource_name = "Wire"
+albedo_color = Color(0.247, 0.267, 0.268, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="SignRed"]
+resource_name = "SignRed"
+albedo_color = Color(0.439, 0.266, 0.234, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="SignWhite"]
+resource_name = "SignWhite"
+albedo_color = Color(0.693, 0.674, 0.588, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="SignBlue"]
+resource_name = "SignBlue"
+albedo_color = Color(0.261, 0.352, 0.353, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="BinGreen"]
+resource_name = "BinGreen"
+albedo_color = Color(0.271, 0.344, 0.296, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="ShelterRoof"]
+resource_name = "ShelterRoof"
+albedo_color = Color(0.334, 0.369, 0.349, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="StandardMaterial3D" id="BenchWood"]
+resource_name = "BenchWood"
+albedo_color = Color(0.414, 0.346, 0.271, 1)
+roughness = 0.88
+albedo_texture = ExtResource("texture")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)
+
+[sub_resource type="BoxMesh" id="Mesh_TerrainExtension"]
+material = SubResource("Terrain")
+size = Vector3(444, 0.84, 276)
+
+[sub_resource type="BoxMesh" id="Mesh_MainAsphalt"]
+material = SubResource("Asphalt")
+size = Vector3(340, 0.05, 8.8)
+
+[sub_resource type="BoxMesh" id="Mesh_JunctionAsphalt"]
+material = SubResource("Asphalt")
+size = Vector3(5.75, 0.05, 99.48)
+
+[sub_resource type="BoxMesh" id="Mesh_BackStreetAsphalt"]
+material = SubResource("Asphalt")
+size = Vector3(105.4, 0.042, 5.52)
+
+[sub_resource type="BoxMesh" id="Mesh_EastServiceAlley"]
+material = SubResource("Asphalt")
+size = Vector3(4.2, 0.046, 72.5)
+
+[sub_resource type="BoxMesh" id="Mesh_EnterpriseForecourt"]
+material = SubResource("Forecourt")
+size = Vector3(23, 0.16, 2.9)
+
+[sub_resource type="BoxMesh" id="Mesh_FarSidewalk1"]
+material = SubResource("Paving")
+size = Vector3(78.715, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCurb1"]
+material = SubResource("Curb")
+size = Vector3(78.715, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FarSidewalk2"]
+material = SubResource("Paving")
+size = Vector3(1.495, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCurb2"]
+material = SubResource("Curb")
+size = Vector3(1.495, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FarSidewalk3"]
+material = SubResource("Paving")
+size = Vector3(20.71, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCurb3"]
+material = SubResource("Curb")
+size = Vector3(20.71, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FarSidewalk4"]
+material = SubResource("Paving")
+size = Vector3(25.47, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCurb4"]
+material = SubResource("Curb")
+size = Vector3(25.47, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FarSidewalk5"]
+material = SubResource("Paving")
+size = Vector3(169.41, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCurb5"]
+material = SubResource("Curb")
+size = Vector3(169.41, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_WestNearSidewalk"]
+material = SubResource("Paving")
+size = Vector3(85.96, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_WestNearCurb"]
+material = SubResource("Curb")
+size = Vector3(85.96, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_EastNearSidewalk"]
+material = SubResource("Paving")
+size = Vector3(221.26, 0.16, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_EastNearCurb"]
+material = SubResource("Curb")
+size = Vector3(221.26, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_FarCrosswalkRamp"]
+material = SubResource("GarageApron")
+size = Vector3(2.76, 0.085, 1.399)
+
+[sub_resource type="BoxMesh" id="Mesh_FarRampLanding"]
+material = SubResource("Paving")
+size = Vector3(2.76, 0.16, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_FarTactileStrip"]
+material = SubResource("LaneYellow")
+size = Vector3(2.33, 0.023, 0.29)
+
+[sub_resource type="BoxMesh" id="Mesh_WestResidentialDrivewayApron"]
+material = SubResource("GarageApron")
+size = Vector3(3.36, 0.092, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_EastServiceDrivewayApron"]
+material = SubResource("GarageApron")
+size = Vector3(2.31, 0.092, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_WestServiceWalk"]
+material = SubResource("Paving")
+size = Vector3(1.95, 0.144, 83.9)
+
+[sub_resource type="BoxMesh" id="Mesh_EastServiceWalk"]
+material = SubResource("Paving")
+size = Vector3(1.93, 0.144, 83.9)
+
+[sub_resource type="BoxMesh" id="Mesh_WestServiceCurb"]
+material = SubResource("Curb")
+size = Vector3(0.19, 0.166, 83.9)
+
+[sub_resource type="BoxMesh" id="Mesh_EastAlleyApron"]
+material = SubResource("GarageApron")
+size = Vector3(4, 0.094, 9.2)
+
+[sub_resource type="BoxMesh" id="Mesh_CenterlineDash01"]
+material = SubResource("LaneYellow")
+size = Vector3(3.14, 0.007, 0.125)
+
+[sub_resource type="BoxMesh" id="Mesh_PedestrianCrossingStripe01"]
+material = SubResource("CrosswalkPaint")
+size = Vector3(2.47, 0.009, 0.43)
+
+[sub_resource type="BoxMesh" id="Mesh_WestJunctionStopLine"]
+material = SubResource("CrosswalkPaint")
+size = Vector3(5.41, 0.008, 0.203)
+
+[sub_resource type="BoxMesh" id="Mesh_WestWornAsphaltRepair"]
+material = SubResource("AsphaltPatch")
+size = Vector3(2.6, 0.005, 1.02)
+
+[sub_resource type="BoxMesh" id="Mesh_CenterWornAsphaltRepair"]
+material = SubResource("AsphaltPatch")
+size = Vector3(3.93, 0.005, 0.82)
+
+[sub_resource type="BoxMesh" id="Mesh_EastWornAsphaltRepair"]
+material = SubResource("AsphaltPatch")
+size = Vector3(1.91, 0.005, 0.88)
+
+[sub_resource type="BoxMesh" id="Mesh_NearPavingJoint01"]
+material = SubResource("ExpansionJoint")
+size = Vector3(0.023, 0.003, 2.73)
+
+[sub_resource type="BoxMesh" id="Mesh_GrateFrame"]
+material = SubResource("Drain")
+size = Vector3(0.8, 0.025, 0.483)
+
+[sub_resource type="BoxMesh" id="Mesh_GrateRecess"]
+material = SubResource("DrainRecess")
+size = Vector3(0.71, 0.009, 0.388)
+
+[sub_resource type="BoxMesh" id="Mesh_GrateBar1"]
+material = SubResource("Drain")
+size = Vector3(0.033, 0.016, 0.37)
+
+[sub_resource type="CylinderMesh" id="Mesh_Manhole"]
+top_radius = 0.332
+bottom_radius = 0.332
+height = 0.024
+radial_segments = 12
+rings = 0
+material = SubResource("Drain")
+
+[sub_resource type="BoxMesh" id="Mesh_Ridge1"]
+material = SubResource("DrainRecess")
+size = Vector3(0.426, 0.009, 0.04)
+
+[sub_resource type="CylinderMesh" id="Mesh_UtilityPole"]
+top_radius = 0.091
+bottom_radius = 0.145
+height = 6.38
+radial_segments = 7
+rings = 0
+material = SubResource("PoleWood")
+
+[sub_resource type="BoxMesh" id="Mesh_Crossarm"]
+material = SubResource("PoleWood")
+size = Vector3(0.13, 0.13, 1.19)
+
+[sub_resource type="BoxMesh" id="Mesh_AnchorStrap"]
+material = SubResource("PoleSteel")
+size = Vector3(0.23, 0.095, 0.31)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontInsulator"]
+material = SubResource("PoleSteel")
+size = Vector3(0.132, 0.145, 0.128)
+
+[sub_resource type="BoxMesh" id="Mesh_ServiceJunctionBox"]
+material = SubResource("PoleSteel")
+size = Vector3(0.393, 0.59, 0.248)
+
+[sub_resource type="CylinderMesh" id="Mesh_SuspendedCable"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 1.0
+radial_segments = 5
+rings = 0
+material = SubResource("Wire")
+
+[sub_resource type="BoxMesh" id="Mesh_Pole"]
+material = SubResource("PoleSteel")
+size = Vector3(0.072, 2.46, 0.073)
+
+[sub_resource type="CylinderMesh" id="Mesh_StopSign"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.031
+radial_segments = 8
+rings = 0
+material = SubResource("SignRed")
+
+[sub_resource type="CylinderMesh" id="Mesh_SpeedLimitBorder"]
+top_radius = 0.266
+bottom_radius = 0.266
+height = 0.038
+radial_segments = 12
+rings = 0
+material = SubResource("SignRed")
+
+[sub_resource type="CylinderMesh" id="Mesh_SpeedLimitFace"]
+top_radius = 0.206
+bottom_radius = 0.206
+height = 0.025
+radial_segments = 12
+rings = 0
+material = SubResource("SignWhite")
+
+[sub_resource type="BoxMesh" id="Mesh_ShelterRoof"]
+material = SubResource("ShelterRoof")
+size = Vector3(3.46, 0.144, 1.38)
+
+[sub_resource type="BoxMesh" id="Mesh_Fascia"]
+material = SubResource("SignBlue")
+size = Vector3(3.48, 0.17, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_WestFrontSupport"]
+material = SubResource("PoleSteel")
+size = Vector3(0.1, 2.38, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_WestBenchLeg"]
+material = SubResource("PoleSteel")
+size = Vector3(0.073, 0.45, 0.097)
+
+[sub_resource type="BoxMesh" id="Mesh_Bench"]
+material = SubResource("BenchWood")
+size = Vector3(2.28, 0.095, 0.39)
+
+[sub_resource type="BoxMesh" id="Mesh_ShelterHalfBack"]
+material = SubResource("ShelterRoof")
+size = Vector3(2.97, 0.59, 0.085)
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("BinGreen")
+size = Vector3(0.52, 0.78, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_Lid"]
+material = SubResource("PoleSteel")
+size = Vector3(0.57, 0.086, 0.56)
+
+[sub_resource type="BoxMesh" id="Mesh_Opening"]
+material = SubResource("DrainRecess")
+size = Vector3(0.285, 0.093, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_Base"]
+material = SubResource("PoleSteel")
+size = Vector3(0.55, 0.087, 0.54)
+
+[node name="UrbanStreet" type="Node3D"]
+
+[node name="StreetSurfaces" type="Node3D" parent="."]
+
+[node name="TerrainExtension" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(30, -0.42, -77)
+mesh = SubResource("Mesh_TerrainExtension")
+cast_shadow = 0
+
+[node name="MainAsphalt" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(25, 0.025, 0)
+mesh = SubResource("Mesh_MainAsphalt")
+cast_shadow = 0
+
+[node name="JunctionAsphalt" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-33.4, 0.025, -54.13)
+mesh = SubResource("Mesh_JunctionAsphalt")
+cast_shadow = 0
+
+[node name="BackStreetAsphalt" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-2.19, 0.021, -103.58)
+mesh = SubResource("Mesh_BackStreetAsphalt")
+cast_shadow = 0
+
+[node name="EastServiceAlley" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(47.05, 0.023, -66.05)
+mesh = SubResource("Mesh_EastServiceAlley")
+cast_shadow = 0
+
+[node name="EnterpriseForecourt" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(11.6, 0.08, -8.65)
+mesh = SubResource("Mesh_EnterpriseForecourt")
+cast_shadow = 0
+
+[node name="FarSidewalk1" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-75.6325, 0.08, -5.8)
+mesh = SubResource("Mesh_FarSidewalk1")
+cast_shadow = 0
+
+[node name="FarCurb1" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-75.6325, 0.09, -4.49)
+mesh = SubResource("Mesh_FarCurb1")
+cast_shadow = 0
+
+[node name="FarSidewalk2" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-29.7775, 0.08, -5.8)
+mesh = SubResource("Mesh_FarSidewalk2")
+cast_shadow = 0
+
+[node name="FarCurb2" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-29.7775, 0.09, -4.49)
+mesh = SubResource("Mesh_FarCurb2")
+cast_shadow = 0
+
+[node name="FarSidewalk3" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-15.915, 0.08, -5.8)
+mesh = SubResource("Mesh_FarSidewalk3")
+cast_shadow = 0
+
+[node name="FarCurb3" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-15.915, 0.09, -4.49)
+mesh = SubResource("Mesh_FarCurb3")
+cast_shadow = 0
+
+[node name="FarSidewalk4" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(10.535, 0.08, -5.8)
+mesh = SubResource("Mesh_FarSidewalk4")
+cast_shadow = 0
+
+[node name="FarCurb4" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(10.535, 0.09, -4.49)
+mesh = SubResource("Mesh_FarCurb4")
+cast_shadow = 0
+
+[node name="FarSidewalk5" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(110.285, 0.08, -5.8)
+mesh = SubResource("Mesh_FarSidewalk5")
+cast_shadow = 0
+
+[node name="FarCurb5" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(110.285, 0.09, -4.49)
+mesh = SubResource("Mesh_FarCurb5")
+cast_shadow = 0
+
+[node name="WestNearSidewalk" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-72.01, 0.08, 5.8)
+mesh = SubResource("Mesh_WestNearSidewalk")
+cast_shadow = 0
+
+[node name="WestNearCurb" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-72.01, 0.09, 4.49)
+mesh = SubResource("Mesh_WestNearCurb")
+cast_shadow = 0
+
+[node name="EastNearSidewalk" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(84.36, 0.08, 5.8)
+mesh = SubResource("Mesh_EastNearSidewalk")
+cast_shadow = 0
+
+[node name="EastNearCurb" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(84.36, 0.09, 4.49)
+mesh = SubResource("Mesh_EastNearCurb")
+cast_shadow = 0
+
+[node name="FarCrosswalkRamp" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.066, -5.1)
+rotation = Vector3(0.0698132, 0, 0)
+mesh = SubResource("Mesh_FarCrosswalkRamp")
+cast_shadow = 0
+
+[node name="FarRampLanding" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.08, -6.5)
+mesh = SubResource("Mesh_FarRampLanding")
+cast_shadow = 0
+
+[node name="FarTactileStrip" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.17, -5.94)
+mesh = SubResource("Mesh_FarTactileStrip")
+cast_shadow = 0
+
+[node name="NearCrosswalkRamp" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.066, 5.1)
+rotation = Vector3(-0.0698132, 0, 0)
+mesh = SubResource("Mesh_FarCrosswalkRamp")
+cast_shadow = 0
+
+[node name="NearRampLanding" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.08, 6.5)
+mesh = SubResource("Mesh_FarRampLanding")
+cast_shadow = 0
+
+[node name="NearTactileStrip" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-27.65, 0.17, 5.94)
+mesh = SubResource("Mesh_FarTactileStrip")
+cast_shadow = 0
+
+[node name="WestResidentialDrivewayApron" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-3.88, 0.046, -5.8)
+mesh = SubResource("Mesh_WestResidentialDrivewayApron")
+cast_shadow = 0
+
+[node name="EastServiceDrivewayApron" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(24.425, 0.046, -5.8)
+mesh = SubResource("Mesh_EastServiceDrivewayApron")
+cast_shadow = 0
+
+[node name="WestServiceWalk" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-37.25, 0.072, -48.65)
+mesh = SubResource("Mesh_WestServiceWalk")
+cast_shadow = 0
+
+[node name="EastServiceWalk" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-29.56, 0.072, -48.65)
+mesh = SubResource("Mesh_EastServiceWalk")
+cast_shadow = 0
+
+[node name="WestServiceCurb" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-36.37, 0.083, -48.65)
+mesh = SubResource("Mesh_WestServiceCurb")
+cast_shadow = 0
+
+[node name="EastServiceCurb" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(-30.43, 0.083, -48.65)
+mesh = SubResource("Mesh_WestServiceCurb")
+cast_shadow = 0
+
+[node name="EastAlleyApron" type="MeshInstance3D" parent="StreetSurfaces"]
+position = Vector3(47.05, 0.047, -13.5)
+mesh = SubResource("Mesh_EastAlleyApron")
+cast_shadow = 0
+
+[node name="RoadMarkings" type="Node3D" parent="."]
+
+[node name="CenterlineDash01" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-63, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash02" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-56, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash03" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-49, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash04" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-42, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash07" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-21, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash08" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-14, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash09" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-7, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash10" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(0, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash11" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(7, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash12" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(14, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash13" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(21, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash14" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(28, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash15" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(35, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash16" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(42, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash17" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(49, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash18" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(56, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash19" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(63, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash20" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(70, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash21" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(77, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash22" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(84, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash23" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(91, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash24" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(98, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash25" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(105, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash26" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(112, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash27" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(119, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash28" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(126, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash29" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(133, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash30" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(140, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash31" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(147, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="CenterlineDash32" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(154, 0.056, 0)
+mesh = SubResource("Mesh_CenterlineDash01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe01" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, -3.49)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe02" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, -2.56)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe03" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, -1.63)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe04" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, -0.7)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe05" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, 0.23)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe06" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, 1.16)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe07" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, 2.09)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe08" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, 3.02)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="PedestrianCrossingStripe09" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-27.65, 0.057, 3.95)
+mesh = SubResource("Mesh_PedestrianCrossingStripe01")
+cast_shadow = 0
+
+[node name="WestJunctionStopLine" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-33.41, 0.057, -8.14)
+mesh = SubResource("Mesh_WestJunctionStopLine")
+cast_shadow = 0
+
+[node name="WestWornAsphaltRepair" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-18.6, 0.052, 1.49)
+mesh = SubResource("Mesh_WestWornAsphaltRepair")
+cast_shadow = 0
+
+[node name="CenterWornAsphaltRepair" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(5.52, 0.052, -2.21)
+mesh = SubResource("Mesh_CenterWornAsphaltRepair")
+cast_shadow = 0
+
+[node name="EastWornAsphaltRepair" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(33.39, 0.052, 1.92)
+mesh = SubResource("Mesh_EastWornAsphaltRepair")
+cast_shadow = 0
+
+[node name="NearPavingJoint01" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-49, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint02" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-46, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint03" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-43, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint04" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-40, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint05" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-37, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint06" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-34, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint07" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-31, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint09" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-25, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint10" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-22, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint11" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-19, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint12" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-16, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint13" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-13, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint14" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-10, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint15" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-7, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint16" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-4, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint17" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-1, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint18" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(2, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint19" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(5, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint20" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(8, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint21" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(11, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint22" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(14, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint23" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(17, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint24" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(20, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint25" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(23, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint26" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(26, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint27" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(29, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint28" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(32, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint29" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(35, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint30" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(38, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint31" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(41, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint32" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(44, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint33" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(47, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint34" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(50, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint35" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(53, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint36" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(56, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="NearPavingJoint37" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(59, 0.1615, 5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint01" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-49, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint02" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-46, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint03" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-43, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint04" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-40, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint05" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-37, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint09" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-25, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint10" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-22, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint11" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-19, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint12" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-16, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint13" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-13, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint14" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-10, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint15" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-7, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint17" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(-1, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint18" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(2, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint19" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(5, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint20" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(8, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint21" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(11, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint22" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(14, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint23" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(17, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint24" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(20, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint25" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(23, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint26" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(26, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint27" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(29, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint28" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(32, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint29" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(35, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint30" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(38, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint31" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(41, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint32" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(44, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint33" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(47, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint34" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(50, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint35" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(53, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint36" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(56, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="FarPavingJoint37" type="MeshInstance3D" parent="RoadMarkings"]
+position = Vector3(59, 0.1615, -5.8)
+mesh = SubResource("Mesh_NearPavingJoint01")
+cast_shadow = 0
+
+[node name="GutterDrain01" type="Node3D" parent="RoadMarkings"]
+position = Vector3(-14.4, 0.054, -4.17)
+
+[node name="GrateFrame" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(0, 0.009, 0)
+mesh = SubResource("Mesh_GrateFrame")
+cast_shadow = 0
+
+[node name="GrateRecess" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_GrateRecess")
+cast_shadow = 0
+
+[node name="GrateBar1" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(-0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar2" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(-0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar3" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(-0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar4" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar5" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar6" type="MeshInstance3D" parent="RoadMarkings/GutterDrain01"]
+position = Vector3(0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GutterDrain02" type="Node3D" parent="RoadMarkings"]
+position = Vector3(9, 0.054, 4.13)
+
+[node name="GrateFrame" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(0, 0.009, 0)
+mesh = SubResource("Mesh_GrateFrame")
+cast_shadow = 0
+
+[node name="GrateRecess" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_GrateRecess")
+cast_shadow = 0
+
+[node name="GrateBar1" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(-0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar2" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(-0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar3" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(-0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar4" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar5" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar6" type="MeshInstance3D" parent="RoadMarkings/GutterDrain02"]
+position = Vector3(0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GutterDrain03" type="Node3D" parent="RoadMarkings"]
+position = Vector3(32.9, 0.054, -4.17)
+
+[node name="GrateFrame" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(0, 0.009, 0)
+mesh = SubResource("Mesh_GrateFrame")
+cast_shadow = 0
+
+[node name="GrateRecess" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_GrateRecess")
+cast_shadow = 0
+
+[node name="GrateBar1" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(-0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar2" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(-0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar3" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(-0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar4" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar5" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar6" type="MeshInstance3D" parent="RoadMarkings/GutterDrain03"]
+position = Vector3(0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GutterDrain04" type="Node3D" parent="RoadMarkings"]
+position = Vector3(-39.2, 0.054, 4.1)
+
+[node name="GrateFrame" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(0, 0.009, 0)
+mesh = SubResource("Mesh_GrateFrame")
+cast_shadow = 0
+
+[node name="GrateRecess" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_GrateRecess")
+cast_shadow = 0
+
+[node name="GrateBar1" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(-0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar2" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(-0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar3" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(-0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar4" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(0.056, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar5" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(0.168, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="GrateBar6" type="MeshInstance3D" parent="RoadMarkings/GutterDrain04"]
+position = Vector3(0.28, 0.03, 0)
+mesh = SubResource("Mesh_GrateBar1")
+cast_shadow = 0
+
+[node name="WestManhole" type="Node3D" parent="RoadMarkings"]
+position = Vector3(-18.3, 0.057, -1.86)
+
+[node name="Lid" type="MeshInstance3D" parent="RoadMarkings/WestManhole"]
+position = Vector3(0, 0.008, 0)
+mesh = SubResource("Mesh_Manhole")
+cast_shadow = 0
+
+[node name="Ridge1" type="MeshInstance3D" parent="RoadMarkings/WestManhole"]
+position = Vector3(0, 0.024, -0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge2" type="MeshInstance3D" parent="RoadMarkings/WestManhole"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge3" type="MeshInstance3D" parent="RoadMarkings/WestManhole"]
+position = Vector3(0, 0.024, 0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="EastManhole" type="Node3D" parent="RoadMarkings"]
+position = Vector3(17.5, 0.057, 2.14)
+
+[node name="Lid" type="MeshInstance3D" parent="RoadMarkings/EastManhole"]
+position = Vector3(0, 0.008, 0)
+mesh = SubResource("Mesh_Manhole")
+cast_shadow = 0
+
+[node name="Ridge1" type="MeshInstance3D" parent="RoadMarkings/EastManhole"]
+position = Vector3(0, 0.024, -0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge2" type="MeshInstance3D" parent="RoadMarkings/EastManhole"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge3" type="MeshInstance3D" parent="RoadMarkings/EastManhole"]
+position = Vector3(0, 0.024, 0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="JunctionManhole" type="Node3D" parent="RoadMarkings"]
+position = Vector3(-32.2, 0.057, -13.7)
+
+[node name="Lid" type="MeshInstance3D" parent="RoadMarkings/JunctionManhole"]
+position = Vector3(0, 0.008, 0)
+mesh = SubResource("Mesh_Manhole")
+cast_shadow = 0
+
+[node name="Ridge1" type="MeshInstance3D" parent="RoadMarkings/JunctionManhole"]
+position = Vector3(0, 0.024, -0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge2" type="MeshInstance3D" parent="RoadMarkings/JunctionManhole"]
+position = Vector3(0, 0.024, 0)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="Ridge3" type="MeshInstance3D" parent="RoadMarkings/JunctionManhole"]
+position = Vector3(0, 0.024, 0.1)
+mesh = SubResource("Mesh_Ridge1")
+cast_shadow = 0
+
+[node name="UtilityAndLighting" type="Node3D" parent="."]
+
+[node name="WestStreetLamp" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(-19.85, 0.16, -5.04)
+
+[node name="EnterpriseStreetLamp" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(23, 0.16, -4.93)
+
+[node name="NearStreetLamp" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(-27.6, 0.16, 5.16)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="EastStreetLamp" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(49, 0.16, -4.98)
+
+[node name="JunctionStreetLamp" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(-37.62, 0.16, -25.8)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="AvenueLampNear" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(67.4, 0.16, 5.1)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="AvenueLampFar" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(88.5, 0.16, -5.08)
+
+[node name="AvenueLampEnd" parent="UtilityAndLighting" instance=ExtResource("lamp")]
+position = Vector3(114.02, 0.16, 5.12)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="WestOuterPole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(-48.9, 0, -7.72)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/WestOuterPole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/WestOuterPole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/WestOuterPole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestOuterPole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestOuterPole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="WestCornerPole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(-29.2, 0, -8.62)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="ServiceJunctionBox" type="MeshInstance3D" parent="UtilityAndLighting/WestCornerPole"]
+position = Vector3(0, 2.81, 0.192)
+mesh = SubResource("Mesh_ServiceJunctionBox")
+
+[node name="WestInnerPole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(-10.7, 0, -8.29)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/WestInnerPole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/WestInnerPole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/WestInnerPole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestInnerPole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/WestInnerPole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="EastInnerPole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(26.58, 0, -8.83)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="ServiceJunctionBox" type="MeshInstance3D" parent="UtilityAndLighting/EastInnerPole"]
+position = Vector3(0, 2.81, 0.192)
+mesh = SubResource("Mesh_ServiceJunctionBox")
+
+[node name="EastOuterPole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(47.13, 0, -8.46)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/EastOuterPole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/EastOuterPole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/EastOuterPole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/EastOuterPole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/EastOuterPole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="SideStreetPolePole" type="Node3D" parent="UtilityAndLighting"]
+position = Vector3(-37.91, 0, -32.8)
+
+[node name="Shaft" type="MeshInstance3D" parent="UtilityAndLighting/SideStreetPolePole"]
+position = Vector3(0, 3.21, 0)
+mesh = SubResource("Mesh_UtilityPole")
+
+[node name="Crossarm" type="MeshInstance3D" parent="UtilityAndLighting/SideStreetPolePole"]
+position = Vector3(0, 6.1, 0)
+mesh = SubResource("Mesh_Crossarm")
+
+[node name="AnchorStrap" type="MeshInstance3D" parent="UtilityAndLighting/SideStreetPolePole"]
+position = Vector3(0, 5.76, 0)
+mesh = SubResource("Mesh_AnchorStrap")
+
+[node name="FrontInsulator" type="MeshInstance3D" parent="UtilityAndLighting/SideStreetPolePole"]
+position = Vector3(0, 6.224, 0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="RearInsulator" type="MeshInstance3D" parent="UtilityAndLighting/SideStreetPolePole"]
+position = Vector3(0, 6.224, -0.408)
+mesh = SubResource("Mesh_FrontInsulator")
+cast_shadow = 0
+
+[node name="CableSpan01" type="Node3D" parent="UtilityAndLighting"]
+
+[node name="Cable1Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, -0.0814257, 0, -0.258048, -0.996672, -0.998958, -0.144, 0.00371995, -47.324, 6.16798, -8.2)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, -0.05051, 0, -0.159744, -0.998721, -0.998958, -0.144, 0.00230756, -44.172, 5.95908, -8.344)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.546, -0.0175039, 0, -0.062208, -0.999846, -0.998958, -0.162, 0.000799672, -40.823, 5.8481, -8.497)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.546, 0.0175039, 0, 0.062208, -0.999846, -0.998958, -0.162, -0.000799672, -37.277, 5.8481, -8.659)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, 0.05051, 0, 0.159744, -0.998721, -0.998958, -0.144, -0.00230756, -33.928, 5.95908, -8.812)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, 0.0814257, 0, 0.258048, -0.996672, -0.998958, -0.144, -0.00371995, -30.776, 6.16798, -8.956)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, -0.0814257, 0, -0.258048, -0.996672, -0.998958, -0.144, 0.00371995, -47.324, 6.16798, -7.384)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, -0.05051, 0, -0.159744, -0.998721, -0.998958, -0.144, 0.00230756, -44.172, 5.95908, -7.528)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.546, -0.0175039, 0, -0.062208, -0.999846, -0.998958, -0.162, 0.000799672, -40.823, 5.8481, -7.681)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.546, 0.0175039, 0, 0.062208, -0.999846, -0.998958, -0.162, -0.000799672, -37.277, 5.8481, -7.843)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, 0.05051, 0, 0.159744, -0.998721, -0.998958, -0.144, -0.00230756, -33.928, 5.95908, -7.996)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan01"]
+transform = Transform3D(-0.0456377, 3.152, 0.0814257, 0, 0.258048, -0.996672, -0.998958, -0.144, -0.00371995, -30.776, 6.16798, -8.14)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="CableSpan02" type="Node3D" parent="UtilityAndLighting"]
+
+[node name="Cable1Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, -0.0868215, 0, -0.258048, -0.996223, -0.999841, 0.0528, -0.00154871, -27.72, 6.16798, -9.0016)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, -0.053872, 0, -0.159744, -0.998547, -0.999841, 0.0528, -0.000960961, -24.76, 5.95908, -8.9488)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 3.33, -0.0186719, 0, -0.062208, -0.999826, -0.999841, 0.0594, -0.000333066, -21.615, 5.8481, -8.8927)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 3.33, 0.0186719, 0, 0.062208, -0.999826, -0.999841, 0.0594, 0.000333066, -18.285, 5.8481, -8.8333)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, 0.053872, 0, 0.159744, -0.998547, -0.999841, 0.0528, 0.000960961, -15.14, 5.95908, -8.7772)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, 0.0868215, 0, 0.258048, -0.996223, -0.999841, 0.0528, 0.00154871, -12.18, 6.16798, -8.7244)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, -0.0868215, 0, -0.258048, -0.996223, -0.999841, 0.0528, -0.00154871, -27.72, 6.16798, -8.1856)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, -0.053872, 0, -0.159744, -0.998547, -0.999841, 0.0528, -0.000960961, -24.76, 5.95908, -8.1328)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 3.33, -0.0186719, 0, -0.062208, -0.999826, -0.999841, 0.0594, -0.000333066, -21.615, 5.8481, -8.0767)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 3.33, 0.0186719, 0, 0.062208, -0.999826, -0.999841, 0.0594, 0.000333066, -18.285, 5.8481, -8.0173)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, 0.053872, 0, 0.159744, -0.998547, -0.999841, 0.0528, 0.000960961, -15.14, 5.95908, -7.9612)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan02"]
+transform = Transform3D(0.017835, 2.96, 0.0868215, 0, 0.258048, -0.996223, -0.999841, 0.0528, 0.00154871, -12.18, 6.16798, -7.9084)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="CableSpan03" type="Node3D" parent="UtilityAndLighting"]
+
+[node name="Cable1Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, -0.0782159, 0, -0.258048, -0.996935, -0.999838, 0.0592, -0.00140827, 28.224, 6.16798, -9.2084)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, -0.048511, 0, -0.159744, -0.998822, -0.999838, 0.0592, -0.000873434, 31.512, 5.95908, -9.1492)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.699, -0.0168097, 0, -0.062208, -0.999859, -0.999838, 0.0666, -0.000302656, 35.0055, 5.8481, -9.0863)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.699, 0.0168097, 0, 0.062208, -0.999859, -0.999838, 0.0666, 0.000302656, 38.7045, 5.8481, -9.0197)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, 0.048511, 0, 0.159744, -0.998822, -0.999838, 0.0592, 0.000873434, 42.198, 5.95908, -8.9568)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, 0.0782159, 0, 0.258048, -0.996935, -0.999838, 0.0592, 0.00140827, 45.486, 6.16798, -8.8976)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, -0.0782159, 0, -0.258048, -0.996935, -0.999838, 0.0592, -0.00140827, 28.224, 6.16798, -8.3924)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, -0.048511, 0, -0.159744, -0.998822, -0.999838, 0.0592, -0.000873434, 31.512, 5.95908, -8.3332)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.699, -0.0168097, 0, -0.062208, -0.999859, -0.999838, 0.0666, -0.000302656, 35.0055, 5.8481, -8.2703)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.699, 0.0168097, 0, 0.062208, -0.999859, -0.999838, 0.0666, 0.000302656, 38.7045, 5.8481, -8.2037)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, 0.048511, 0, 0.159744, -0.998822, -0.999838, 0.0592, 0.000873434, 42.198, 5.95908, -8.1408)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan03"]
+transform = Transform3D(0.0180019, 3.288, 0.0782159, 0, 0.258048, -0.996935, -0.999838, 0.0592, 0.00140827, 45.486, 6.16798, -8.0816)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="CableSpan04" type="Node3D" parent="UtilityAndLighting"]
+
+[node name="Cable1Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, -0.0235987, 0, -0.258048, -0.99827, -0.401355, -4.0128, 0.0538541, -48.0208, 6.16798, -10.1344)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, -0.0146243, 0, -0.159744, -0.999336, -0.401355, -4.0128, 0.0333738, -46.2624, 5.95908, -14.1472)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.9782, -0.00506523, 0, -0.062208, -0.99992, -0.401355, -4.5144, 0.0115592, -44.3941, 5.8481, -18.4108)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.9782, 0.00506523, 0, 0.062208, -0.99992, -0.401355, -4.5144, -0.0115592, -42.4159, 5.8481, -22.9252)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, 0.0146243, 0, 0.159744, -0.999336, -0.401355, -4.0128, -0.0333738, -40.5476, 5.95908, -27.1888)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable1Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, 0.0235987, 0, 0.258048, -0.99827, -0.401355, -4.0128, -0.0538541, -38.7892, 6.16798, -31.2016)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment01" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, -0.0235987, 0, -0.258048, -0.99827, -0.401355, -4.0128, 0.0538541, -48.0208, 6.16798, -9.3184)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment02" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, -0.0146243, 0, -0.159744, -0.999336, -0.401355, -4.0128, 0.0333738, -46.2624, 5.95908, -13.3312)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment03" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.9782, -0.00506523, 0, -0.062208, -0.99992, -0.401355, -4.5144, 0.0115592, -44.3941, 5.8481, -17.5948)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment04" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.9782, 0.00506523, 0, 0.062208, -0.99992, -0.401355, -4.5144, -0.0115592, -42.4159, 5.8481, -22.1092)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment05" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, 0.0146243, 0, 0.159744, -0.999336, -0.401355, -4.0128, -0.0333738, -40.5476, 5.95908, -26.3728)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="Cable2Segment06" type="MeshInstance3D" parent="UtilityAndLighting/CableSpan04"]
+transform = Transform3D(-0.915922, 1.7584, 0.0235987, 0, 0.258048, -0.99827, -0.401355, -4.0128, -0.0538541, -38.7892, 6.16798, -30.3856)
+mesh = SubResource("Mesh_SuspendedCable")
+cast_shadow = 0
+
+[node name="StreetFurniture" type="Node3D" parent="."]
+
+[node name="JunctionStopSign" type="Node3D" parent="StreetFurniture"]
+position = Vector3(-30.22, 0.16, -8.43)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Pole" type="MeshInstance3D" parent="StreetFurniture/JunctionStopSign"]
+position = Vector3(0, 1.23, 0)
+mesh = SubResource("Mesh_Pole")
+
+[node name="SignPlate" type="MeshInstance3D" parent="StreetFurniture/JunctionStopSign"]
+position = Vector3(0, 2.31, 0)
+rotation = Vector3(1.5708, 0, 0.392699)
+mesh = SubResource("Mesh_StopSign")
+
+[node name="SignLabel" type="Label3D" parent="StreetFurniture/JunctionStopSign"]
+position = Vector3(0, 2.31, 0.039)
+text = "PARE"
+font = ExtResource("font")
+font_size = 32
+pixel_size = 0.0035
+modulate = Color(0.97, 0.92, 0.77, 1)
+outline_size = 0
+alpha_cut = 1
+
+[node name="SpeedLimitSign" type="Node3D" parent="StreetFurniture"]
+position = Vector3(-25.91, 0.16, 5.03)
+rotation = Vector3(0, 0, 0)
+
+[node name="Pole" type="MeshInstance3D" parent="StreetFurniture/SpeedLimitSign"]
+position = Vector3(0, 1.23, 0)
+mesh = SubResource("Mesh_Pole")
+
+[node name="RedBorder" type="MeshInstance3D" parent="StreetFurniture/SpeedLimitSign"]
+position = Vector3(0, 2.31, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_SpeedLimitBorder")
+
+[node name="NumberPlate" type="MeshInstance3D" parent="StreetFurniture/SpeedLimitSign"]
+position = Vector3(0, 2.31, 0.021)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Mesh_SpeedLimitFace")
+
+[node name="SignLabel" type="Label3D" parent="StreetFurniture/SpeedLimitSign"]
+position = Vector3(0, 2.31, 0.039)
+text = "30"
+font = ExtResource("font")
+font_size = 32
+pixel_size = 0.0035
+modulate = Color(0.18, 0.19, 0.18, 1)
+outline_size = 0
+alpha_cut = 1
+
+[node name="BusShelter" type="Node3D" parent="StreetFurniture"]
+position = Vector3(-22, 0.16, -6.52)
+
+[node name="ShelterRoof" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0, 2.43, 0)
+rotation = Vector3(0.0872665, 0, 0)
+mesh = SubResource("Mesh_ShelterRoof")
+
+[node name="Fascia" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0, 2.37, 0.7)
+mesh = SubResource("Mesh_Fascia")
+
+[node name="StopIdentifier" type="Label3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0, 2.37, 0.757)
+text = "PONTO DE ÔNIBUS"
+font = ExtResource("font")
+font_size = 29
+pixel_size = 0.0033
+outline_size = 0
+modulate = Color(0.87, 0.843, 0.735, 1)
+alpha_cut = 1
+
+[node name="WestFrontSupport" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(-1.51, 1.19, 0.49)
+mesh = SubResource("Mesh_WestFrontSupport")
+
+[node name="WestRearSupport" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(-1.51, 1.19, -0.49)
+mesh = SubResource("Mesh_WestFrontSupport")
+
+[node name="WestBenchLeg" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(-0.9513, 0.225, -0.19)
+mesh = SubResource("Mesh_WestBenchLeg")
+
+[node name="EastFrontSupport" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(1.51, 1.19, 0.49)
+mesh = SubResource("Mesh_WestFrontSupport")
+
+[node name="EastRearSupport" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(1.51, 1.19, -0.49)
+mesh = SubResource("Mesh_WestFrontSupport")
+
+[node name="EastBenchLeg" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0.9513, 0.225, -0.19)
+mesh = SubResource("Mesh_WestBenchLeg")
+
+[node name="Bench" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0, 0.454, -0.2)
+mesh = SubResource("Mesh_Bench")
+
+[node name="ShelterHalfBack" type="MeshInstance3D" parent="StreetFurniture/BusShelter"]
+position = Vector3(0, 1.21, -0.48)
+mesh = SubResource("Mesh_ShelterHalfBack")
+
+[node name="WasteBin01" type="Node3D" parent="StreetFurniture"]
+position = Vector3(-19.78, 0.16, -6.6)
+
+[node name="Body" type="MeshInstance3D" parent="StreetFurniture/WasteBin01"]
+position = Vector3(0, 0.39, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Lid" type="MeshInstance3D" parent="StreetFurniture/WasteBin01"]
+position = Vector3(0, 0.81, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="Opening" type="MeshInstance3D" parent="StreetFurniture/WasteBin01"]
+position = Vector3(0, 0.671, 0.255)
+mesh = SubResource("Mesh_Opening")
+cast_shadow = 0
+
+[node name="Base" type="MeshInstance3D" parent="StreetFurniture/WasteBin01"]
+position = Vector3(0, 0.078, 0)
+mesh = SubResource("Mesh_Base")
+
+[node name="WasteBin02" type="Node3D" parent="StreetFurniture"]
+position = Vector3(21.88, 0.16, -6.63)
+
+[node name="Body" type="MeshInstance3D" parent="StreetFurniture/WasteBin02"]
+position = Vector3(0, 0.39, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Lid" type="MeshInstance3D" parent="StreetFurniture/WasteBin02"]
+position = Vector3(0, 0.81, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="Opening" type="MeshInstance3D" parent="StreetFurniture/WasteBin02"]
+position = Vector3(0, 0.671, 0.255)
+mesh = SubResource("Mesh_Opening")
+cast_shadow = 0
+
+[node name="Base" type="MeshInstance3D" parent="StreetFurniture/WasteBin02"]
+position = Vector3(0, 0.078, 0)
+mesh = SubResource("Mesh_Base")
+
+[node name="WasteBin03" type="Node3D" parent="StreetFurniture"]
+position = Vector3(31.42, 0.16, -6.6)
+
+[node name="Body" type="MeshInstance3D" parent="StreetFurniture/WasteBin03"]
+position = Vector3(0, 0.39, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Lid" type="MeshInstance3D" parent="StreetFurniture/WasteBin03"]
+position = Vector3(0, 0.81, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="Opening" type="MeshInstance3D" parent="StreetFurniture/WasteBin03"]
+position = Vector3(0, 0.671, 0.255)
+mesh = SubResource("Mesh_Opening")
+cast_shadow = 0
+
+[node name="Base" type="MeshInstance3D" parent="StreetFurniture/WasteBin03"]
+position = Vector3(0, 0.078, 0)
+mesh = SubResource("Mesh_Base")
+
+[node name="WasteBin04" type="Node3D" parent="StreetFurniture"]
+position = Vector3(-12.89, 0.16, 6.64)
+
+[node name="Body" type="MeshInstance3D" parent="StreetFurniture/WasteBin04"]
+position = Vector3(0, 0.39, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="Lid" type="MeshInstance3D" parent="StreetFurniture/WasteBin04"]
+position = Vector3(0, 0.81, 0)
+mesh = SubResource("Mesh_Lid")
+
+[node name="Opening" type="MeshInstance3D" parent="StreetFurniture/WasteBin04"]
+position = Vector3(0, 0.671, 0.255)
+mesh = SubResource("Mesh_Opening")
+cast_shadow = 0
+
+[node name="Base" type="MeshInstance3D" parent="StreetFurniture/WasteBin04"]
+position = Vector3(0, 0.078, 0)
+mesh = SubResource("Mesh_Base")
+
+[node name="ParkedVehicles" type="Node3D" parent="."]
+
+[node name="WestCurbSedan" parent="ParkedVehicles" instance=ExtResource("car")]
+position = Vector3(-14.78, 0.052, 3.29)
+scale = Vector3(1, 1, 1)
+
+[node name="EastCurbSedan" parent="ParkedVehicles" instance=ExtResource("car")]
+position = Vector3(26.34, 0.052, -3.27)
+rotation = Vector3(0, 3.14159, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="BakeryCurbSedan" parent="ParkedVehicles" instance=ExtResource("car")]
+position = Vector3(43.94, 0.052, 3.3)
+scale = Vector3(0.93, 0.93, 0.93)

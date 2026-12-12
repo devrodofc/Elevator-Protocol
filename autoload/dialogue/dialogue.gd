@@ -51,7 +51,7 @@ func _show_page(index: int) -> void:
 	_kill_tween()
 	_page = index
 	_skip_hint.visible = _skippable
-	_skip_hint.text = "[Espaço] acelerar"
+	_skip_hint.text = "[Espaço/clique] acelerar"
 	_text_label.text = _pages[index]
 
 	var char_count := _text_label.get_total_character_count()
@@ -100,7 +100,7 @@ func wait_for_advance(max_seconds: float = 0.0) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed(skip_action):
+	if not visible or not (event.is_action_pressed(skip_action) or _is_click_on_board(event)):
 		return
 	var has_next_page: bool = _page < _pages.size() - 1
 	if not _skippable and not has_next_page:
@@ -120,13 +120,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_advance_requested = true
 
 
+## A left click on the balloon works like the skip action (the 3D paper forwards its own clicks as ui_accept).
+func _is_click_on_board(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	var board := get_node_or_null("Board") as Control
+	return board != null and board.get_global_rect().has_point(click.position)
+
+
 func _on_text_complete() -> void:
 	if not visible:
 		return
 	_text_label.visible_ratio = 1.0
 	var has_next_page: bool = _page < _pages.size() - 1
 	_skip_hint.visible = _skippable or has_next_page
-	_skip_hint.text = "[Espaço] continuar"
+	_skip_hint.text = "[Espaço/clique] continuar"
 	# A fala só "termina" na última página
 	if not has_next_page:
 		finished.emit()
