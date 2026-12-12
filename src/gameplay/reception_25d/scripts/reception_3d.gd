@@ -297,17 +297,20 @@ func _run_intro() -> void:
 	_begin_visit()
 
 
-## Retry after a failure: no lights stutter, no Godofredo or Marta speeches. The day's rules (the 6th-floor
-## rule included) are already on the clipboard and the first visitor walks in.
+## Retry skips the narrative opening. Newly drawn opening rules still need to be announced.
 func _skip_intro(generation: int) -> void:
 	director.lights_now()
 	story.on_retry()
-	# The opening rules were already heard: they go straight back to the clipboard.
-	while true:
-		var opening: MartaRule = session.take_waiting_rule(generation)
-		if opening == null:
-			break
-		if not session.activate_pending_rule(generation, opening) or not session.finish_rule(generation, opening):
+	var opening: MartaRule = session.take_waiting_rule(generation)
+	if opening != null:
+		desk.set_marta_present(true)
+		if not await marta.arrive_from_cabin():
+			return
+		while opening != null:
+			if not await _say_rule(opening, generation):
+				return
+			opening = session.take_waiting_rule(generation)
+		if not await marta.leave_into_cabin():
 			return
 	if not session.finish_intro(generation):
 		return

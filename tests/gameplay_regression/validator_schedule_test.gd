@@ -69,7 +69,10 @@ func _validator_cases() -> void:
 		_expect(_visitor([tag]), _dialogue(4), 3, [_rule(4, 6)], 6, "Rule overrides " + tag)
 	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [], -1, "Basement tag")
 	_expect(_visitor(["delivery", "send_to_basement"]), _dialogue(6), 3, [], -1, "Basement overrides delivery")
-	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], 2, "Rule can override basement")
+	_expect(
+		_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], -1,
+		"Scripted basement overrides common routing"
+	)
 	_expect(_visitor(), _dialogue(5), 1, [_rule(5, -1)], -1, "Marta reroutes to basement")
 	_expect(_visitor(), _dialogue(3), 2, [_rule(3, 999)], 999, "Marta denies access")
 	_expect(_visitor(), _dialogue(5), 1, [_rule(2, 999), _rule(0, 999), null], 5, "Unmatched/lore/null rules")

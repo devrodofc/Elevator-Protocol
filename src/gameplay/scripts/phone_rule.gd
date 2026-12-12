@@ -49,9 +49,9 @@ func aplicar_visita(visita: Dictionary, andar_solicitado: int, andar_atual: int)
 	var quem: String = str(visita.get("nome", ""))
 	match modo:
 		Modo.GUARDA:
-			# Só quem ainda está indo para o andar (Seu Tião, entregas etc. já têm outro destino).
-			if andar_solicitado == andar and andar_atual == andar:
-				return andar if convidados.has(quem) else NEGAR
+			# Pedidos diretos exigem uma regra CONVIDADO ativa. Redirecionamentos não são pedidos.
+			if andar_solicitado == andar:
+				return NEGAR
 		Modo.CONVIDADO:
 			if andar_solicitado == andar and quem == nome:
 				return andar

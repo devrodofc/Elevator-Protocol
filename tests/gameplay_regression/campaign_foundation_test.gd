@@ -6,6 +6,7 @@ extends SceneTree
 const Session := preload("res://src/gameplay/scripts/reception_session.gd")
 const Validator := preload("res://src/shared/scripts/rule_validator.gd")
 const Campaign := preload("res://autoload/campaign/campaign_state.gd")
+const NominalRule := preload("res://src/gameplay/scripts/phone_rule.gd")
 const SEEDS: int = 300
 
 var checks: int = 0
@@ -72,10 +73,107 @@ func _run() -> void:
 	_finished(_campaign_checks(), "campaign")
 	_finished(_legacy_checks(), "legacy")
 	_finished(_visitor_identity_checks(), "visitor identity")
-	_finished(_nominal_identity_checks(), "nominal identity")
+	_finished(await _nominal_identity_checks(), "nominal identity")
+	_finished(_precedence_checks(), "precedence")
+	_finished(_shared_destination_checks(), "shared destination")
+	_finished(_rule_activation_conflicts(), "rule activation conflicts")
+	_finished(await _unannounced_retry_checks(), "retry announces opening rules")
 	await process_frame
 	print("F0_FOUNDATION_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _precedence_checks() -> bool:
+	var visitor := VisitorData.new()
+	var request := NPCDialogue.new()
+	request.andar_desejado = 6
+	var access: Resource = NominalRule.guarda("")
+	var guest: Resource = NominalRule.convidado(access, "Ana", "")
+	var redirect := _rule(6, 2, "Conflict")
+	var announced: Array = [access, redirect, guest]
+	for rules in [announced, [guest, redirect, access]]:
+		_check(Validator.andar_esperado(visitor, request, 2, rules, {"nome": "Ana"}) == 6,
+			"Communicated nominal approval prevails in either order")
+		_check(Validator.andar_esperado(visitor, request, 2, rules, {"nome": "Bia"}) == 999,
+			"Direct restricted request cannot bypass denial through a common redirect")
+	_check(Validator.andar_esperado(visitor, request, 2, [access], {"nome": "Ana"}) == 999,
+		"Constructing a guest rule does not authorize without activating it")
+	visitor.tags = ["send_to_basement"]
+	_check(Validator.andar_esperado(visitor, request, 3, announced, {"nome": "Ana"}) == -1,
+		"Scripted basement travel has precedence over nominal and common rules")
+	visitor.tags = ["deny_access", "send_to_basement"]
+	_check(Validator.andar_esperado(visitor, request, 3, announced, {"nome": "Ana"}) == 999,
+		"Explicit denial takes precedence even over special travel")
+	visitor.tags.clear()
+	request.andar_desejado = -1
+	var scripted := {"fixo": true, "botoes": PackedInt32Array([-1])}
+	_check(Validator.andar_esperado(visitor, request, 1, [_rule(-1, 2, "Conflict")], scripted) == -1,
+		"A fixed one-button visit keeps its authored destination")
+	request.andar_desejado = 5
+	_check(Validator.andar_esperado(visitor, request, 2, [access, _rule(5, 6, "Archive")]) == 6,
+		"An explicit redirect to the sixth is distinct from a direct request")
+	var shared: Array = [_rule(2, 1, "First"), _rule(3, 1, "Second"), _rule(1, 999, "No chaining")]
+	for origin in [2, 3]:
+		request.andar_desejado = origin
+		_check(Validator.andar_esperado(visitor, request, 2, shared) == 1,
+			"Distinct origins can share a destination without chaining")
+	return true
+
+
+func _shared_destination_checks() -> bool:
+	var config := _day1_config()
+	config.marcos_regras = PackedInt32Array([1, 2, 3])
+	config.regras_marta = [
+		_rule(2, 5, "First"), _rule(2, 5, "Same origin"), _rule(4, 5, "Same destination")
+	]
+	for index in 30:
+		seed(9110 + index)
+		var rules: Array = config.montar_dia().regras
+		_check(rules.size() == 2 and rules[0].andar_pedido != rules[1].andar_pedido
+			and rules[0].andar_destino == 5 and rules[1].andar_destino == 5,
+			"The draw excludes duplicate origins while allowing a shared destination")
+	return true
+
+
+func _rule_activation_conflicts() -> bool:
+	var session := Session.new()
+	root.add_child(session)
+	var config := _day1_config()
+	session.start_day(config)
+	var planned: MartaRule = session.rules_today.front()
+	session.add_extra_rule(planned)
+	session.add_extra_rule(_rule(planned.andar_pedido, 6, "Conflicts with announcement"))
+	_check(session.active_rules.is_empty(), "Planned origins cannot be installed as additional rules")
+	var first := _rule(1, 5, "First communicated rule")
+	var second := _rule(3, 5, "Distinct origin and same destination")
+	session.add_extra_rule(first)
+	session.add_extra_rule(second)
+	session.add_extra_rule(_rule(1, 2, "Already active origin"))
+	_check(session.active_rules == [first, second], "Only distinct common origins become active")
+	session.start_day(config)
+	_check(session.active_rules.is_empty(), "Restart clears communicated common rules")
+	session.add_extra_rule(_rule(1, 2, "Origin available again"))
+	_check(session.active_rules.size() == 1, "An origin can be reused in another attempt")
+	session.queue_free()
+	return true
+
+
+func _unannounced_retry_checks() -> bool:
+	var script = load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")
+	script._retry_day = 2
+	var scene = load("res://src/gameplay/reception_25d/scenes/reception_3d.tscn").instantiate()
+	scene.test_day = 2
+	root.add_child(scene)
+	for frame in 6:
+		await process_frame
+	var active: Array = scene.session.active_rules.filter(func(rule): return rule.tem_efeito())
+	_check(active.is_empty() and scene.session.state == Session.State.RULE,
+		"Fresh opening rules stay pending on a standalone retry until announced")
+	_check(not scene.desk._can_choose() and scene.story.guard != null
+		and scene.session.active_rules.has(scene.story.guard),
+		"The desk waits for announcements while the permanent restriction remains")
+	scene.queue_free()
+	return true
 
 
 func _visitor_identity_checks() -> bool:
@@ -153,7 +251,7 @@ func _nominal_identity_checks() -> bool:
 		session.complete_visit(visit_id)
 		session.finish_interval(visit_id)
 	var original: Dictionary = session.queue_data[1]
-	_check(scene.story._stage_guest() != original.nome and session.queue_data[1] == original,
+	_check(scene.story._plan_guest().name != original.nome and session.queue_data[1] == original,
 		"A nominal authorization cannot reuse a name already seen at the desk")
 	_check(not session.override_upcoming(1, {"nome": "Nome inconsistente"}),
 		"The phone cannot replace the visitor identity")
@@ -162,17 +260,36 @@ func _nominal_identity_checks() -> bool:
 
 	day.interacoes.assign(day.interacoes.slice(2))
 	session.start_day(day)
+	scene._session_generation = session.generation
 	original = session.queue_data[1]
-	_check(scene.story._stage_guest() == original.nome, "Restart clears the names seen this shift")
-	var updated: Dictionary = session.queue_data[1]
+	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
+	scene.devices.phone_clicked.emit()
+	_check(scene.note._list.is_empty() and session.queue_data[1] == original,
+		"Picking up the phone cannot publish an uncommunicated authorization")
+	scene.hud.hide_call()
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
+	_check(scene.note._list.is_empty() and session.queue_data[1] == original,
+		"Interrupting an authorization cannot change the visit or publish the rule")
+	_check(scene.story._plan_guest().name == original.nome, "Restart clears the names seen this shift")
+	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
+	scene.devices.phone_clicked.emit()
+	session.finish_intro(session.generation)
+	session.request_next_visit(session.generation)
+	scene.visit_id = session.current_visit_id
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
+	_check(scene.note._list == [original.nome] and scene.story.guard_has(original.nome),
+		"Completing the call publishes exactly one authorization")
+	var updated: Dictionary = session.queue_data[0]
 	_check(updated.is_read_only() and updated.cracha.is_read_only()
 		and updated.nome == original.nome and updated.visitor == original.visitor
 		and updated.sprite == original.sprite and updated.cracha == original.cracha,
 		"Authorization replaces only the request on an immutable snapshot")
 	_check(updated.dialogue.andar_desejado == 6 and original.dialogue == line,
 		"The new request is for the sixth floor without rewriting the old dialogue")
-	session.finish_intro(session.generation)
-	session.request_next_visit(session.generation)
 	_check(session.current_visit_id != first_id and not session.service_reached(first_id),
 		"Restart invalidates the old service occurrence")
 	scene.queue_free()

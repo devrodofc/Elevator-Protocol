@@ -278,8 +278,15 @@ func finish_interval(visit_id: String) -> bool:
 ## Recepção 3D: regra que não vem da agenda (ligação do Godofredo/Marta). Vale a partir de agora,
 ## como as regras da Marta, e aparece na prancheta. Não muda fila, contagem nem estado.
 func add_extra_rule(rule: MartaRule) -> void:
-	if rule != null and _state not in [State.TRANSITION, State.CLOSED] and not _active_rules.has(rule):
-		_active_rules.append(rule)
+	if rule == null or _state in [State.TRANSITION, State.CLOSED]:
+		return
+	if _active_rules.has(rule) or _rules.has(rule):
+		return
+	if rule.tem_efeito():
+		for existing: MartaRule in _rules + _active_rules:
+			if existing.tem_efeito() and existing.andar_pedido == rule.andar_pedido:
+				return
+	_active_rules.append(rule)
 
 
 func has_started_visit_named(display_name: String) -> bool:

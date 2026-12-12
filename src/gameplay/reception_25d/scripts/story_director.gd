@@ -370,19 +370,24 @@ func _answer() -> void:
 	Audio.play_sfx(Audio.BOTAO, -4.0, 0.6)
 	var lines: Array = call.get("lines", [])
 	var caller: String = call.get("caller", "")
-	var nome := ""
-	if call.get("kind") == "guest":
-		nome = _stage_guest()
-		_add_guard()
-		var rule = PhoneRule.convidado(guard, nome, "")
-		presentation.session.add_extra_rule(rule)
-		presentation.note.add_name(nome)
+	var session = presentation.session
+	var generation: int = session.generation
+	var guest: Dictionary = _plan_guest() if call.get("kind") == "guest" else {}
+	var nome: String = guest.get("name", "")
 	var completed := true
 	for line in lines:
 		if not await presentation.hud.show_call(caller, str(line).replace("{nome}", nome)):
 			completed = false
 			break
-	if not nome.is_empty():
+	if completed and not nome.is_empty() and not _fired and presentation._still(generation):
+		var queue: Array = session.queue_data
+		for request: Dictionary in guest["requests"]:
+			var index: int = queue.find(request["entry"])
+			if index != -1:
+				session.override_upcoming(index, {"dialogue": request["dialogue"]})
+		_add_guard()
+		session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
+		presentation.note.add_name(nome)
 		presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
 	presentation.hud.hide_call()
 	presentation.devices.set_off_hook(false)
@@ -417,9 +422,8 @@ func _play_speaker(lines: Array) -> void:
 	call_active = false
 
 
-## A visit that has not arrived yet becomes the announced guest (asking for the 6th floor). Sometimes a
-## second one asks for the 6th too, without being announced: that one must be denied.
-func _stage_guest() -> String:
+## Plan the guest and possible copycat without changing either request before the announcement.
+func _plan_guest() -> Dictionary:
 	var session = presentation.session
 	var queue: Array = session.queue_data
 	# Names already seen today or repeated in the queue would make the 6th-floor sheet ambiguous.
@@ -439,16 +443,17 @@ func _stage_guest() -> String:
 			candidates.append(i)
 	if candidates.is_empty():
 		# Nobody left to stage: a name that never shows up (whoever asks for the 6th is denied).
-		return ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"][_rng.randi() % 3]
+		var fallback: String = ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"][_rng.randi() % 3]
+		return {"name": fallback, "requests": []}
 	var index: int = candidates[mini(_rng.randi() % 2, candidates.size() - 1)]
 	var guest: Dictionary = queue[index]
-	session.override_upcoming(index, {"dialogue": _sixth_floor_line()})
+	var requests: Array[Dictionary] = [{"entry": guest, "dialogue": _sixth_floor_line()}]
 	# Uninvited copycat later in the queue.
 	for j in candidates:
 		if j > index + 1 and _rng.randf() < 0.75:
-			session.override_upcoming(j, {"dialogue": _sixth_floor_line()})
+			requests.append({"entry": queue[j], "dialogue": _sixth_floor_line()})
 			break
-	return str(guest.get("nome", ""))
+	return {"name": guest["nome"], "requests": requests}
 
 
 func guard_has(name: String) -> bool:
