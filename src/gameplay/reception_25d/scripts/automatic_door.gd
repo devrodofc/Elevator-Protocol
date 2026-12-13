@@ -9,6 +9,7 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 
 var state: State = State.CLOSED
 var _passenger: Node3D
+var _closing_behind_passenger := false
 var _openness: float = 0.0
 var _tween: Tween
 var _closed_positions: Array[Vector3] = []
@@ -27,7 +28,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	if state == State.OPEN or state == State.OPENING:
+	if _closing_behind_passenger or state == State.OPEN or state == State.OPENING:
 		return
 	_animate_to(1.0, State.OPENING, State.OPEN)
 
@@ -53,12 +54,21 @@ func begin_passage(passenger: Node3D) -> bool:
 func end_passage(passenger: Node3D) -> void:
 	if _passenger == passenger:
 		_passenger = null
+		_closing_behind_passenger = false
 		if is_inside_tree():
 			close()
 
 
+## The passenger is through the door and waits in the vestibule until hidden by the panels.
+func close_behind(passenger: Node3D) -> void:
+	if has_passage() and _passenger == passenger and state == State.OPEN:
+		_closing_behind_passenger = true
+		_animate_to(0.0, State.CLOSING, State.CLOSED)
+
+
 func reset_closed() -> void:
 	_passenger = null
+	_closing_behind_passenger = false
 	_cancel_tween()
 	_set_openness(0.0)
 	state = State.CLOSED

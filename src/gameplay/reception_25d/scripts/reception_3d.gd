@@ -23,6 +23,7 @@ const RETURN_CABIN := "Elevator02"
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const ReturnsScript = preload("res://src/gameplay/reception_25d/scripts/visitor_returns.gd")
 const QueueScript = preload("res://src/gameplay/reception_25d/scripts/visitor_queue.gd")
+const AmbientScript = preload("res://src/gameplay/reception_25d/scripts/ambient_circulation.gd")
 const SKIP_DAY_KEY := KEY_F9
 ## Camera framing of the game (the experimental scenes keep theirs).
 const CAMERA_PITCH_DEG: float = -14.0
@@ -32,6 +33,9 @@ const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 @export var tutorial_mode: bool = false
 ## Time the alarm remains down, excluding its press and return animations.
 @export_range(0.0, 60.0, 0.1, "or_greater", "suffix:s") var alarm_hold_seconds: float = 5.0
+@export_range(0, 3) var ambient_population: int = 2
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_min_seconds := 4.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_max_seconds := 8.0
 
 var dressing: DressingScript
 var director: DirectorScript
@@ -43,6 +47,8 @@ var note: NoteScript
 ## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
 var returns: ReturnsScript
 var waiting_line: QueueScript
+var ambient: AmbientScript
+var _rear_passenger: Node3D
 var _last_floor: int = 0
 var _boarding_operation: int = 0
 var _refused_visit := false
@@ -179,6 +185,10 @@ func _setup_story() -> void:
 	waiting_line.name = "VisitorQueue"
 	add_child(waiting_line)
 	waiting_line.setup(self)
+	ambient = AmbientScript.new()
+	ambient.name = "AmbientCirculation"
+	add_child(ambient)
+	ambient.setup(self)
 
 
 ## Days 1–3 use the final authored visit. The currently playable Day 3 has its legacy visit count.
@@ -428,6 +438,8 @@ func _begin_visit() -> bool:
 func _begin_queued_visit() -> bool:
 	if session.state != Session.State.READY:
 		return false
+	if ambient and not session.queue_data.is_empty():
+		ambient.start()
 	if not waiting_line or session.queue_data.is_empty():
 		return super._begin_visit()
 	waiting_line.start()
@@ -444,11 +456,36 @@ func _queue_is_paused() -> bool:
 	return story.call.get("kind") == "essential" and (devices.ringing or story.call_active)
 
 
+func _ambient_is_paused(draining: bool) -> bool:
+	if stage == Stage.FAILING or story.call_active:
+		return true
+	return _queue_is_paused() and not (draining and stage == Stage.CONCLUDING)
+
+
+func _service_needs_exit() -> bool:
+	return stage in [Stage.TO_EXIT, Stage.EXITING] or (returns and not returns.is_idle())
+
+
+## The rear crossing intersects the path from the left door to QueueJoinPoint.
+func begin_rear_passage(passenger: Node3D) -> bool:
+	if is_instance_valid(_rear_passenger) and _rear_passenger != passenger:
+		return false
+	_rear_passenger = passenger
+	return true
+
+
+func end_rear_passage(passenger: Node3D) -> void:
+	if _rear_passenger == passenger:
+		_rear_passenger = null
+
+
 func _take_waiting_actor(id: String) -> Node3D:
 	return waiting_line.take_front(id) if waiting_line else null
 
 
 func _exit_route() -> Array[Marker3D]:
+	if ambient and ambient.has_people():
+		return [$RoomViewport/Room/VisitorPositions/ExitFromDeskTurn, _exit_approach]
 	if waiting_line and waiting_line.is_processing():
 		return [desk_retreat_point(), _exit_approach]
 	return super()
@@ -708,6 +745,7 @@ func _run_conclusion() -> void:
 	var generation: int = session.generation
 	var schedule: DayScheduleConfig = session.schedule_config
 	stage = Stage.CONCLUDING
+	ambient.finish_shift()
 	actor.hide()
 	desk.set_marta_present(true)
 	if story and story.has_custom_ending():
@@ -760,6 +798,7 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	if returns:
 		while _still(generation) and (
 			watch.riding or not returns.pending.is_empty() or not returns.is_idle()
+			or ambient.has_people()
 		):
 			await get_tree().process_frame
 	if not _still(generation):
@@ -1009,6 +1048,8 @@ func cancel_preview() -> void:
 	_cancel_boarding()
 	if is_instance_valid(waiting_line):
 		waiting_line.cancel()
+	if is_instance_valid(ambient):
+		ambient.cancel()
 	if is_instance_valid(watch):
 		watch.cancel()
 	if is_instance_valid(returns):

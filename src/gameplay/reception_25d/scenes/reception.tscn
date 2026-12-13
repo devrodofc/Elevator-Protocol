@@ -451,6 +451,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.8)
 [node name="QueueJoinPoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1690418342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
 
+[node name="AmbientRoutes" type="Node3D" parent="RoomViewport/Room/VisitorPositions"]
+
+[node name="EntranceClear" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.6, 0, -8.6)
+
+[node name="WestTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -8.6)
+
+[node name="RearTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -10.1)
+
+[node name="ExitWait" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(2.2, 0, -10.1)
+
+[node name="Approach01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -7)
+
+[node name="Interest01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.15, 0, -7)
+
+[node name="Approach02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -5)
+
+[node name="Interest02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.15, 0, -5)
+
+[node name="Approach03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -2.85)
+
+[node name="Interest03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.15, 0, -2.85)
+
 [node name="RearLight" type="OmniLight3D" parent="RoomViewport/Room" unique_id=295785955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7)
 light_color = Color(0.78, 0.88, 1, 1)

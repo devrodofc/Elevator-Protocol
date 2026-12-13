@@ -39,6 +39,10 @@ func start() -> void:
 	set_process(true)
 
 
+func is_admitting() -> bool:
+	return _entering
+
+
 func front_is_ready() -> bool:
 	if not _front_is_settled():
 		return false
@@ -71,7 +75,9 @@ func _process(_delta: float) -> void:
 		if _entering and not _moving.visible:
 			if paused:
 				_door.end_passage(_moving)
-			elif _door.begin_passage(_moving) and _door.state == Door.State.OPEN:
+				_presentation.end_rear_passage(_moving)
+			elif _presentation.begin_rear_passage(_moving) \
+					and _door.begin_passage(_moving) and _door.state == Door.State.OPEN:
 				var facing := _moving.get_node("Orientation") as OrientationScript
 				facing.face_when_idle(_presentation.service_point)
 				_moving.show()
@@ -82,6 +88,7 @@ func _process(_delta: float) -> void:
 			_entering = false
 		if _walker(_moving).is_processing():
 			return
+		_presentation.end_rear_passage(_moving)
 		_moving = null
 	# A crossing already in progress clears the doorway before the line pauses.
 	if _actors.is_empty() and _session.queue_data.is_empty():
@@ -148,6 +155,8 @@ func cancel() -> void:
 			walker.stop()
 		if is_instance_valid(_door):
 			_door.end_passage(ground)
+		if is_instance_valid(_presentation):
+			_presentation.end_rear_passage(ground)
 		ground.queue_free()
 	_actors.clear()
 	_moving = null

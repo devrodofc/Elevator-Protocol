@@ -1,0 +1,238 @@
+extends SceneTree
+## Run with --headless --fixed-fps 60.
+
+const SCENE = "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+const GAME = "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
+const Ambient = preload("res://src/gameplay/reception_25d/scripts/ambient_circulation.gd")
+const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
+
+var checks := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_check(await _shared_traffic(), "Shared traffic scenario completed")
+	_check(await _pause_and_restart(), "Pause and restart scenario completed")
+	print("AMBIENT_35D_RESULT checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures else 0)
+
+
+func _check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func _scene(population: int) -> Node:
+	seed(3504)
+	load(GAME)._retry_day = 1
+	var scene: Node = load(SCENE).instantiate()
+	scene.ambient_population = population
+	scene.ambient_entry_min_seconds = 0.1
+	scene.ambient_entry_max_seconds = 0.1
+	root.add_child(scene)
+	current_scene = scene
+	scene.ambient._rng.seed = 3504
+	scene.story.set_process(false)
+	return scene
+
+
+func _shared_traffic() -> bool:
+	var scene := _scene(2)
+	var ambient: Ambient = scene.ambient
+	var left: Door = scene._door
+	var right: Door = scene._exit_door
+	var original: Array = scene.session.queue_data
+	var returner: Node3D = scene.returns.actor.ground
+	var first: Node3D
+	var saved_positions: Dictionary = {}
+	var previous: Dictionary = {}
+	var both_moving := false
+	var clean_routes := true
+	var min_spacing := INF
+	var peak := 0
+	var left_queue := false
+	var left_extra := false
+	var revealed_by_door := false
+	var right_extra := false
+	var covered_by_door := false
+	var right_return := false
+	var return_started := false
+	var yielded := false
+	var draining := false
+	for frame in 2500:
+		await process_frame
+		var listed: Array[Node3D] = scene.waiting_line._actors.duplicate()
+		listed.append(scene.actor)
+		listed.append(returner)
+		for person in listed:
+			left_queue = left_queue or (
+				person.has_meta("visit_id") and left._passenger == person and person.visible
+			)
+		var positions: Dictionary = {}
+		var spots: Array[int] = []
+		for extra in ambient._extras:
+			var ground := extra.ground
+			if not ground.visible:
+				continue
+			var pos := ground.global_position
+			var id := ground.get_instance_id()
+			positions[id] = pos
+			clean_routes = clean_routes and not ground.has_meta("visit_id") and not spots.has(extra.spot)
+			spots.append(extra.spot)
+			if not saved_positions.has(id):
+				clean_routes = clean_routes and pos.distance_to(left.spawn_point.global_position) <= 0.07
+				revealed_by_door = revealed_by_door or left.state == Door.State.OPENING
+				var sprite: Texture2D = ground.get_node("TestVisitor").source_texture
+				var common := Ambient.COMMON_NPCS.any(func(data: VisitorData): return sprite in data.sprites)
+				clean_routes = clean_routes and common
+			else:
+				clean_routes = clean_routes and pos.distance_to(previous[id]) <= 0.07
+			saved_positions[id] = pos
+			for person in listed:
+				if person.visible:
+					min_spacing = minf(min_spacing, pos.distance_to(person.global_position))
+			left_extra = left_extra or left._passenger == ground
+			right_extra = right_extra or right._passenger == ground
+			if left._passenger == ground and ambient._leg == Ambient.Leg.TO_INTEREST:
+				left.close()
+				clean_routes = clean_routes and left.state == Door.State.OPEN
+			if right._passenger == ground and ambient._leg == Ambient.Leg.EXIT:
+				right.close()
+				clean_routes = clean_routes and right.state == Door.State.OPEN
+			if ambient._leg == Ambient.Leg.CLOSING_EXIT and right._passenger == ground:
+				right.open()
+				covered_by_door = covered_by_door or right.state == Door.State.CLOSING
+		for id in previous:
+			if not positions.has(id):
+				clean_routes = (
+					clean_routes
+					and previous[id].distance_to(right.spawn_point.global_position) <= 0.07
+					and right.state == Door.State.CLOSED
+				)
+		previous = positions
+		peak = maxi(peak, spots.size())
+		both_moving = both_moving or (
+			ambient._moving and ambient._moving.movement.is_processing()
+			and scene.waiting_line._moving and scene.waiting_line._moving.visible
+		)
+		right_return = right_return or (right._passenger == returner and returner.visible)
+		if not first and scene.stage == scene.Stage.AT_SERVICE:
+			first = scene.actor
+		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_REAR and not return_started:
+			_start_return(scene)
+			return_started = true
+		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_EXIT and not scene.returns.is_idle():
+			yielded = yielded or right._passenger != ambient._moving.ground
+		if peak == 2 and right_extra and scene.returns.is_idle() and not draining:
+			ambient.finish_shift()
+			draining = true
+		if draining and not ambient.has_people() and right.state == Door.State.CLOSED:
+			break
+
+	_check(
+		left_queue and left_extra and both_moving,
+		"Visitors and extras share admission and walk concurrently"
+	)
+	_check(
+		peak == 2 and clean_routes,
+		"Common sprites, two distinct places, correct doors and continuous steps"
+	)
+	_check(
+		min_spacing >= 0.9 and is_finite(min_spacing),
+		"Clearance from visitors %.2f m" % min_spacing
+	)
+	_check(revealed_by_door and covered_by_door, "Actors are revealed and covered by the door panels")
+	_check(
+		yielded and right_extra and right_return,
+		"An E2 passenger and extras share the right door safely"
+	)
+	var future: Array = scene.session.queue_data
+	_check(
+		first == scene.actor and scene.stage == scene.Stage.AT_SERVICE
+		and scene.visit_id == original[0].visit_id and future == original.slice(1)
+		and scene.session.served_count == 0,
+		"NPCs leave the active service, order, authored appearances and counters unchanged"
+	)
+	_check(
+		draining and not ambient.has_people() and not scene._rear_passenger and not right.has_passage(),
+		"Closing drains extras through the right with no remaining reservation"
+	)
+	scene.queue_free()
+	await process_frame
+	return true
+
+
+func _start_return(scene: Node) -> void:
+	var texture: Texture2D = Ambient.COMMON_NPCS[0].sprites[0]
+	scene.watch.start_ride(1, texture, "Returning visitor", false, false, false, {
+		"visit_id": "returning", "generation": scene.session.generation,
+	})
+	scene.watch.finish_now()
+	scene.watch.start_ride(6, texture, "Next visitor", false, false, false, {"visit_id": "next"})
+	scene.returns.on_boarding("next")
+
+
+func _pause_and_restart() -> bool:
+	var scene := _scene(1)
+	var ambient: Ambient = scene.ambient
+	var left: Door = scene._door
+	for frame in 1000:
+		await process_frame
+		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_ENTRY:
+			break
+	if not ambient._moving or ambient._leg != Ambient.Leg.WAIT_ENTRY:
+		scene.queue_free()
+		await process_frame
+		return false
+	var actor := ambient._moving.ground
+	scene.story._ring({"kind": "essential", "caller": "Marta", "lines": ["Teste de pausa"]})
+	await create_timer(1.0).timeout
+	_check(
+		not actor.visible and not left.has_passage(),
+		"A pending admission remains outside while an essential call rings"
+	)
+	scene.story._stop_ringing()
+	for frame in 1000:
+		await process_frame
+		if ambient._moving and ambient._leg == Ambient.Leg.ACROSS_REAR:
+			break
+	_check(
+		scene._rear_passenger == actor and actor.visible,
+		"Resumed admission reuses its actor and acquires the rear crossing"
+	)
+	var walker := ambient._moving.movement if ambient._moving else null
+	scene.cancel_preview()
+	await process_frame
+	_check(
+		not is_instance_valid(actor) and not is_instance_valid(walker)
+		and not scene._rear_passenger and not left.has_passage() and not scene._exit_door.has_passage(),
+		"Cancel cleans actors, movement, both doors and the rear crossing"
+	)
+	scene.queue_free()
+	await process_frame
+
+	scene = _scene(1)
+	ambient = scene.ambient
+	for frame in 1600:
+		await process_frame
+		if ambient._moving and ambient._leg == Ambient.Leg.ACROSS_REAR:
+			break
+	var active := ambient._moving.ground if ambient._moving else null
+	_check(active != null and scene._rear_passenger == active, "An extra is crossing when reloading")
+	scene._restart_shift()
+	await scene_changed
+	var fresh := current_scene
+	_check(
+		not is_instance_valid(active) and fresh != scene and not fresh.ambient.has_people()
+		and not fresh._rear_passenger and fresh.session.served_count == 0,
+		"Reload creates a clean ambient controller and a fresh session"
+	)
+	fresh.queue_free()
+	await process_frame
+	return true
