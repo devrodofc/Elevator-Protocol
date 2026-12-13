@@ -46,6 +46,8 @@ func _config() -> DayScheduleConfig:
 	random.modo = DayInteraction.Modo.ALEATORIO
 	random.repeticoes = 5
 	var fixed: DayInteraction = base.interacoes.back().duplicate()
+	# Exercise an ordinary refusal at the last desk slot without the scripted closing trigger.
+	fixed.visitante = base.pool_padrao.front()
 	fixed.botoes_permitidos = PackedInt32Array([999])
 	fixed.escolha_livre = true
 	var interactions: Array[DayInteraction] = [random, fixed]
@@ -65,25 +67,61 @@ func _run() -> void:
 func _cabins_scenario() -> bool:
 	var scene: Node = load(SCENE).instantiate()
 	root.add_child(scene)
-	scene.session.close()
 	scene.set_process(false)
 	scene.story.set_process(false)
+	scene.session.start_dispatch_preview(scene.session.schedule_config)
+	scene.session.request_next_visit(scene.session.generation)
 	var watch: Node = scene.watch
 	var returns: Node = scene.returns
 	var e1: Node = watch.cabin
 	var e2: Node = returns.actor.cabin
 	var e3: Node = scene.marta.cabin
-	for id in ["first", "second"]:
-		watch.start_ride(3, TEXTURE, "Mesmo sprite", false, false, false, {
-			"visit_id": id, "generation": scene.session.generation,
-		})
-		watch.finish_now()
+	var unboarded_id: String = scene.session.current_visit_id
+	var manifest: Array[String] = [unboarded_id]
+	var reservation: int = e1.reserve(manifest)
+	check(not scene.story.begin_ride(unboarded_id, 3, TEXTURE, reservation),
+		"A reservation without an occupant cannot start a visit's ride")
+	e1.board(reservation, unboarded_id)
+	e1.open()
+	check(not scene.story.begin_ride(unboarded_id, 3, TEXTURE, reservation)
+		and watch.active_ride.is_empty(), "An occupied cabin with open doors has not begun its ride")
+	e1.release(reservation)
+	watch.start_ride(3, TEXTURE, "Primeiro visitante", false, false, false, {
+		"visit_id": "first", "generation": scene.session.generation,
+	})
+	watch.finish_now()
+	watch.start_ride(-1, TEXTURE, "Visitante resgatado", false, false, false, {
+		"visit_id": "second", "generation": scene.session.generation,
+	})
+	for frame in 120:
+		if watch.alarm_open:
+			break
+		await process_frame
+	check(watch.press_alarm(), "A basement rescue can resolve as eligible")
+	watch.finish_now()
+	check(returns.pending.size() == 2 and returns.pending.back().effective_floor == 0,
+		"The rescue returns from its actual floor")
+	watch.start_ride(3, TEXTURE, "Turno anterior", false, false, false, {
+		"visit_id": "stale", "generation": scene.session.generation - 1,
+	})
+	watch.finish_now()
 	watch.start_ride(3, TEXTURE, "Não retorna", true, false, false, {
 		"visit_id": "taken", "generation": scene.session.generation,
 	})
 	watch.finish_now()
+	watch.start_ride(-1, TEXTURE, "Destino incerto", false, false, true, {
+		"visit_id": "uncertain", "generation": scene.session.generation, "event": "lucas_d2",
+		"story_character": "lucas",
+	})
+	watch.finish_now()
+	watch.start_ride(2, TEXTURE, "Cancelado", false, false, false, {
+		"visit_id": "cancelled", "generation": scene.session.generation,
+	})
+	watch.cancel()
+	returns.on_boarding("cancelled")
+	returns.on_boarding("first")
 	check(returns.pending.size() == 2 and returns.active_return.is_empty(),
-		"Only eligible results wait in E2, until a boarding triggers them")
+		"Stale, uncertain, taken and cancelled rides cannot return or release the waiting visits")
 	watch.ride_resolved.emit(returns.pending[0])
 	check(returns.pending.size() == 2, "Resending a result does not queue another return")
 
@@ -97,7 +135,8 @@ func _cabins_scenario() -> bool:
 	watch.start_ride(6, TEXTURE, "Embarque", false, false, false, {
 		"visit_id": "boarding", "generation": scene.session.generation,
 	})
-	returns.on_boarding()
+	returns.on_boarding("boarding")
+	returns.on_boarding("boarding")
 	check(e1.moving and e2.moving and e3.moving, "All three cabins can travel independently")
 	check(e1.occupants == ["boarding"] and e2.occupants == ["first"] and e3.occupants == occupants,
 		"Cabins track the occupants of their own operations")
@@ -109,6 +148,8 @@ func _cabins_scenario() -> bool:
 	scene.marta.arrive_from_cabin(null, null, null, true, operation)
 	var overlapped := false
 	var return_ids: Array[String] = []
+	var served: int = scene.session.served_count
+	var counters: Array[int] = [scene.story.saved, scene.story.taken, scene.story.basement]
 	for frame in 1500:
 		await process_frame
 		if companion.ground.visible and scene.marta.ground.visible:
@@ -126,6 +167,12 @@ func _cabins_scenario() -> bool:
 		"Accompanied arrival exits in sequence and releases E3")
 	check(return_ids == ["first", "second"] and e2.is_available(),
 		"Visits sharing artwork return exactly once and keep their occurrence IDs")
+	var exit_position: Vector3 = scene._exit_door.spawn_point.global_position
+	check(returns.actor.ground.global_position.is_equal_approx(exit_position),
+		"Returned visits leave through the right door")
+	check(scene.session.served_count == served
+		and counters == [scene.story.saved, scene.story.taken, scene.story.basement],
+		"Returning through E2 does not count another service or ride outcome")
 
 	var departure: int = e3.reserve(occupants)
 	companion.leave_into_cabin(departure)
@@ -137,8 +184,8 @@ func _cabins_scenario() -> bool:
 	check(e3.occupants.size() == 2 and e3.state == e3.State.CLOSED,
 		"The group can board in sequence and travel once the doors close")
 	scene.director.travel("Elevator03", -1, false, departure)
-	watch.start_ride(6, TEXTURE, "Cancelado", false, false, false, {"visit_id": "cancelled"})
-	returns.on_boarding()
+	watch.start_ride(6, TEXTURE, "Interrompido", false, false, false, {"visit_id": "interrupted"})
+	returns.on_boarding("interrupted")
 	check(e1.moving and e2.moving and e3.moving, "All cabins are in use before shift cancellation")
 	var e2_floor: int = e2.floor
 	scene.cancel_preview()
@@ -148,7 +195,8 @@ func _cabins_scenario() -> bool:
 		and not e1.moving and not e2.moving and not e3.moving
 		and e1.occupants.is_empty() and e2.occupants.is_empty() and e3.occupants.is_empty(),
 		"Cancellation releases all cabins and stale movement cannot resume")
-	check(e2.floor == e2_floor and returns.is_idle() and returns.active_return.is_empty(),
+	check(e2.floor == e2_floor and returns.is_idle() and returns.active_return.is_empty()
+		and returns.pending.is_empty(),
 		"An interrupted return cannot move the cabin or restart the walk")
 	scene.queue_free()
 	await process_frame
@@ -173,6 +221,11 @@ func _scenario() -> bool:
 	var last_stage: int = -1
 	var confirmed: Dictionary = {}
 	var resolved: Dictionary = {}
+	var boarded: Array[String] = []
+	var returned: Array[String] = []
+	scene.visit_departed.connect(func(id: String):
+		if scene.watch.active_ride.get("visit_id") == id:
+			boarded.append(id))
 	scene.watch.ride_resolved.connect(func(result: Dictionary):
 		var id: String = result.visit_id
 		check(confirmed.has(id) and not resolved.has(id), "Each ride resolves one confirmed occurrence")
@@ -202,6 +255,12 @@ func _scenario() -> bool:
 		var returner_visible: bool = scene.returns.actor.ground.visible
 		if returner_visible and not returner_was_visible:
 			returns_seen += 1
+			var id: String = scene.returns.active_return.visit_id
+			var boarding_index := boarded.find(id)
+			check(boarding_index >= 0 and id not in returned, "The returning occurrence boarded once")
+			check(boarding_index < boarded.size() - 1 or stage == scene.Stage.CONCLUDING,
+				"The previous visit waits for another actual boarding or the closing sequence")
+			returned.append(id)
 			var at: Vector3 = scene.returns.actor.ground.global_position
 			check(at.x > 4.0, "Returning visitor appears at the cabin wall (x %.1f)" % at.x)
 		returner_was_visible = returner_visible
@@ -231,7 +290,9 @@ func _scenario() -> bool:
 	check(returns_seen == safe_rides, "One return through cabin 2 per safe ride (%d/%d)" % [returns_seen, safe_rides])
 	if is_instance_valid(scene):
 		check(scene.returns.is_idle() and scene.returns.pending.is_empty(), "Nobody left upstairs at the end of the day")
+		scene.queue_free()
 	Presenter.dia_em_andamento = null
+	await process_frame
 	return true
 
 

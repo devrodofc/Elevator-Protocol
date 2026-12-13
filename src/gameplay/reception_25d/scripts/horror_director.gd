@@ -390,6 +390,30 @@ func travel(
 	return true
 
 
+## A story leg reports the actual occupants of its reservation. The caller owns disembarkation.
+func travel_story(floor_code: int, operation: int) -> Dictionary[String, Dictionary]:
+	var results: Dictionary[String, Dictionary] = {}
+	var cabin_name := _marta_cabin()
+	var cabin: Cabin = _cabins[cabin_name]
+	var passengers := cabin.occupants
+	if passengers.is_empty() or not cabin.all_aboard(operation) \
+			or cabin.moving or cabin.state != Cabin.State.CLOSED:
+		return results
+	var arrived := await travel(cabin_name, floor_code, false, operation)
+	for passenger in passengers:
+		var reached := arrived and cabin.has_passenger(operation, passenger)
+		var result := {
+			"passenger_id": passenger,
+			"cabin": cabin.name,
+			"effective_floor": cabin.floor if reached else null,
+			"outcome": "arrived" if reached else "cancelled",
+		}
+		result.make_read_only()
+		results[passenger] = result
+	results.make_read_only()
+	return results
+
+
 ## Someone just arrived where nobody goes.
 func _basement_reached() -> void:
 	ambience.thump(0.9)

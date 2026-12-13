@@ -40,6 +40,7 @@ Caminho histórico do executável na máquina do Gustavo:
 | F0 marcos jogados na 3D (abertura, telefone, S/X) | `src/gameplay/reception_25d/tests/reception_milestones_test.gd` | `F0_MILESTONES_RESULT ... failures=0` |
 | F1 circulação (esquerda → direita, Marta na E3, retornos pela E2) | `src/gameplay/reception_25d/tests/reception_circulation_test.gd` | `F1_CIRCULATION_RESULT ... failures=0` |
 | 34D circulação simultânea (porta direita, E2/E3, cancelamento e reinício) | `src/gameplay/reception_25d/tests/reception_shared_doors_test.gd` | `SHARED_DOORS_RESULT ... failures=0` |
+| 34E retorno após a primeira fala de encerramento, relatório e viagens narrativas | `src/gameplay/reception_25d/tests/reception_final_returns_test.gd` | `FINAL_RETURNS_RESULT ... failures=0` |
 | F2 Dia 1 da campanha jogado inteiro | `src/gameplay/reception_25d/tests/reception_day1_test.gd` | `F2_DAY1_RESULT ... failures=0` |
 | F3 Dia 2 da campanha (Lucas S e Lucas X) | `src/gameplay/reception_25d/tests/reception_day2_test.gd` | `F3_DAY2_RESULT ... failures=0` |
 | Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |

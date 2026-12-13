@@ -171,17 +171,26 @@ func _setup_story() -> void:
 	returns.name = "VisitorReturns"
 	add_child(returns)
 	returns.setup(self, RETURN_CABIN)
-	visit_reached_service.connect(_on_visit_at_desk)
+	desk.closing_line_finished.connect(_on_visit_closing_line)
 
 
-## Preserve the existing closing beat for Lucas and Tião. A regular last visit still requires boarding.
-func _on_visit_at_desk(_id: String) -> void:
-	if not returns or not session.queue_data.is_empty():
-		return
+## Days 1–3 use the final authored visit. The currently playable Day 3 has its legacy visit count.
+func is_closing_visit() -> bool:
+	if not story or not session.queue_data.is_empty():
+		return false
 	var character := story._character_id(visit_entry.get("visitor"))
-	if (session.day_number in [1, 2] and character == "lucas") \
-			or (session.day_number == 3 and character == "tiao"):
-		returns.flush()
+	return (session.day_number in [1, 2] and character == "lucas") \
+		or (session.day_number == 3 and character == "tiao")
+
+
+func _on_visit_closing_line(id: String) -> void:
+	if stage == Stage.AT_SERVICE and id == session.current_visit_id:
+		returns.start_final_returns()
+
+
+func _on_conclusion_closing_line(generation: int) -> void:
+	if _still(generation) and stage == Stage.CONCLUDING:
+		returns.start_final_returns()
 
 
 func _first_day() -> DayScheduleConfig:
@@ -656,8 +665,6 @@ func _run_conclusion() -> void:
 	desk.set_marta_present(true)
 	if story and story.has_custom_ending():
 		# Day 1: Lucas went down; Marta fetches him and the day ends with her warning about the basement.
-		if returns:
-			returns.flush()
 		if not await story.run_custom_ending(generation):
 			return
 		await _close_day(generation, schedule)
@@ -687,15 +694,14 @@ func _run_conclusion() -> void:
 			return
 	elif escuro:
 		effects.dim_partial(escuro)
-	# Roteiro v4.1 (G06): the ones still safe upstairs come down in cabin 2 and leave while she talks.
-	if returns:
-		returns.flush()
 	var closing: Array = story.end_lines() if story else [schedule.mensagem_fim]
+	var first_line := _on_conclusion_closing_line.bind(generation)
 	if not session.has_next_day():
-		marta.speak("Marta", closing.back())
+		marta.speak("Marta", closing.back(), 0.0, first_line)
 		return
-	for line in closing:
-		if not await marta.speak("Marta", line):
+	for i in closing.size():
+		var on_finished := first_line if i == 0 else Callable()
+		if not await marta.speak("Marta", closing[i], 0.0, on_finished):
 			return
 	await _close_day(generation, schedule)
 
@@ -705,8 +711,9 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	if not _still(generation):
 		return
 	if returns:
-		await returns.flush()
-		while not returns.is_idle() and _still(generation):
+		while _still(generation) and (
+			watch.riding or not returns.pending.is_empty() or not returns.is_idle()
+		):
 			await get_tree().process_frame
 	if not _still(generation):
 		return

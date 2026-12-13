@@ -22,8 +22,9 @@ var orientation: OrientationScript
 var paper: Paper
 var cabin: Cabin
 var busy: bool = false
+var visit_id: String = ""
 var passenger_id: String:
-	get: return str(get_instance_id())
+	get: return str(get_instance_id()) if visit_id.is_empty() else visit_id
 var _version: int = 0
 var _cabin_operation: int = 0
 var _passage_door: Door
@@ -247,12 +248,21 @@ func _bring_cabin_to_lobby(version: int, from_floor: int = 0) -> bool:
 
 
 ## Skippable speech on her own paper; max_seconds <= 0 waits for the player only.
-func speak(speaker: String, text: String, max_seconds: float = 0.0) -> bool:
+func speak(
+	speaker: String, text: String, max_seconds: float = 0.0, on_finished: Callable = Callable()
+) -> bool:
 	var version := _version
 	busy = true
 	paper.present({"nome": speaker}, ground, sprite, orientation.camera)
+	var finished := func() -> void:
+		if version == _version and is_inside_tree():
+			on_finished.call()
+	if on_finished.is_valid():
+		paper.dialogue.finished.connect(finished, CONNECT_ONE_SHOT)
 	paper.dialogue.display_dialogue(speaker, text, true)
 	await paper.dialogue.wait_for_advance(max_seconds)
+	if is_instance_valid(paper) and paper.dialogue.finished.is_connected(finished):
+		paper.dialogue.finished.disconnect(finished)
 	if version != _version or not is_inside_tree():
 		return false
 	paper.clear()

@@ -677,20 +677,23 @@ func run_custom_ending(generation: int) -> bool:
 				operation = story_cabin.reserve([marta.passenger_id])
 				if operation == 0 or not await marta.leave_into_cabin(operation):
 					return false
-				director.travel(marta.cabin_name, -1, false, operation)
 				Audio.stop_music()
-				if not await _pause(2.5, generation):
+				var descent: Dictionary = await director.travel_story(-1, operation)
+				if descent.get(marta.passenger_id, {}).get("outcome") != "arrived" \
+						or not await _pause(2.0, generation):
 					return false
 				story_cabin.release(operation)
 				director.ambience.knock(3)
 				if not await _pause(3.0, generation):
 					return false
-				lucas = _lucas_actor()
+				lucas = _lucas_actor(p.visit_id)
 				operation = story_cabin.reserve([lucas.passenger_id, marta.passenger_id], false, true)
 				if operation == 0:
 					return false
-				director.travel(marta.cabin_name, 0, false, operation)
-				if not await _pause(1.0, generation):
+				var ascent: Dictionary = await director.travel_story(0, operation)
+				if ascent.get(marta.passenger_id, {}).get("outcome") != "arrived" \
+						or ascent.get(lucas.passenger_id, {}).get("outcome") != "arrived" \
+						or not await _pause(0.5, generation):
 					return false
 			"volta_com_lucas":
 				# He steps out first, to the side of the counter; she follows and takes the counter.
@@ -734,11 +737,12 @@ func _run_lucas_refused(generation: int) -> bool:
 	return p._still(generation)
 
 
-func _lucas_actor() -> MartaActorScript:
+func _lucas_actor(visit_id: String = "") -> MartaActorScript:
 	var actor := MartaActorScript.new()
 	actor.name = "Lucas"
 	actor.cabin_name = presentation.marta.cabin_name
 	actor.default_sprite = LUCAS_SPRITE
+	actor.visit_id = visit_id
 	presentation.add_child(actor)
 	actor.setup(presentation)
 	return actor

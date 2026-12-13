@@ -137,6 +137,10 @@ func _first_day() -> DayScheduleConfig:
 	return DAYS[clampi(test_day, 1, 3) - 1]
 
 
+func is_closing_visit() -> bool:
+	return false
+
+
 func _set_exit() -> void:
 	var side: String = "EntranceRight" if exit_right else String(_door.name)
 	_exit_door = get_node("RoomViewport/Room/Entrances/" + side) as Door

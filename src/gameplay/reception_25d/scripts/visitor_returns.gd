@@ -1,7 +1,7 @@
 extends Node
 ## Roteiro v4.1 (G06): a visitor who rode cabin 1 and did not disappear comes back down in cabin 2 (E2) and
 ## leaves through the right door. The return starts when the NEXT visitor actually boards cabin 1; at the end
-## of the day the ones still upstairs come down after the first line of the closing speech (flush).
+## of the day the ones still upstairs come down after the first completed closing line.
 ## Only presentation: no new visit, no counter changes. Whoever disappeared never comes back.
 
 const ActorScript = preload("res://src/gameplay/reception_25d/scripts/marta_actor.gd")
@@ -16,6 +16,7 @@ var active_return: Dictionary = {}
 var _queue: Array[Dictionary] = []
 var _accepted: Dictionary = {}
 var _last_boarding: String = ""
+var _final_returns_started: bool = false
 var _version: int = 0
 var _walking: bool = false
 
@@ -37,23 +38,21 @@ func on_boarding(visit_id: String) -> void:
 			or presentation.watch.active_ride.get("visit_id") != visit_id:
 		return
 	_last_boarding = visit_id
+	_queue_pending()
+
+
+func _queue_pending() -> void:
 	_queue.append_array(pending)
 	pending.clear()
 	_walk()
 
 
-## End of day: everyone safe upstairs comes down. Waits for the ride still running, then for the walk.
-func flush() -> void:
-	var version := _version
-	var waited := 0.0
-	while _still(version) and presentation.watch.riding and waited < 12.0:
-		waited += get_process_delta_time()
-		await get_tree().process_frame
-	if not _still(version):
+## Late results for this shift enter the same queue as soon as the ride resolves.
+func start_final_returns() -> void:
+	if _final_returns_started or presentation.session.day_number not in [1, 2, 3, 4]:
 		return
-	_queue.append_array(pending)
-	pending.clear()
-	_walk()
+	_final_returns_started = true
+	_queue_pending()
 
 
 func is_idle() -> bool:
@@ -78,6 +77,8 @@ func _on_ride_resolved(result: Dictionary) -> void:
 		return
 	_accepted[visit_id] = true
 	pending.append(result)
+	if _final_returns_started:
+		_queue_pending()
 
 
 func _walk() -> void:
@@ -117,6 +118,7 @@ func cancel() -> void:
 	active_return = {}
 	_accepted.clear()
 	_last_boarding = ""
+	_final_returns_started = false
 	if is_instance_valid(actor):
 		actor.cancel()
 		if is_instance_valid(actor.ground):

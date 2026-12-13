@@ -1,6 +1,7 @@
 extends Node
 ## I3 presentation: physical consultation + one logical result. The departure belongs to the presentation (I4).
 signal decision_processed(result: Dictionary)
+signal closing_line_finished(visit_id: String)
 const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
 const Picker = preload("res://src/gameplay/reception_25d/scripts/desk_picker.gd")
 const Modal = preload("res://src/gameplay/reception_25d/scripts/desk_modal.gd")
@@ -31,6 +32,7 @@ var _cancelled: bool = false
 var _marta_present: bool = false
 ## Bumped on every modal open/close, so an automatic flash only closes its own opening.
 var _modal_serial: int = 0
+var _waiting_closing_line: bool = false
 var status: Label3D
 
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 	paper = Paper.new()
 	paper.fixed_to_actor = presentation.fixed_paper
 	presentation.actor.add_child(paper)
+	paper.dialogue.finished.connect(_on_line_finished)
 	transfer = Transfer.new()
 	transfer.badge = badge
 	transfer.target = anchors.get_node("BadgeRest")
@@ -95,20 +98,38 @@ func _arrived(id: String) -> void:
 		return
 	_visit_id = id
 	_generation = presentation.session.generation
+	_waiting_closing_line = presentation.is_closing_visit()
 	paper.present(presentation.visit_entry, presentation.actor, presentation.visual, picker.camera)
 	transfer.deliver(id)
 	status.text = "Escolha · X: recusar · OK"
 	_refresh_panel()
 
 
-func _valid() -> bool:
+func _matches_current_visit() -> bool:
 	return not _cancelled and not _visit_id.is_empty() and _visit_id == presentation.session.current_visit_id \
-		and _generation == presentation.session.generation and not SceneTransition.is_busy()
+		and _generation == presentation.session.generation
+
+
+func _valid() -> bool:
+	return _matches_current_visit() and not SceneTransition.is_busy()
+
+
+func _on_line_finished() -> void:
+	if not _waiting_closing_line:
+		return
+	_waiting_closing_line = false
+	if _matches_current_visit():
+		closing_line_finished.emit(_visit_id)
+	_refresh_panel()
 
 
 func _can_choose() -> bool:
 	return _valid() and presentation.session.state == Session.State.SERVING \
 		and modal.kind.is_empty() and not _confirming and result.is_empty() and not _marta_present
+
+
+func _can_confirm() -> bool:
+	return _can_choose() and selected_floor != 0 and not _waiting_closing_line
 
 
 ## Scripted visits can allow only some buttons (Lucas: only S; S or X). Clicking another does nothing.
@@ -128,11 +149,11 @@ func _refresh_panel() -> void:
 	for code in buttons:
 		buttons[code].set_available(_can_choose() and _code_allowed(code))
 		buttons[code].set_selected(selected_floor == code)
-	confirm.set_available(_can_choose() and selected_floor != 0)
+	confirm.set_available(_can_confirm())
 
 
 func confirm_selection() -> void:
-	if not _can_choose() or selected_floor == 0:
+	if not _can_confirm():
 		return
 	_confirming = true
 	_refresh_panel()
@@ -173,6 +194,7 @@ func prepare_next_visit() -> void:
 	paper.clear()
 	transfer.cancel()
 	_visit_id = ""
+	_waiting_closing_line = false
 	result = {}
 	selected_floor = 0
 	status.text = "Aguarde o visitante"
@@ -248,6 +270,7 @@ func cancel() -> void:
 	if _cancelled:
 		return
 	_cancelled = true
+	_waiting_closing_line = false
 	if _confirmation:
 		_confirmation.kill()
 	_confirming = false
