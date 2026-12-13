@@ -15,6 +15,7 @@ var pending: Array[Dictionary] = []
 var active_return: Dictionary = {}
 var _queue: Array[Dictionary] = []
 var _accepted: Dictionary = {}
+var _last_boarding: String = ""
 var _version: int = 0
 var _walking: bool = false
 
@@ -31,7 +32,11 @@ func setup(owner_scene: Node2D, cabin_name: String) -> void:
 
 
 ## A visitor boarded cabin 1 (doors closed with them inside): whoever was safe upstairs comes down now.
-func on_boarding() -> void:
+func on_boarding(visit_id: String) -> void:
+	if visit_id.is_empty() or visit_id == _last_boarding \
+			or presentation.watch.active_ride.get("visit_id") != visit_id:
+		return
+	_last_boarding = visit_id
 	_queue.append_array(pending)
 	pending.clear()
 	_walk()
@@ -57,9 +62,19 @@ func is_idle() -> bool:
 
 func _on_ride_resolved(result: Dictionary) -> void:
 	var visit_id: String = result.get("visit_id", "")
-	if visit_id.is_empty() or _accepted.has(visit_id) or result["outcome"] not in SAFE_OUTCOMES:
+	var outcome: String = result.get("outcome", "")
+	if visit_id.is_empty() or _accepted.has(visit_id) or outcome not in SAFE_OUTCOMES:
 		return
-	if result.get("generation") != presentation.session.generation:
+	if result.get("generation") != presentation.session.generation \
+			or result.get("cabin") != presentation.watch.cabin.name:
+		return
+	var floor_code: Variant = result.get("effective_floor")
+	if not floor_code is int:
+		return
+	var valid_floor: bool = (
+		floor_code == 0 if outcome == "saved_basement" else floor_code in range(1, 7)
+	)
+	if not valid_floor:
 		return
 	_accepted[visit_id] = true
 	pending.append(result)
@@ -105,6 +120,7 @@ func cancel() -> void:
 	pending.clear()
 	active_return = {}
 	_accepted.clear()
+	_last_boarding = ""
 	if is_instance_valid(actor):
 		actor.cancel()
 		if is_instance_valid(actor.ground):

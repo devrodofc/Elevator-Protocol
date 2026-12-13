@@ -174,10 +174,13 @@ func _setup_story() -> void:
 	visit_reached_service.connect(_on_visit_at_desk)
 
 
-## Roteiro v4.1 (G06, final return): when the day's last visitor (Lucas, Tião) reaches the desk, whoever is
-## still safe upstairs comes down in cabin 2 and leaves. The end-of-day flush stays as a fallback.
+## Preserve the existing closing beat for Lucas and Tião. A regular last visit still requires boarding.
 func _on_visit_at_desk(_id: String) -> void:
-	if returns and session.queue_data.is_empty():
+	if not returns or not session.queue_data.is_empty():
+		return
+	var character := story._character_id(visit_entry.get("visitor"))
+	if (session.day_number in [1, 2] and character == "lucas") \
+			or (session.day_number == 3 and character == "tiao"):
 		returns.flush()
 
 
@@ -470,7 +473,7 @@ func _release() -> void:
 		if story.begin_ride(visit_id, _last_floor, visual.source_texture, _boarding_operation):
 			_boarding_operation = 0
 			if returns:
-				returns.on_boarding()
+				returns.on_boarding(visit_id)
 		else:
 			_cancel_boarding()
 	elif stage == Stage.CLOSING_EXIT and story and _refused_visit:
@@ -634,6 +637,8 @@ func _run_gentle_failure() -> void:
 
 
 func _restart_shift() -> void:
+	if returns:
+		returns.cancel()
 	dia_em_andamento = session.schedule_config
 	_retry_day = 0 if CampaignRun.is_active() else session.day_number
 	stage = Stage.LEAVING_SCENE

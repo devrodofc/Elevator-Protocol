@@ -490,7 +490,8 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 	var session = presentation.session
 	if visit_id.is_empty() or visit_id != session.current_visit_id \
 			or presentation.watch.has_started_visit(visit_id) \
-			or not presentation.cabin.has_passenger(operation, visit_id):
+			or not presentation.cabin.has_passenger(operation, visit_id) \
+			or visit_id not in presentation.cabin.occupants:
 		return false
 	var entry: Dictionary = presentation.visit_entry
 	var visitor: VisitorData = entry.get("visitor")
@@ -498,8 +499,6 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 	var cleaner: bool = visitor != null and visitor.has_tag("send_to_basement")
 	var locked: bool = entry.get("alarme_bloqueado", false)
 	var event: String = entry.get("evento", "")
-	if event == "lucas_d1":
-		_lucas_down = true
 	var takeover := false
 	if not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
 		var remaining: int = presentation.session.queue_data.size() + 1
@@ -508,9 +507,6 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 	if day == 2 and not _sabotaged and not _beat_done and not cleaner and not locked and floor_code >= 1 \
 			and _takeovers_left > 0:
 		takeover = true
-	if takeover:
-		_takeovers_left -= 1
-		_sabotaged = true
 	presentation.watch.start_ride(floor_code, texture, entry.get("nome", ""), takeover, cleaner, locked, {
 		"visit_id": visit_id,
 		"character_id": visitor.id if visitor else "",
@@ -519,6 +515,13 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 		"generation": session.generation,
 		"event": event,
 	}, operation)
+	if presentation.watch.active_ride.get("visit_id") != visit_id:
+		return false
+	if event == "lucas_d1":
+		_lucas_down = true
+	if takeover:
+		_takeovers_left -= 1
+		_sabotaged = true
 	return true
 
 
