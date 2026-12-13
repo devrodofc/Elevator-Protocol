@@ -131,8 +131,9 @@ func _scenario() -> bool:
 			if entry.get("escolha_livre", false):
 				fixed_seen = true
 				check(not session.is_choice_allowed(3), "Scripted visit only allows S/X")
+				var previous_selection: int = desk.selected_floor
 				desk.select_floor(3)
-				check(desk.selected_floor == 0, "Disallowed button cannot be selected")
+				check(desk.selected_floor == previous_selection, "Disallowed button leaves selection unchanged")
 				code = 999
 			else:
 				code = Validator.andar_esperado(entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry)
