@@ -221,7 +221,8 @@ func _has_elevator_occupant() -> bool:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if stage == Stage.WAITING_FOR_QUEUE and waiting_line.front_is_ready():
+	if stage == Stage.WAITING_FOR_QUEUE and session.state == Session.State.READY \
+			and not _queue_is_paused() and waiting_line.front_is_ready():
 		super._begin_visit()
 	if hud == null or desk == null:
 		return
@@ -425,13 +426,22 @@ func _begin_visit() -> bool:
 
 
 func _begin_queued_visit() -> bool:
+	if session.state != Session.State.READY:
+		return false
 	if not waiting_line or session.queue_data.is_empty():
 		return super._begin_visit()
 	waiting_line.start()
-	if waiting_line.front_is_ready():
-		return super._begin_visit()
 	stage = Stage.WAITING_FOR_QUEUE
+	if not _queue_is_paused() and waiting_line.front_is_ready():
+		return super._begin_visit()
 	return true
+
+
+func _queue_is_paused() -> bool:
+	if stage in [Stage.MARTA, Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE] \
+			or session.state in [Session.State.RULE, Session.State.FAILED, Session.State.CONCLUDING]:
+		return true
+	return story.call.get("kind") == "essential" and (devices.ringing or story.call_active)
 
 
 func _take_waiting_actor(id: String) -> Node3D:
@@ -440,7 +450,13 @@ func _take_waiting_actor(id: String) -> Node3D:
 
 func _exit_route() -> Array[Marker3D]:
 	if waiting_line and waiting_line.is_processing():
-		return [$RoomViewport/Room/VisitorPositions/ExitFromDeskTurn, _exit_approach]
+		return [desk_retreat_point(), _exit_approach]
+	return super()
+
+
+func desk_retreat_point() -> Marker3D:
+	if waiting_line and waiting_line.is_processing():
+		return $RoomViewport/Room/VisitorPositions/ExitFromDeskTurn
 	return super()
 
 

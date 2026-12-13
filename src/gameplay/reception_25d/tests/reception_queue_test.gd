@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check(await _scenario(), "Queue scenario completed")
+	_check(await _pause_and_drain(), "Queue pause and drain scenario completed")
 	print("QUEUE_35B_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -208,8 +209,128 @@ func _full_line(scene: Node) -> bool:
 	return true
 
 
-func _drive_until(scene: Node, done: Callable) -> bool:
-	for frame in 650:
+func _pause_and_drain() -> bool:
+	seed(3502)
+	load(GAME_SCRIPT)._retry_day = 1
+	var scene: Node = load(SCENE).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	var session: Node = scene.session
+	var ids: Array = session.queue_data.map(func(entry: Dictionary): return entry.visit_id)
+	var reserved := await _drive_until(scene, func(): return scene._door.has_passage())
+	_check(reserved, "The first visitor approaches the left door")
+	if not reserved:
+		scene.queue_free()
+		await process_frame
+		return false
+
+	var first: Node3D = scene.waiting_line._moving
+	_check(
+		first.global_position.is_equal_approx(scene._door.spawn_point.global_position),
+		"The waiting actor is already anchored at the vestibule before becoming visible"
+	)
+	scene.story.set_process(false)
+	scene.story._ring({"kind": "essential", "caller": "Marta", "lines": ["Teste de espera"]})
+	await create_timer(3.0).timeout
+	_check(
+		(
+			scene.devices.ringing
+			and not first.visible
+			and not scene._door.has_passage()
+			and session.current_visit_id.is_empty()
+			and session.served_count == 0
+		),
+		"An essential call suspends admission and releases the hidden visitor's door reservation"
+	)
+	scene.story._stop_ringing()
+	scene.stage = scene.Stage.MARTA
+	await create_timer(1.0).timeout
+	_check(
+		not first.visible and not scene._door.has_passage() and session.current_visit_id.is_empty(),
+		"A story interval also keeps a pending visitor outside the room"
+	)
+	scene.stage = scene.Stage.WAITING_FOR_QUEUE
+	scene.story.set_process(true)
+	var at_entrance := await _drive_until(
+		scene,
+		func():
+			return (
+				first.visible
+				and first.global_position.z > scene._door.spawn_point.global_position.z + 0.5
+			)
+	)
+	var heading: Vector3 = first.get_node("TestVisitor").global_basis.z.normalized()
+	_check(
+		at_entrance and heading.z > 0.95, "PAPER faces into the hall while crossing the left door"
+	)
+	var full := await _drive_until(
+		scene, func(): return scene.stage == scene.Stage.AT_SERVICE and _full_line(scene), 1200
+	)
+	_check(full and scene.actor == first, "Resuming fills the line and promotes the original actor")
+	if full:
+		var head: Node3D = scene.waiting_line._actors.front()
+		var front: Vector3 = head.get_node("TestVisitor").global_basis.z.normalized()
+		_check(front.z > 0.95, "PAPER faces the counter while waiting at the head of the line")
+
+	var departures: Array[String] = []
+	scene.visit_departed.connect(func(id: String): departures.append(id))
+	var min_gap := INF
+	var partial := false
+	var saw_rule := false
+	var kept_desk_locked := true
+	for frame in 16000:
+		await process_frame
+		if scene.hud._report.visible:
+			break
+		if session.state == session.State.RULE:
+			saw_rule = true
+			kept_desk_locked = kept_desk_locked and not scene.desk._can_choose()
+		var waiting_count: int = scene.waiting_line._actors.size()
+		if departures.size() >= 2 and waiting_count > 0 and waiting_count < 4:
+			partial = true
+		if scene.actor.visible and scene.stage == scene.Stage.TO_CABIN:
+			for ground: Node3D in scene.waiting_line._actors:
+				if ground.visible:
+					min_gap = minf(
+						min_gap, scene.actor.global_position.distance_to(ground.global_position)
+					)
+		if frame % 8 != 0:
+			continue
+		_advance(scene)
+		if scene.stage == scene.Stage.AT_SERVICE and scene.desk.badge.available:
+			var entry: Dictionary = scene.visit_entry
+			var code := Validator.andar_esperado(
+				entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry
+			)
+			scene.desk.select_floor(code)
+			scene.desk.confirm_selection()
+
+	_check(
+		is_finite(min_gap) and min_gap >= 0.9,
+		"Visitors boarding E1 keep clear of the head of the physical line (%.2f)" % min_gap
+	)
+	_check(saw_rule and kept_desk_locked, "The line never unlocks service during a rule interval")
+	_check(
+		scene.hud._report.visible and departures == ids and session.served_count == ids.size(),
+		"Refills follow agenda order through to the report"
+	)
+	_check(
+		(
+			partial
+			and session.queue_data.is_empty()
+			and scene.waiting_line._actors.is_empty()
+			and not scene.waiting_line.is_processing()
+			and not scene._door.has_passage()
+		),
+		"The partial line drains completely and stops admitting people"
+	)
+	scene.queue_free()
+	await process_frame
+	return true
+
+
+func _drive_until(scene: Node, done: Callable, frame_limit: int = 650) -> bool:
+	for frame in frame_limit:
 		if done.call():
 			return true
 		if frame % 8 == 0:

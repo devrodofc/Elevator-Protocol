@@ -103,7 +103,7 @@ func arrive_from_cabin(
 	var route: Array[Marker3D] = [
 		cabin.entry_point, cabin.get_node("ApproachPoint"),
 		routes.get_node(cabin_name + "TurnPoint"), routes.get_node("CorridorEntry"),
-		routes.get_node("RetreatPoint"), goal,
+		presentation.desk_retreat_point(), goal,
 	]
 	var version := _version
 	var texture := start_sprite if start_sprite else default_sprite
@@ -132,7 +132,7 @@ func leave_through(door: Door, entrance: Marker3D) -> bool:
 	busy = true
 	orientation.face_when_idle(null)
 	var approach: Marker3D = presentation._exit_approach
-	_follow([_room.get_node("ElevatorRoutes/RetreatPoint") as Marker3D, approach])
+	_follow([presentation.desk_retreat_point(), approach])
 	return await _cross_exit(door, entrance, approach, version)
 
 
@@ -290,7 +290,7 @@ func leave_into_cabin(operation: int = 0) -> bool:
 	var approach := cabin.get_node("ApproachPoint") as Marker3D
 	if not await _until_cabin(_begin_corridor_passage, version):
 		return false
-	_follow([routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
+	_follow([presentation.desk_retreat_point(), routes.get_node("CorridorEntry") as Marker3D,
 		routes.get_node(cabin_name + "TurnPoint") as Marker3D, approach])
 	if not await _until_cabin(func(): return _at(approach), version):
 		return false

@@ -454,11 +454,15 @@ func _start_departure() -> void:
 	stage = Stage.TO_CABIN
 	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
 	_follow([
-		routes.get_node("RetreatPoint"),
+		desk_retreat_point(),
 		routes.get_node("CorridorEntry"),
 		routes.get_node(PILOT_CABIN + "TurnPoint"),
 		cabin.get_node("ApproachPoint"),
 	])
+
+
+func desk_retreat_point() -> Marker3D:
+	return $RoomViewport/Room/ElevatorRoutes/RetreatPoint
 
 
 func _start_exit() -> void:

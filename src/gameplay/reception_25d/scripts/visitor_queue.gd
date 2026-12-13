@@ -2,7 +2,7 @@ extends Node
 ## Physical waiting positions for the front of ReceptionSession's queue.
 
 const Movement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
-const Orientation = preload("res://src/gameplay/reception_25d/scripts/visitor_orientation.gd")
+const OrientationScript = preload("res://src/gameplay/reception_25d/scripts/visitor_orientation.gd")
 const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
 const VisitSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
 
@@ -40,8 +40,16 @@ func start() -> void:
 
 
 func front_is_ready() -> bool:
+	if not _front_is_settled():
+		return false
+	var waiting := _session.queue_data
+	return not waiting.is_empty() and _actors[0].get_meta("visit_id") == waiting[0].visit_id
+
+
+func _front_is_settled() -> bool:
 	return (
-		not _actors.is_empty()
+		_generation == _session.generation
+		and not _actors.is_empty()
 		and _actors[0].visible
 		and _actors[0] != _moving
 		and _actors[0].global_position.is_equal_approx(_slots[0].global_position)
@@ -49,7 +57,7 @@ func front_is_ready() -> bool:
 
 
 func take_front(visit_id: String) -> Node3D:
-	if front_is_ready() and _actors[0].get_meta("visit_id") == visit_id:
+	if _front_is_settled() and _actors[0].get_meta("visit_id") == visit_id:
 		return _actors.pop_front()
 	return null
 
@@ -58,13 +66,16 @@ func _process(_delta: float) -> void:
 	if _generation != _session.generation:
 		cancel()
 		return
+	var paused: bool = _presentation._queue_is_paused()
 	if _moving:
 		if _entering and not _moving.visible:
-			if _door.begin_passage(_moving) and _door.state == Door.State.OPEN:
+			if paused:
+				_door.end_passage(_moving)
+			elif _door.begin_passage(_moving) and _door.state == Door.State.OPEN:
+				var facing := _moving.get_node("Orientation") as OrientationScript
+				facing.face_when_idle(_presentation.service_point)
 				_moving.show()
-				_walker(_moving).start_from(
-					_door.spawn_point, [_entrance, _join, _slots[_actors.size() - 1]]
-				)
+				_walker(_moving).follow_route([_entrance, _join, _slots[_actors.size() - 1]])
 			return
 		if _entering and _door.has_cleared_passage(_moving.global_position):
 			_door.end_passage(_moving)
@@ -72,6 +83,12 @@ func _process(_delta: float) -> void:
 		if _walker(_moving).is_processing():
 			return
 		_moving = null
+	# A crossing already in progress clears the doorway before the line pauses.
+	if _actors.is_empty() and _session.queue_data.is_empty():
+		set_process(false)
+		return
+	if paused:
+		return
 	# Advance from the front, so a visitor only walks into a slot its predecessor has vacated.
 	for index in _actors.size():
 		if not _actors[index].global_position.is_equal_approx(_slots[index].global_position):
@@ -82,8 +99,6 @@ func _process(_delta: float) -> void:
 		var waiting := _session.queue_data
 		if _actors.size() < waiting.size():
 			_add_visitor(waiting[_actors.size()])
-		elif _actors.is_empty():
-			set_process(false)
 
 
 func _add_visitor(entry: Dictionary) -> void:
@@ -95,7 +110,7 @@ func _add_visitor(entry: Dictionary) -> void:
 		ground.add_child(_template.get_node(part).duplicate())
 	ground.hide()
 	_template.get_parent().add_child(ground, true)
-	ground.global_position = _slots[0].global_position
+	ground.global_position = _door.spawn_point.global_position
 	_actors.append(ground)
 	var sprite := ground.get_node("TestVisitor") as VisitSprite
 	if not _presentation._apply_appearance(entry, sprite):
@@ -106,7 +121,7 @@ func _add_visitor(entry: Dictionary) -> void:
 	walker.floor_reference = _presentation.service_point
 	walker.movement_speed = _presentation.movement.movement_speed
 	ground.add_child(walker)
-	var facing := Orientation.new()
+	var facing := OrientationScript.new()
 	facing.name = "Orientation"
 	facing.sprite = sprite
 	facing.movement = walker
@@ -115,7 +130,7 @@ func _add_visitor(entry: Dictionary) -> void:
 	facing.orientation_mode = _presentation.orientation.orientation_mode
 	facing.allow_mode_key = false
 	ground.add_child(facing)
-	facing.face_when_idle(_presentation.service_point)
+	facing.face_when_idle(_entrance)
 	_moving = ground
 	_entering = true
 
