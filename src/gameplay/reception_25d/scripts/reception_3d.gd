@@ -22,6 +22,7 @@ const STORY_CABIN := "Elevator03"
 const RETURN_CABIN := "Elevator02"
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const ReturnsScript = preload("res://src/gameplay/reception_25d/scripts/visitor_returns.gd")
+const QueueScript = preload("res://src/gameplay/reception_25d/scripts/visitor_queue.gd")
 const SKIP_DAY_KEY := KEY_F9
 ## Camera framing of the game (the experimental scenes keep theirs).
 const CAMERA_PITCH_DEG: float = -14.0
@@ -41,6 +42,7 @@ var story: StoryScript
 var note: NoteScript
 ## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
 var returns: ReturnsScript
+var waiting_line: QueueScript
 var _last_floor: int = 0
 var _boarding_operation: int = 0
 var _refused_visit := false
@@ -64,6 +66,7 @@ func _ready() -> void:
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	orientation.allow_mode_key = false
 	# Roteiro v4.1: in by the left door, out by the right one; Marta uses the farthest cabin (E3).
+	initial_entrance = 0
 	exit_right = true
 	story_cabin = STORY_CABIN
 	var debug := get_node_or_null("DebugFreeCamera")
@@ -172,6 +175,10 @@ func _setup_story() -> void:
 	add_child(returns)
 	returns.setup(self, RETURN_CABIN)
 	desk.closing_line_finished.connect(_on_visit_closing_line)
+	waiting_line = QueueScript.new()
+	waiting_line.name = "VisitorQueue"
+	add_child(waiting_line)
+	waiting_line.setup(self)
 
 
 ## Days 1–3 use the final authored visit. The currently playable Day 3 has its legacy visit count.
@@ -214,6 +221,8 @@ func _has_elevator_occupant() -> bool:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if stage == Stage.WAITING_FOR_QUEUE and waiting_line.front_is_ready():
+		super._begin_visit()
 	if hud == null or desk == null:
 		return
 	# A consultation (book, rules, badge) hides the speech balloon instead of fighting it for space.
@@ -412,6 +421,26 @@ func _begin_visit() -> bool:
 	if story and story.has_pending_beat() and stage not in [Stage.CANCELLED, Stage.LEAVING_SCENE]:
 		_run_beat_then_visit()
 		return true
+	return _begin_queued_visit()
+
+
+func _begin_queued_visit() -> bool:
+	if not waiting_line or session.queue_data.is_empty():
+		return super._begin_visit()
+	waiting_line.start()
+	if waiting_line.front_is_ready():
+		return super._begin_visit()
+	stage = Stage.WAITING_FOR_QUEUE
+	return true
+
+
+func _take_waiting_actor(id: String) -> Node3D:
+	return waiting_line.take_front(id) if waiting_line else null
+
+
+func _exit_route() -> Array[Marker3D]:
+	if waiting_line and waiting_line.is_processing():
+		return [$RoomViewport/Room/VisitorPositions/ExitFromDeskTurn, _exit_approach]
 	return super()
 
 
@@ -420,7 +449,7 @@ func _run_beat_then_visit() -> void:
 	stage = Stage.MARTA
 	if not await story.run_beat(generation) or not _still(generation):
 		return
-	super._begin_visit()
+	_begin_queued_visit()
 
 
 func _on_rule_announced(rule: MartaRule) -> void:
@@ -502,6 +531,7 @@ func _run_dispatch_failure() -> void:
 		return
 	var generation: int = session.generation
 	stage = Stage.FAILING
+	waiting_line.cancel()
 	desk.cancel()
 	watch.cancel()
 	_cancel_boarding()
@@ -532,6 +562,7 @@ func _run_fired() -> void:
 	var generation: int = session.generation
 	_session_generation = generation
 	stage = Stage.FAILING
+	waiting_line.cancel()
 	hud.dismiss_report()
 	var save_error := get_node_or_null("CampaignSaveError") as ConfirmationDialog
 	if save_error:
@@ -960,6 +991,8 @@ static func clear_campaign_context() -> void:
 
 func cancel_preview() -> void:
 	_cancel_boarding()
+	if is_instance_valid(waiting_line):
+		waiting_line.cancel()
 	if is_instance_valid(watch):
 		watch.cancel()
 	if is_instance_valid(returns):

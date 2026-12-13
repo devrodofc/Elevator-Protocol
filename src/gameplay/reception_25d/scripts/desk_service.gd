@@ -70,6 +70,11 @@ func _ready() -> void:
 	presentation.get_node("ElevatorUI/Selection").hide()
 
 
+func attach_actor(ground: Node3D) -> void:
+	paper.reparent(ground, false)
+	transfer.actor = ground
+
+
 func _build_panel(anchor: Node3D) -> void:
 	Models.box(anchor, Vector3(1.08, 0.82, 0.065), Vector3.ZERO, Color("303c43"))
 	var codes := [5, 6, 3, 4, 1, 2, -1, 999]

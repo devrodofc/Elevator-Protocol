@@ -215,10 +215,8 @@ func _scenario() -> bool:
 	check(scene.returns != null and scene.returns.actor.cabin_name == "Elevator02", "Returns use cabin 2 (E2)")
 
 	var returner_was_visible := false
-	var entered_left := 0
-	var entered_right := 0
+	var entrances: Dictionary = {}
 	var exit_x: Array[float] = []
-	var last_stage: int = -1
 	var confirmed: Dictionary = {}
 	var resolved: Dictionary = {}
 	var boarded: Array[String] = []
@@ -247,13 +245,10 @@ func _scenario() -> bool:
 		if not is_instance_valid(scene) or campaign.snapshots.has(1):
 			break
 		var stage: int = scene.stage
-		if stage != last_stage:
-			if stage == scene.Stage.WALKING:
-				if scene.actor.global_position.x < 0.0:
-					entered_left += 1
-				else:
-					entered_right += 1
-			last_stage = stage
+		for ground: Node3D in scene.waiting_line._actors:
+			var id: String = ground.get_meta("visit_id")
+			if ground.visible and not entrances.has(id):
+				entrances[id] = ground.global_position.x
 		if stage == scene.Stage.EXITING:
 			exit_x.append(scene.actor.global_position.x)
 		var returner_visible: bool = scene.returns.actor.ground.visible
@@ -287,7 +282,8 @@ func _scenario() -> bool:
 	check(campaign.snapshots.has(1), "Day finished")
 	check(arrivals == waiting_ids, "E1 and E2 visits retain their preallocated IDs in service order")
 	check(confirmed.size() == resolved.size(), "Each boarding resolves once. Refusals create no ride.")
-	check(entered_left == 6 and entered_right == 0, "All 6 visitors came in by the left door (L %d, R %d)" % [entered_left, entered_right])
+	check(entrances.size() == 6 and entrances.values().all(func(x: float): return x < 0.0),
+		"All 6 visitors came in by the left door")
 	check(not exit_x.is_empty(), "A refused visitor walked out")
 	if not exit_x.is_empty():
 		check(exit_x.back() > 3.0, "Refused visitor left by the right door (x %.1f)" % exit_x.back())

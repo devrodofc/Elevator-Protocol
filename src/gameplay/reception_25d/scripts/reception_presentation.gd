@@ -27,7 +27,7 @@ signal rule_announced(rule: MartaRule)
 enum Stage {
 	IDLE, WAITING_FOR_DOOR, WALKING, AT_SERVICE, CANCELLED, UNSUPPORTED,
 	TO_CABIN, WAITING_FOR_CABIN, ENTERING_CABIN, TO_EXIT, EXITING, CLOSING_EXIT, FAILED, DAY_DONE,
-	MARTA, FAILING, CONCLUDING, LEAVING_SCENE,
+	MARTA, FAILING, CONCLUDING, LEAVING_SCENE, WAITING_FOR_QUEUE,
 }
 
 ## Day carried across reloads/transitions of this scene (I6). Null: use Test Day.
@@ -284,7 +284,7 @@ func _announce_rule(rule: MartaRule) -> void:
 	_begin_visit()
 
 
-## Takes the next visit from the session and walks it in. Serial pilot: only after the previous one departed.
+## Takes the next visit only after the previous one departed or the story interval has ended.
 func _begin_visit() -> bool:
 	_run += 1
 	var entry: Dictionary = session.request_next_visit(_session_generation)
@@ -301,31 +301,60 @@ func _begin_visit() -> bool:
 		_reject_presentation("A agenda não forneceu uma visita para a prévia I2.")
 		return false
 	visit_id = session.current_visit_id
+	var waiting_actor := _take_waiting_actor(visit_id)
+	if waiting_actor:
+		_adopt_waiting_actor(waiting_actor)
 	actor.set_meta("visit_id", visit_id)
 	actor.set_meta("visit_entry", entry)
-	if not _apply_appearance(entry):
+	if not waiting_actor and not _apply_appearance(entry):
 		return false
 	if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
 		movement.arrived.disconnect(_arrival_callback)
 	_arrival_callback = _on_arrived.bind(_run, _session_generation, visit_id)
 	movement.arrived.connect(_arrival_callback)
+	orientation.face_when_idle(null)
+	if waiting_actor:
+		stage = Stage.WALKING
+		_follow([service_point])
+		return true
 	_issuing_route = true
 	movement.reset_at(_door.spawn_point)
 	_issuing_route = false
-	orientation.face_when_idle(null)
 	stage = Stage.WAITING_FOR_DOOR
 	if _door.begin_passage(actor):
 		actor.show()
 	return true
 
 
-func _apply_appearance(entry: Dictionary) -> bool:
+func _take_waiting_actor(_id: String) -> Node3D:
+	return null
+
+
+func _adopt_waiting_actor(waiting_actor: Node3D) -> void:
+	var previous := actor
+	if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
+		movement.arrived.disconnect(_arrival_callback)
+	movement.movement_reset.disconnect(_on_movement_reset)
+	movement.route_started.disconnect(_on_route_started)
+	actor = waiting_actor
+	visual = actor.get_node("TestVisitor")
+	movement = actor.get_node("Movement")
+	orientation = actor.get_node("Orientation")
+	movement.movement_reset.connect(_on_movement_reset)
+	movement.route_started.connect(_on_route_started)
+	desk.attach_actor(actor)
+	if previous != $RoomViewport/Room/VisitorGround:
+		previous.queue_free()
+
+
+func _apply_appearance(entry: Dictionary, sprite: VisitSprite = null) -> bool:
 	var data: VisitorData = entry["visitor"]
 	# The 2D renderer prioritizes data.cena. Never substitute a random sprite for it.
 	if data.cena != null:
 		_reject_presentation("I2 não apresenta cenas visuais 2D: " + data.cena.resource_path)
 		return false
-	if not visual.apply_visit_texture(entry.get("sprite")):
+	var target := sprite if sprite else visual
+	if not target.apply_visit_texture(entry.get("sprite")):
 		_reject_presentation("I2 requer uma textura de visita com pixels visíveis: " + data.resource_path)
 		return false
 	return true
@@ -437,7 +466,11 @@ func _start_exit() -> void:
 	orientation.face_when_idle(null)
 	if not exit_right:
 		_exit_door.open()
-	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_approach])
+	_follow(_exit_route())
+
+
+func _exit_route() -> Array[Marker3D]:
+	return [$RoomViewport/Room/VisitorPositions/QueueJoinPoint, _exit_approach]
 
 
 func _release() -> void:
