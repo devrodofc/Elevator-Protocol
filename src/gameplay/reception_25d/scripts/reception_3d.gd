@@ -499,9 +499,8 @@ func _run_dispatch_failure() -> void:
 	returns.cancel()
 	story.set_process(false)
 	story.cancel()
-	story.godofredo.cancel()
-	movement.set_process(false)
-	actor.hide()
+	_cancel_story_walks()
+	_cancel_visitor_movement()
 	marta.cancel()
 	if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
 		return
@@ -534,10 +533,9 @@ func _run_fired() -> void:
 	watch.cancel()
 	_cancel_boarding()
 	returns.cancel()
-	movement.set_process(false)
-	actor.hide()
+	_cancel_visitor_movement()
 	marta.cancel()
-	story.godofredo.cancel()
+	_cancel_story_walks()
 	await director.flicker(0.6, 0.9)
 	while story.call_active and _still(generation):
 		await get_tree().process_frame
@@ -616,11 +614,7 @@ func _run_gentle_failure() -> void:
 	await get_tree().create_timer(0.8, false).timeout
 	if not _still(generation):
 		return
-	# The visitor goes back the way he came; then Marta's cabin comes up.
-	stage = Stage.TO_EXIT
-	orientation.face_when_idle(null)
-	_exit_door.open()
-	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance])
+	_start_exit()
 	var retreat_z: float = ($RoomViewport/Room/ElevatorRoutes/RetreatPoint as Marker3D).global_position.z
 	while actor.visible and actor.global_position.z > retreat_z - 0.5:
 		await get_tree().process_frame
@@ -964,8 +958,18 @@ func cancel_preview() -> void:
 	if is_instance_valid(returns):
 		returns.cancel()
 	if is_instance_valid(director):
+		director.cancel()
 		director.cancel_cabins()
+	_cancel_story_walks()
 	super()
+
+
+func _cancel_story_walks() -> void:
+	if is_instance_valid(story) and is_instance_valid(story.godofredo):
+		story.godofredo.cancel()
+	var lucas := get_node_or_null("Lucas") as MartaActor
+	if lucas:
+		lucas.cancel()
 
 
 func _exit_tree() -> void:

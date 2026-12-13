@@ -424,6 +424,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -9.8)
 [node name="EntranceRight" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1948931289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -9.8)
 
+[node name="ExitFromDesk" type="Marker3D" parent="RoomViewport/Room/VisitorPositions"]
+position = Vector3(1.8, 0, -8.6)
+
+[node name="ExitFromElevators" type="Marker3D" parent="RoomViewport/Room/VisitorPositions"]
+position = Vector3(3.5, 0, -8.5)
+
 [node name="ServicePoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1277194810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 

@@ -26,6 +26,7 @@ var passenger_id: String:
 	get: return str(get_instance_id())
 var _version: int = 0
 var _cabin_operation: int = 0
+var _passage_door: Door
 var _room: Node3D
 var _service_point: Marker3D
 
@@ -73,18 +74,20 @@ func _process(_delta: float) -> void:
 func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 	var version := _version
 	busy = true
+	if not await _until(func(): return _begin_door_passage(door), version):
+		return false
 	sprite.apply_visit_texture(default_sprite)
 	orientation.face_when_idle(null)
 	movement.reset_at(door.spawn_point)
 	ground.show()
-	door.open()
 	if not await _until(func(): return door.state == Door.State.OPEN, version):
 		return false
 	_follow([entrance, _room.get_node("VisitorPositions/QueueJoinPoint") as Marker3D, _service_point])
 	var settled := func() -> bool:
-		if door.has_cleared_passage(ground.global_position):
-			door.close()
-		return _at(_service_point) and door.state == Door.State.CLOSED
+		if not door.has_cleared_passage(ground.global_position):
+			return false
+		_end_door_passage()
+		return _at(_service_point) and (door.state == Door.State.CLOSED or door.has_passage())
 	return await _finish(settled, version)
 
 
@@ -107,6 +110,7 @@ func arrive_from_cabin(
 		return false
 	if not await _finish(func(): return _at(goal), version):
 		return false
+	presentation.end_corridor_passage(ground)
 	if arrival_sprite:
 		sprite.apply_visit_texture(arrival_sprite)
 	return true
@@ -126,46 +130,58 @@ func leave_through(door: Door, entrance: Marker3D) -> bool:
 	var version := _version
 	busy = true
 	orientation.face_when_idle(null)
-	_follow([_room.get_node("ElevatorRoutes/RetreatPoint") as Marker3D, entrance])
-	if not await _until(func(): return _at(entrance), version):
-		return false
-	door.open()
-	if not await _until(func(): return door.state == Door.State.OPEN, version):
-		return false
-	_follow([door.spawn_point])
-	if not await _until(func(): return _at(door.spawn_point), version):
-		return false
-	ground.hide()
-	door.close()
-	busy = false
-	return true
+	var approach: Marker3D = presentation._exit_approach
+	_follow([_room.get_node("ElevatorRoutes/RetreatPoint") as Marker3D, approach])
+	return await _cross_exit(door, entrance, approach, version)
 
 
 ## Roteiro v4.1 (G06): out of this cabin and across the hall to leave through `door` (a visitor coming back
-## down in cabin 2). Hidden in the vestibule; the door closes behind unless keep_door_open says otherwise.
+## down in cabin 2).
 func exit_cabin_through(
-	door: Door, entrance: Marker3D, texture: Texture2D, keep_door_open: Callable,
-	visit_id: String, from_floor: int
+	door: Door, entrance: Marker3D, texture: Texture2D, visit_id: String, from_floor: int
 ) -> bool:
 	var version := _version
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
+	var approach: Marker3D = _room.get_node("VisitorPositions/ExitFromElevators")
 	var route: Array[Marker3D] = [cabin.entry_point, cabin.get_node("ApproachPoint"),
-		routes.get_node(cabin_name + "TurnPoint"), entrance]
+		routes.get_node(cabin_name + "TurnPoint"), approach]
 	if not await _exit_cabin(texture, route, visit_id, 0, true, from_floor):
 		return false
-	if not await _until(func(): return _at(entrance), version):
+	return await _cross_exit(door, entrance, approach, version)
+
+
+func _cross_exit(door: Door, entrance: Marker3D, approach: Marker3D, version: int) -> bool:
+	if not await _until(func(): return _at(approach), version):
 		return false
-	door.open()
+	presentation.end_corridor_passage(ground)
+	if not await _until(func(): return _begin_door_passage(door), version):
+		return false
 	if not await _until(func(): return door.state == Door.State.OPEN, version):
 		return false
-	_follow([door.spawn_point])
+	_follow([entrance, door.spawn_point])
 	if not await _until(func(): return _at(door.spawn_point), version):
 		return false
 	ground.hide()
-	if not keep_door_open.call():
-		door.close()
+	_end_door_passage()
 	busy = false
 	return true
+
+
+func _begin_door_passage(door: Door) -> bool:
+	if not door.begin_passage(ground):
+		return false
+	_passage_door = door
+	return true
+
+
+func _end_door_passage() -> void:
+	if is_instance_valid(_passage_door):
+		_passage_door.end_passage(ground)
+	_passage_door = null
+
+
+func _begin_corridor_passage() -> bool:
+	return not presentation.exit_right or presentation.begin_corridor_passage(ground)
 
 
 func _exit_cabin(
@@ -198,6 +214,8 @@ func _exit_cabin(
 		else:
 			Audio.play_sfx(Audio.CHEGOU_ELEVADOR, 0.0, 0.7)
 	if not await _until_cabin(func(): return cabin.state == Cabin.State.OPEN, version):
+		return false
+	if not await _until_cabin(_begin_corridor_passage, version):
 		return false
 	ground.show()
 	_follow(route)
@@ -260,6 +278,8 @@ func leave_into_cabin(operation: int = 0) -> bool:
 	orientation.face_when_idle(null)
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
 	var approach := cabin.get_node("ApproachPoint") as Marker3D
+	if not await _until_cabin(_begin_corridor_passage, version):
+		return false
 	_follow([routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
 		routes.get_node(cabin_name + "TurnPoint") as Marker3D, approach])
 	if not await _until_cabin(func(): return _at(approach), version):
@@ -276,6 +296,7 @@ func leave_into_cabin(operation: int = 0) -> bool:
 		return false
 	ground.hide()
 	cabin.board(operation, passenger_id)
+	presentation.end_corridor_passage(ground)
 	if cabin.all_aboard(operation):
 		cabin.close()
 		if not await _until_cabin(func(): return cabin.state == Cabin.State.CLOSED, version):
@@ -291,7 +312,10 @@ func cancel() -> void:
 	_version += 1
 	busy = false
 	if is_instance_valid(movement):
-		movement.set_process(false)
+		movement.stop()
+	_end_door_passage()
+	if is_instance_valid(presentation):
+		presentation.end_corridor_passage(ground)
 	if is_instance_valid(cabin):
 		cabin.release(_cabin_operation)
 	_cabin_operation = 0

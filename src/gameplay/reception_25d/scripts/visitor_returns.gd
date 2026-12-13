@@ -93,13 +93,9 @@ func _walk() -> void:
 		active_return = _queue.pop_front()
 		var visit_id: String = active_return["visit_id"]
 		actor.ground.set_meta("visit_id", visit_id)
-		var keep_open := func() -> bool:
-			var stage: int = presentation.stage
-			var s = presentation.Stage
-			return stage in [s.TO_EXIT, s.EXITING] or not _queue.is_empty()
 		var finished := await actor.exit_cabin_through(
 			presentation._exit_door, presentation._exit_entrance, active_return["texture"],
-			keep_open, visit_id, active_return["effective_floor"],
+			visit_id, active_return["effective_floor"],
 		)
 		if not _still(version):
 			return

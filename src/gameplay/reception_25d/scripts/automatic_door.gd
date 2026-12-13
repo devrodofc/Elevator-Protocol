@@ -8,6 +8,7 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 @export_range(0.1, 3.0, 0.1, "or_greater") var passage_clearance: float = 1.5
 
 var state: State = State.CLOSED
+var _passenger: Node3D
 var _openness: float = 0.0
 var _tween: Tween
 var _closed_positions: Array[Vector3] = []
@@ -32,12 +33,32 @@ func open() -> void:
 
 
 func close() -> void:
-	if state == State.CLOSED or state == State.CLOSING:
+	if has_passage() or state == State.CLOSED or state == State.CLOSING:
 		return
 	_animate_to(0.0, State.CLOSING, State.CLOSED)
 
 
+func has_passage() -> bool:
+	return is_instance_valid(_passenger)
+
+
+func begin_passage(passenger: Node3D) -> bool:
+	if has_passage() and _passenger != passenger:
+		return false
+	_passenger = passenger
+	open()
+	return true
+
+
+func end_passage(passenger: Node3D) -> void:
+	if _passenger == passenger:
+		_passenger = null
+		if is_inside_tree():
+			close()
+
+
 func reset_closed() -> void:
+	_passenger = null
 	_cancel_tween()
 	_set_openness(0.0)
 	state = State.CLOSED

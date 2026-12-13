@@ -18,7 +18,7 @@ const DAYS: Array[DayScheduleConfig] = [
 ]
 
 signal visit_reached_service(visit_id: String)
-## I4: the actor physically freed the passage (cabin closed or exit door closed), exactly once per visit.
+## I4: the actor physically freed the passage, exactly once per visit.
 signal visit_departed(visit_id: String)
 signal presentation_failed(reason: String)
 ## I5: emitted once the rule is active, i.e. after the last Space of Marta's speech.
@@ -48,6 +48,9 @@ static var dia_em_andamento: DayScheduleConfig = null
 @export var exit_right: bool = false
 ## Roteiro v4.1 (G06): cabin used by Marta (story characters use the farthest one). Empty = MartaActor default.
 @export var story_cabin: String = ""
+
+var _exit_approach: Marker3D
+var _corridor_passenger: Node3D
 
 @onready var session: Session = $ReceptionSession
 @onready var movement: Movement = $VisitorMovement
@@ -138,6 +141,22 @@ func _set_exit() -> void:
 	var side: String = "EntranceRight" if exit_right else String(_door.name)
 	_exit_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
 	_exit_entrance = get_node("RoomViewport/Room/VisitorPositions/" + side) as Marker3D
+	_exit_approach = (
+		$RoomViewport/Room/VisitorPositions/ExitFromDesk if exit_right else _exit_entrance
+	)
+
+
+## E2 and E3 share the aisle alongside the cabins. Each door keeps its own reservation.
+func begin_corridor_passage(passenger: Node3D) -> bool:
+	if is_instance_valid(_corridor_passenger) and _corridor_passenger != passenger:
+		return false
+	_corridor_passenger = passenger
+	return true
+
+
+func end_corridor_passage(passenger: Node3D) -> void:
+	if _corridor_passenger == passenger:
+		_corridor_passenger = null
 
 
 func _create_desk() -> void:
@@ -184,10 +203,7 @@ func _run_failure() -> void:
 		return
 	effects.fade_red()
 	# Same exit route as a refusal; its release finds the session FAILED and never calls the next visitor.
-	stage = Stage.TO_EXIT
-	orientation.face_when_idle(null)
-	_door.open()
-	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _entrance])
+	_start_exit()
 	var retreat_z: float = ($RoomViewport/Room/ElevatorRoutes/RetreatPoint as Marker3D).global_position.z
 	while actor.visible and actor.global_position.z > retreat_z - 0.5:
 		await get_tree().process_frame
@@ -293,9 +309,9 @@ func _begin_visit() -> bool:
 	movement.reset_at(_door.spawn_point)
 	_issuing_route = false
 	orientation.face_when_idle(null)
-	actor.show()
 	stage = Stage.WAITING_FOR_DOOR
-	_door.open()
+	if _door.begin_passage(actor):
+		actor.show()
 	return true
 
 
@@ -322,7 +338,10 @@ func _process(_delta: float) -> void:
 	if session.generation != _session_generation or session.current_visit_id != visit_id:
 		cancel_preview()
 		return
-	if stage == Stage.WAITING_FOR_DOOR and _door.state == Door.State.OPEN:
+	if stage == Stage.WAITING_FOR_DOOR and _door.begin_passage(actor):
+		actor.show()
+		if _door.state != Door.State.OPEN:
+			return
 		var join_point: Marker3D = $RoomViewport/Room/VisitorPositions/QueueJoinPoint
 		var route: Array[Marker3D] = [_entrance, join_point, service_point]
 		stage = Stage.WALKING
@@ -330,7 +349,7 @@ func _process(_delta: float) -> void:
 		movement.start_from(_door.spawn_point, route)
 		_issuing_route = false
 	if stage in [Stage.WALKING, Stage.AT_SERVICE] and _door.has_cleared_passage(actor.global_position):
-		_door.close()
+		_door.end_passage(actor)
 	_advance_departure()
 
 
@@ -359,17 +378,18 @@ func _advance_departure() -> void:
 				if cabin.state == Cabin.State.CLOSED:
 					_release()
 		Stage.TO_EXIT:
-			if _route_finished(_exit_entrance) and _exit_door.state == Door.State.OPEN:
+			if _route_finished(_exit_approach) and _exit_door.begin_passage(actor) \
+					and _exit_door.state == Door.State.OPEN:
 				stage = Stage.EXITING
-				_follow([_exit_door.spawn_point])
+				_follow([_exit_entrance, _exit_door.spawn_point])
 		Stage.EXITING:
 			if _route_finished(_exit_door.spawn_point):
 				# Hidden in the vestibule before the leaves close, so they never close over the sprite.
 				actor.hide()
 				stage = Stage.CLOSING_EXIT
-				_exit_door.close()
+				_exit_door.end_passage(actor)
 		Stage.CLOSING_EXIT:
-			if _exit_door.state == Door.State.CLOSED:
+			if _exit_door.state == Door.State.CLOSED or _exit_door.has_passage():
 				_release()
 
 
@@ -394,19 +414,26 @@ func _on_decision_processed(result: Dictionary) -> void:
 func _start_departure() -> void:
 	var refused: bool = _pending_result.floor_code == RuleValidator.DENY_ACTION
 	_pending_result = {}
-	orientation.face_when_idle(null)
-	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
-	var route: Array[Marker3D] = []
 	if refused:
-		# Refused visitors leave through the exit door (their entrance without exit_right), never a cabin.
-		stage = Stage.TO_EXIT
+		_start_exit()
+		return
+	orientation.face_when_idle(null)
+	stage = Stage.TO_CABIN
+	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
+	_follow([
+		routes.get_node("RetreatPoint"),
+		routes.get_node("CorridorEntry"),
+		routes.get_node(PILOT_CABIN + "TurnPoint"),
+		cabin.get_node("ApproachPoint"),
+	])
+
+
+func _start_exit() -> void:
+	stage = Stage.TO_EXIT
+	orientation.face_when_idle(null)
+	if not exit_right:
 		_exit_door.open()
-		route = [$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance]
-	else:
-		stage = Stage.TO_CABIN
-		route = [routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
-			routes.get_node(PILOT_CABIN + "TurnPoint") as Marker3D, cabin.get_node("ApproachPoint") as Marker3D]
-	_follow(route)
+	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_approach])
 
 
 func _release() -> void:
@@ -494,14 +521,13 @@ func cancel_preview() -> void:
 		_run += 1
 		stage = Stage.CANCELLED
 	if is_instance_valid(movement):
-		movement.set_process(false)
 		if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
 			movement.arrived.disconnect(_arrival_callback)
-	if is_instance_valid(actor):
-		actor.hide()
+	_cancel_visitor_movement()
+	_corridor_passenger = null
 	if is_instance_valid(_door):
 		_door.reset_closed()
-	if is_instance_valid(_exit_door):
+	if is_instance_valid(_exit_door) and _exit_door != _door:
 		_exit_door.reset_closed()
 	if is_instance_valid(cabin):
 		cabin.reset_closed()
@@ -512,6 +538,17 @@ func cancel_preview() -> void:
 	_pending_result = {}
 	if is_instance_valid(session):
 		session.close()
+
+
+func _cancel_visitor_movement() -> void:
+	if is_instance_valid(movement):
+		movement.stop()
+	if is_instance_valid(actor):
+		actor.hide()
+		if is_instance_valid(_door):
+			_door.end_passage(actor)
+		if is_instance_valid(_exit_door):
+			_exit_door.end_passage(actor)
 
 
 func _exit_tree() -> void:
