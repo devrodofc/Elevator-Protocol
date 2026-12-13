@@ -237,6 +237,8 @@ func _check_panel() -> void:
 func _retry_shift() -> bool:
 	var original := current_scene.get_instance_id()
 	var first: Array = _queue()
+	var first_ids: Array = current_scene.session.queue_data.map(func(entry: Dictionary):
+		return entry.visit_id)
 	seed(9703)
 	var restarted := await _drive(func(): return current_scene.get_instance_id() != original, -1, true)
 	if not restarted:
@@ -245,6 +247,9 @@ func _retry_shift() -> bool:
 	_check(current_scene.session.served_count == 0 and current_scene.story._choices.is_empty(),
 		"reinício descarta atendimentos e decisões")
 	_check(_queue() != first, "reinício sorteia visitantes novamente")
+	_check(current_scene.session.queue_data.all(func(entry: Dictionary) -> bool:
+		return not entry.visit_id.is_empty() and entry.visit_id not in first_ids),
+		"recomeço do replay já atribui novos IDs à fila")
 	_check(current_scene.session.queue_data[-1].get("evento") == "lucas_d2",
 		"recomeço preserva o visitante obrigatório")
 	_integrity("reinício do Dia 2")

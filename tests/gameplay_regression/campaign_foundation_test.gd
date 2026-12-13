@@ -442,6 +442,7 @@ func _nominal_identity_checks() -> bool:
 		"Completing the call publishes exactly one authorization")
 	var updated: Dictionary = session.queue_data[0]
 	_check(updated.is_read_only() and updated.cracha.is_read_only()
+		and updated.visit_id == original.visit_id
 		and updated.nome == original.nome and updated.visitor == original.visitor
 		and updated.sprite == original.sprite and updated.cracha == original.cracha,
 		"Authorization replaces only the request on an immutable snapshot")

@@ -50,19 +50,33 @@ func _real_day(number: int, fixture: Dictionary) -> void:
 	_check(JSON.parse_string(JSON.stringify(_snapshot(session))) == fixture, "Session matches frozen I0 snapshot for day %d" % number)
 	_check(session.get_parent() == root and session.get_child_count() == 0, "Local Node without presentation children")
 	_check(session.schedule_config == day and session.day_number == number, "Session owns current day")
-	_check(session.queue_data == expected.fila and session.rules_today == expected.regras, "Original agenda and rules preserved")
+	var waiting := session.queue_data
+	var ids: Array[String] = []
+	for index in waiting.size():
+		var snapshot := waiting[index]
+		var id: String = snapshot.get("visit_id", "")
+		_check(not id.is_empty() and id not in ids, "Each waiting occurrence already has a unique ID")
+		ids.append(id)
+		expected.fila[index]["visit_id"] = id
+		_check(snapshot.is_read_only() and snapshot.cracha.is_read_only(),
+			"Waiting visit and badge are read only")
+		_check(not session.has_started_visit_named(snapshot.nome),
+			"Assigning an ID does not mark a visitor as started")
+	_check(waiting == expected.fila and session.rules_today == expected.regras,
+		"Original agenda and rules preserved")
+	_check(session.current_visit_id.is_empty() and session.current_entry.is_empty(),
+		"Waiting IDs do not select a current visit")
 	_check(session.queue_data.is_read_only() and session.rules_today.is_read_only() and session.active_rules.is_read_only(), "Collection views cannot advance queue or activate rules")
 	_check(session.active_rules.is_empty() and session.served_count == 0, "Selected rules are inactive at startup")
 	var generation: int = session.generation
 	_check(session.request_next_visit(generation).is_empty(), "Cannot skip introduction")
 	_check(not session.finish_intro(generation - 1), "Old introduction rejected")
 	_check(session.finish_intro(generation) and not session.finish_intro(generation), "Introduction completes once")
-	var ids: Array[String] = []
 	for index in 7:
 		var entry: Dictionary = session.request_next_visit(generation)
 		var visit_id: String = session.current_visit_id
-		_check(not visit_id.is_empty() and not ids.has(visit_id), "Occurrence has a fresh identity")
-		ids.append(visit_id)
+		_check(visit_id == ids[index] and entry.visit_id == visit_id,
+			"Service retains the early ID in queue order")
 		_check(entry == expected.fila[index] and session.current_entry == entry, "FIFO snapshot preserved")
 		_check(entry.visitor == expected.fila[index].visitor and entry.dialogue == expected.fila[index].dialogue
 			and entry.sprite == expected.fila[index].sprite, "Original Resource identities preserved")
@@ -128,6 +142,7 @@ func _restarts_and_codes() -> void:
 	interaction.modo = DayInteraction.Modo.FIXO
 	interaction.visitante = visitor
 	interaction.dialogo = request
+	interaction.botoes_permitidos = PackedInt32Array([1, 2, 3, 4, 5, 6, -1, 999])
 	interaction.repeticoes = 2
 	var day := DayScheduleConfig.new()
 	day.interacoes = [interaction]
@@ -140,6 +155,13 @@ func _restarts_and_codes() -> void:
 		request.andar_desejado = code
 		session.start_day(day)
 		var generation: int = session.generation
+		var waiting := session.queue_data
+		_check(waiting[0].visit_id != waiting[1].visit_id,
+			"Identical resources and names have distinct IDs while waiting")
+		var buttons: PackedInt32Array = waiting[0].botoes
+		buttons.clear()
+		_check(session.queue_data[0].botoes == interaction.botoes_permitidos,
+			"Editing a waiting view's packed buttons cannot modify the session")
 		session.finish_intro(generation)
 		session.request_next_visit(generation)
 		var first_id: String = session.current_visit_id
@@ -162,6 +184,9 @@ func _restarts_and_codes() -> void:
 		session.start_day(day)
 		_check(session.generation != generation and session.served_count == 0 and session.active_rules.is_empty()
 			and session.current_entry.is_empty() and session.queue_data.size() == 2, "Restart resets logical state and rebuilds agenda")
+		_check(session.queue_data.all(func(entry: Dictionary) -> bool:
+			return entry.visit_id not in [first_id, second_id]),
+			"Restart already assigned fresh IDs to the entire waiting queue")
 		_check(not session.finish_intro(generation) and not session.service_reached(second_id), "Pre-restart callbacks rejected")
 		session.finish_intro(session.generation)
 		session.request_next_visit(session.generation)

@@ -43,11 +43,14 @@ var state: State:
 var current_visit_id: String:
 	get: return _visit_id
 var current_entry: Dictionary:
-	get: return _entry
+	get: return _visit_view(_entry)
 ## Coleções de consulta: não permitem que a apresentação retire visitas ou ative regras.
+## Cada visita em espera já tem visit_id. Os Resources autorais continuam compartilhados.
 var queue_data: Array[Dictionary]:
 	get:
 		var view: Array[Dictionary] = _queue.duplicate()
+		for index in view.size():
+			view[index] = _visit_view(view[index])
 		view.make_read_only()
 		return view
 var active_rules: Array[MartaRule]:
@@ -104,6 +107,8 @@ func start_day(config: DayScheduleConfig) -> void:
 		for generated: Dictionary in day["fila"]:
 			# Copia somente os containers, mantendo identidade dos Resources autorais.
 			var snapshot: Dictionary = generated.duplicate(true)
+			_visit_serial += 1
+			snapshot["visit_id"] = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
 			var badge: Dictionary = snapshot.get("cracha", {})
 			badge.make_read_only()
 			snapshot.make_read_only()
@@ -163,10 +168,9 @@ func request_next_visit(expected_generation: int) -> Dictionary:
 		return {}
 	_entry = _queue.pop_front()
 	_started_names[_entry["nome"]] = true
-	_visit_serial += 1
-	_visit_id = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
+	_visit_id = _entry["visit_id"]
 	_state = State.ARRIVING
-	return _entry
+	return current_entry
 
 
 func service_reached(visit_id: String) -> bool:
@@ -303,6 +307,17 @@ func add_extra_rule(rule: MartaRule) -> void:
 
 func has_started_visit_named(display_name: String) -> bool:
 	return _started_names.has(display_name)
+
+
+## Um Dictionary somente leitura ainda expõe o PackedInt32Array por referência.
+func _visit_view(entry: Dictionary) -> Dictionary:
+	if not entry.has("botoes"):
+		return entry
+	var view := entry.duplicate()
+	var buttons: PackedInt32Array = entry["botoes"]
+	view["botoes"] = buttons.duplicate()
+	view.make_read_only()
+	return view
 
 
 ## Troca apenas a fala de uma visita comum futura (index 0 = a próxima).

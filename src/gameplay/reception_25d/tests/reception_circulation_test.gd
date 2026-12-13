@@ -223,6 +223,10 @@ func _scenario() -> bool:
 	var resolved: Dictionary = {}
 	var boarded: Array[String] = []
 	var returned: Array[String] = []
+	var waiting_ids: Array = scene.session.queue_data.map(func(entry: Dictionary):
+		return entry.visit_id)
+	var arrivals: Array[String] = []
+	scene.visit_reached_service.connect(func(id: String): arrivals.append(id))
 	scene.visit_departed.connect(func(id: String):
 		if scene.watch.active_ride.get("visit_id") == id:
 			boarded.append(id))
@@ -281,6 +285,7 @@ func _scenario() -> bool:
 			desk.select_floor(code)
 			desk.confirm_selection()
 	check(campaign.snapshots.has(1), "Day finished")
+	check(arrivals == waiting_ids, "E1 and E2 visits retain their preallocated IDs in service order")
 	check(confirmed.size() == resolved.size(), "Each boarding resolves once. Refusals create no ride.")
 	check(entered_left == 6 and entered_right == 0, "All 6 visitors came in by the left door (L %d, R %d)" % [entered_left, entered_right])
 	check(not exit_x.is_empty(), "A refused visitor walked out")
