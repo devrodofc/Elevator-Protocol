@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="1"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="2"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png" id="3"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+base_texture = ExtResource("2")
+front_idle = ExtResource("2")
+front_walk_01 = ExtResource("3")
+front_walk_02 = ExtResource("4")

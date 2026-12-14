@@ -6,6 +6,14 @@
 
 [ext_resource type="Script" uid="uid://c441c63n1hito" path="res://src/gameplay/scripts/reception_session.gd" id="3_session"]
 
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="4_paper"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_2/paper_animation.tres" id="5_pilot"]
+[ext_resource type="Resource" path="res://src/npcs/assets/lucas/paper_animation.tres" id="6_lucas"]
+[ext_resource type="Resource" path="res://src/npcs/assets/manfredo/paper_animation.tres" id="7_godofredo"]
+[ext_resource type="Resource" path="res://src/npcs/assets/tiao/paper_animation.tres" id="8_tiao"]
+[ext_resource type="Resource" path="res://src/npcs/assets/marta/paper_animation.tres" id="9_marta"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_1/paper_animation.tres" id="10_male_1"]
+
 [node name="Reception3D" unique_id=2098443249 instance=ExtResource("1_base")]
 script = ExtResource("2_game")
 enable_service = true
@@ -15,6 +23,7 @@ fixed_paper = true
 
 [node name="TestVisitor" parent="RoomViewport/Room/VisitorGround" parent_id_path=PackedInt32Array(655563280) index="0" unique_id=1751512308]
 source_texture = null
+paper_animations = Array[ExtResource("4_paper")]([ExtResource("5_pilot"), ExtResource("6_lucas"), ExtResource("7_godofredo"), ExtResource("8_tiao"), ExtResource("9_marta"), ExtResource("10_male_1")])
 
 [node name="VisitorMovement" parent="." index="2" unique_id=768934271]
 movement_speed = 3.6

@@ -13,19 +13,6 @@ const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.g
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const MARTA_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const MARTA_BLOODY = preload("res://src/npcs/assets/marta/marta_bloody.png")
-## Walk cycles built from the existing frames (first entry = the sprite used by the agendas).
-const WALK_CYCLES := {
-	"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png": [
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png"],
-	"res://src/npcs/assets/marta/marta_1_frame.png": [
-		"res://src/npcs/assets/marta/marta_1_frame.png",
-		"res://src/npcs/assets/marta/marta_2_frame.png",
-		"res://src/npcs/assets/marta/marta_1_frame.png",
-		"res://src/npcs/assets/marta/marta_3_frame.png"],
-}
 ## Per day (index 0 = day 1): light strength, fog, ambient, post effect, how often things happen.
 const DAY_LOOK := [
 	{"light": 1.0, "fog": 0.010, "ambient": 0.5, "vignette": 0.32, "grain": 0.025, "aberration": 0.0, "events": 0.35, "hum": 0.55},
@@ -68,7 +55,7 @@ var _clock_minutes: float = 8 * 60.0
 var _monitor_override: float = 0.0
 var _checked_ghost_visit: String = ""
 var _subliminal_visit: String = ""
-var _walk_cache: Dictionary = {}
+var _runtime_textures: Dictionary = {}
 var _walk_phase: Dictionary = {}
 var _shake: float = 0.0
 var _shake_time: float = 0.0
@@ -776,47 +763,32 @@ func _watch_stage() -> void:
 				_maybe_subliminal()
 
 
-## Walk cycle from the existing frames + a step bob; still sprites breathe a little.
+## Keep the legacy bob for actors without PAPER frames.
 func _animate(sprite: Sprite3D, movement: Node, delta: float) -> void:
 	if not is_instance_valid(sprite) or sprite.texture == null:
 		return
+	if sprite.has_paper_animation():
+		# The directional walk frames already include their own foot placement.
+		if sprite.offset.y != 0.0:
+			sprite.offset.y = 0.0
+		return
 	var moving: bool = movement.is_processing() and sprite.is_visible_in_tree()
 	var phase: float = _walk_phase.get(sprite, 0.0)
-	var source: Texture2D = sprite.source_texture
-	var frames: Array = _walk_frames(source)
 	if moving:
 		phase += delta * 7.5
 		sprite.offset.y = absf(sin(phase)) * 5.0
-		if not frames.is_empty():
-			var frame: Texture2D = frames[int(phase / PI) % frames.size()]
-			if sprite.texture != frame:
-				sprite.texture = frame
 	else:
 		phase = 0.0
 		sprite.offset.y = sin(_t * 1.6) * 0.6
-		if not frames.is_empty() and sprite.texture in frames and sprite.texture != frames[0]:
-			sprite.texture = frames[0]
 	_walk_phase[sprite] = phase
-
-
-func _walk_frames(source: Texture2D) -> Array:
-	if source == null or not WALK_CYCLES.has(source.resource_path):
-		return []
-	var path := source.resource_path
-	if not _walk_cache.has(path):
-		var frames: Array = []
-		for frame_path in WALK_CYCLES[path]:
-			frames.append(_runtime_texture(load(frame_path)))
-		_walk_cache[path] = frames
-	return _walk_cache[path]
 
 
 func _runtime_texture(texture: Texture2D) -> Texture2D:
 	var key := "rt:" + texture.resource_path
-	if _walk_cache.has(key):
-		return _walk_cache[key]
+	if _runtime_textures.has(key):
+		return _runtime_textures[key]
 	var runtime := ImageTexture.create_from_image(texture.get_image())
-	_walk_cache[key] = runtime
+	_runtime_textures[key] = runtime
 	return runtime
 
 

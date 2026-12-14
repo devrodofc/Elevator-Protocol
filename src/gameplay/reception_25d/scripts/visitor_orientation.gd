@@ -1,8 +1,10 @@
 extends Node
 
-const VisitorMovement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
-
 enum Mode { BILLBOARD, PAPER }
+
+const VisitorMovement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
+const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
+
 
 @export var orientation_mode: Mode = Mode.PAPER
 @export_range(1.0, 720.0, 1.0, "or_greater", "suffix:°/s") var rotation_speed: float = 180.0
@@ -30,6 +32,7 @@ func _ready() -> void:
 	_original_rotation = sprite.rotation
 	_original_global_scale = sprite.global_basis.get_scale()
 	_previous_position = movement.visitor.global_position
+	movement.movement_reset.connect(_on_movement_reset)
 	_apply_mode()
 
 
@@ -69,6 +72,23 @@ func _process(delta: float) -> void:
 	# Apply the turn to the sprite while keeping the ground anchor fixed.
 	var yaw := rotate_toward(sprite.global_rotation.y, _target_yaw, deg_to_rad(rotation_speed) * delta)
 	_set_visual_yaw(yaw)
+	var paper := sprite as PaperSprite
+	if paper and paper.has_paper_animation():
+		var view := camera.global_position - sprite.global_position
+		if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+			view = camera.global_basis.z
+		view.y = 0.0
+		var facing_camera := sprite.global_basis.z.normalized().dot(view.normalized())
+		var speed := 0.0
+		if delta > 0.0 and movement.visitor.is_visible_in_tree() and movement.is_processing():
+			speed = direction.length() / delta
+		paper.update_paper_animation(delta, facing_camera, speed)
+
+
+func _on_movement_reset() -> void:
+	var paper := sprite as PaperSprite
+	if paper and paper.has_paper_animation():
+		_previous_position = movement.visitor.global_position
 
 
 func face_when_idle(target: Node3D) -> void:
@@ -85,6 +105,9 @@ func _apply_mode() -> void:
 	if orientation_mode == Mode.BILLBOARD:
 		sprite.billboard = _original_billboard
 		sprite.rotation = _original_rotation
+		var paper := sprite as PaperSprite
+		if paper and paper.has_paper_animation():
+			paper.reset_paper_animation()
 	else:
 		# Start at the fixed-Y billboard's current camera-facing angle to avoid a visual snap.
 		var facing := camera.global_basis.z
