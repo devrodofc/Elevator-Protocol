@@ -4,16 +4,28 @@ extends Camera3D
 @export_range(0.0, 30.0, 0.1) var smoothing: float = 8.0 # 0 applies rotation immediately.
 @export_range(0.0, 89.0, 1.0) var rotation_limit: float = 55.0 # Degrees from the initial view.
 @export_range(0.01, 0.45, 0.01) var edge_width: float = 0.18 # Fraction of each screen edge.
-## A/D and the arrow keys also turn the view (3D game scene). Off in the experimental scenes.
+## Optional keyboard input for the legacy edge controls.
 @export var keyboard_look: bool = false
 
-var _initial_yaw: float
-var _target_yaw: float = 0.0
+@export_group("Directional Controls", "directional_")
+@export_range(0.0, 89.0, 0.1, "suffix:°") var directional_left_limit := 52.7
+@export_range(0.0, 89.0, 0.1, "suffix:°") var directional_right_limit := 52.7
+@export_range(0.0, 180.0, 1.0, "suffix:°/s") var directional_hover_speed := 32.0
+@export_range(0.0, 180.0, 1.0, "suffix:°/s") var directional_pressed_speed := 64.0
+## Exponential speed response. Zero applies speed changes immediately.
+@export_range(0.0, 30.0, 0.1) var directional_smoothing := 8.0
+
+var directional_controls := false
 var debug_exploration_active: bool = false
-## Set by the game while the pointer is over something clickable: the edges do not turn the view.
+## Set by the game while the pointer is over an interactive object.
 var edge_hold: bool = false
 ## Extra yaw/pitch/roll added by effects (shake, glances); never accumulates into the player's yaw.
 var effect_rotation: Vector3 = Vector3.ZERO
+var _directional_yaw := 0.0
+var _angular_speed := 0.0
+var _requested_speed := 0.0
+var _initial_yaw: float
+var _target_yaw: float = 0.0
 var _base_pitch: float
 var _base_roll: float
 
@@ -26,6 +38,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if debug_exploration_active:
+		return
+	if directional_controls:
+		_turn_directionally(delta)
 		return
 	# Use the window viewport: the 3D view renders at a fixed 640x360.
 	var window := get_tree().root
@@ -47,7 +62,8 @@ func _process(delta: float) -> void:
 	var limit := deg_to_rad(rotation_limit)
 	_target_yaw = clampf(_target_yaw + direction * deg_to_rad(rotation_speed) * delta, -limit, limit)
 	var weight := 1.0 if smoothing <= 0.0 else 1.0 - exp(-smoothing * delta)
-	var yaw := clampf(lerpf(rotation.y - effect_rotation.y - _initial_yaw, _target_yaw, weight), -limit, limit)
+	var offset := rotation.y - effect_rotation.y - _initial_yaw
+	var yaw := clampf(lerpf(offset, _target_yaw, weight), -limit, limit)
 	rotation.y = _initial_yaw + yaw + effect_rotation.y
 	if keyboard_look:
 		rotation.x = _base_pitch + effect_rotation.x
@@ -56,7 +72,39 @@ func _process(delta: float) -> void:
 
 ## Player's yaw relative to the initial view, in radians (positive = looking left).
 func look_yaw() -> float:
+	if directional_controls:
+		return _directional_yaw
 	return rotation.y - effect_rotation.y - _initial_yaw
+
+
+func request_turn(direction: float, pressed: bool) -> void:
+	var speed := directional_pressed_speed if pressed else directional_hover_speed
+	_requested_speed = direction * deg_to_rad(speed)
+
+
+func stop_turn() -> void:
+	_requested_speed = 0.0
+	_angular_speed = 0.0
+
+
+func _turn_directionally(delta: float) -> void:
+	var step := _requested_speed * delta
+	if directional_smoothing > 0.0:
+		var weight := 1.0 - exp(-directional_smoothing * delta)
+		# Integrate the speed curve over the frame, including the smooth stop.
+		step += (_angular_speed - _requested_speed) * weight / directional_smoothing
+		_angular_speed = lerpf(_angular_speed, _requested_speed, weight)
+	else:
+		_angular_speed = _requested_speed
+	var next_yaw := _directional_yaw + step
+	var left := deg_to_rad(directional_left_limit)
+	var right := -deg_to_rad(directional_right_limit)
+	_directional_yaw = clampf(next_yaw, right, left)
+	if next_yaw != _directional_yaw or (
+		_requested_speed == 0.0 and absf(_angular_speed) < deg_to_rad(0.01)
+	):
+		_angular_speed = 0.0
+	rotation = Vector3(_base_pitch, _initial_yaw + _directional_yaw, _base_roll) + effect_rotation
 
 
 ## Turns the view back to the counter (smoothly).

@@ -10,6 +10,7 @@ const PaperScript = preload("res://src/gameplay/reception_25d/scripts/paper_dial
 const DressingScript = preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const DirectorScript = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
 const HudScript = preload("res://src/gameplay/reception_25d/scripts/screen_hud.gd")
+const CameraControls = preload("res://src/gameplay/reception_25d/scripts/desk_camera_controls.gd")
 const DevicesScript = preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
 const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_watch.gd")
 const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
@@ -123,10 +124,7 @@ func _setup_view() -> void:
 	camera.position = CAMERA_POSITION
 	camera.rotation.x = deg_to_rad(CAMERA_PITCH_DEG)
 	camera._base_pitch = camera.rotation.x
-	camera.keyboard_look = true
-	camera.edge_width = 0.035
-	camera.rotation_limit = 62.0
-	camera.rotation_speed = 80.0
+	camera.directional_controls = true
 	camera.far = 60.0
 
 
@@ -176,6 +174,11 @@ func _finish_setup() -> void:
 	hud = HudScript.new()
 	hud.name = "ScreenHUD"
 	add_child(hud)
+	var controls := CameraControls.new()
+	controls.name = "DeskCameraControls"
+	controls.camera = $RoomViewport/Room/ReceptionCamera
+	controls.can_turn = _can_turn_desk_camera.bind(controls.camera)
+	hud.add_child(controls)
 	watch = WatchScript.new()
 	watch.name = "ElevatorWatch"
 	add_child(watch)
@@ -188,6 +191,16 @@ func _finish_setup() -> void:
 	var indicator := get_node_or_null("ElevatorUI/ExplorationIndicator") as CanvasItem
 	if indicator:
 		indicator.hide()
+
+
+func _can_turn_desk_camera(camera: Camera3D) -> bool:
+	return (
+		camera.can_process() and not camera.debug_exploration_active
+		and not SceneTransition.is_busy() and not desk.picker.blocked
+		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.FAILING, Stage.CONCLUDING,
+			Stage.LEAVING_SCENE]
+		and not hud.narration.visible and not hud._report.visible
+	)
 
 
 func _setup_story() -> void:

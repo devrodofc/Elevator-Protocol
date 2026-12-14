@@ -57,7 +57,7 @@ func _ready() -> void:
 	_tooltip_box.add_child(tooltip)
 	_tooltip_box.hide()
 	hint = _label(FONT, 7, Color(0.8, 0.8, 0.8, 0.85))
-	hint.text = "[A/D ou ←/→] olhar ao redor   [Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
+	hint.text = "[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
 	hint.position = Vector2(8, 20)
 	add_child(hint)
 	skip_label = _label(FONT, 8, Color(0.85, 0.85, 0.85))
