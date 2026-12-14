@@ -102,9 +102,8 @@ func _scenario() -> bool:
 			continuous_steps
 			and scene.actor == by_id.get(original[0].visit_id)
 			and scene.desk.paper.get_parent() == scene.actor
-			and scene.desk.transfer.actor == scene.actor
 		),
-		"The head walks to the desk as the same actor and takes the badge and speech"
+		"The head walks to the desk as the same actor and starts the visit with its own speech"
 	)
 	if not settled:
 		scene.queue_free()
@@ -117,7 +116,7 @@ func _scenario() -> bool:
 	deny.andar_pedido = scene.visit_entry.dialogue.andar_desejado
 	deny.andar_destino = Validator.DENY_ACTION
 	session.add_extra_rule(deny)
-	await _drive_until(scene, func(): return scene.desk.badge.available)
+	await _drive_until(scene, func(): return scene.desk._can_choose())
 	scene.desk.select_floor(Validator.DENY_ACTION)
 	scene.desk.confirm_selection()
 	var distance_to_queue := INF
@@ -297,7 +296,7 @@ func _pause_and_drain() -> bool:
 		if frame % 8 != 0:
 			continue
 		_advance(scene)
-		if scene.stage == scene.Stage.AT_SERVICE and scene.desk.badge.available:
+		if scene.stage == scene.Stage.AT_SERVICE and scene.desk._can_choose():
 			var entry: Dictionary = scene.visit_entry
 			var code := Validator.andar_esperado(
 				entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry

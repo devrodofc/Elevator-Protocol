@@ -23,6 +23,7 @@ var paper: Paper
 var cabin: Cabin
 var busy: bool = false
 var visit_id: String = ""
+var character_id: String = ""
 var passenger_id: String:
 	get: return str(get_instance_id()) if visit_id.is_empty() else visit_id
 var _version: int = 0
@@ -264,7 +265,8 @@ func speak(
 	if on_finished.is_valid():
 		paper.dialogue.finished.connect(finished, CONNECT_ONE_SHOT)
 	if paper.fixed_to_actor and presentation.has_method("claim_speech_hint"):
-		paper.dialogue.show_continue_hint = presentation.claim_speech_hint(speaker.to_lower())
+		var hint_character := character_id if not character_id.is_empty() else speaker.to_lower()
+		paper.dialogue.show_continue_hint = presentation.claim_speech_hint(hint_character)
 	paper.dialogue.display_dialogue(speaker, text, true)
 	await paper.dialogue.wait_for_advance(max_seconds)
 	if is_instance_valid(paper) and paper.dialogue.finished.is_connected(finished):

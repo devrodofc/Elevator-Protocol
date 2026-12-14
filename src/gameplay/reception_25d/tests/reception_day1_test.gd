@@ -98,13 +98,15 @@ func _scenario() -> bool:
 		if frame % 8 == 0:
 			key(KEY_SPACE)
 		var desk = scene.desk
-		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose() and desk.badge.available:
+		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose():
 			var entry: Dictionary = scene.visit_entry
 			var code: int
 			if entry.get("evento", "") == "lucas_d1":
 				lucas_only_s = session.is_choice_allowed(-1) and not session.is_choice_allowed(999) \
 					and not session.is_choice_allowed(3)
-				code = -1
+				if not await _confirm_lucas_after_review(desk):
+					break
+				continue
 			elif not answered_wrong_s:
 				answered_wrong_s = true
 				code = -1
@@ -141,6 +143,26 @@ func _scenario() -> bool:
 		scene.queue_free()
 	for i in 5:
 		await process_frame
+	return true
+
+
+func _confirm_lucas_after_review(desk: Node) -> bool:
+	var dialogue: CanvasLayer = desk.paper.dialogue
+	desk.select_floor(-1)
+	check(desk.selected_floor == -1 and not desk.confirm.available, "S can be selected before the speech finishes")
+	check(dialogue._pages.size() > 1, "Lucas's authored request spans multiple pages")
+	for page in dialogue._pages.size():
+		while dialogue._is_typing():
+			await process_frame
+		if page < dialogue._pages.size() - 1:
+			check(not desk.confirm.available, "Confirm stays locked before the final page")
+			dialogue.browse(1)
+	check(desk.confirm.available, "Reading the last page via arrows enables Confirm without reselecting S")
+	dialogue.browse(-1)
+	check(desk.confirm.available, "Reviewing a previous page keeps Confirm available")
+	if not desk.confirm.available:
+		return false
+	desk.confirm_selection()
 	return true
 
 

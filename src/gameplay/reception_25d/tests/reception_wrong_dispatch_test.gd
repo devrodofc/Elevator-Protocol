@@ -79,7 +79,7 @@ func run() -> void:
 	scene.rule_announced.connect(func(_rule): rules[0] += 1)
 	for count in [1, 2, 3]:
 		for frame in 12000:
-			if scene.desk.badge.available and scene.stage == scene.Stage.AT_SERVICE:
+			if scene.desk._can_choose() and scene.stage == scene.Stage.AT_SERVICE:
 				break
 			if frame % 3 == 0:
 				advance(scene)

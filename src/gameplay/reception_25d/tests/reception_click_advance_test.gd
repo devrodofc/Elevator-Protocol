@@ -35,12 +35,16 @@ func frames(count: int) -> void:
 
 func click(at: Vector2) -> void:
 	for down in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = down
-		event.position = at
-		event.global_position = at
-		root.push_input(event, true)
+		click_button(at, down)
+
+
+func click_button(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	root.push_input(event, true)
 
 
 ## Screen point at the middle of a 3D balloon (the same projection the click test uses).
@@ -144,7 +148,10 @@ func _waiting_visitor() -> bool:
 	paper.dialogue.display_dialogue("João", line)
 	var pages: PackedStringArray = paper.dialogue._pages.duplicate()
 	check(pages.size() > 1 and "".join(pages) == line, "The visitor has a long paginated speech")
-	for page in range(1, pages.size()):
+	await frames(2)
+	click(page_arrow_center(scene, paper, paper._next_page))
+	check(paper.dialogue._page == 1, "The right arrow advances the live speech")
+	for page in range(2, pages.size()):
 		paper.forward_input(paper.advance_event())
 	await frames(2)
 	check(
@@ -156,7 +163,14 @@ func _waiting_visitor() -> bool:
 	paper.dialogue.finished.connect(func(): completions[0] += 1)
 	var picker = scene.desk.picker
 	var past := page_arrow_center(scene, paper, paper._previous_page)
-	click(past)
+	paper._update_navigation(Vector2(-1, -1))
+	check(paper._previous_page.get_theme_color("font_color") == Color.BLACK, "Page arrow is black at rest")
+	paper._update_navigation(past)
+	check(paper._previous_page.get_theme_color("font_color") == Color("#FFD700"), "Page arrow is yellow on hover")
+	click_button(past, true)
+	paper._update_navigation(Vector2(-1, -1))
+	check(paper._previous_page.get_theme_color("font_color") == Color("#FFD700"), "Held page arrow stays yellow")
+	click_button(past, false)
 	check(
 		paper.dialogue.visible_page == pages.size() - 2 and paper.dialogue._page == pages.size() - 1
 		and not picker._pending_click,
@@ -169,6 +183,19 @@ func _waiting_visitor() -> bool:
 		and completions[0] == 0 and not paper.dialogue._advance_requested,
 		"Clicking forward restores the last page without completing the story again"
 	)
+	var lucas_line := NPCDialogue.new()
+	lucas_line.texto = line
+	paper.present({
+		"nome": "Entregador",
+		"visitor": preload("res://src/npcs/resources/birdTest.tres"),
+		"dialogue": lucas_line,
+	}, scene.actor, scene.visual, camera)
+	var lucas_pages: int = paper.dialogue._pages.size()
+	check(lucas_pages > 1, "Lucas has multiple pages under an alternate display name")
+	for page in lucas_pages:
+		check(not paper.dialogue._skip_hint.visible, "Lucas never displays the hint, including on the last page")
+		if page < lucas_pages - 1:
+			paper.forward_input(paper.advance_event())
 	var version: int = paper.dialogue._dialogue_version
 	var body: Label = paper.dialogue.get_node("Board/TextLabel")
 	for resolution in [Vector2i(640, 360), Vector2i(1280, 720), Vector2i(1920, 1080)]:
@@ -207,12 +234,13 @@ func _waiting_visitor() -> bool:
 		entry.visitor, entry.dialogue, scene.session.day_number, scene.session.active_rules, entry
 	)
 	for frame in 600:
-		if scene.desk.badge.available:
+		if scene.desk._can_choose():
 			break
 		await process_frame
 	scene.desk.select_floor(choice)
 	await frames(2)
 	check(scene.hud._status_box.visible, "The first selection shows the confirmation instruction")
+	check(scene.desk.confirm.available, "A common visitor can confirm after reviewing the speech")
 	scene.desk.confirm_selection()
 	for frame in 1200:
 		await process_frame

@@ -740,6 +740,7 @@ func _run_lucas_refused(generation: int) -> bool:
 func _lucas_actor(visit_id: String = "") -> MartaActorScript:
 	var actor := MartaActorScript.new()
 	actor.name = "Lucas"
+	actor.character_id = "lucas"
 	actor.cabin_name = presentation.marta.cabin_name
 	actor.default_sprite = LUCAS_SPRITE
 	actor.visit_id = visit_id

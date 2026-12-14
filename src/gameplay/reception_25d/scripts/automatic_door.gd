@@ -70,11 +70,12 @@ func has_passage() -> bool:
 	return is_instance_valid(_passenger)
 
 
-func begin_passage(passenger: Node3D) -> bool:
+func begin_passage(passenger: Node3D, open_panels: bool = true) -> bool:
 	if has_passage() and _passenger != passenger:
 		return false
 	_passenger = passenger
-	open()
+	if open_panels:
+		open()
 	return true
 
 

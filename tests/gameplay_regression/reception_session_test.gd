@@ -24,7 +24,7 @@ func _snapshot(session: Node) -> Dictionary:
 	for entry: Dictionary in session.queue_data:
 		visits.append({"visitor": entry.visitor.resource_path, "visitor_id": entry.visitor.id,
 			"nome": entry.nome, "sprite": entry.sprite.resource_path if entry.sprite else "",
-			"cracha": entry.cracha, "dialogue": entry.dialogue.resource_path,
+			"dialogue": entry.dialogue.resource_path,
 			"texto": entry.dialogue.texto, "andar": entry.dialogue.andar_desejado,
 			"fixo": entry.fixo, "caso_regra": entry.get("caso_regra", false)})
 	var rules: Array = []
@@ -47,6 +47,9 @@ func _real_day(number: int, fixture: Dictionary) -> void:
 	_check(session.state == Session.State.IDLE, "Session starts idle")
 	session.start_day(day)
 	_check(randi() == random_after_schedule, "Initialization consumes exactly the original schedule RNG")
+	# Drop only the obsolete field from the in-memory copy of the frozen I0 fixture.
+	for entry: Dictionary in fixture.visits:
+		entry.erase("cracha")
 	_check(JSON.parse_string(JSON.stringify(_snapshot(session))) == fixture, "Session matches frozen I0 snapshot for day %d" % number)
 	_check(session.get_parent() == root and session.get_child_count() == 0, "Local Node without presentation children")
 	_check(session.schedule_config == day and session.day_number == number, "Session owns current day")
@@ -58,8 +61,8 @@ func _real_day(number: int, fixture: Dictionary) -> void:
 		_check(not id.is_empty() and id not in ids, "Each waiting occurrence already has a unique ID")
 		ids.append(id)
 		expected.fila[index]["visit_id"] = id
-		_check(snapshot.is_read_only() and snapshot.cracha.is_read_only(),
-			"Waiting visit and badge are read only")
+		_check(snapshot.is_read_only() and not snapshot.has("cracha"),
+			"Waiting visit is read only and carries no badge")
 		_check(not session.has_started_visit_named(snapshot.nome),
 			"Assigning an ID does not mark a visitor as started")
 	_check(waiting == expected.fila and session.rules_today == expected.regras,
@@ -80,7 +83,7 @@ func _real_day(number: int, fixture: Dictionary) -> void:
 		_check(entry == expected.fila[index] and session.current_entry == entry, "FIFO snapshot preserved")
 		_check(entry.visitor == expected.fila[index].visitor and entry.dialogue == expected.fila[index].dialogue
 			and entry.sprite == expected.fila[index].sprite, "Original Resource identities preserved")
-		_check(entry.is_read_only() and entry.cracha.is_read_only(), "Visit and badge snapshots are read only")
+		_check(entry.is_read_only(), "Visit snapshot is read only")
 		_check(session.queue_data.size() == 6 - index and session.state == Session.State.ARRIVING, "Only one queue entry selected")
 		_check(session.request_next_visit(generation).is_empty(), "Repeated next cannot skip an arriving visit")
 		var rng_before_arrival: int = randi()

@@ -358,8 +358,8 @@ func _visitor_identity_checks() -> bool:
 				_check(not entry.fixo and not special_ids.has(entry.visitor.id),
 					"Common pool excludes the authored narrative identities")
 				_check(not entry.nome.is_empty() and entry.sprite in entry.visitor.sprites
-					and entry.cracha.sexo == entry.visitor.sexo and entry.dialogue != null,
-					"Common draw keeps name, badge, sprite and request on the same entry")
+					and entry.dialogue != null,
+					"Common draw keeps name, sprite and request on the same entry")
 		_check(names.size() > 1 and sprites.size() > 1, "Common names and sprites vary across seeds")
 
 	var day: DayScheduleConfig = days[0].duplicate()
@@ -441,10 +441,10 @@ func _nominal_identity_checks() -> bool:
 	_check(scene.note._list == [original.nome] and scene.story.guard_has(original.nome),
 		"Completing the call publishes exactly one authorization")
 	var updated: Dictionary = session.queue_data[0]
-	_check(updated.is_read_only() and updated.cracha.is_read_only()
+	_check(updated.is_read_only()
 		and updated.visit_id == original.visit_id
 		and updated.nome == original.nome and updated.visitor == original.visitor
-		and updated.sprite == original.sprite and updated.cracha == original.cracha,
+		and updated.sprite == original.sprite,
 		"Authorization replaces only the request on an immutable snapshot")
 	_check(updated.dialogue.andar_desejado == 6 and original.dialogue == line,
 		"The new request is for the sixth floor without rewriting the old dialogue")

@@ -1,8 +1,9 @@
 extends Node
-## Background circulation and activities off the west aisle.
+## Background circulation off the west aisle and beyond the right exit crossing.
 
 enum Leg {
-	WAIT_ENTRY, OPENING_ENTRY, TO_INTEREST, SITTING, STANDING, TO_REAR, WAIT_REAR, ACROSS_REAR,
+	WAIT_ENTRY, OPENING_ENTRY, CLEARING_ENTRY, WAIT_EAST, CROSSING_EAST, TO_INTEREST,
+	SITTING, STANDING, TO_REAR, WAIT_REAR, ACROSS_REAR,
 	WAIT_EXIT, EXIT, CLOSING_EXIT,
 }
 enum Phase { INACTIVE, OPENING, MIDDLE, WIND_DOWN, CLOSING }
@@ -43,14 +44,17 @@ var _template: Node3D
 var _left: Door
 var _right: Door
 var _entrance: Marker3D
+var _exit_entrance: Marker3D
 var _entrance_clear: Marker3D
 var _west_turn: Marker3D
+var _east_turn: Marker3D
 var _rear_turn: Marker3D
 var _exit_wait: Marker3D
+var _leaving_from_east := false
 var _spots: Array[Spot] = []
 var _rng := RandomNumberGenerator.new()
 var _extras: Array[Extra] = []
-# A moving extra has the west aisle to itself. The other extras wait off the aisle.
+# Serialize extras on shared routes. Reserved seats and groups are outside those routes.
 var _moving: Extra
 var _leg: Leg
 var _entry_left: float
@@ -71,9 +75,11 @@ func setup(presentation: Node2D) -> void:
 	_left = presentation._door
 	_right = presentation._exit_door
 	_entrance = presentation._entrance
+	_exit_entrance = presentation._exit_entrance
 	var routes := _room.get_node("VisitorPositions/AmbientRoutes")
 	_entrance_clear = routes.get_node("EntranceClear")
 	_west_turn = routes.get_node("WestTurn")
+	_east_turn = routes.get_node("EastTurn")
 	_rear_turn = routes.get_node("RearTurn")
 	_exit_wait = routes.get_node("ExitWait")
 	var seats := _room.get_node("WaitingArea/SittingPositions")
@@ -83,7 +89,7 @@ func setup(presentation: Node2D) -> void:
 		spot.point = routes.get_node("Interest%02d" % i)
 		spot.seat = seats.get_node("SittingPoint%02d" % i)
 		_spots.append(spot)
-	for name in ["FrontGroup", "RearGroup"]:
+	for name in ["FrontGroup", "RightGroup"]:
 		var group := routes.get_node(name) as Marker3D
 		for point: Marker3D in group.get_children():
 			var spot := Spot.new()
@@ -206,23 +212,37 @@ func _advance_route(delta: float, paused: bool) -> void:
 	match _leg:
 		Leg.WAIT_ENTRY:
 			if not paused and not _presentation.waiting_line.is_admitting() \
-					and _left.state == Door.State.CLOSED and _left.begin_passage(ground):
-				ground.show()
-				_leg = Leg.OPENING_ENTRY
+					and _left.state == Door.State.CLOSED and not _left.has_passage() \
+					and _presentation.begin_rear_passage(ground):
+				if _left.begin_passage(ground):
+					ground.show()
+					_leg = Leg.OPENING_ENTRY
+				else:
+					_presentation.end_rear_passage(ground)
 		Leg.OPENING_ENTRY:
 			if _left.state == Door.State.OPEN:
-				_leg = Leg.TO_INTEREST
-				var spot := _spots[_moving.spot]
-				var route: Array[Marker3D] = [
-					_entrance, _entrance_clear, _west_turn, spot.approach,
-				]
-				if spot.turn:
-					route.append(spot.turn)
-				route.append(spot.point)
-				walker.follow_route(route)
-		Leg.TO_INTEREST:
+				_leg = Leg.CLEARING_ENTRY
+				walker.follow_route([_entrance, _entrance_clear, _west_turn])
+		Leg.CLEARING_ENTRY:
 			if _left.has_cleared_passage(ground.global_position):
 				_left.end_passage(ground)
+			if not walker.is_processing():
+				_left.end_passage(ground)
+				_presentation.end_rear_passage(ground)
+				if _is_east(_spots[_moving.spot]):
+					_leg = Leg.WAIT_EAST
+				else:
+					_walk_to_interest()
+		Leg.WAIT_EAST:
+			if not paused and _reserve_east_crossing(ground):
+				_leg = Leg.CROSSING_EAST
+				walker.follow_route([_rear_turn, _exit_wait, _east_turn])
+		Leg.CROSSING_EAST:
+			if not walker.is_processing():
+				_right.end_passage(ground)
+				_presentation.end_rear_passage(ground)
+				_walk_to_interest()
+		Leg.TO_INTEREST:
 			if not walker.is_processing() and not paused:
 				var spot := _spots[_moving.spot]
 				_moving.facing.face_when_idle(spot.approach)
@@ -241,7 +261,7 @@ func _advance_route(delta: float, paused: bool) -> void:
 		Leg.TO_REAR:
 			if not walker.is_processing():
 				_moving.spot = -1
-				_leg = Leg.WAIT_REAR
+				_leg = Leg.WAIT_EXIT if _leaving_from_east else Leg.WAIT_REAR
 		Leg.WAIT_REAR:
 			if not paused and _presentation.begin_rear_passage(ground):
 				_leg = Leg.ACROSS_REAR
@@ -255,7 +275,7 @@ func _advance_route(delta: float, paused: bool) -> void:
 				_right.end_passage(ground)
 			elif _right.begin_passage(ground) and _right.state == Door.State.OPEN:
 				_leg = Leg.EXIT
-				walker.follow_route(_right.departure_route(_exit_wait))
+				walker.follow_route(_right.departure_route(_exit_entrance if _leaving_from_east else _exit_wait))
 		Leg.EXIT:
 			_right.update_departure(ground, not walker.is_processing())
 			if not walker.is_processing():
@@ -264,6 +284,23 @@ func _advance_route(delta: float, paused: bool) -> void:
 			if _right.update_departure(ground, true):
 				_remove_extra(_moving)
 				_moving = null
+
+
+func _reserve_east_crossing(ground: Node3D) -> bool:
+	# The east crossing uses the same floor space as the right-door approach.
+	if _presentation._service_needs_exit() or _right.has_passage():
+		return false
+	if not _presentation.begin_rear_passage(ground):
+		return false
+	if not _right.begin_passage(ground, false):
+		_presentation.end_rear_passage(ground)
+		return false
+	return true
+
+
+func _walk_to_interest() -> void:
+	_leg = Leg.TO_INTEREST
+	_moving.movement.follow_route(_route_to_spot(_spots[_moving.spot]))
 
 
 func _move_seat_pose(delta: float, target: float) -> bool:
@@ -331,11 +368,21 @@ func _leave_spot() -> void:
 			peer.facing.idle_yaw_offset = 0.0
 			peer.facing.face_when_idle(_spots[peer.spot].approach)
 	_leg = Leg.TO_REAR
+	var route := _route_to_spot(spot)
+	route.pop_back()
+	route.reverse()
+	_leaving_from_east = _is_east(spot)
+	route.append(_east_turn if _leaving_from_east else _west_turn)
+	_moving.movement.follow_route(route)
+
+
+func _route_to_spot(spot: Spot) -> Array[Marker3D]:
 	var route: Array[Marker3D] = []
+	route.append(spot.approach)
 	if spot.turn:
 		route.append(spot.turn)
-	route.append_array([spot.approach, _west_turn])
-	_moving.movement.follow_route(route)
+	route.append(spot.point)
+	return route
 
 
 func _available_spot() -> int:
@@ -343,8 +390,19 @@ func _available_spot() -> int:
 	var groups: Array[int] = []
 	var building: Array[int] = []
 	var walk := -1
+	var west := 0
+	var east := 0
+	var occupied: Array[int] = []
+	for extra in _extras:
+		if extra.spot < 0:
+			continue
+		occupied.append(extra.spot)
+		if _is_east(_spots[extra.spot]):
+			east += 1
+		else:
+			west += 1
 	for i in _spots.size():
-		if _extras.any(func(extra: Extra) -> bool: return extra.spot == i):
+		if i in occupied:
 			continue
 		var spot := _spots[i]
 		if spot.seat:
@@ -364,12 +422,15 @@ func _available_spot() -> int:
 	var roll := _rng.randf()
 	if walk >= 0 and roll < _presentation.ambient_walk_chance:
 		return walk
-	var start_group := _extras.size() == 1 and _population_limit >= 2 \
+	var start_group := (_extras.size() == 1 or _population_limit == 2) and _population_limit >= 2 \
 		and seat_chance < 1.0 and not groups.is_empty()
 	if not chairs.is_empty() and not start_group \
 			and (roll < seat_chance or (_extras.is_empty() and seat_chance > 0.0)):
 		return chairs[_rng.randi_range(0, chairs.size() - 1)]
 	if _population_limit >= 2 and not groups.is_empty():
+		var preferred := groups.filter(func(i: int) -> bool: return _is_east(_spots[i]) == (east < west))
+		if east != west and not preferred.is_empty():
+			groups = preferred
 		var index := groups[_rng.randi_range(0, groups.size() - 1)]
 		var minimum: int = _presentation.ambient_group_min_size
 		var maximum := maxi(minimum, _presentation.ambient_group_max_size)
@@ -378,6 +439,10 @@ func _available_spot() -> int:
 	if not chairs.is_empty():
 		return chairs[_rng.randi_range(0, chairs.size() - 1)]
 	return walk
+
+
+func _is_east(spot: Spot) -> bool:
+	return _room.to_local(spot.approach.global_position).x > 0.0
 
 
 func _choose_texture() -> Texture2D:

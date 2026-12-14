@@ -85,16 +85,15 @@ func _run() -> void:
 		root.add_child(scene)
 		var desk = scene.get_node("DeskService")
 		var entry: Dictionary = scene.session.current_entry
-		check(not desk.badge.available and not desk.confirm.available, "No badge/panel input before arrival")
+		check(not desk._can_choose() and not desk.confirm.available, "No panel input before arrival")
 		check(desk.result.is_empty() and scene.session.active_rules.is_empty(), "Empty rules and no result at startup")
-		await until(func(): return desk.transfer.delivering)
-		check(not desk.badge.available and desk.badge.visible, "Badge cannot be clicked in flight")
+		await until(func(): return desk._can_choose())
+		check(not entry.has("cracha") and scene.find_child("BadgeRest", true, false) == null,
+			"Service starts without badge data or a badge object")
 		check(desk.paper.visible and not root.get_node("Dialogue").visible, "Only PAPER dialogue visible")
 		check(desk.paper.dialogue._name_label.text == entry.nome, "Real visitor name")
 		check(" ".join(desk.paper.dialogue._pages) == entry.dialogue.texto, "Real snapshot speech with original pagination")
 		check(desk.paper.paper.billboard == BaseMaterial3D.BILLBOARD_ENABLED, "Paper remains readable independently of NPC yaw")
-		await until(func(): return desk.badge.available)
-		check(desk.badge.global_position.is_equal_approx(desk.transfer.target.global_position), "Badge rests on configured marker")
 		check(not scene.movement.is_processing() and scene.actor.global_position.is_equal_approx(scene.service_point.global_position), "Visitor remains at counter")
 		if day == 1:
 			await _interaction_checks(scene, desk, entry)
@@ -109,11 +108,7 @@ func _run() -> void:
 		await frames(15)
 		check(not desk.result.is_empty() and desk.result.floor_code == code, "Result available for I4")
 		check(desk.result.correct == Validator.validar_decisao(entry.visitor, entry.dialogue, code, day, []), "Correct/incorrect outcome from shared validator")
-		check(not desk.badge.available and not desk.paper.visible, "Confirmation closes speech and disables badge")
-		await frames(80)
-		check(not desk.badge.visible and not desk.transfer.collecting, "Badge collected exactly once")
-		desk._open("badge")
-		check(desk.modal.kind.is_empty(), "Collected badge cannot reopen")
+		check(not desk.paper.visible and not desk._can_choose(), "Confirmation closes speech and disables the panel")
 		check(scene.session.served_count == 0 and scene.session.queue_data.size() == 6 and scene.session.current_entry == snapshot_before, "No count, clear, next visitor, or artificial completion")
 		check(scene.actor.global_position == position_before and not scene.movement.is_processing(), "No physical departure after result")
 		for elevator in scene.get_node("RoomViewport/Room/Elevators").get_children():
@@ -152,7 +147,7 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	await frames(2)
 	for yaw in [-0.3, 0.0, 0.3]:
 		picker.camera.rotation.y = yaw
-		check(picker.pick(screen_point(scene, desk.badge.global_position)) == desk.badge, "Picking follows horizontal camera yaw")
+		check(picker.pick(screen_point(scene, desk.book.global_position)) == desk.book, "Picking follows horizontal camera yaw")
 	picker.camera.rotation.y = 0
 	for code in desk.buttons:
 		check(picker.pick(screen_point(scene, desk.buttons[code].global_position)) == desk.buttons[code], "Independent ray region for every floor")
@@ -167,7 +162,7 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	# Disable automatic hover for deterministic material/Tween observations; pick remains real physics.
 	picker.set_physics_process(false)
 	await physics_frame
-	for item in [desk.badge, desk.book, desk.clipboard]:
+	for item in [desk.book, desk.clipboard]:
 		var point := screen_point(scene, item.global_position)
 		check(picker.pick(point) == item, "Real ray hits nearest desk object")
 		item.set_hover(true)
@@ -194,13 +189,10 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	desk.clipboard.set_hover(false)
 	picker.set_physics_process(true)
 	# Actual mouse input -> physics query -> modal.
-	click(screen_point(scene, desk.badge.global_position))
+	click(screen_point(scene, desk.book.global_position))
 	await frames(4)
-	check(desk.modal.kind == "badge" and picker.blocked, "Raycast click opens one blocking modal")
-	check(desk.modal.get_viewport() == root and desk.modal.badge._photo.texture == entry.sprite, "Badge main viewport and matching physical sprite")
-	check(desk.modal.badge._name.text == entry.nome and desk.modal.badge._age.text == str(entry.cracha.idade), "Frozen badge data")
-	check(desk.modal.badge._sex.text == entry.cracha.sexo and desk.modal.badge._occupation.text == entry.cracha.ocupacao, "Real sex and occupation")
-	check(desk.modal.badge.get_node("Card/CardBackground").texture.resource_path.ends_with("cracha_ab_semnada.png"), "Exact original badge art")
+	check(desk.modal.kind == "book" and picker.blocked, "Raycast click opens one blocking modal")
+	check(desk.modal.get_viewport() == root, "Consultation stays in the main viewport")
 	var camera: Camera3D = picker.camera
 	var camera_before := camera.transform
 	key(KEY_F)
@@ -216,8 +208,8 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	click(Vector2(4, 4))
 	await frames(4)
 	check(desk.modal.kind.is_empty() and not picker.blocked and camera.process_mode != Node.PROCESS_MODE_DISABLED, "Outside click closes without passing through and restores camera")
-	desk._open("badge")
-	check(desk.modal.badge._name.text == entry.nome and scene.session.current_entry == entry, "Reopening never rerolls snapshot")
+	desk._open("book")
+	check(desk.modal.kind == "book" and scene.session.current_entry == entry, "Reopening never rerolls snapshot")
 	key(KEY_ESCAPE)
 	check(desk.modal.kind.is_empty(), "Escape closes inspection")
 	desk._open("book")
@@ -266,12 +258,12 @@ func _cancel_checks() -> void:
 	scene.enable_departure = false
 	root.add_child(scene)
 	var desk = scene.get_node("DeskService")
-	await until(func(): return desk.badge.available)
+	await until(func(): return desk._can_choose())
 	desk.select_floor(1)
 	desk.confirm_selection()
 	scene.cancel_preview()
 	await frames(20)
-	check(desk.result.is_empty() and not desk.badge.visible, "Cancellation invalidates pending confirmation and badge Tween")
+	check(desk.result.is_empty() and not desk.confirm.available, "Cancellation invalidates pending confirmation")
 	check(not desk.paper.visible and desk.modal.kind.is_empty(), "Cancellation cleans dialogue and modals")
 	scene.queue_free()
 	await frames(3)
@@ -280,8 +272,8 @@ func _cancel_checks() -> void:
 	replacement.enable_departure = false
 	root.add_child(replacement)
 	var next_desk = replacement.get_node("DeskService")
-	await until(func(): return next_desk.badge.available)
-	next_desk._open("badge")
+	await until(func(): return next_desk._can_choose())
+	next_desk._open("book")
 	var old_camera: WeakRef = weakref(next_desk.picker.camera)
 	replacement.queue_free()
 	await frames(3)

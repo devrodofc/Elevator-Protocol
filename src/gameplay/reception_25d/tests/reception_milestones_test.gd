@@ -125,7 +125,7 @@ func _scenario() -> bool:
 		if frame % 8 == 0:
 			key(KEY_SPACE)
 		var desk = scene.desk
-		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose() and desk.badge.available:
+		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose():
 			var entry: Dictionary = scene.visit_entry
 			var code: int
 			if entry.get("escolha_livre", false):

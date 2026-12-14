@@ -73,6 +73,7 @@ func _test() -> void:
 	_check(await _resume(1, "tutorial"), "tutorial abandonado continua do início")
 	var tutorial := current_scene
 	var room := tutorial.get_node("RoomViewport")
+	_check(tutorial.find_child("BadgeRest", true, false) == null, "tutorial funciona sem crachá no balcão")
 	var block := _dir.path_join("slot_1.json.tmp")
 	_check(DirAccess.make_dir_absolute(block) == OK, "bloqueia escrita na saída do tutorial")
 	_check(await _drive_until(func(): return current_scene.has_node("CampaignSaveError")),
@@ -90,6 +91,7 @@ func _test() -> void:
 	_check(_store.load_slot(1).data.checkpoint == "day_1", "Dia 1 salvo antes da introdução")
 	_check(_is_agenda(DAY_ONE) and current_scene.returns.actor.cabin_name == "Elevator02",
 		"tutorial monta agenda atualizada e um ator de retorno em E2")
+	_check_no_badge(1)
 	_check(await _drive_until(func(): return current_scene.session.served_count > 0), "atende Dia 1")
 	var before := _bytes(1)
 	await _abandon()
@@ -125,6 +127,7 @@ func _test() -> void:
 		and first.day_results[0].report.basement_dispatches == 1,
 		"Dia 1 confirma seis atendimentos e o envio obrigatório de Lucas")
 	_check(_is_agenda(DAY_TWO), "avanço escolhe a agenda atualizada do Dia 2")
+	_check_no_badge(2)
 	_verify_restart()
 	var guest_announced := func(): return not current_scene.note._list.is_empty()
 	_check(await _drive_until(guest_announced), "Dia 2 gera uma autorização telefônica")
@@ -174,6 +177,7 @@ func _test() -> void:
 		and _state.totals().incerto and _is_agenda(DAY_THREE),
 		"relatórios acumulados e incerteza correspondem aos dois turnos")
 	var totals: Dictionary = _state.totals()
+	_check_no_badge(3)
 	_verify_restart("--resume-day-three", [JSON.stringify(totals).sha256_text()], 5)
 	_check(await _drive_until(func(): return current_scene.session.served_count > 0), "atende Dia 3")
 	before = _bytes(1)
@@ -255,6 +259,13 @@ func _verify_day_three_save(block: String) -> bool:
 		and results.size() == history.size() + 1 and results.back() == expected,
 		"confirmação duplicada grava uma vez o resultado congelado do relatório")
 	return true
+
+
+func _check_no_badge(day: int) -> void:
+	var entries: Array = current_scene.session.queue_data
+	_check(current_scene.find_child("BadgeRest", true, false) == null
+		and not entries.any(func(entry: Dictionary): return entry.has("cracha")),
+		"Dia %d sem objeto de crachá e sem dados de crachá na fila" % day)
 
 
 func _resume(slot: int, checkpoint: String) -> bool:

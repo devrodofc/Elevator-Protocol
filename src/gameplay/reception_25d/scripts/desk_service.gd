@@ -6,14 +6,11 @@ const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd"
 const Picker = preload("res://src/gameplay/reception_25d/scripts/desk_picker.gd")
 const Modal = preload("res://src/gameplay/reception_25d/scripts/desk_modal.gd")
 const Paper = preload("res://src/gameplay/reception_25d/scripts/paper_dialogue.gd")
-const Transfer = preload("res://src/gameplay/reception_25d/scripts/badge_transfer.gd")
 const Session = preload("res://src/gameplay/scripts/reception_session.gd")
 var presentation: Node2D
 var picker: Picker
 var modal: Modal
 var paper: Paper
-var transfer: Transfer
-var badge: StaticBody3D
 var book: StaticBody3D
 var clipboard: StaticBody3D
 var buttons: Dictionary = {}
@@ -40,11 +37,8 @@ func _ready() -> void:
 	presentation = get_parent()
 	var room: Node3D = presentation.get_node("RoomViewport/Room")
 	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
-	badge = Models.object_at(anchors.get_node("BadgeRest"), "Badge", Vector3(0.28, 0.018, 0.4))
 	book = Models.object_at(anchors.get_node("BookRest"), "Book", Vector3(0.55, 0.065, 0.62))
 	clipboard = Models.object_at(anchors.get_node("ClipboardRest"), "Clipboard", Vector3(0.48, 0.028, 0.57))
-	badge.hide()
-	badge.set_available(false)
 	picker = Picker.new()
 	picker.room_view = presentation.get_node("RoomView")
 	picker.room_viewport = presentation.get_node("RoomViewport")
@@ -53,18 +47,12 @@ func _ready() -> void:
 	modal = Modal.new()
 	add_child(modal)
 	modal.changed.connect(_modal_changed)
-	badge.activated.connect(func(): _open("badge"))
 	book.activated.connect(func(): _open("book"))
 	clipboard.activated.connect(func(): _open("rules"))
 	paper = Paper.new()
 	paper.fixed_to_actor = presentation.fixed_paper
 	presentation.actor.add_child(paper)
 	paper.dialogue.finished.connect(_on_line_finished)
-	transfer = Transfer.new()
-	transfer.badge = badge
-	transfer.target = anchors.get_node("BadgeRest")
-	transfer.actor = presentation.actor
-	add_child(transfer)
 	_build_panel(anchors.get_node("PanelRest"))
 	presentation.visit_reached_service.connect(_arrived)
 	presentation.get_node("ElevatorUI/Selection").hide()
@@ -72,7 +60,6 @@ func _ready() -> void:
 
 func attach_actor(ground: Node3D) -> void:
 	paper.reparent(ground, false)
-	transfer.actor = ground
 
 
 func _build_panel(anchor: Node3D) -> void:
@@ -105,7 +92,6 @@ func _arrived(id: String) -> void:
 	_generation = presentation.session.generation
 	_waiting_closing_line = presentation.is_closing_visit()
 	paper.present(presentation.visit_entry, presentation.actor, presentation.visual, picker.camera)
-	transfer.deliver(id)
 	status.text = "Escolha · X: recusar · OK"
 	_refresh_panel()
 
@@ -181,23 +167,19 @@ func _resolve(id: String, generation: int, code: int) -> void:
 	result.make_read_only()
 	modal.close()
 	paper.clear()
-	transfer.collect(id)
 	status.text = "Registrado: %s" % ("correto" if result.correct else "incorreto")
 	_refresh_panel()
 	decision_processed.emit(result)
 
 
-## I4: the next visit inherits no selection, speech, badge or result from the previous one.
+## I4: the next visit starts with a clean selection, speech and result.
 func prepare_next_visit() -> void:
 	if _cancelled:
 		return
 	if _confirmation:
 		_confirmation.kill()
 	_confirming = false
-	if modal.kind == "badge":
-		modal.close()
 	paper.clear()
-	transfer.cancel()
 	_visit_id = ""
 	_waiting_closing_line = false
 	result = {}
@@ -220,7 +202,7 @@ func set_marta_present(present: bool) -> void:
 func flash_rules(seconds: float) -> void:
 	if _cancelled or not modal.kind.is_empty():
 		return
-	if not modal.open("rules", {}, presentation.session.active_rules):
+	if not modal.open("rules", presentation.session.active_rules):
 		return
 	var serial := _modal_serial
 	await get_tree().create_timer(seconds).timeout
@@ -231,9 +213,7 @@ func flash_rules(seconds: float) -> void:
 func _open(which: String) -> void:
 	if _cancelled or SceneTransition.is_busy() or _confirming:
 		return
-	if which == "badge" and (not _valid() or not result.is_empty() or not badge.available):
-		return
-	modal.open(which, presentation.visit_entry, presentation.session.active_rules)
+	modal.open(which, presentation.session.active_rules)
 
 
 func _modal_changed(opened: bool) -> void:
@@ -282,7 +262,6 @@ func cancel() -> void:
 	modal.close()
 	picker.set_blocked(true)
 	paper.clear()
-	transfer.cancel()
 	book.set_available(false)
 	clipboard.set_available(false)
 	_refresh_panel()

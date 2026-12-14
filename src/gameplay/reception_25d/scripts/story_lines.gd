@@ -7,7 +7,7 @@ extends RefCounted
 ## aplica estes textos em memória (nunca salva os recursos). As falas comuns dos visitantes não mudam.
 
 ## Tutorial: [falante ("" = narração), texto, destaque] (destaque = TutorialStep.Destaque:
-## 0 nenhum, 1 fala, 2 livro, 3 regras, 4 crachá, 5 painel).
+## 0 nenhum, 1 fala, 2 livro, 3 regras, 4 painel).
 const TUTORIAL := [
 	["", "Seis meses sem emprego. As contas chegando, a poupança no fim.", 0],
 	["", "Então veio o e-mail: \"Vaga de recepcionista. Início imediato. Não é preciso experiência.\"", 0],
@@ -17,9 +17,9 @@ const TUTORIAL := [
 	["Marta", "Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.", 1],
 	["Marta", "Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar.", 2],
 	["Marta", "As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então dê sempre uma olhada.", 3],
-	["Marta", "E confira o crachá de quem está na sua frente: nome, idade, cargo.", 4],
-	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 5],
-	["Marta", "O S é o subsolo. Quase ninguém vai para lá.", 5],
+	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 4],
+	["Marta", "O S é o subsolo. Quase ninguém vai para lá.", 4],
+	["Marta", "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?", 0],
 	["Marta", "Bom, é isso! Qualquer coisa, eu estou por perto.", 0],
 ]
 
@@ -190,7 +190,7 @@ const CALLS := {
 			"Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise."]},
 		{"at": 1, "caller": "Godofredo", "kind": "guest", "lines": [
 			"Vou receber {nome}. Só {nome}.",
-			"Confira o nome no crachá antes de mandar subir."]},
+			"Confira o nome do visitante antes de mandar subir."]},
 	],
 	3: [
 		{"at": 1, "caller": "Marta (ramal do 6º)", "kind": "guest", "lines": [

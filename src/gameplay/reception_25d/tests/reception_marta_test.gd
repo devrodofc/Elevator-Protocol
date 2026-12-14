@@ -54,7 +54,7 @@ func _plain_scene():
 
 func _actor_routes() -> void:
 	var scene = _plain_scene()
-	await until(func(): return scene.desk.badge.available, "visitor at desk")
+	await until(func(): return scene.desk._can_choose(), "visitor at desk")
 	var marta = MartaActor.new()
 	scene.add_child(marta)
 	marta.setup(scene)
@@ -152,7 +152,7 @@ func _advance_marta(scene) -> bool:
 ## Answers the current visitor (correctly unless told otherwise) and waits for the result.
 func _serve(scene, correct: bool = true) -> Dictionary:
 	var desk = scene.desk
-	if not await until(func(): return desk.badge.available and desk.confirm != null, "visitor ready"):
+	if not await until(func(): return desk._can_choose() and desk.confirm != null, "visitor ready"):
 		return {}
 	var entry: Dictionary = scene.visit_entry
 	var code: int = Validator.andar_esperado(entry.visitor, entry.dialogue, scene.session.day_number, scene.session.active_rules)
@@ -327,11 +327,11 @@ func _play_to_day_end(scene) -> bool:
 			return true
 		if scene.marta.paper.visible:
 			await _advance_marta(scene)
-		elif scene.desk.badge.available and scene.desk.result.is_empty():
+		elif scene.desk._can_choose() and scene.desk.result.is_empty():
 			await _serve(scene)
 		await frames(5)
 		if not await until(func(): return scene.stage == Presenter.Stage.CONCLUDING or scene.marta.paper.visible \
-				or (scene.desk.badge.available and scene.desk.result.is_empty()), "next step of the day"):
+				or (scene.desk._can_choose() and scene.desk.result.is_empty()), "next step of the day"):
 			return false
 	return scene.stage == Presenter.Stage.CONCLUDING
 

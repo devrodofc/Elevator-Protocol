@@ -24,7 +24,7 @@ static func object_at(parent: Node3D, kind: String, dimensions: Vector3) -> Inte
 	var visual := Node3D.new()
 	visual.name = "Model"
 	body.add_child(visual)
-	var color := Color("609b99") if kind == "Badge" else Color("614943")
+	var color := Color("614943")
 	box(visual, dimensions, Vector3.ZERO, color)
 	if kind == "Book":
 		box(visual, dimensions * Vector3(0.91, 0.65, 0.92), Vector3(0.015, 0.018, 0), Color("ddd2b4"))

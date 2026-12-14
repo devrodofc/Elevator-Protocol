@@ -8,7 +8,7 @@ enum Modo { GUARDA, CONVIDADO }
 
 var modo: Modo = Modo.GUARDA
 var andar: int = 6
-## CONVIDADO: nome exato da visita (o mesmo do balão e do crachá).
+## CONVIDADO: nome exato da visita (o mesmo do balão).
 var nome: String = ""
 ## GUARDA: nomes já anunciados (os CONVIDADO se registram aqui).
 var convidados: Array[String] = []

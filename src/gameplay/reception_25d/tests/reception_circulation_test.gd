@@ -269,7 +269,7 @@ func _scenario() -> bool:
 			key(KEY_SPACE)
 		var desk = scene.desk
 		var session = scene.session
-		if stage == scene.Stage.AT_SERVICE and desk._can_choose() and desk.badge.available:
+		if stage == scene.Stage.AT_SERVICE and desk._can_choose():
 			var entry: Dictionary = scene.visit_entry
 			var code: int = 999 if entry.get("escolha_livre", false) \
 				else Validator.andar_esperado(entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry)

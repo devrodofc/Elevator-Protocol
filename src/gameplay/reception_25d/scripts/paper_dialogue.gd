@@ -227,6 +227,8 @@ func click_advances(event: InputEvent) -> bool:
 	if not click.pressed:
 		var handled := _pressed_page != 0
 		_pressed_page = 0
+		if handled:
+			_update_navigation(click.position)
 		return handled
 	if modal or not is_visible_in_tree() or not contains_screen_point(click.position):
 		return false
@@ -277,7 +279,7 @@ func _update_navigation(point: Vector2) -> void:
 	for direction in [-1, 1]:
 		var arrow := _previous_page if direction == -1 else _next_page
 		arrow.visible = dialogue.can_browse(direction)
-		var color := PAGE_ARROW_ACTIVE if direction == hovered else Color.BLACK
+		var color := PAGE_ARROW_ACTIVE if direction in [hovered, _pressed_page] else Color.BLACK
 		if arrow.get_theme_color("font_color") != color:
 			arrow.add_theme_color_override("font_color", color)
 

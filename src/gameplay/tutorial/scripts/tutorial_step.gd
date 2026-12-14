@@ -2,7 +2,7 @@ class_name TutorialStep
 extends Resource
 ## Um passo do tutorial: uma fala da narração ou de um personagem.
 
-enum Destaque { NENHUM, FALA, LIVRO, REGRAS, CRACHA, PAINEL }
+enum Destaque { NENHUM, FALA, LIVRO, REGRAS, PAINEL }
 
 ## Quem fala. Vazio = narração (tela escura, sem personagem).
 @export var falante: String = ""

@@ -16,16 +16,13 @@ enable_marta = true
 [node name="RoomView" parent="." index="0" unique_id=20399849]
 texture = SubResource("ViewportTexture_px574")
 
-[node name="BadgeRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="0" unique_id=1562139043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0.18)
-
-[node name="BookRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="1" unique_id=465052916]
+[node name="BookRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="0" unique_id=465052916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.19, 0.98)
 
-[node name="ClipboardRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="2" unique_id=1477899374]
+[node name="ClipboardRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="1" unique_id=1477899374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 1.17, 0.98)
 
-[node name="PanelRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="3" unique_id=1743861178]
+[node name="PanelRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="2" unique_id=1743861178]
 transform = Transform3D(1, 0, 0, 0, 0.5735765, 0.819152, 0, -0.819152, 0.5735765, 1.25, 1.42, 0.98)
 
 [node name="TestVisitor" parent="RoomViewport/Room/VisitorGround" parent_id_path=PackedInt32Array(655563280) index="0" unique_id=1751512308]

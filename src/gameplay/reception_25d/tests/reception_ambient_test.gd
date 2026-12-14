@@ -5,6 +5,7 @@ const SCENE = "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const GAME = "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
 const Ambient = preload("res://src/gameplay/reception_25d/scripts/ambient_circulation.gd")
 const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
+const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 
 var checks := 0
 var failures := 0
@@ -70,7 +71,7 @@ func _expanded_population(count: int) -> bool:
 	var unique_reservations := true
 	var distinct_textures: Dictionary = {}
 	var fill_seconds := 0.0
-	for frame in 3000:
+	for frame in 4800:
 		await process_frame
 		var positions: Array[Vector3] = []
 		var reserved: Array[int] = []
@@ -120,6 +121,20 @@ func _expanded_population(count: int) -> bool:
 			groups[spot.group] = groups.get(spot.group, 0) + 1
 	var sizes := groups.values()
 	sizes.sort()
+	if count >= 5:
+		_check(
+			groups.size() == 2 and groups.keys()[0].global_position.x * groups.keys()[1].global_position.x < 0.0,
+			"Simultaneous conversations occupy opposite sides"
+		)
+		_check(
+			scene.waiting_line._actors.size() == scene.waiting_line._slots.size()
+			and scene.stage == scene.Stage.AT_SERVICE,
+			"The populated reception keeps a full queue and an active desk"
+		)
+		var camera: Camera3D = scene.orientation.camera
+		_check(groups.keys().all(func(group: Marker3D) -> bool:
+			return camera.is_position_in_frustum(group.global_position + Vector3.UP)
+		), "Both conversation areas are visible from the desk")
 	match count:
 		4:
 			_check(chairs == 4, "All four chairs can be occupied simultaneously")
@@ -130,8 +145,13 @@ func _expanded_population(count: int) -> bool:
 		7:
 			_check(sizes == [3, 3] and walking == 1, "Two trios and one passing extra coexist")
 
+	if count == 7:
+		await _full_reception_traffic(scene)
+		scene.queue_free()
+		await process_frame
+		return true
 	ambient.finish_shift()
-	for frame in 3600:
+	for frame in 5400:
 		await process_frame
 		if not ambient.has_people():
 			break
@@ -143,6 +163,72 @@ func _expanded_population(count: int) -> bool:
 	scene.queue_free()
 	await process_frame
 	return true
+
+
+func _full_reception_traffic(scene: Node) -> void:
+	var ambient: Ambient = scene.ambient
+	var guest = scene.story.godofredo
+	var returning = scene.returns.actor
+	var texture: Texture2D = Ambient.COMMON_NPCS[0].sprites[0]
+	var entry: Dictionary = scene.visit_entry
+	var session: ReceptionSession = scene.session
+	var destination := RuleValidator.andar_esperado(
+		entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry
+	)
+	if destination == RuleValidator.DENY_ACTION and entry.dialogue.andar_desejado == 6:
+		session.add_extra_rule(PhoneRule.convidado(scene.story.guard, entry.nome, ""))
+		destination = 6
+	_check(destination in range(1, 7), "Full reception has an eligible E1 passenger")
+	scene.returns.pending.append({"visit_id": "traffic_e2", "texture": texture, "effective_floor": 2})
+	var story_position := Marker3D.new()
+	scene.service_point.add_child(story_position)
+	story_position.position = Vector3(-1.35, 0.0, -0.7)
+	var e3_arrival: bool = await guest.arrive_from_cabin(null, null, story_position, false)
+	_check(e3_arrival and guest.ground.visible and ambient._extras.size() == 7,
+		"E3 disembarks while both groups and all seven extras are present")
+	scene.desk.select_floor(destination)
+	scene.desk.confirm_selection()
+	ambient.finish_shift()
+	var boarding := false
+	var e2_exit := false
+	var min_ambient_gap := INF
+	var min_visitor_gap := INF
+	for frame in 6600:
+		await process_frame
+		if frame % 8 == 0:
+			_advance_dialogue()
+		boarding = boarding or scene.watch.active_ride.get("visit_id") == entry.visit_id
+		e2_exit = e2_exit or scene._exit_door._passenger == returning.ground
+		var visitors: Array[Node3D] = scene.waiting_line._actors.duplicate()
+		visitors.append_array([scene.actor, returning.ground, guest.ground])
+		var extras: Array[Node3D] = []
+		for extra in ambient._extras:
+			if not extra.ground.visible:
+				continue
+			var position := extra.ground.global_position
+			for person in visitors:
+				if person.visible:
+					min_visitor_gap = minf(min_visitor_gap, position.distance_to(person.global_position))
+			for other in extras:
+				min_ambient_gap = minf(min_ambient_gap, position.distance_to(other.global_position))
+			extras.append(extra.ground)
+		if not ambient.has_people() and scene.returns.is_idle() and not guest.busy:
+			break
+	_check(boarding and e2_exit, "E1 boards and E2 disembarks through the populated room")
+	_check(
+		is_finite(min_visitor_gap) and min_visitor_gap >= 0.85 and min_ambient_gap >= 0.63,
+		"Minimum clearance: %.2f m from visitors, %.2f m between extras" % [min_visitor_gap, min_ambient_gap]
+	)
+	_check(not ambient.has_people() and not scene._rear_passenger and not scene._exit_door.has_passage(),
+		"All seven leave without a stranded actor or reservation")
+
+
+func _advance_dialogue() -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"ui_accept"
+		event.pressed = pressed
+		root.push_input(event, true)
 
 
 func _random_opening() -> bool:
@@ -160,7 +246,7 @@ func _random_opening() -> bool:
 		and scene.session.queue_data == queue and scene.session.served_count == 0,
 		"The default range reaches all four targets independently of the agenda"
 	)
-	for frame in 3000:
+	for frame in 4800:
 		await process_frame
 		if ambient._opening_filled:
 			break
@@ -183,7 +269,7 @@ func _shared_traffic() -> bool:
 	var first: Node3D
 	var saved_positions: Dictionary = {}
 	var previous: Dictionary = {}
-	var both_moving := false
+	var entry_reserved := false
 	var clean_routes := true
 	var min_spacing := INF
 	var peak := 0
@@ -196,7 +282,7 @@ func _shared_traffic() -> bool:
 	var return_started := false
 	var yielded := false
 	var draining := false
-	for frame in 2500:
+	for frame in 4400:
 		await process_frame
 		var listed: Array[Node3D] = scene.waiting_line._actors.duplicate()
 		listed.append(scene.actor)
@@ -232,7 +318,7 @@ func _shared_traffic() -> bool:
 					min_spacing = minf(min_spacing, pos.distance_to(person.global_position))
 			left_extra = left_extra or left._passenger == ground
 			right_extra = right_extra or right._passenger == ground
-			if left._passenger == ground and ambient._leg == Ambient.Leg.TO_INTEREST:
+			if left._passenger == ground and ambient._leg == Ambient.Leg.CLEARING_ENTRY:
 				left.close()
 				clean_routes = clean_routes and left.state == Door.State.OPEN
 			if right._passenger == ground and ambient._leg == Ambient.Leg.EXIT \
@@ -251,14 +337,16 @@ func _shared_traffic() -> bool:
 				)
 		previous = positions
 		peak = maxi(peak, positions.size())
-		both_moving = both_moving or (
-			ambient._moving and ambient._moving.movement.is_processing()
-			and scene.waiting_line._moving and scene.waiting_line._moving.visible
-		)
+		if ambient._leg == Ambient.Leg.CLEARING_ENTRY and ambient._moving:
+			entry_reserved = entry_reserved or scene._rear_passenger == ambient._moving.ground
+			clean_routes = clean_routes and (
+				not scene.waiting_line.is_admitting() or not scene.waiting_line._moving.visible
+			)
 		right_return = right_return or (right._passenger == returner and returner.visible)
 		if not first and scene.stage == scene.Stage.AT_SERVICE:
 			first = scene.actor
-		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_REAR and not return_started:
+		if ambient._moving and ambient._leg in [Ambient.Leg.WAIT_REAR, Ambient.Leg.WAIT_EXIT] \
+				and not return_started:
 			_start_return(scene)
 			return_started = true
 		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_EXIT and not scene.returns.is_idle():
@@ -270,8 +358,8 @@ func _shared_traffic() -> bool:
 			break
 
 	_check(
-		left_queue and left_extra and both_moving,
-		"Visitors and extras share admission and walk concurrently"
+		left_queue and left_extra and entry_reserved,
+		"Visitors and extras reserve the shared entry before crossing"
 	)
 	_check(
 		peak == 2 and clean_routes,
@@ -320,7 +408,7 @@ func _activities() -> bool:
 	var seated: Ambient.Extra
 	var group: Array[Ambient.Extra]
 	var minimum_spacing := INF
-	for frame in 1400:
+	for frame in 2400:
 		await process_frame
 		var visible: Array[Vector3] = []
 		group.clear()
@@ -376,7 +464,7 @@ func _activities() -> bool:
 	var stood := false
 	var walked := false
 	var walking_upright := true
-	for frame in 1800:
+	for frame in 2900:
 		await process_frame
 		stood = stood or (
 			ambient._moving == seated and ambient._leg == Ambient.Leg.STANDING
@@ -440,7 +528,7 @@ func _population_by_phase() -> bool:
 	var ambient: Ambient = scene.ambient
 	var seated: Ambient.Extra
 	var pair_size := 0
-	for frame in 1400:
+	for frame in 2400:
 		await process_frame
 		seated = null
 		pair_size = 0
@@ -487,7 +575,7 @@ func _population_by_phase() -> bool:
 	var stood := false
 	var dissolved := false
 	var replacement: Ambient.Extra
-	for frame in 2600:
+	for frame in 3800:
 		await process_frame
 		stood = stood or (ambient._moving == seated and ambient._leg == Ambient.Leg.STANDING)
 		dissolved = dissolved or ambient._extras.all(func(extra: Ambient.Extra) -> bool:
@@ -586,7 +674,7 @@ func _pause_and_restart() -> bool:
 		"A pending admission remains outside while an essential call rings"
 	)
 	scene.story._stop_ringing()
-	for frame in 1000:
+	for frame in 1800:
 		await process_frame
 		if ambient._moving and ambient._leg == Ambient.Leg.ACROSS_REAR:
 			break
@@ -607,7 +695,7 @@ func _pause_and_restart() -> bool:
 
 	scene = _scene(1)
 	ambient = scene.ambient
-	for frame in 1600:
+	for frame in 2400:
 		await process_frame
 		if ambient._moving and ambient._leg == Ambient.Leg.ACROSS_REAR:
 			break

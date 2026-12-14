@@ -126,7 +126,7 @@ func _finish_marta(scene: Node, text: String, kind: String) -> bool:
 
 func _entry_value(entry: Dictionary) -> String:
 	return JSON.stringify({"visitor": entry.visitor.resource_path, "nome": entry.nome,
-		"sprite": entry.sprite.resource_path if entry.sprite else "", "cracha": entry.cracha,
+		"sprite": entry.sprite.resource_path if entry.sprite else "",
 		"dialogue": entry.dialogue.resource_path, "texto": entry.dialogue.texto,
 		"andar": entry.dialogue.andar_desejado, "fixo": entry.fixo})
 
@@ -143,28 +143,8 @@ func _arrival(scene: Node, expected: Dictionary) -> Node:
 	_check(actor.global_position.is_equal_approx(scene.desk_point.global_position), "Visitor reaches DeskPoint")
 	_check(not scene.elevator_panel.locked and _dialogue_is(expected.dialogue.texto), "Arrival opens dialogue and unlocks panel")
 	_check(dialogue._name_label.text == expected.nome, "Dialogue uses sampled visit name")
-	var hud = scene.reception_hud
-	_check(hud._current_visitor == actor and hud.badge.visible, "Arrival associates visible badge with actor")
-	if not await _wait_until(func(): return hud._badge_interactive, "Badge transfer tween"):
-		return null
-	var badge = hud.badge_details
-	_check(badge._photo.texture == actor.get_badge_photo() and badge._photo.texture != null, "Badge photo follows actual visitor")
-	_check(badge._name.text == expected.nome, "Badge preserves sampled name including authored whitespace")
-	var expected_age: String = str(expected.cracha.idade) if expected.cracha.idade > 0 else "Não informado"
-	_check(badge._age.text == expected_age, "Badge preserves sampled/unspecified age")
-	for field in ["sexo", "ocupacao"]:
-		var value: String = expected.cracha[field]
-		var label = badge._sex if field == "sexo" else badge._occupation
-		_check(label.text == (value if not value.strip_edges().is_empty() else "Não informado"), "Badge field: " + field)
-	hud._on_badge_gui_input(_mouse_click())
-	_check(badge.visible and scene.elevator_panel.locked, "Actual badge open handler locks panel")
-	var count_before: int = scene._served_count
-	# A click on a disabled floor control must not submit or change visitor.
-	scene.elevator_panel._floor_buttons[0]._gui_input(_mouse_click())
-	_check(scene._served_count == count_before and scene.current_visitor_node == actor, "No decision while inspecting badge")
-	badge._on_outside_gui_input(_mouse_click())
-	_check(not badge.visible and not scene.elevator_panel.locked, "Outside-close handler restores panel")
-	_check(_entry_value(scene.current_entry) == _entry_value(expected), "Inspection does not resample visit")
+	_check(scene.reception_hud.get_node_or_null("Badge") == null, "Legacy reception has no badge UI")
+	_check(_entry_value(scene.current_entry) == _entry_value(expected), "Arrival preserves the generated visit")
 	return actor
 
 
@@ -204,7 +184,7 @@ func _new_scene(day_number: int, random_seed: int) -> Node:
 func _check_day_start(scene: Node, number: int) -> Array:
 	_check(scene.schedule_config.dia_numero == number and scene.queue_data.size() == 7, "Day starts with configured seven visits")
 	_check(scene.current_entry.is_empty() and scene.active_rules.is_empty() and scene._served_count == 0, "Day starts with no service/count/active rules")
-	_check(scene.elevator_panel.locked and not scene.reception_hud.badge.visible, "Initial panel/badge state")
+	_check(scene.elevator_panel.locked, "Panel locked before service")
 	_check(scene._rules_today.size() == 2, "Rules selected but not active at day start")
 	scene.elevator_panel.floor_selected.connect(func(_code: int): confirmations += 1)
 	# Keep the actual generated queue. Never call montar_dia() again for comparison.
@@ -242,14 +222,11 @@ func _success_day(scene: Node, number: int) -> bool:
 		var sent_before := confirmations
 		departing_actors.append(weakref(actor))
 		_submit(scene, code)
-		scene.reception_hud.badge_details.open()
-		_check(not scene.reception_hud.badge_details.visible, "Badge cannot reopen during pending confirmation")
 		if not await _wait_until(func(): return scene._served_count == index + 1, "Successful decision processed"):
 			return false
 		_check(confirmations == sent_before + 1, "Duplicate confirmation emits one floor_selected")
 		_check(scene.current_entry.is_empty() and scene.current_visitor_node == null, "Successful decision clears current service")
 		_check(not dialogue.visible and scene.elevator_panel.locked, "Successful decision clears speech and locks panel")
-		_check(not actor.arrived.is_connected(scene._update_badge_visitor), "Departure no longer updates another visitor's badge")
 		if code == 999:
 			denials += 1
 			var departed: Array = []
@@ -307,7 +284,7 @@ func _failure_case(number: int, automatic_timeout: bool = false) -> void:
 	_check(current_scene.scene_file_path == RECEPTION and current_scene.schedule_config.dia_numero == number, "Reload stays on same day/presentation")
 	_check(current_scene.queue_data.size() == 7 and current_scene.active_rules.is_empty()
 		and current_scene._served_count == 0 and current_scene.current_entry.is_empty(), "Reload rebuilds queue and clears transient state")
-	_check(current_scene.elevator_panel.locked and not current_scene.reception_hud.badge.visible, "Reload restarts introduction with locked UI")
+	_check(current_scene.elevator_panel.locked, "Reload restarts introduction with locked UI")
 	_check(actor_ref.get_ref() == null, "Failed visitor was freed before reloaded session")
 	print("I0_FAILURE_RELOAD day=%d automatic_timeout=%s" % [number, automatic_timeout])
 

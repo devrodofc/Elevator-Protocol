@@ -158,6 +158,7 @@ func _scenario() -> bool:
 	_check(camera.look_yaw() == previous and absf(previous) > 0.05, "Settled yaw stays off-center")
 
 	await _blockers(scene, controls, left)
+	await _narrative_lock(scene, controls, neutral)
 	scene.queue_free()
 	await _frames(3)
 	return true
@@ -280,3 +281,54 @@ func _blockers(scene: Node, controls: Controls, left: Vector2) -> void:
 	_button(point, true)
 	_check(scene.desk.picker._pending_click, "Clicks outside the arrows still reach the desk")
 	_button(point, false)
+
+
+func _narrative_lock(scene: Node, controls: Controls, neutral: Vector2) -> void:
+	var camera := controls.camera
+	var transition := root.get_node("SceneTransition")
+	camera.directional_recenter_speed = 12.0
+	for angle: float in [25.0, 0.0, -25.0]:
+		var arrow := controls._left if angle >= 0.0 else controls._right
+		var point := arrow.get_global_rect().get_center()
+		_move(point if angle != 0.0 else neutral)
+		await _frames(90)
+		_near(rad_to_deg(camera.look_yaw()), angle, "Yaw before the narrative lock")
+		scene.hud.narration.show()
+		await _frames(2)
+		var yaw := absf(rad_to_deg(camera.look_yaw()))
+		_check(
+			not controls.visible and not controls.reserves_pointer(point),
+			"Narration hides the arrows"
+		)
+		if angle != 0.0:
+			_check(
+				yaw > 0.0 and yaw < absf(angle),
+				"Centering starts on the first frame without jumping"
+			)
+			if angle > 0.0:
+				scene._incoming_transition = true
+				transition._busy = true
+				await _frames(6)
+				_near(absf(rad_to_deg(camera.look_yaw())), yaw, "A transition suspends the return")
+				transition._busy = false
+				var other_camera := Camera3D.new()
+				camera.get_parent().add_child(other_camera)
+				other_camera.make_current()
+				await _frames(6)
+				_near(
+					absf(rad_to_deg(camera.look_yaw())), yaw,
+					"Another active camera suspends the return"
+				)
+				camera.make_current()
+				other_camera.queue_free()
+		else:
+			_near(yaw, 0.0, "The centered camera stays still when narration begins")
+		_move(point)
+		await _frames(60)
+		_check(camera.look_yaw() == 0.0, "The return settles at the exact center")
+		await _frames(12)
+		_check(camera.look_yaw() == 0.0, "Hover cannot turn the camera while narration is visible")
+		_move(neutral)
+		scene.hud.narration.hide()
+		await _frames(3)
+		_check(controls.visible, "Finishing narration restores the arrows")

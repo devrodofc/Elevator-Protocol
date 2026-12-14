@@ -109,8 +109,6 @@ func start_day(config: DayScheduleConfig) -> void:
 			var snapshot: Dictionary = generated.duplicate(true)
 			_visit_serial += 1
 			snapshot["visit_id"] = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
-			var badge: Dictionary = snapshot.get("cracha", {})
-			badge.make_read_only()
 			snapshot.make_read_only()
 			_queue.append(snapshot)
 		_rules.assign(day["regras"])

@@ -117,6 +117,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _skippable and not has_next_page:
 		return
 	get_viewport().set_input_as_handled()
+	_advance_live_page(has_next_page)
+
+
+func _advance_live_page(has_next_page: bool) -> void:
 	if _is_typing():
 		if not _skippable:
 			return
@@ -158,7 +162,12 @@ func can_browse(direction: int) -> bool:
 
 
 func browse(direction: int) -> void:
-	if can_browse(direction):
+	if not can_browse(direction):
+		return
+	# Ao sair da página atual pela direita, avance a fala como no Espaço.
+	if direction == 1 and visible_page == _page:
+		_advance_live_page(true)
+	else:
 		_review_page(visible_page + direction)
 
 

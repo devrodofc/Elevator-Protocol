@@ -13,8 +13,11 @@ extends Camera3D
 @export_range(0.0, 180.0, 1.0, "suffix:°/s") var directional_pressed_speed := 64.0
 ## Exponential speed response. Zero applies speed changes immediately.
 @export_range(0.0, 30.0, 0.1) var directional_smoothing := 8.0
+## Exponential return speed for narrative locks. Higher values return faster.
+@export_range(0.1, 30.0, 0.1) var directional_recenter_speed := 8.0
 
 var directional_controls := false
+var directional_recenter_when: Callable
 var debug_exploration_active: bool = false
 ## Set by the game while the pointer is over an interactive object.
 var edge_hold: bool = false
@@ -87,6 +90,18 @@ func stop_turn() -> void:
 
 
 func _turn_directionally(delta: float) -> void:
+	if is_current() and directional_recenter_when.is_valid() and directional_recenter_when.call():
+		stop_turn()
+		var weight := 1.0 - exp(-directional_recenter_speed * delta)
+		_directional_yaw = lerpf(_directional_yaw, 0.0, weight)
+		if absf(_directional_yaw) < deg_to_rad(0.01):
+			_directional_yaw = 0.0
+	else:
+		_apply_directional_input(delta)
+	rotation = Vector3(_base_pitch, _initial_yaw + _directional_yaw, _base_roll) + effect_rotation
+
+
+func _apply_directional_input(delta: float) -> void:
 	var step := _requested_speed * delta
 	if directional_smoothing > 0.0:
 		var weight := 1.0 - exp(-directional_smoothing * delta)
@@ -102,7 +117,6 @@ func _turn_directionally(delta: float) -> void:
 		_requested_speed == 0.0 and absf(_angular_speed) < deg_to_rad(0.01)
 	):
 		_angular_speed = 0.0
-	rotation = Vector3(_base_pitch, _initial_yaw + _directional_yaw, _base_roll) + effect_rotation
 
 
 ## Turns the view back to the counter (smoothly).

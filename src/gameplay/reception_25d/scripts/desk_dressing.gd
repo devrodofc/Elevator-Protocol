@@ -1,6 +1,6 @@
 extends Node
 ## Dresses the I3 desk objects with the team's 2D HUD art (no new assets): the elevator panel uses the
-## original plate and button sprites (pressed state, light, click sound), the book, clipboard and badge
+## original plate and button sprites (pressed state, light, click sound), the book and clipboard
 ## use their HUD pictures. Also adds the desk lamp and a small monitor. The logic (picking, selection,
 ## session) stays in desk_service.gd; this node only replaces visuals and reads the objects' state.
 
@@ -46,7 +46,6 @@ func dress(owner_scene: Node2D, service: Node) -> void:
 	_dress_counter(room)
 	_skin_object(desk.clipboard, "rules", "rules/regras.png", Vector2(0.42, 0.547), Color("6b4a2f"))
 	_skin_object(desk.book, "book", "company_book/livro.png", Vector2(0.66, 0.486), Color("4a2c1f"))
-	_skin_object(desk.badge, "badge", "badge/cracha.png", Vector2(0.17, 0.364), Color(0, 0, 0, 0))
 	_skin_panel(anchors.get_node("PanelRest"))
 	desk.status.hide()
 	_build_lamp(room)
@@ -130,22 +129,16 @@ func _resize_hitbox(body: Node3D, size: Vector3, offset: Vector3 = Vector3.ZERO)
 			child.position = offset
 
 
-## Book, clipboard and badge: a thin back (cover/board) plus the HUD picture on top.
+## Book and clipboard: a thin back (cover/board) plus the HUD picture on top.
 func _skin_object(body: Node3D, kind: String, path: String, size: Vector2, back: Color) -> void:
 	var root := _hide_original(body)
 	var holder := Node3D.new()
 	# Pictures face +Y of the (tilted) anchor: lay the quad flat, top of the picture away from the player.
 	holder.rotation = Vector3(-PI * 0.5, 0, 0)
 	root.add_child(holder)
-	var mats: Array[StandardMaterial3D] = []
-	if back.a > 0.0:
-		var board := _box(root, Vector3(size.x + 0.03, 0.022, size.y + 0.03), Vector3(0, -0.012, 0), back)
-		mats.append(board.material_override)
+	var board := _box(root, Vector3(size.x + 0.03, 0.022, size.y + 0.03), Vector3(0, -0.012, 0), back)
 	var quad := _quad(holder, _texture(path), size, Vector3(0, 0, 0.002), 0.06)
-	mats.append(quad.material_override)
-	if kind == "badge":
-		# Badge flips over in the air: picture on both sides.
-		(quad.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mats: Array[StandardMaterial3D] = [board.material_override, quad.material_override]
 	_resize_hitbox(body, Vector3(size.x + 0.04, 0.09, size.y + 0.04), body.slide_offset * 0.5)
 	_skins[body] = {"kind": kind, "mats": mats, "press": 0.0}
 
@@ -232,7 +225,7 @@ func _on_button_activated(body: Node3D) -> void:
 	Audio.play_sfx(Audio.BOTAO)
 
 
-## Tutorial: pulses one object red ("book", "rules", "badge", "panel"); "" clears.
+## Tutorial: pulses one object red ("book", "rules", "panel"); "" clears.
 func highlight(kind: String) -> void:
 	_highlight = kind
 	_highlight_t = 0.0

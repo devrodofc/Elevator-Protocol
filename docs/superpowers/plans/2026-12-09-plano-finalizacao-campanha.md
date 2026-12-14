@@ -118,7 +118,7 @@ Pronto quando: um dia inteiro roda com entrada à esquerda, saída à direita, r
 ### F3 — Dia 2 novo  · G
 
 - `day2.tres`: 9 aleatórios + Lucas no 10º, blocos 4/2/4.
-- Abertura: Marta com **duas** regras (banco TI 3→X, Refeitório 1→S, Marketing 4→2, Arquivo 5→6). Ligações do
+- Abertura: Marta com **duas** regras (banco TI 3→X, Refeitório 1→S, Marketing 4→2, Arquivo 5→2). Ligações do
   Godofredo 0/1 (texto novo da 2ª). Marta por telefone após 6 com a 3ª regra (chamada essencial).
 - Sabotagem garantida nos atendimentos 1–4 (decisão 4), máx. 2 no dia, **sem vulto**.
 - Discussão após 4: fila e entradas pausadas, Godofredo à esquerda e Marta à direita em diagonal, falas variando

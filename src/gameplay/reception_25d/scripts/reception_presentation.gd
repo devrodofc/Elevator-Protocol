@@ -80,7 +80,7 @@ var _exit_door: Door
 var _exit_entrance: Marker3D
 var _issuing_route: bool = false
 var _incoming_transition: bool = false
-## Accepted correct result waiting for the badge to return before the actor leaves.
+## Accepted result waiting for physical departure.
 var _pending_result: Dictionary = {}
 
 
@@ -390,7 +390,7 @@ func _process(_delta: float) -> void:
 func _advance_departure() -> void:
 	match stage:
 		Stage.AT_SERVICE:
-			if not _pending_result.is_empty() and not desk.transfer.collecting:
+			if not _pending_result.is_empty():
 				_start_departure()
 		Stage.TO_CABIN:
 			if _route_finished(cabin.get_node("ApproachPoint") as Marker3D):

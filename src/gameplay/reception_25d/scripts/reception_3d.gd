@@ -165,7 +165,7 @@ func _create_desk() -> void:
 	note.name = "SixthFloorNote"
 	add_child(note)
 	note.build($RoomViewport/Room)
-	_names = {desk.book: "Livro de andares", desk.clipboard: "Regras do dia", desk.badge: "Crachá do visitante",
+	_names = {desk.book: "Livro de andares", desk.clipboard: "Regras do dia",
 		desk.confirm: "Confirmar", devices.phone: "Telefone", devices.alarm: "ALARME do elevador",
 		note.body: "Quem pode subir ao 6º andar"}
 	for code in desk.buttons:
@@ -189,6 +189,7 @@ func _finish_setup() -> void:
 	controls.name = "DeskCameraControls"
 	controls.camera = $RoomViewport/Room/ReceptionCamera
 	controls.can_turn = _can_turn_desk_camera.bind(controls.camera)
+	controls.camera.directional_recenter_when = _should_recenter_desk_camera
 	hud.add_child(controls)
 	desk.picker.pointer_reserved = controls.reserves_pointer
 	watch = WatchScript.new()
@@ -207,11 +208,22 @@ func _finish_setup() -> void:
 
 func _can_turn_desk_camera(camera: Camera3D) -> bool:
 	return (
-		camera.can_process() and not camera.debug_exploration_active
+		camera.can_process() and camera.is_current() and not camera.debug_exploration_active
 		and not SceneTransition.is_busy() and not desk.picker.blocked
-		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.FAILING, Stage.CONCLUDING,
-			Stage.LEAVING_SCENE]
-		and not hud.narration.visible and not hud._report.visible
+		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
+		and not _is_desk_camera_narrative_locked() and not hud._report.visible
+	)
+
+
+func _is_desk_camera_narrative_locked() -> bool:
+	return stage in [Stage.FAILING, Stage.CONCLUDING] or hud.narration.visible
+
+
+func _should_recenter_desk_camera() -> bool:
+	return (
+		not SceneTransition.is_busy()
+		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
+		and _is_desk_camera_narrative_locked()
 	)
 
 
@@ -281,7 +293,7 @@ func _process(delta: float) -> void:
 		super._begin_visit()
 	if hud == null or desk == null:
 		return
-	# A consultation (book, rules, badge) hides the speech balloon instead of fighting it for space.
+	# A consultation (book, rules) hides the speech balloon instead of fighting it for space.
 	var papers: Array = [desk.paper]
 	if marta:
 		papers.append(marta.paper)
@@ -508,7 +520,8 @@ func _ambient_is_paused(draining: bool) -> bool:
 
 
 func _service_needs_exit() -> bool:
-	return stage in [Stage.TO_EXIT, Stage.EXITING] or (returns and not returns.is_idle())
+	return stage in [Stage.TO_EXIT, Stage.EXITING] or (returns and not returns.is_idle()) \
+		or is_instance_valid(_corridor_passenger)
 
 
 ## The rear crossing intersects the path from the left door to QueueJoinPoint.
@@ -980,11 +993,9 @@ func _run_tutorial() -> void:
 
 
 func _tutorial_highlight(destaque: int) -> void:
-	var kinds := ["", "", "book", "rules", "badge", "panel"]
+	var kinds := ["", "", "book", "rules", "panel"]
 	var kind: String = kinds[clampi(destaque, 0, kinds.size() - 1)]
 	dressing.highlight(kind)
-	if kind == "badge":
-		desk.badge.show()
 
 
 func _finish_tutorial() -> void:
@@ -1082,7 +1093,7 @@ func _skip_day() -> void:
 
 
 func claim_speech_hint(character: String) -> bool:
-	const FIRST_DAY := {"marta": 1, "godofredo": 1, "lucas": 1, "tiao": 3}
+	const FIRST_DAY := {"marta": 1, "godofredo": 1, "tiao": 3}
 	if not FIRST_DAY.has(character) or _speech_hints_seen.has(character):
 		return false
 	if not tutorial_mode and session.day_number > int(FIRST_DAY[character]):

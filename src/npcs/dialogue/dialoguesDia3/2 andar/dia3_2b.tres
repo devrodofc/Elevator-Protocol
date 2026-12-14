@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_fala")
-texto = "RH, por favor. Quero trocar a foto do meu crachá. Nessa eu pareço um suspeito."
+texto = "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito."
 andar_desejado = 2
 metadata/_custom_type_script = "uid://30jqbkcb4q5"

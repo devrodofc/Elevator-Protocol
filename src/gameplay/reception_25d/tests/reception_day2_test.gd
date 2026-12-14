@@ -71,6 +71,7 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 	var sabotage_before_beat := false
 	var note_on_board := false
 	var lucas_only_sx := false
+	var lucas_confirmed_after_line := false
 	var alarm_pressed := false
 	for frame in MAX_FRAMES:
 		await process_frame
@@ -98,7 +99,7 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 		if frame % 8 == 0:
 			key(KEY_SPACE)
 		var desk = scene.desk
-		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose() and desk.badge.available:
+		if scene.stage == scene.Stage.AT_SERVICE and desk._can_choose():
 			var entry: Dictionary = scene.visit_entry
 			var code: int
 			if entry.get("evento", "") == "lucas_d2":
@@ -107,8 +108,14 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 				code = lucas_code
 			else:
 				code = Validator.andar_esperado(entry.visitor, entry.dialogue, session.day_number, session.active_rules, entry)
-			desk.select_floor(code)
-			desk.confirm_selection()
+			if desk.selected_floor != code:
+				desk.select_floor(code)
+			if desk.confirm.available:
+				if entry.get("evento", "") == "lucas_d2":
+					var dialogue: CanvasLayer = desk.paper.dialogue
+					lucas_confirmed_after_line = dialogue._page == dialogue._pages.size() - 1 \
+						and dialogue._live_ratio >= 1.0 and not dialogue._skip_hint.visible
+				desk.confirm_selection()
 
 	check(rules_before_first == 2, "%s: two rules active before the first visitor (got %d)" % [label, rules_before_first])
 	check(phone_rang_at == 6, "%s: Marta's essential call after the 6th visit (got %d)" % [label, phone_rang_at])
@@ -118,6 +125,7 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 	check(sabotages <= 2, "%s: at most 2 sabotages (%d)" % [label, sabotages])
 	check(note_on_board, "%s: Lucas instruction on the clipboard" % label)
 	check(lucas_only_sx, "%s: Lucas only S or X" % label)
+	check(lucas_confirmed_after_line, "%s: Lucas can confirm the chosen destination after his last page" % label)
 	if is_instance_valid(scene):
 		var origins: Dictionary = {}
 		for rule in _effective(scene.session):
