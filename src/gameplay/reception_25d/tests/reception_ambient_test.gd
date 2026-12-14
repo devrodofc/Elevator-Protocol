@@ -18,8 +18,10 @@ func _run() -> void:
 	_check(await _shared_traffic(), "Shared traffic scenario completed")
 	_check(await _activities(), "Seat and conversation scenario completed")
 	_check(await _default_pair(), "Conversation and cancellation with default settings completed")
+	_check(await _population_by_phase(), "Progressive population and report scenario completed")
+	_check(await _zero_population(), "Disabled phase and pending admission scenario completed")
 	_check(await _pause_and_restart(), "Pause and restart scenario completed")
-	print("AMBIENT_35E_RESULT checks=%d failures=%d" % [checks, failures])
+	print("AMBIENT_35F_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
 
 
@@ -300,6 +302,143 @@ func _default_pair() -> bool:
 	return true
 
 
+func _population_by_phase() -> bool:
+	var scene := _scene(3)
+	scene.ambient_dwell_min_seconds = 12.0
+	scene.ambient_dwell_max_seconds = 14.0
+	scene.ambient_middle_entry_min_seconds = 3.0
+	scene.ambient_middle_entry_max_seconds = 3.0
+	scene.ambient_wind_down_entry_min_seconds = 6.0
+	scene.ambient_wind_down_entry_max_seconds = 6.0
+	var ambient: Ambient = scene.ambient
+	var seated: Ambient.Extra
+	var pair_size := 0
+	for frame in 1400:
+		await process_frame
+		seated = null
+		pair_size = 0
+		for extra in ambient._extras:
+			if extra.seat_blend == 1.0:
+				seated = extra
+			pair_size += int(extra.talking)
+		if seated and pair_size == 2:
+			break
+	if not seated or pair_size != 2:
+		scene.queue_free()
+		await process_frame
+		return false
+	var seated_id := seated.ground.get_instance_id()
+	var future: Array = scene.session.queue_data
+	var state: int = scene.session.state
+	var day_total: int = scene._day_total
+	_check(
+		ambient._phase == Ambient.Phase.OPENING and ambient._extras.size() == 3,
+		"Busy opening supports an occupied chair and a pair"
+	)
+
+	scene.story._ring({"kind": "essential", "caller": "Marta", "lines": ["Pausa"]})
+	var dwell := seated.dwell_left
+	scene.session._served = ceili(day_total * 0.33)
+	await create_timer(0.5).timeout
+	_check(
+		ambient._phase == Ambient.Phase.MIDDLE and ambient._population_limit == 2
+		and ambient._entry_left == 3.0 and seated.dwell_left == dwell
+		and ambient._extras.size() == 3,
+		"Middle refreshes the interval and leaves current activities paused above the new cap"
+	)
+	scene.story._stop_ringing()
+	scene.session._served = ceili(day_total * 0.66)
+	await process_frame
+	await process_frame
+	_check(
+		ambient._phase == Ambient.Phase.WIND_DOWN and ambient._population_limit == 1
+		and ambient._entry_left >= 5.95 and ambient._entry_left <= 6.0
+		and ambient._extras.size() == 3,
+		"Wind-down applies the slower interval without removing visible actors"
+	)
+
+	var stood := false
+	var dissolved := false
+	var replacement: Ambient.Extra
+	for frame in 2600:
+		await process_frame
+		stood = stood or (ambient._moving == seated and ambient._leg == Ambient.Leg.STANDING)
+		dissolved = dissolved or ambient._extras.all(func(extra: Ambient.Extra) -> bool:
+			return not extra.talking
+		)
+		if ambient._extras.size() == 1:
+			var extra := ambient._extras[0]
+			if extra.ground.get_instance_id() != seated_id and extra.seat_blend == 1.0:
+				replacement = extra
+				break
+	_check(
+		stood and dissolved and not is_instance_id_valid(seated_id) and replacement != null,
+		"Occupants leave naturally and the rare admission uses one chair"
+	)
+	_check(
+		scene.session.queue_data == future and scene.session.state == state
+		and scene.session.served_count == ceili(day_total * 0.66),
+		"Ambient phases only read session progress"
+	)
+	var active_id := replacement.ground.get_instance_id() if replacement else 0
+	scene.session._served = day_total - 1
+	await process_frame
+	await process_frame
+	_check(
+		ambient._phase == Ambient.Phase.CLOSING and ambient._population_limit == 0,
+		"The last visit ends admissions before the final service is counted"
+	)
+	scene.stage = scene.Stage.CONCLUDING
+	scene._close_day(scene.session.generation, scene.session.schedule_config)
+	var gated := false
+	for frame in 1500:
+		await process_frame
+		gated = gated or (ambient.has_people() and not scene.hud._report.visible)
+		if scene.hud._report.visible:
+			break
+	_check(
+		gated and scene.hud._report.visible and not ambient.has_people()
+		and not is_instance_id_valid(active_id) and not scene._exit_door.has_passage()
+		and not scene._rear_passenger,
+		"The report waits for the last ambient departure and the closed right door"
+	)
+	scene.queue_free()
+	await process_frame
+	return true
+
+
+func _zero_population() -> bool:
+	var scene := _scene(0)
+	scene.ambient_middle_entry_min_seconds = 0.1
+	scene.ambient_middle_entry_max_seconds = 0.1
+	scene.ambient_wind_down_population = 0
+	var ambient: Ambient = scene.ambient
+	await create_timer(5.0).timeout
+	_check(
+		ambient._phase == Ambient.Phase.OPENING and not ambient.has_people(),
+		"Zero opening capacity keeps the room clear of extras"
+	)
+	scene.session._served = ceili(scene._day_total * 0.33)
+	var pending_id := 0
+	for frame in 500:
+		await process_frame
+		if ambient._moving and ambient._leg == Ambient.Leg.WAIT_ENTRY:
+			pending_id = ambient._moving.ground.get_instance_id()
+			break
+	_check(pending_id != 0, "A phase with capacity can admit after a zero-capacity opening")
+	scene.session._served = ceili(scene._day_total * 0.66)
+	await create_timer(1.0).timeout
+	_check(
+		ambient._phase == Ambient.Phase.WIND_DOWN and not is_instance_id_valid(pending_id)
+		and not ambient.has_people() and not scene._door.has_passage(),
+		"The new zero cap releases the hidden reservation before it enters"
+	)
+	scene.cancel_preview()
+	scene.queue_free()
+	await process_frame
+	return true
+
+
 func _pause_and_restart() -> bool:
 	var scene := _scene(1)
 	var ambient: Ambient = scene.ambient
@@ -347,13 +486,17 @@ func _pause_and_restart() -> bool:
 			break
 	var active := ambient._moving.ground if ambient._moving else null
 	_check(active != null and scene._rear_passenger == active, "An extra is crossing when reloading")
+	scene.session._served = ceili(scene._day_total * 0.66)
+	await process_frame
+	await process_frame
 	scene._restart_shift()
 	await scene_changed
 	var fresh := current_scene
 	_check(
 		not is_instance_valid(active) and fresh != scene and not fresh.ambient.has_people()
-		and not fresh._rear_passenger and fresh.session.served_count == 0,
-		"Reload creates a clean ambient controller and a fresh session"
+		and not fresh._rear_passenger and fresh.session.served_count == 0
+		and fresh.ambient._phase in [Ambient.Phase.INACTIVE, Ambient.Phase.OPENING],
+		"Reload releases the crossing and resets the population phase and session"
 	)
 	fresh.queue_free()
 	await process_frame

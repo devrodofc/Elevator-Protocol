@@ -5,6 +5,7 @@ enum Leg {
 	WAIT_ENTRY, OPENING_ENTRY, TO_INTEREST, SITTING, STANDING, TO_REAR, WAIT_REAR, ACROSS_REAR,
 	WAIT_EXIT, EXIT, CLOSING_EXIT,
 }
+enum Phase { INACTIVE, OPENING, MIDDLE, WIND_DOWN, CLOSING }
 
 const Movement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
 const VisitorOrientation = preload(
@@ -53,6 +54,10 @@ var _extras: Array[Extra] = []
 var _moving: Extra
 var _leg: Leg
 var _entry_left: float
+var _phase := Phase.INACTIVE
+var _population_limit := 0
+var _entry_min: float
+var _entry_max: float
 var _started := false
 var _draining := false
 var _prefer_seat := true
@@ -84,18 +89,17 @@ func setup(presentation: Node2D) -> void:
 
 
 func start() -> void:
-	if _started or _draining or _presentation.ambient_population <= 0:
+	if _started or _draining:
 		return
 	_started = true
-	_schedule_entry()
 	set_process(true)
 
 
 func finish_shift() -> void:
 	_draining = true
-	if _moving and _leg == Leg.WAIT_ENTRY:
-		_remove_extra(_moving)
-		_moving = null
+	_phase = Phase.CLOSING
+	_population_limit = 0
+	_cancel_pending_entry()
 
 
 func has_people() -> bool:
@@ -103,6 +107,8 @@ func has_people() -> bool:
 
 
 func _process(delta: float) -> void:
+	if not _draining:
+		_update_phase()
 	var paused: bool = _presentation._ambient_is_paused(_draining)
 	if not paused:
 		_entry_left -= delta
@@ -119,6 +125,47 @@ func _process(delta: float) -> void:
 		_choose_next_movement()
 
 
+func _update_phase() -> void:
+	var total: int = _presentation._day_total
+	var served: int = _presentation.session.served_count
+	if served >= total - 1:
+		finish_shift()
+		return
+	var completed_percent := 100.0 * served / total
+	var middle: int = _presentation.ambient_middle_start_percent
+	var wind_down := maxi(middle, _presentation.ambient_wind_down_start_percent)
+	var phase := Phase.OPENING
+	if completed_percent >= wind_down:
+		phase = Phase.WIND_DOWN
+	elif completed_percent >= middle:
+		phase = Phase.MIDDLE
+	if _phase == phase:
+		return
+	_phase = phase
+	match _phase:
+		Phase.OPENING:
+			_population_limit = _presentation.ambient_population
+			_entry_min = _presentation.ambient_entry_min_seconds
+			_entry_max = _presentation.ambient_entry_max_seconds
+		Phase.MIDDLE:
+			_population_limit = _presentation.ambient_middle_population
+			_entry_min = _presentation.ambient_middle_entry_min_seconds
+			_entry_max = _presentation.ambient_middle_entry_max_seconds
+		Phase.WIND_DOWN:
+			_population_limit = _presentation.ambient_wind_down_population
+			_entry_min = _presentation.ambient_wind_down_entry_min_seconds
+			_entry_max = _presentation.ambient_wind_down_entry_max_seconds
+	# An actor already entering keeps its route; a hidden reservation uses the new pace.
+	_cancel_pending_entry()
+	_schedule_entry()
+
+
+func _cancel_pending_entry() -> void:
+	if _moving and _leg == Leg.WAIT_ENTRY:
+		_remove_extra(_moving)
+		_moving = null
+
+
 func _choose_next_movement() -> void:
 	if _draining and _extras.is_empty():
 		set_process(false)
@@ -132,7 +179,7 @@ func _choose_next_movement() -> void:
 				_leave_spot()
 			return
 	if not _draining and _entry_left <= 0.0 and not _presentation.waiting_line.is_admitting():
-		if _extras.size() < _presentation.ambient_population:
+		if _extras.size() < _population_limit:
 			var spot := _available_spot()
 			if spot >= 0:
 				_add_extra(spot)
@@ -224,7 +271,7 @@ func _begin_dwell() -> void:
 	var earliest := maxf(0.1, _presentation.ambient_dwell_min_seconds)
 	var latest := maxf(earliest, _presentation.ambient_dwell_max_seconds)
 	extra.dwell_left = _rng.randf_range(earliest, latest)
-	if _spots[extra.spot].seat or _draining:
+	if _spots[extra.spot].seat or _population_limit < 2:
 		return
 	for peer in _extras:
 		if peer != extra and peer.spot >= 0 and not _spots[peer.spot].seat:
@@ -260,7 +307,7 @@ func _available_spot() -> int:
 		else:
 			group.append(i)
 	# Complete a pair already waiting before opening another activity.
-	if _presentation.ambient_population >= 2 and not group.is_empty():
+	if _population_limit >= 2 and not group.is_empty():
 		if group.size() == 1 or not _prefer_seat or chairs.is_empty():
 			return group[_rng.randi_range(0, group.size() - 1)]
 	if not chairs.is_empty():
@@ -269,8 +316,8 @@ func _available_spot() -> int:
 
 
 func _schedule_entry() -> void:
-	var earliest := maxf(0.1, _presentation.ambient_entry_min_seconds)
-	var latest := maxf(earliest, _presentation.ambient_entry_max_seconds)
+	var earliest := maxf(0.1, _entry_min)
+	var latest := maxf(earliest, _entry_max)
 	_entry_left = _rng.randf_range(earliest, latest)
 
 
@@ -339,6 +386,9 @@ func cancel() -> void:
 	_started = false
 	_draining = false
 	_prefer_seat = true
+	_phase = Phase.INACTIVE
+	_population_limit = 0
+	_entry_left = 0.0
 
 
 func _exit_tree() -> void:

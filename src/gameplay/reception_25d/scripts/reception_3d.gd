@@ -33,13 +33,29 @@ const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 @export var tutorial_mode: bool = false
 ## Time the alarm remains down, excluding its press and return animations.
 @export_range(0.0, 60.0, 0.1, "or_greater", "suffix:s") var alarm_hold_seconds: float = 5.0
+
+@export_group("Ambient Population", "ambient_")
 @export_range(0, 3) var ambient_population: int = 2
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_min_seconds := 4.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_max_seconds := 8.0
+## Share of completed visits at which the pace changes, across all schedules.
+@export_range(0, 100, 1, "suffix:%") var ambient_middle_start_percent := 33
+@export_range(0, 3) var ambient_middle_population := 2
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_middle_entry_min_seconds := 8.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_middle_entry_max_seconds := 14.0
+@export_range(0, 100, 1, "suffix:%") var ambient_wind_down_start_percent := 66
+@export_range(0, 3) var ambient_wind_down_population := 1
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s")
+var ambient_wind_down_entry_min_seconds := 18.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s")
+var ambient_wind_down_entry_max_seconds := 26.0
+
+@export_group("Ambient Activities", "ambient_")
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_min_seconds := 5.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_max_seconds := 8.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_group_wait_seconds := 12.0
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ambient_seat_transition_seconds := 0.4
+@export_group("")
 
 var dressing: DressingScript
 var director: DirectorScript
@@ -730,6 +746,8 @@ func _run_gentle_failure() -> void:
 func _restart_shift() -> void:
 	if returns:
 		returns.cancel()
+	if ambient:
+		ambient.cancel()
 	dia_em_andamento = session.schedule_config
 	_retry_day = 0 if CampaignRun.is_active() else session.day_number
 	stage = Stage.LEAVING_SCENE
@@ -799,12 +817,12 @@ func _run_conclusion() -> void:
 func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	if not _still(generation):
 		return
-	if returns:
-		while _still(generation) and (
-			watch.riding or not returns.pending.is_empty() or not returns.is_idle()
-			or ambient.has_people()
-		):
-			await get_tree().process_frame
+	ambient.finish_shift()
+	while _still(generation) and (
+		ambient.has_people()
+		or (returns and (watch.riding or not returns.pending.is_empty() or not returns.is_idle()))
+	):
+		await get_tree().process_frame
 	if not _still(generation):
 		return
 	var proximo: DayScheduleConfig = schedule.proximo_dia
