@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	check(await _occluded_exit(), "Exit geometry scenario ran to completion")
 	check(await _refusal_and_return(), "Shared exit scenario ran to completion")
 	check(await _story_exit_and_return(), "Narrative exit scenario ran to completion")
 	check(await _story_arrival_and_return(), "Narrative arrival scenario ran to completion")
@@ -63,6 +64,40 @@ func _start_return(scene: Node) -> void:
 	scene.returns.on_boarding("next")
 
 
+func _occluded_exit() -> bool:
+	var scene := _isolated_scene()
+	var door: Door = scene._exit_door
+	var room: Node3D = door.get_parent().get_parent()
+	var camera = room.get_node("ReceptionCamera")
+	var pier := room.get_node("Structure/BackPierRight") as MeshInstance3D
+	var obstruction := pier.global_transform * pier.get_aabb()
+	var destination := door.departure_point().global_position
+	check(
+		door.has_cleared_exit(destination) and destination.distance_to(door.spawn_point.global_position) > 2.0,
+		"The hidden endpoint extends beyond the original vestibule and door clearance"
+	)
+	var rays_tested := 0
+	for angle: float in [-25.0, 25.0]:
+		camera._directional_yaw = deg_to_rad(angle)
+		await process_frame
+		await process_frame
+		var hidden := true
+		for x in [-0.55, 0.55]:
+			for y in [0.0, 2.2]:
+				for z in [-0.55, 0.55]:
+					var corner := destination + Vector3(x, y, z)
+					if camera.is_position_in_frustum(corner):
+						rays_tested += 1
+						hidden = hidden and obstruction.intersects_segment(
+							camera.global_position, corner
+						) != null
+		check(hidden, "The entire standing envelope is occluded or offscreen at %s degrees" % angle)
+	check(rays_tested > 0, "The endpoint's geometry occlusion was tested inside the camera frustum")
+	scene.queue_free()
+	await process_frame
+	return true
+
+
 func _refusal_and_return() -> bool:
 	var scene := _isolated_scene()
 	var door: Door = scene._exit_door
@@ -86,15 +121,22 @@ func _refusal_and_return() -> bool:
 	var leaf_moved_during_crossing := false
 	var refused_crossed := false
 	var returner_crossed := false
+	var walked_after_closing := false
 	for frame in 480:
 		await process_frame
 		scene._advance_departure()
 		var refused_at: Vector3 = scene.actor.global_position
 		var returner_at: Vector3 = returner.ground.global_position
-		var refused_crossing: bool = scene.stage == scene.Stage.EXITING
-		var returner_crossing: bool = returner.ground.visible and returner_at.z < -9.9
+		var refused_crossing: bool = scene.stage == scene.Stage.EXITING \
+			and not door.has_cleared_exit(refused_at)
+		var returner_crossing: bool = returner.ground.visible and returner_at.z < -9.9 \
+			and not door.has_cleared_exit(returner_at)
 		refused_crossed = refused_crossed or refused_crossing
 		returner_crossed = returner_crossed or returner_crossing
+		if door.state == Door.State.CLOSED and door._passenger == returner.ground:
+			walked_after_closing = walked_after_closing or (
+				returner.ground.visible and returner.movement.is_processing()
+			)
 		if scene.actor.visible and returner.ground.visible:
 			min_distance = minf(min_distance, refused_at.distance_to(returner_at))
 		if refused_crossing or returner_crossing:
@@ -108,7 +150,8 @@ func _refusal_and_return() -> bool:
 		"Refusal and E2 kept their distance (minimum %.2f)" % min_distance
 	)
 	check(not leaf_moved_during_crossing, "The right door stayed open during each crossing")
-	var vestibule: Vector3 = door.spawn_point.global_position
+	check(walked_after_closing, "A returner stays reserved and walking after the panels close")
+	var vestibule: Vector3 = door.departure_point().global_position
 	check(
 		(
 			refused_crossed
@@ -151,8 +194,10 @@ func _story_exit_and_return() -> bool:
 			var other: Vector3 = returner.ground.global_position
 			closest = minf(closest, lucas.ground.global_position.distance_to(other))
 		if (
-			(lucas.ground.visible and lucas.ground.global_position.z < -9.9)
-			or (returner.ground.visible and returner.ground.global_position.z < -9.9)
+			(lucas.ground.visible and lucas.ground.global_position.z < -9.9
+				and not door.has_cleared_exit(lucas.ground.global_position))
+			or (returner.ground.visible and returner.ground.global_position.z < -9.9
+				and not door.has_cleared_exit(returner.ground.global_position))
 		):
 			closed_during_crossing = closed_during_crossing or door.state != Door.State.OPEN
 		if not lucas.busy and scene.returns.is_idle() and door.state == Door.State.CLOSED:
@@ -162,7 +207,7 @@ func _story_exit_and_return() -> bool:
 		"Narrative exit and E2 kept their distance (minimum %.2f)" % closest
 	)
 	check(not closed_during_crossing, "A narrative exit cannot close the door on an E2 visitor")
-	var vestibule: Vector3 = door.spawn_point.global_position
+	var vestibule: Vector3 = door.departure_point().global_position
 	check(
 		(
 			not lucas.ground.visible
@@ -228,9 +273,9 @@ func _interrupt(restart: bool) -> bool:
 		if (
 			on_exit
 			and (
-				exit.state == Door.State.OPENING
+				exit.state == Door.State.CLOSED and returner.movement.is_processing()
 				if restart
-				else returner.ground.global_position.z < -9.95
+				else exit.state == Door.State.CLOSING
 			)
 		):
 			break

@@ -31,11 +31,13 @@
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 4
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Interaction_aleatorias_pool"]
 script = ExtResource("3_inter")
 repeticoes = 2
 pool = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_tiao"]
 script = ExtResource("1_fala")
@@ -49,6 +51,7 @@ modo = 1
 visitante = ExtResource("5_tiao")
 sprite = ExtResource("6_tiao_sprite")
 dialogo = SubResource("Fala_tiao")
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Regra_rh"]
 script = ExtResource("4_rule")
@@ -111,6 +114,8 @@ suspense_antes_do_fim = 2.0
 mensagem_falha = "Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo."
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_cheiro"), SubResource("Regra_entregador"), SubResource("Regra_gaveta")])
 regras_obrigatorias = Array[ExtResource("4_rule")]([SubResource("Regra_tiao")])
+marcos_regras = null
+marcos_telefone = null
 pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
 interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_aleatorias_pool"), SubResource("Interaction_tiao")])
 andares_do_dia = null

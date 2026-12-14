@@ -965,9 +965,9 @@ As três regras de atendimento comuns são sorteadas do banco original do Dia 2,
 | TI | "O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo." | Pedido 3 → negar |
 | Refeitório | "O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo." | Pedido 1 → S |
 | Marketing | "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar." | Pedido 4 → 2 |
-| Arquivo | "Quem pedir o Arquivo hoje sobe para o 6º. O seu Godofredo quer saber quem anda mexendo nas pastas antigas." | Pedido 5 → 6 |
+| Arquivo | "Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje" | Pedido 5 → 2 |
 
-A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. A regra de redirecionamento do Arquivo deve respeitar a semântica e a precedência do validador atual: a restrição nominal do sexto se aplica a pedidos diretos ao sexto; encaminhamentos por regra expressa de Marta não devem ser confundidos com pedidos diretos não autorizados. Preservar autorizações telefônicas válidas.
+A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. As regras do Arquivo e do Marketing têm origens distintas (5º e 4º) e encaminham ao RH (2º). A restrição nominal do sexto continua valendo para pedidos diretos ao 6º. Preservar autorizações telefônicas válidas.
 
 **Anúncios:** D2-00 (duas regras juntas na abertura) e D2-T3 (terceira regra por telefone após 6). D2-08 traz uma instrução separada, específica de Lucas, que não participa desse sorteio. Assim, o turno contém **três regras comuns sorteadas e uma instrução obrigatoriamente comunicada sobre Lucas**, além da regra persistente de Godofredo e das autorizações nominais.
 

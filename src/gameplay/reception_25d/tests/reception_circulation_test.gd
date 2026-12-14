@@ -167,7 +167,7 @@ func _cabins_scenario() -> bool:
 		"Accompanied arrival exits in sequence and releases E3")
 	check(return_ids == ["first", "second"] and e2.is_available(),
 		"Visits sharing artwork return exactly once and keep their occurrence IDs")
-	var exit_position: Vector3 = scene._exit_door.spawn_point.global_position
+	var exit_position: Vector3 = scene._exit_door.departure_point().global_position
 	check(returns.actor.ground.global_position.is_equal_approx(exit_position),
 		"Returned visits leave through the right door")
 	check(scene.session.served_count == served

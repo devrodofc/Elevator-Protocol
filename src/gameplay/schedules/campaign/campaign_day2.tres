@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayScheduleConfig" format=3]
+[gd_resource type="Resource" script_class="DayScheduleConfig" format=3 uid="uid://crpvaiyyov1k6"]
 
 [ext_resource type="Script" uid="uid://30jqbkcb4q5" path="res://src/npcs/dialogue/npc_dialogue.gd" id="1_fala"]
 [ext_resource type="Script" uid="uid://c8k1xw7vuahns" path="res://src/npcs/resources/scripts/visitor_data.gd" id="1_visitor"]
@@ -34,6 +34,7 @@
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 9
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_lucas"]
 script = ExtResource("1_fala")
@@ -77,10 +78,10 @@ falas_caso = Array[ExtResource("1_fala")]([ExtResource("f4a"), ExtResource("f4b"
 
 [sub_resource type="Resource" id="Regra_arquivo"]
 script = ExtResource("4_rule")
-fala = "Quem pedir o Arquivo hoje sobe para o 6º. O seu Godofredo quer saber quem anda mexendo nas pastas antigas."
-texto_prancheta = "Pediu o 5º andar? Mande para o 6º."
+fala = "Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+texto_prancheta = "Pediu o 5º andar? Mande para o 2º."
 andar_pedido = 5
-andar_destino = 6
+andar_destino = 2
 falas_caso = Array[ExtResource("1_fala")]([ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c")])
 
 [sub_resource type="Resource" id="Lore_recepcionista"]
@@ -111,5 +112,6 @@ marcos_regras = PackedInt32Array(0, 0, 6)
 marcos_telefone = PackedInt32Array(6)
 pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
 interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_lucas")])
+andares_do_dia = null
 falas_comuns = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"), ExtResource("f1c"), ExtResource("f2a"), ExtResource("f2b"), ExtResource("f2c"), ExtResource("f3a"), ExtResource("f3b"), ExtResource("f3c"), ExtResource("f4a"), ExtResource("f4b"), ExtResource("f4c"), ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c"), ExtResource("f6a"), ExtResource("f6b"), ExtResource("f6c")])
 usar_falas_do_visitante = false

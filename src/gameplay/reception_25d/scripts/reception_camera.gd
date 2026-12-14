@@ -8,8 +8,7 @@ extends Camera3D
 @export var keyboard_look: bool = false
 
 @export_group("Directional Controls", "directional_")
-@export_range(0.0, 89.0, 0.1, "suffix:°") var directional_left_limit := 52.7
-@export_range(0.0, 89.0, 0.1, "suffix:°") var directional_right_limit := 52.7
+@export_range(0.0, 89.0, 0.1, "suffix:°") var directional_angular_amplitude := 25.0
 @export_range(0.0, 180.0, 1.0, "suffix:°/s") var directional_hover_speed := 32.0
 @export_range(0.0, 180.0, 1.0, "suffix:°/s") var directional_pressed_speed := 64.0
 ## Exponential speed response. Zero applies speed changes immediately.
@@ -97,9 +96,8 @@ func _turn_directionally(delta: float) -> void:
 	else:
 		_angular_speed = _requested_speed
 	var next_yaw := _directional_yaw + step
-	var left := deg_to_rad(directional_left_limit)
-	var right := -deg_to_rad(directional_right_limit)
-	_directional_yaw = clampf(next_yaw, right, left)
+	var amplitude := deg_to_rad(directional_angular_amplitude)
+	_directional_yaw = clampf(next_yaw, -amplitude, amplitude)
 	if next_yaw != _directional_yaw or (
 		_requested_speed == 0.0 and absf(_angular_speed) < deg_to_rad(0.01)
 	):

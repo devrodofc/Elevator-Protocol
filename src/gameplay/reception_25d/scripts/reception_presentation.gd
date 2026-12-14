@@ -414,15 +414,24 @@ func _advance_departure() -> void:
 			if _route_finished(_exit_approach) and _exit_door.begin_passage(actor) \
 					and _exit_door.state == Door.State.OPEN:
 				stage = Stage.EXITING
-				_follow([_exit_entrance, _exit_door.spawn_point])
+				_follow(_exit_door.departure_route(_exit_entrance))
 		Stage.EXITING:
-			if _route_finished(_exit_door.spawn_point):
+			var reached_end := _route_finished(_exit_door.departure_point())
+			if _exit_door.exit_hidden:
+				_exit_door.update_departure(actor, reached_end)
+				if reached_end:
+					stage = Stage.CLOSING_EXIT
+			elif reached_end:
 				# Hidden in the vestibule before the leaves close, so they never close over the sprite.
 				actor.hide()
 				stage = Stage.CLOSING_EXIT
 				_exit_door.end_passage(actor)
 		Stage.CLOSING_EXIT:
-			if _exit_door.state == Door.State.CLOSED or _exit_door.has_passage():
+			if _exit_door.exit_hidden:
+				if _exit_door.update_departure(actor, true):
+					_exit_door.end_passage(actor)
+					_release()
+			elif _exit_door.state == Door.State.CLOSED or _exit_door.has_passage():
 				_release()
 
 

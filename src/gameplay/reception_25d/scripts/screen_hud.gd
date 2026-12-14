@@ -9,7 +9,7 @@ const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const STATUS := {
 	"Aguarde o visitante": "Aguarde o próximo visitante...",
 	"Escolha · X: recusar · OK": "Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia",
-	"Marta está falando": "A Marta está falando  ·  [Espaço/clique] continuar",
+	"Marta está falando": "A Marta está falando",
 	"Registrado: correto": "",
 	"Registrado: incorreto": "",
 }
@@ -155,9 +155,12 @@ func _label(font: Font, size: int, color: Color) -> Label:
 	return label
 
 
-func set_status(text: String) -> void:
+func set_status(text: String, show_service_help: bool = true) -> void:
 	var shown: String = STATUS.get(text, text)
-	if text.begins_with("Confirmar "):
+	var confirming := text.begins_with("Confirmar ")
+	if not show_service_help and (text == "Escolha · X: recusar · OK" or confirming):
+		shown = ""
+	elif confirming:
 		var what := text.trim_prefix("Confirmar ").trim_suffix(" em OK")
 		shown = "Aperte Confirmar para %s" % ("negar o acesso" if what == "recusa" else
 			("mandar ao subsolo" if what == "-1" else "mandar ao %sº andar" % what))
@@ -306,6 +309,12 @@ func _input(event: InputEvent) -> void:
 	if _report.visible:
 		_report_done = true
 	elif _call_box.visible and _call_box.get_global_rect().has_point(click.position):
+		var controls := get_node_or_null("DeskCameraControls")
+		if controls and controls.reserves_pointer(click.position):
+			return
+		for balloon in get_tree().get_nodes_in_group("world_dialogue_navigation"):
+			if balloon.navigation_at(click.position) != 0:
+				return
 		_call_skip = true
 	elif narration.visible:
 		_advance_narration()

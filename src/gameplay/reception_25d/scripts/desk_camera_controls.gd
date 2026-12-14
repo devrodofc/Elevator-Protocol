@@ -12,6 +12,7 @@ var can_turn: Callable
 var _left: Label
 var _right: Label
 var _pressed: Label
+var _owns_press := false
 var _focused := true
 var _mouse_inside := true
 
@@ -51,7 +52,6 @@ func _add_arrow(arrow_name: String, glyph: String, edge: float, offset: float) -
 	arrow.offset_right = offset + 28.0
 	arrow.offset_top = -18.0
 	arrow.offset_bottom = 18.0
-	arrow.gui_input.connect(_arrow_input.bind(arrow))
 	return arrow
 
 
@@ -72,7 +72,7 @@ func _process(_delta: float) -> void:
 
 
 func _hovered_arrow() -> Label:
-	if not _mouse_inside or camera.edge_hold:
+	if not _mouse_inside:
 		return null
 	var arrow := get_viewport().gui_get_hovered_control() as Label
 	if arrow != _left and arrow != _right:
@@ -80,15 +80,34 @@ func _hovered_arrow() -> Label:
 	return arrow
 
 
-func _arrow_input(event: InputEvent, arrow: Label) -> void:
+func reserves_pointer(point: Vector2) -> bool:
+	return _arrow_at(point) != null
+
+
+func _arrow_at(point: Vector2) -> Label:
+	if not _focused or not _mouse_inside or not can_turn.call():
+		return null
+	if _left.get_global_rect().has_point(point):
+		return _left
+	if _right.get_global_rect().has_point(point):
+		return _right
+	return null
+
+
+func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if not click.pressed:
+	if click.pressed:
+		_pressed = _arrow_at(click.position)
+		_owns_press = _pressed != null
+	elif _owns_press:
 		_pressed = null
-	elif _focused and can_turn.call() and _hovered_arrow() == arrow:
-		_pressed = arrow
-		arrow.accept_event()
+		_owns_press = false
+		get_viewport().set_input_as_handled()
+		return
+	if _owns_press:
+		get_viewport().set_input_as_handled()
 
 
 func _update_color(arrow: Label, hovered: Label) -> void:

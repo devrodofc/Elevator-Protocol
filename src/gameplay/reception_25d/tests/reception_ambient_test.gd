@@ -21,7 +21,10 @@ func _run() -> void:
 	_check(await _population_by_phase(), "Progressive population and report scenario completed")
 	_check(await _zero_population(), "Disabled phase and pending admission scenario completed")
 	_check(await _pause_and_restart(), "Pause and restart scenario completed")
-	print("AMBIENT_35F_RESULT checks=%d failures=%d" % [checks, failures])
+	_check(await _random_opening(), "Default randomized opening completed")
+	for count in range(4, 8):
+		_check(await _expanded_population(count), "Expanded population %d completed" % count)
+	print("AMBIENT_35I_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
 
 
@@ -37,6 +40,12 @@ func _scene(population: int, fast_entries: bool = true) -> Node:
 	load(GAME)._retry_day = 1
 	var scene: Node = load(SCENE).instantiate()
 	scene.ambient_population = population
+	if population <= 3:
+		scene.ambient_group_max_size = 2
+		scene.ambient_walk_chance = 0.0
+		scene.ambient_middle_population = 2
+		scene.ambient_dwell_min_seconds = 5.0
+		scene.ambient_dwell_max_seconds = 8.0
 	if fast_entries:
 		scene.ambient_entry_min_seconds = 0.1
 		scene.ambient_entry_max_seconds = 0.1
@@ -45,6 +54,123 @@ func _scene(population: int, fast_entries: bool = true) -> Node:
 	scene.ambient._rng.seed = 3504
 	scene.story.set_process(false)
 	return scene
+
+
+func _expanded_population(count: int) -> bool:
+	var scene := _scene(count, false)
+	scene.ambient_opening_min_population = count
+	var group_size := 4 if count == 6 else 3
+	scene.ambient_group_min_size = group_size
+	scene.ambient_group_max_size = group_size
+	scene.ambient_seat_chance = 1.0 if count == 4 else 0.0
+	scene.ambient_walk_chance = 1.0 if count == 7 else 0.0
+	var ambient: Ambient = scene.ambient
+	var minimum_gap := INF
+	var minimum_visitor_gap := INF
+	var unique_reservations := true
+	var distinct_textures: Dictionary = {}
+	var fill_seconds := 0.0
+	for frame in 3000:
+		await process_frame
+		var positions: Array[Vector3] = []
+		var reserved: Array[int] = []
+		distinct_textures.clear()
+		var visitors: Array[Node3D] = scene.waiting_line._actors.duplicate()
+		visitors.append(scene.actor)
+		for extra in ambient._extras:
+			unique_reservations = unique_reservations and not reserved.has(extra.spot)
+			reserved.append(extra.spot)
+			if not extra.ground.visible:
+				continue
+			var point := extra.ground.global_position
+			for other in positions:
+				minimum_gap = minf(minimum_gap, point.distance_to(other))
+			for visitor in visitors:
+				if visitor.visible:
+					minimum_visitor_gap = minf(
+						minimum_visitor_gap, point.distance_to(visitor.global_position)
+					)
+			positions.append(point)
+			distinct_textures[extra.facing.sprite.source_texture] = true
+		if ambient._opening_filled and not ambient._moving:
+			fill_seconds = float(frame + 1) / 60.0
+			break
+	if not ambient._opening_filled:
+		scene.queue_free()
+		await process_frame
+		return false
+	_check(
+		ambient._extras.size() == count and unique_reservations and distinct_textures.size() == 4,
+		"Opening reaches %d unique reservations and uses all common textures" % count
+	)
+	_check(
+		minimum_gap >= 0.63 and minimum_visitor_gap >= 0.85,
+		"Actor clearances %.2f m ambient, %.2f m visitors" % [minimum_gap, minimum_visitor_gap]
+	)
+	print("AMBIENT_OPENING count=%d simulated_seconds=%.1f" % [count, fill_seconds])
+
+	var chairs := 0
+	var walking := 0
+	var groups: Dictionary[Marker3D, int] = {}
+	for extra in ambient._extras:
+		var spot := ambient._spots[extra.spot]
+		chairs += int(extra.seat_blend == 1.0)
+		walking += int(spot.seat == null and spot.group == null)
+		if extra.talking:
+			groups[spot.group] = groups.get(spot.group, 0) + 1
+	var sizes := groups.values()
+	sizes.sort()
+	match count:
+		4:
+			_check(chairs == 4, "All four chairs can be occupied simultaneously")
+		5:
+			_check(sizes == [2, 3], "A pair and a trio coexist in separate areas")
+		6:
+			_check(sizes == [2, 4], "A pair and a four-person group coexist")
+		7:
+			_check(sizes == [3, 3] and walking == 1, "Two trios and one passing extra coexist")
+
+	ambient.finish_shift()
+	for frame in 3600:
+		await process_frame
+		if not ambient.has_people():
+			break
+	_check(
+		not ambient.has_people() and not scene._rear_passenger and not scene._exit_door.has_passage()
+		and scene.session.served_count == 0,
+		"All %d leave and release reservations without changing attendance" % count
+	)
+	scene.queue_free()
+	await process_frame
+	return true
+
+
+func _random_opening() -> bool:
+	var scene := _scene(7, false)
+	var ambient: Ambient = scene.ambient
+	var queue: Array = scene.session.queue_data
+	var targets: Dictionary = {}
+	for seed_value in 24:
+		ambient._rng.seed = seed_value
+		ambient._phase = Ambient.Phase.INACTIVE
+		ambient._update_phase()
+		targets[ambient._population_limit] = true
+	_check(
+		targets.size() == 4 and targets.has_all([4, 5, 6, 7])
+		and scene.session.queue_data == queue and scene.session.served_count == 0,
+		"The default range reaches all four targets independently of the agenda"
+	)
+	for frame in 3000:
+		await process_frame
+		if ambient._opening_filled:
+			break
+	_check(ambient._opening_filled, "Default activity chances reach the randomized target")
+	scene.cancel_preview()
+	await process_frame
+	_check(not ambient.has_people() and not scene._rear_passenger, "Abandon clears the full opening")
+	scene.queue_free()
+	await process_frame
+	return true
 
 
 func _shared_traffic() -> bool:
@@ -109,17 +235,18 @@ func _shared_traffic() -> bool:
 			if left._passenger == ground and ambient._leg == Ambient.Leg.TO_INTEREST:
 				left.close()
 				clean_routes = clean_routes and left.state == Door.State.OPEN
-			if right._passenger == ground and ambient._leg == Ambient.Leg.EXIT:
+			if right._passenger == ground and ambient._leg == Ambient.Leg.EXIT \
+					and not right.has_cleared_exit(pos):
 				right.close()
 				clean_routes = clean_routes and right.state == Door.State.OPEN
-			if ambient._leg == Ambient.Leg.CLOSING_EXIT and right._passenger == ground:
+			if right._passenger == ground and right.state == Door.State.CLOSING:
 				right.open()
 				covered_by_door = covered_by_door or right.state == Door.State.CLOSING
 		for id in previous:
 			if not positions.has(id):
 				clean_routes = (
 					clean_routes
-					and previous[id].distance_to(right.spawn_point.global_position) <= 0.07
+					and previous[id].distance_to(right.departure_point().global_position) <= 0.07
 					and right.state == Door.State.CLOSED
 				)
 		previous = positions
@@ -223,7 +350,7 @@ func _activities() -> bool:
 		and is_equal_approx(seated.facing.sprite.global_basis.y.length(), Ambient.SEATED_HEIGHT_SCALE),
 		"An occupied chair holds a grounded, lowered PAPER sprite"
 	)
-	_check(minimum_spacing >= 0.9, "Figurants keep %.2f m of clearance" % minimum_spacing)
+	_check(minimum_spacing >= 0.63, "Figurants keep %.2f m of clearance" % minimum_spacing)
 	_check(
 		group[0].spot != group[1].spot and is_equal_approx(group[0].dwell_left, group[1].dwell_left)
 		and group[0].dwell_left >= 12.0 and group[0].dwell_left <= 14.0,

@@ -120,7 +120,7 @@ Textos em `story_lines.gd`; lógica em `story_director.gd` e `reception_3d.gd`.
   sai vivo pela direita, ela sorri e avisa que o subsolo precisa da autorização dela; depois o relatório. O Lucas
   conta como "mandado ao subsolo", nunca como vítima.
 - **Dia 2** (`campaign_day2.tres`, fase F3): a Marta sai da E3, fala de ontem e dita **duas regras** na mesma conversa
-  (marcos `[0, 0, 6]`; banco TI 3→negar, Refeitório 1→S, Marketing 4→2, Arquivo 5→6; lore recepcionista, botão S e
+  (marcos `[0, 0, 6]`; banco TI 3→negar, Refeitório 1→S, Marketing 4→2, Arquivo 5→2; lore recepcionista, botão S e
   contagem). Godofredo liga com 0 atendimentos (aviso) e com 1 (convidado, "confira o nome no crachá"). 9 aleatórios +
   **Lucas** no 10º (`evento = "lucas_d2"`, só S/X, escolha livre, `chave_escolha = "lucas_d2"`). A primeira viagem
   elegível antes da discussão sempre desce sozinha (máx. 2 sabotagens no dia). **Discussão** (`run_beat`, `DAY2_VISIT`):

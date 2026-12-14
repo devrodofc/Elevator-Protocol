@@ -15,6 +15,7 @@ var _tween: Tween
 var _closed_positions: Array[Vector3] = []
 
 @onready var spawn_point: Marker3D = $SpawnPoint
+@onready var exit_hidden := get_node_or_null("ExitHidden") as Marker3D
 @onready var _leaves: Array[Node3D] = [
 	$DoorAssembly/LeftPanel, $DoorAssembly/LeftPanelRail,
 	$DoorAssembly/RightPanel, $DoorAssembly/RightPanelRail,
@@ -25,6 +26,32 @@ func _ready() -> void:
 	for leaf in _leaves:
 		_closed_positions.append(leaf.position)
 	reset_closed()
+	if exit_hidden:
+		$DoorAssembly/VestibuleBack.hide()
+
+
+func departure_point() -> Marker3D:
+	return exit_hidden if exit_hidden else spawn_point
+
+
+func departure_route(entrance: Marker3D) -> Array[Marker3D]:
+	var route: Array[Marker3D] = [entrance, spawn_point]
+	if exit_hidden:
+		route.append($ExitTurn)
+		route.append($ExitBend)
+		route.append(exit_hidden)
+	return route
+
+
+func has_cleared_exit(world_position: Vector3) -> bool:
+	return to_local(world_position).z <= _closed_positions[0].z - passage_clearance
+
+
+## Keep the passage reserved while the actor walks beyond the panels.
+func update_departure(passenger: Node3D, reached_end: bool) -> bool:
+	if (has_cleared_exit(passenger.global_position) if exit_hidden else reached_end):
+		close_behind(passenger)
+	return reached_end and state == State.CLOSED and _passenger == passenger
 
 
 func open() -> void:
@@ -59,7 +86,7 @@ func end_passage(passenger: Node3D) -> void:
 			close()
 
 
-## The passenger is through the door and waits in the vestibule until hidden by the panels.
+## Close the panels without giving the next passenger access to the exit route.
 func close_behind(passenger: Node3D) -> void:
 	if has_passage() and _passenger == passenger and state == State.OPEN:
 		_closing_behind_passenger = true

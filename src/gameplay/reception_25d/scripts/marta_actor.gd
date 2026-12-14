@@ -159,8 +159,12 @@ func _cross_exit(door: Door, entrance: Marker3D, approach: Marker3D, version: in
 		return false
 	if not await _until(func(): return door.state == Door.State.OPEN, version):
 		return false
-	_follow([entrance, door.spawn_point])
-	if not await _until(func(): return _at(door.spawn_point), version):
+	orientation.face_when_idle(null)
+	_follow(door.departure_route(entrance))
+	var point := door.departure_point()
+	var finished := func() -> bool:
+		return door.update_departure(ground, _at(point)) if door.exit_hidden else _at(point)
+	if not await _until(finished, version):
 		return false
 	ground.hide()
 	_end_door_passage()
@@ -259,6 +263,8 @@ func speak(
 			on_finished.call()
 	if on_finished.is_valid():
 		paper.dialogue.finished.connect(finished, CONNECT_ONE_SHOT)
+	if paper.fixed_to_actor and presentation.has_method("claim_speech_hint"):
+		paper.dialogue.show_continue_hint = presentation.claim_speech_hint(speaker.to_lower())
 	paper.dialogue.display_dialogue(speaker, text, true)
 	await paper.dialogue.wait_for_advance(max_seconds)
 	if is_instance_valid(paper) and paper.dialogue.finished.is_connected(finished):

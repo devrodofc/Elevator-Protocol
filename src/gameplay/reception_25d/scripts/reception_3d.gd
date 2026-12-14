@@ -35,25 +35,34 @@ const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 ## Time the alarm remains down, excluding its press and return animations.
 @export_range(0.0, 60.0, 0.1, "or_greater", "suffix:s") var alarm_hold_seconds: float = 5.0
 
+@export_group("Speech Balloons", "balloon_")
+@export_range(0.0, 0.2, 0.005) var balloon_safe_margin := 0.05
+@export_range(0.0, 0.1, 0.005) var balloon_switch_hysteresis := 0.02
+
 @export_group("Ambient Population", "ambient_")
-@export_range(0, 3) var ambient_population: int = 2
-@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_min_seconds := 4.0
-@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_max_seconds := 8.0
+@export_range(0, 7) var ambient_opening_min_population := 4
+@export_range(0, 7) var ambient_population: int = 7
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_min_seconds := 0.6
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_max_seconds := 1.4
 ## Share of completed visits at which the pace changes, across all schedules.
 @export_range(0, 100, 1, "suffix:%") var ambient_middle_start_percent := 33
-@export_range(0, 3) var ambient_middle_population := 2
+@export_range(0, 7) var ambient_middle_population := 4
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_middle_entry_min_seconds := 8.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_middle_entry_max_seconds := 14.0
 @export_range(0, 100, 1, "suffix:%") var ambient_wind_down_start_percent := 66
-@export_range(0, 3) var ambient_wind_down_population := 1
+@export_range(0, 7) var ambient_wind_down_population := 1
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s")
 var ambient_wind_down_entry_min_seconds := 18.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s")
 var ambient_wind_down_entry_max_seconds := 26.0
 
 @export_group("Ambient Activities", "ambient_")
-@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_min_seconds := 5.0
-@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_max_seconds := 8.0
+@export_range(2, 4) var ambient_group_min_size := 2
+@export_range(2, 4) var ambient_group_max_size := 4
+@export_range(0.0, 1.0, 0.01) var ambient_seat_chance := 0.4
+@export_range(0.0, 1.0, 0.01) var ambient_walk_chance := 0.12
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_min_seconds := 12.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_max_seconds := 20.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_group_wait_seconds := 12.0
 @export_range(0.1, 2.0, 0.05, "suffix:s") var ambient_seat_transition_seconds := 0.4
 @export_group("")
@@ -80,6 +89,8 @@ var _scare_point: Marker3D
 var _names: Dictionary = {}
 ## Day that failed (wrong floor or fired): its reload skips the intro and goes straight to the visitors.
 static var _retry_day: int = 0
+static var _service_help_done := false
+static var _speech_hints_seen: Dictionary[String, bool] = {}
 var retrying: bool = false
 
 
@@ -179,6 +190,7 @@ func _finish_setup() -> void:
 	controls.camera = $RoomViewport/Room/ReceptionCamera
 	controls.can_turn = _can_turn_desk_camera.bind(controls.camera)
 	hud.add_child(controls)
+	desk.picker.pointer_reserved = controls.reserves_pointer
 	watch = WatchScript.new()
 	watch.name = "ElevatorWatch"
 	add_child(watch)
@@ -281,14 +293,13 @@ func _process(delta: float) -> void:
 		board.modulate.a = move_toward(board.modulate.a, target_alpha, delta * 8.0)
 	var hovered: Node = desk.picker.hovered if is_instance_valid(desk.picker.hovered) else null
 	hud.set_tooltip(_names.get(hovered, "") if hovered else "")
-	$RoomViewport/Room/ReceptionCamera.edge_hold = hovered != null
 	if tutorial_mode:
 		return
 	var status: String = desk.status.text
 	if stage == Stage.LEAVING_SCENE or (desk._marta_present and not marta.ground.visible and not story.godofredo.ground.visible):
 		status = ""
 	if desk._marta_present and story.godofredo.ground.visible and not marta.ground.visible:
-		status = "O Godofredo está falando  ·  [Espaço/clique] continuar"
+		status = "O Godofredo está falando"
 	if watch.alarm_open:
 		var alone: bool = watch.title.text.begins_with("!!")
 		if session.day_number >= 3:
@@ -299,7 +310,8 @@ func _process(delta: float) -> void:
 				else "Elevador descendo ao subsolo  ·  ALARME para impedir"
 	elif devices.ringing:
 		status = "O telefone está tocando  ·  clique nele para atender"
-	hud.set_status(status)
+	_service_help_done = _service_help_done or session.served_count > 0 or session.day_number > 1
+	hud.set_status(status, not _service_help_done)
 	hud.set_warnings(story.warnings, story.MAX_WARNINGS)
 	hud.set_wrong_dispatches(session.wrong_dispatches)
 	hud.set_day("DIA %d   ·   Atendidos %d/%d" % [session.day_number, session.served_count, _day_total])
@@ -517,11 +529,7 @@ func _take_waiting_actor(id: String) -> Node3D:
 
 
 func _exit_route() -> Array[Marker3D]:
-	if ambient and ambient.has_people():
-		return [$RoomViewport/Room/VisitorPositions/ExitFromDeskTurn, _exit_approach]
-	if waiting_line and waiting_line.is_processing():
-		return [desk_retreat_point(), _exit_approach]
-	return super()
+	return [$RoomViewport/Room/VisitorPositions/ExitFromDeskTurn, _exit_approach]
 
 
 func desk_retreat_point() -> Marker3D:
@@ -953,7 +961,7 @@ func _run_tutorial() -> void:
 			await hud.hide_narration(0.9)
 			if _tutorial_done:
 				return
-			hud.set_status("[Espaço/clique na fala] continuar   ·   clique no livro ou na prancheta para consultar")
+			hud.set_status("Clique no livro ou na prancheta para consultar")
 			hud._hint_time = 14.0
 			if not await marta.arrive_from_entrance(_door, _entrance):
 				return
@@ -1073,7 +1081,19 @@ func _skip_day() -> void:
 		"Dia %d" % proximo.dia_numero if proximo else "")
 
 
+func claim_speech_hint(character: String) -> bool:
+	const FIRST_DAY := {"marta": 1, "godofredo": 1, "lucas": 1, "tiao": 3}
+	if not FIRST_DAY.has(character) or _speech_hints_seen.has(character):
+		return false
+	if not tutorial_mode and session.day_number > int(FIRST_DAY[character]):
+		return false
+	_speech_hints_seen[character] = true
+	return true
+
+
 static func clear_campaign_context() -> void:
+	_service_help_done = false
+	_speech_hints_seen.clear()
 	dia_em_andamento = null
 	_retry_day = 0
 	StoryScript.restore_continuity([])

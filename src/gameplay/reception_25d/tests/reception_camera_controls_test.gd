@@ -96,17 +96,20 @@ func _scenario() -> bool:
 	Input.parse_input_event(key)
 	_near(rad_to_deg(camera.look_yaw()), 0.0, "Screen edges and A do not turn the camera")
 
+	await _arrow_priority(scene, controls, left, neutral)
 	camera.directional_smoothing = 0.0
 	_move(left)
+	await _frames(2)
+	var hover_start := camera.look_yaw()
 	await _frames(15)
-	_near(rad_to_deg(camera.look_yaw()), 8.0, "32°/s on hover")
+	_near(rad_to_deg(camera.look_yaw() - hover_start), 8.0, "32°/s on hover")
 	_check(controls._left.get_theme_color("font_color") == Controls.HOVER, "Hover is dark blue")
 
 	_button(left, true)
 	_check(not scene.desk.picker._pending_click, "An arrow press is consumed before desk picking")
 	var previous := camera.look_yaw()
-	await _frames(15)
-	_near(rad_to_deg(camera.look_yaw() - previous), 16.0, "64°/s while pressed")
+	await _frames(6)
+	_near(rad_to_deg(camera.look_yaw() - previous), 6.4, "64°/s while pressed")
 	_check(controls._left.get_theme_color("font_color") == Controls.PRESSED, "Pressed is yellow")
 
 	_button(left, false)
@@ -127,10 +130,10 @@ func _scenario() -> bool:
 	_button(neutral, false)
 	_move(left)
 	await _frames(120)
-	_near(rad_to_deg(camera.look_yaw()), 52.7, "Left limit")
+	_near(rad_to_deg(camera.look_yaw()), 25.0, "Left limit")
 	_move(right)
 	await _frames(240)
-	_near(rad_to_deg(camera.look_yaw()), -52.7, "Right limit")
+	_near(rad_to_deg(camera.look_yaw()), -25.0, "Right limit")
 	_check(
 		camera.position == original_position and is_equal_approx(camera.rotation.x, fixed_pitch)
 		and is_equal_approx(camera.rotation.z, fixed_roll),
@@ -139,7 +142,7 @@ func _scenario() -> bool:
 
 	camera.directional_smoothing = 8.0
 	_move(left)
-	await _frames(45)
+	await _frames(30)
 	previous = camera.look_yaw()
 	_move(neutral)
 	await _frames(6)
@@ -158,6 +161,58 @@ func _scenario() -> bool:
 	scene.queue_free()
 	await _frames(3)
 	return true
+
+
+func _arrow_priority(scene: Node, controls: Controls, arrow: Vector2, outside: Vector2) -> void:
+	var picker = scene.desk.picker
+	var camera := controls.camera
+	var floor_button: Node3D = scene.desk.buttons[1]
+	var old_position := floor_button.global_position
+	var original_selection: int = scene.desk.selected_floor
+	floor_button.global_position = camera.project_position(picker.viewport_position(arrow), 1.0)
+	await physics_frame
+	await physics_frame
+	var reservation: Callable = picker.pointer_reserved
+	picker.pointer_reserved = Callable()
+	picker._set_hover(picker.pick(arrow))
+	_check(picker.hovered == floor_button and floor_button.hovered, "Reproduced floor hover behind arrow")
+	picker.pointer_reserved = reservation
+	picker._set_hover(picker.pick(arrow))
+	await _frames(1)
+	_check(
+		picker.hovered == null and not floor_button.hovered and not scene.hud._tooltip_box.visible,
+		"The arrow suppresses picking, highlight and tooltip"
+	)
+
+	var paper: Node3D = scene.desk.paper
+	var old_paper_position: Vector3 = paper.paper.position
+	paper.set_process(false)
+	paper.paper.show()
+	paper.paper.global_position = camera.project_position(picker.viewport_position(arrow), 2.0)
+	paper.dialogue.chars_per_second = 0.0
+	paper.dialogue.display_dialogue("Visitante", "Uma fala longa. ".repeat(40))
+	var page: int = paper.dialogue._page
+	_check(paper.contains_screen_point(arrow), "A dialogue balloon also overlaps the arrow")
+	_button(arrow, true)
+	_check(
+		controls._pressed == controls._left and paper.dialogue._page == page
+		and scene.desk.selected_floor == original_selection,
+		"An overlapping click only presses the arrow"
+	)
+	paper.paper.position = old_paper_position
+	paper.set_process(true)
+	_move(outside, MOUSE_BUTTON_MASK_LEFT)
+	floor_button.global_position = camera.project_position(picker.viewport_position(outside), 1.0)
+	await physics_frame
+	await physics_frame
+	_check(picker.pick(outside) == floor_button, "Outside the arrow, the floor button can be picked")
+	_button(outside, false)
+	await physics_frame
+	_check(
+		not controls._owns_press and scene.desk.selected_floor == original_selection,
+		"Release over the floor button never selects it"
+	)
+	floor_button.global_position = old_position
 
 
 func _blockers(scene: Node, controls: Controls, left: Vector2) -> void:

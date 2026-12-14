@@ -102,7 +102,14 @@ func _play_day(day: int, entrance: int, refusal_rule: MartaRule) -> Array:
 			await until(func(): return scene.stage == Presenter.Stage.TO_EXIT, "exit route")
 			check(scene._door.state != Door.State.CLOSED, "Exit door opens for the refused visitor")
 			await until(func(): return scene.stage == Presenter.Stage.CLOSING_EXIT, "exit closing")
-			check(not scene.actor.visible, "Hidden in the vestibule before the leaves close")
+			if scene._exit_door.exit_hidden:
+				check(
+					scene.actor.visible and not scene.movement.is_processing()
+					and scene._exit_door.has_passage(),
+					"The visitor reaches the hidden endpoint before release"
+				)
+			else:
+				check(not scene.actor.visible, "Legacy exit hides the actor in the vestibule")
 			check(departed.size() == n, "Closing started is not a release")
 		else:
 			boardings += 1

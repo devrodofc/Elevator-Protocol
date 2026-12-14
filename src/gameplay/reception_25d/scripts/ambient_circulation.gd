@@ -22,8 +22,9 @@ const COMMON_NPCS: Array[VisitorData] = [
 class Spot:
 	var approach: Marker3D
 	var point: Marker3D
-	# A seat marker identifies the chair. The two remaining spots form a conversation pair.
 	var seat: Marker3D
+	var group: Marker3D
+	var turn: Marker3D
 
 class Extra:
 	var ground: Node3D
@@ -42,7 +43,6 @@ var _template: Node3D
 var _left: Door
 var _right: Door
 var _entrance: Marker3D
-var _exit: Marker3D
 var _entrance_clear: Marker3D
 var _west_turn: Marker3D
 var _rear_turn: Marker3D
@@ -60,7 +60,8 @@ var _entry_min: float
 var _entry_max: float
 var _started := false
 var _draining := false
-var _prefer_seat := true
+var _opening_filled := false
+var _group_sizes: Dictionary[Marker3D, int] = {}
 
 
 func setup(presentation: Node2D) -> void:
@@ -70,20 +71,31 @@ func setup(presentation: Node2D) -> void:
 	_left = presentation._door
 	_right = presentation._exit_door
 	_entrance = presentation._entrance
-	_exit = presentation._exit_entrance
 	var routes := _room.get_node("VisitorPositions/AmbientRoutes")
 	_entrance_clear = routes.get_node("EntranceClear")
 	_west_turn = routes.get_node("WestTurn")
 	_rear_turn = routes.get_node("RearTurn")
 	_exit_wait = routes.get_node("ExitWait")
+	var seats := _room.get_node("WaitingArea/SittingPositions")
 	for i in range(1, 5):
 		var spot := Spot.new()
 		spot.approach = routes.get_node("Approach%02d" % i)
 		spot.point = routes.get_node("Interest%02d" % i)
+		spot.seat = seats.get_node("SittingPoint%02d" % i)
 		_spots.append(spot)
-	var seats := _room.get_node("WaitingArea/SittingPositions")
-	_spots[2].seat = seats.get_node("SittingPoint02")
-	_spots[3].seat = seats.get_node("SittingPoint04")
+	for name in ["FrontGroup", "RearGroup"]:
+		var group := routes.get_node(name) as Marker3D
+		for point: Marker3D in group.get_children():
+			var spot := Spot.new()
+			spot.group = group
+			spot.point = point
+			spot.approach = point.get_node("Approach")
+			spot.turn = point.get_node_or_null("Turn")
+			_spots.append(spot)
+	var walk := Spot.new()
+	walk.point = routes.get_node("WalkPoint")
+	walk.approach = routes.get_node("WalkApproach")
+	_spots.append(walk)
 	_rng.randomize()
 	set_process(false)
 
@@ -114,7 +126,8 @@ func _process(delta: float) -> void:
 		_entry_left -= delta
 		for extra in _extras:
 			if extra != _moving:
-				extra.dwell_left -= delta
+				if _phase != Phase.OPENING or _opening_filled:
+					extra.dwell_left -= delta
 				if extra.talking:
 					extra.facing.idle_yaw_offset = (
 						deg_to_rad(8.0) * sin(extra.dwell_left * 2.0 + extra.spot * PI)
@@ -144,7 +157,9 @@ func _update_phase() -> void:
 	_phase = phase
 	match _phase:
 		Phase.OPENING:
-			_population_limit = _presentation.ambient_population
+			var maximum: int = _presentation.ambient_population
+			var minimum := mini(maximum, _presentation.ambient_opening_min_population)
+			_population_limit = _rng.randi_range(minimum, maximum)
 			_entry_min = _presentation.ambient_entry_min_seconds
 			_entry_max = _presentation.ambient_entry_max_seconds
 		Phase.MIDDLE:
@@ -199,8 +214,11 @@ func _advance_route(delta: float, paused: bool) -> void:
 				_leg = Leg.TO_INTEREST
 				var spot := _spots[_moving.spot]
 				var route: Array[Marker3D] = [
-					_entrance, _entrance_clear, _west_turn, spot.approach, spot.point,
+					_entrance, _entrance_clear, _west_turn, spot.approach,
 				]
+				if spot.turn:
+					route.append(spot.turn)
+				route.append(spot.point)
 				walker.follow_route(route)
 		Leg.TO_INTEREST:
 			if _left.has_cleared_passage(ground.global_position):
@@ -237,13 +255,13 @@ func _advance_route(delta: float, paused: bool) -> void:
 				_right.end_passage(ground)
 			elif _right.begin_passage(ground) and _right.state == Door.State.OPEN:
 				_leg = Leg.EXIT
-				walker.follow_route([_exit, _right.spawn_point])
+				walker.follow_route(_right.departure_route(_exit_wait))
 		Leg.EXIT:
+			_right.update_departure(ground, not walker.is_processing())
 			if not walker.is_processing():
-				_right.close_behind(ground)
 				_leg = Leg.CLOSING_EXIT
 		Leg.CLOSING_EXIT:
-			if _right.state == Door.State.CLOSED:
+			if _right.update_departure(ground, true):
 				_remove_extra(_moving)
 				_moving = null
 
@@ -271,48 +289,111 @@ func _begin_dwell() -> void:
 	var earliest := maxf(0.1, _presentation.ambient_dwell_min_seconds)
 	var latest := maxf(earliest, _presentation.ambient_dwell_max_seconds)
 	extra.dwell_left = _rng.randf_range(earliest, latest)
-	if _spots[extra.spot].seat or _population_limit < 2:
-		return
-	for peer in _extras:
-		if peer != extra and peer.spot >= 0 and not _spots[peer.spot].seat:
-			peer.dwell_left = extra.dwell_left
-			peer.facing.face_when_idle(extra.ground)
-			extra.facing.face_when_idle(peer.ground)
-			peer.talking = true
-			extra.talking = true
-			return
-	extra.dwell_left = maxf(extra.dwell_left, _presentation.ambient_group_wait_seconds)
+	if _phase == Phase.OPENING and _extras.size() == _population_limit:
+		_opening_filled = true
+	var group := _spots[extra.spot].group
+	if group and _population_limit >= 2:
+		var members := _group_members(group)
+		if members.size() >= 2:
+			for peer in members:
+				peer.dwell_left = extra.dwell_left
+				var target: Node3D = group
+				if members.size() == 2:
+					target = members[1 - members.find(peer)].ground
+				peer.facing.face_when_idle(target)
+				peer.talking = true
+		else:
+			extra.dwell_left = maxf(extra.dwell_left, _presentation.ambient_group_wait_seconds)
+	elif not _spots[extra.spot].seat:
+		extra.dwell_left = minf(extra.dwell_left, 3.0)
+
+
+func _group_members(group: Marker3D) -> Array[Extra]:
+	var members: Array[Extra] = []
+	for extra in _extras:
+		if extra != _moving and extra.spot >= 0 and _spots[extra.spot].group == group:
+			members.append(extra)
+	return members
 
 
 func _leave_spot() -> void:
 	var spot := _spots[_moving.spot]
-	if _moving.talking:
-		for extra in _extras:
-			if extra.talking:
-				extra.talking = false
-				extra.facing.idle_yaw_offset = 0.0
-				extra.facing.face_when_idle(_spots[extra.spot].approach)
+	_moving.talking = false
+	_moving.facing.idle_yaw_offset = 0.0
+	if spot.group:
+		var remaining := _group_members(spot.group)
+		if remaining.size() == 2:
+			remaining[0].facing.face_when_idle(remaining[1].ground)
+			remaining[1].facing.face_when_idle(remaining[0].ground)
+		elif remaining.size() == 1:
+			var peer := remaining[0]
+			peer.talking = false
+			peer.facing.idle_yaw_offset = 0.0
+			peer.facing.face_when_idle(_spots[peer.spot].approach)
 	_leg = Leg.TO_REAR
-	_moving.movement.follow_route([spot.approach, _west_turn])
+	var route: Array[Marker3D] = []
+	if spot.turn:
+		route.append(spot.turn)
+	route.append_array([spot.approach, _west_turn])
+	_moving.movement.follow_route(route)
 
 
 func _available_spot() -> int:
 	var chairs: Array[int] = []
-	var group: Array[int] = []
+	var groups: Array[int] = []
+	var building: Array[int] = []
+	var walk := -1
 	for i in _spots.size():
 		if _extras.any(func(extra: Extra) -> bool: return extra.spot == i):
 			continue
-		if _spots[i].seat:
+		var spot := _spots[i]
+		if spot.seat:
 			chairs.append(i)
+		elif spot.group:
+			var count := _group_members(spot.group).size()
+			if count == 0:
+				groups.append(i)
+			elif count < _group_sizes.get(spot.group, 2):
+				building.append(i)
 		else:
-			group.append(i)
-	# Complete a pair already waiting before opening another activity.
-	if _population_limit >= 2 and not group.is_empty():
-		if group.size() == 1 or not _prefer_seat or chairs.is_empty():
-			return group[_rng.randi_range(0, group.size() - 1)]
+			walk = i
+
+	if _population_limit >= 2 and not building.is_empty():
+		return building[_rng.randi_range(0, building.size() - 1)]
+	var seat_chance: float = _presentation.ambient_seat_chance
+	var roll := _rng.randf()
+	if walk >= 0 and roll < _presentation.ambient_walk_chance:
+		return walk
+	var start_group := _extras.size() == 1 and _population_limit >= 2 \
+		and seat_chance < 1.0 and not groups.is_empty()
+	if not chairs.is_empty() and not start_group \
+			and (roll < seat_chance or (_extras.is_empty() and seat_chance > 0.0)):
+		return chairs[_rng.randi_range(0, chairs.size() - 1)]
+	if _population_limit >= 2 and not groups.is_empty():
+		var index := groups[_rng.randi_range(0, groups.size() - 1)]
+		var minimum: int = _presentation.ambient_group_min_size
+		var maximum := maxi(minimum, _presentation.ambient_group_max_size)
+		_group_sizes[_spots[index].group] = _rng.randi_range(minimum, maximum)
+		return index
 	if not chairs.is_empty():
 		return chairs[_rng.randi_range(0, chairs.size() - 1)]
-	return -1
+	return walk
+
+
+func _choose_texture() -> Texture2D:
+	var usage: Dictionary[Texture2D, int] = {}
+	for data in COMMON_NPCS:
+		for texture in data.sprites:
+			usage[texture] = 0
+	for extra in _extras:
+		var texture: Texture2D = extra.facing.sprite.source_texture
+		usage[texture] += 1
+	var least: int = usage.values().min()
+	var choices: Array[Texture2D] = []
+	for texture in usage:
+		if usage[texture] == least:
+			choices.append(texture)
+	return choices[_rng.randi_range(0, choices.size() - 1)]
 
 
 func _schedule_entry() -> void:
@@ -331,8 +412,7 @@ func _add_extra(spot: int) -> void:
 	_room.add_child(ground, true)
 	ground.global_position = _left.spawn_point.global_position
 	var sprite := ground.get_node("TestVisitor") as Paper
-	var data := COMMON_NPCS[_rng.randi_range(0, COMMON_NPCS.size() - 1)]
-	if not sprite.apply_visit_texture(data.sprites[_rng.randi_range(0, data.sprites.size() - 1)]):
+	if not sprite.apply_visit_texture(_choose_texture()):
 		ground.queue_free()
 		return
 
@@ -357,7 +437,6 @@ func _add_extra(spot: int) -> void:
 	extra.facing = facing
 	extra.standing_sprite_y = sprite.position.y
 	extra.spot = spot
-	_prefer_seat = _spots[spot].seat == null
 	_extras.append(extra)
 	_moving = extra
 	_leg = Leg.WAIT_ENTRY
@@ -385,7 +464,8 @@ func cancel() -> void:
 	_moving = null
 	_started = false
 	_draining = false
-	_prefer_seat = true
+	_opening_filled = false
+	_group_sizes.clear()
 	_phase = Phase.INACTIVE
 	_population_limit = 0
 	_entry_left = 0.0
