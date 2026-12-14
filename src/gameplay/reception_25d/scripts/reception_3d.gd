@@ -84,7 +84,7 @@ var _boarding_operation: int = 0
 var _refused_visit := false
 var _day_total: int = 0
 var _tutorial_done: bool = false
-var _continuous_intro := false
+var _showing_intro_narration := false
 var _scare_point: Marker3D
 var _names: Dictionary = {}
 ## Day that failed (wrong floor or fired): its reload skips the intro and goes straight to the visitors.
@@ -344,15 +344,17 @@ func _run_intro() -> void:
 		_skip_intro(generation)
 		return
 	desk.set_marta_present(true)
-	if not _continuous_intro:
-		await director.lights_on()
+	await director.lights_on()
 	if not _still(generation):
+		return
+	# The Day 1 checkpoint starts after Marta's tutorial and farewell.
+	if session.day_number == 1:
+		_finish_day_intro(generation)
 		return
 	if not await story.intro_before_marta(generation) or not _still(generation):
 		return
-	# Roteiro v4.1 (G06): Marta comes by her cabin (E3); only on day 1 (end of the tutorial) and day 3 (with
-	# her suitcase) she walks in through the left door.
-	if session.day_number in [1, 3]:
+	# Roteiro v4.1 (G06): on Day 3 Marta walks in through the left door with her suitcase.
+	if session.day_number == 3:
 		if not await marta.arrive_from_entrance(_door, _entrance):
 			return
 	else:
@@ -375,12 +377,20 @@ func _run_intro() -> void:
 	if not await marta.leave_into_cabin():
 		return
 	director.marta_gone()
-	# Day 1 (roteiro v4.1, D1-00A): Godofredo comes down after she leaves.
-	if not _still(generation) or not await story.intro_after_marta(generation):
+	_finish_day_intro(generation)
+
+
+func _finish_day_intro(generation: int) -> void:
+	if not _still(generation):
+		return
+	if session.day_number == 1:
+		# Let the hall fill during Godofredo's briefing. Service still waits for finish_intro().
+		ambient.start()
+		waiting_line.start()
+	if not await story.intro_after_marta(generation):
 		return
 	if not _still(generation) or not session.finish_intro(generation):
 		return
-	director.marta_gone()
 	desk.set_marta_present(false)
 	_begin_visit()
 
@@ -507,7 +517,9 @@ func _begin_queued_visit() -> bool:
 
 
 func _queue_is_paused() -> bool:
-	if stage in [Stage.MARTA, Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE] \
+	var opening_day_one := session.day_number == 1 and session.state == Session.State.INTRO
+	if (stage == Stage.MARTA and not opening_day_one) \
+			or stage in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE] \
 			or session.state in [Session.State.RULE, Session.State.FAILED, Session.State.CONCLUDING]:
 		return true
 	return story.call.get("kind") == "essential" and (devices.ringing or story.call_active)
@@ -950,45 +962,47 @@ func _ready_tutorial() -> void:
 		hud.skip_label.text = "Pular [F] · Pausa [Esc]"
 	hud.skip_label.show()
 	hud.set_day("")
-	hud.narration.show()
 	_run_tutorial()
 
 
 func _run_tutorial() -> void:
 	var generation: int = session.generation
 	desk.set_marta_present(true)
-	for step in Lines.TUTORIAL:
-		var falante: String = step[0]
-		var texto: String = step[1]
+	_showing_intro_narration = true
+	for text in Lines.INTRO_NARRATION:
+		await hud.show_narration(text)
 		if _tutorial_done or not _still(generation):
 			return
-		if falante.is_empty():
-			await hud.show_narration(texto)
-			continue
-		if hud.narration.visible:
-			hud.narration_label.text = ""
-			hud.narration_hint.text = ""
-			await director.lights_on()
-			if _tutorial_done or not _still(generation):
-				continue
-			await hud.hide_narration(0.9)
-			if _tutorial_done:
-				return
-			hud.set_status("Clique no livro ou na prancheta para consultar")
-			hud._hint_time = 14.0
-			if not await marta.arrive_from_entrance(_door, _entrance):
-				return
-		_tutorial_highlight(step[2])
-		if not await marta.speak(falante, texto):
-			return
+		if not _showing_intro_narration:
+			break
+	_showing_intro_narration = false
+	hud.clear_narration_text()
+	if not CampaignRun.is_replay():
+		hud.skip_label.hide()
+		$Pause.set_process_unhandled_key_input(true)
+	await director.lights_on()
 	if _tutorial_done or not _still(generation):
 		return
-	# Day 1 must feel normal: she just goes back to work, down her elevator.
+	await hud.hide_narration(0.9)
+	if _tutorial_done or not _still(generation):
+		return
+	hud.set_status("Clique no livro ou na prancheta para consultar")
+	hud._hint_time = 14.0
+	if not await marta.arrive_from_cabin():
+		return
+	for step in Lines.TUTORIAL:
+		if not _still(generation):
+			return
+		_tutorial_highlight(step[2])
+		if not await marta.speak(step[0], step[1]):
+			return
 	dressing.highlight("")
-	if not await marta.leave_into_cabin():
+	for line in Lines.DAY1_FAREWELL:
+		if not _still(generation) or not await marta.speak("Marta", line):
+			return
+	if not _still(generation) or not await marta.leave_into_cabin():
 		return
 	director.marta_gone()
-	await get_tree().create_timer(0.8, false).timeout
 	_finish_tutorial()
 
 
@@ -1015,28 +1029,20 @@ func _enter_first_day() -> void:
 		return
 	session.start_day(CampaignRun.schedule_for_day(1))
 	if not session.agenda_error.is_empty():
-		hud.dismiss_narration()
 		hud.skip_label.hide()
 		_reject_day_plan()
 		return
-	hud.dismiss_narration()
 	hud.skip_label.hide()
-	Audio.stop_loop()
-	Dialogue.clear_dialogue()
-	marta.cancel()
-	dressing.highlight("")
 	tutorial_mode = false
-	_continuous_intro = true
+	stage = Stage.MARTA
 	session.allow_wrong_dispatches = true
 	_session_generation = session.generation
 	_day_total = session.queue_data.size()
 	movement.movement_reset.connect(_on_movement_reset)
 	movement.route_started.connect(_on_route_started)
-	$Pause.set_process_unhandled_key_input(true)
-	director.lights_now(true)
 	Audio.play_music(Audio.MUSICA_GAMEPLAY)
 	_setup_story()
-	_run_intro()
+	_finish_day_intro(session.generation)
 
 
 func _offer_save_retry(message: String, retry: Callable) -> void:
@@ -1067,11 +1073,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	if tutorial_mode:
-		var skip_key := KEY_F if CampaignRun.is_replay() else KEY_ESCAPE
-		if key.keycode == skip_key:
+		if CampaignRun.is_replay() and key.keycode == KEY_F:
 			get_viewport().set_input_as_handled()
 			_finish_tutorial()
-	elif not tutorial_mode and key.keycode == SKIP_DAY_KEY:
+		elif _showing_intro_narration and key.keycode == KEY_ESCAPE and not CampaignRun.is_replay():
+			get_viewport().set_input_as_handled()
+			_showing_intro_narration = false
+			hud.clear_narration_text()
+	elif key.keycode == SKIP_DAY_KEY:
 		get_viewport().set_input_as_handled()
 		_skip_day()
 

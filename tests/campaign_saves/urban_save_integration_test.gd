@@ -1,6 +1,8 @@
 extends SceneTree
 ## Menu urbano real com arquivos de campanha criados em diretório temporário.
 
+const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+const Session = preload("res://src/gameplay/scripts/reception_session.gd")
 const URBAN := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
 const SCRIPT := "res://tests/campaign_saves/urban_save_integration_test.gd"
 
@@ -60,8 +62,12 @@ func _test() -> void:
 	await process_frame
 	await _create_in_ui(1)
 	_check(DirAccess.make_dir_absolute(temp_save) == OK, "bloqueia o avanço do tutorial")
+	var tutorial := current_scene
 	_key(KEY_ESCAPE)
-	var save_error := current_scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	_check(_run().checkpoint == "tutorial" and tutorial.tutorial_mode,
+		"pular introdução preserva o checkpoint e começa o tutorial")
+	await _play_tutorial(true)
+	var save_error := tutorial.get_node_or_null("CampaignSaveError") as ConfirmationDialog
 	_check(save_error != null, "avanço bloqueado oferece voltar ao menu")
 	if save_error == null:
 		_finish()
@@ -76,10 +82,14 @@ func _test() -> void:
 	_open_selection()
 	_select(1)
 	await scene_changed
-	var tutorial := current_scene
-	_key(KEY_ESCAPE)
-	_check(current_scene == tutorial and _run().checkpoint == "day_1",
-		"tutorial grava Dia 1 na mesma cena")
+	tutorial = current_scene
+	var viewport := tutorial.get_node("RoomViewport")
+	var camera := viewport.get_node("Room/ReceptionCamera")
+	await _play_tutorial(false)
+	_check(current_scene == tutorial and tutorial.get_node("RoomViewport") == viewport
+		and viewport.get_node("Room/ReceptionCamera") == camera and _run().checkpoint == "day_1",
+		"tutorial grava Dia 1 na mesma cena, viewport e câmera")
+	await _play_day_one_opening()
 	await _return_to_urban()
 	_open_selection()
 	_check(_caption(1) == "Dia 1", "reabertura lê o checkpoint real")
@@ -89,6 +99,7 @@ func _test() -> void:
 		and not current_scene.get("tutorial_mode"),
 		"Continuar abre diretamente o Dia 1")
 	_check(not root.get_node("MusicMenu").playing, "música do menu encerra ao continuar")
+	await _play_day_one_opening()
 	await _return_to_urban()
 	for slot in [2, 3]:
 		_open_selection()
@@ -122,6 +133,77 @@ func _bind_menu() -> void:
 			return
 		await process_frame
 	_check(false, "menu terminou de carregar")
+
+
+func _play_tutorial(skipped_intro: bool) -> void:
+	var game := current_scene
+	var narration: Array[String] = []
+	var speeches: Array[String] = []
+	var was_visible := false
+	var arrivals := 0
+	var departures := 0
+	var entered_via_e3 := false
+	var boarded_e3 := false
+	var opened_entrance := false
+	var saved_early := false
+	var marta = game.marta
+	for frame in 3600:
+		var narration_text: String = game.hud.narration_label.text
+		if not narration_text.is_empty() and not narration.has(narration_text):
+			narration.append(narration_text)
+		var visible_now: bool = marta.ground.visible
+		if visible_now and not was_visible:
+			arrivals += 1
+			entered_via_e3 = marta.cabin.name == "Elevator03" \
+				and marta.passenger_id in marta.cabin.occupants
+		if was_visible and not visible_now:
+			departures += 1
+			boarded_e3 = marta.cabin.name == "Elevator03" \
+				and marta.passenger_id in marta.cabin.occupants
+		was_visible = visible_now
+		if not game.tutorial_mode or game.has_node("CampaignSaveError"):
+			break
+		opened_entrance = opened_entrance or game._door.has_passage()
+		saved_early = saved_early or _run().checkpoint != "tutorial"
+		if marta.paper.visible:
+			var line: String = "".join(marta.paper.dialogue._pages)
+			if not line.is_empty() and (speeches.is_empty() or speeches.back() != line):
+				speeches.append(line)
+		if frame % 8 == 0:
+			_key(KEY_SPACE)
+		await process_frame
+	if skipped_intro:
+		_check(narration.is_empty(), "Esc pula a narração provisória")
+	else:
+		_check(narration == Lines.INTRO_NARRATION, "retomada do tutorial apresenta toda a introdução")
+	var expected := Lines.TUTORIAL.map(func(step): return step[1])
+	expected.append_array(Lines.DAY1_FAREWELL)
+	_check(speeches == expected, "Marta apresenta todas as falas e a despedida em ordem: %s" % [speeches])
+	_check(arrivals == 1 and entered_via_e3 and departures == 1 and boarded_e3 and not opened_entrance,
+		"Marta chega e parte uma vez pelo E3")
+	_check(not saved_early and game.find_child("BadgeRest", true, false) == null,
+		"tutorial não publica progresso antecipado nem repõe o crachá")
+
+
+func _play_day_one_opening() -> void:
+	var game := current_scene
+	var marta_reappeared := false
+	var godofredo_spoke := false
+	var queue_formed_during_intro := false
+	var first_service := false
+	for frame in 3600:
+		marta_reappeared = marta_reappeared or game.marta.ground.visible
+		if game.story.godofredo.paper.visible:
+			godofredo_spoke = true
+			queue_formed_during_intro = queue_formed_during_intro or game.waiting_line.front_is_ready()
+		if game.session.state == Session.State.SERVING:
+			first_service = true
+			break
+		if frame % 8 == 0:
+			_key(KEY_SPACE)
+		await process_frame
+	_check(not marta_reappeared and godofredo_spoke and queue_formed_during_intro and first_service,
+		"fila se forma durante a fala de Godofredo e primeiro atendimento começa sem reentrada de Marta")
 
 
 func _return_to_urban() -> void:

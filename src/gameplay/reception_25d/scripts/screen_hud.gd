@@ -61,7 +61,8 @@ func _ready() -> void:
 	hint.position = Vector2(8, 20)
 	add_child(hint)
 	skip_label = _label(FONT, 8, Color(0.85, 0.85, 0.85))
-	skip_label.text = "Pular tutorial [Esc]"
+	skip_label.text = "Pular introdução [Esc]"
+	skip_label.z_index = 1
 	skip_label.hide()
 	add_child(skip_label)
 	narration = ColorRect.new()
@@ -188,7 +189,7 @@ func _process(delta: float) -> void:
 		at.x = clampf(at.x, 4, rect.size.x - _tooltip_box.size.x - 4)
 		at.y = clampf(at.y, 4, rect.size.y - _tooltip_box.size.y - 4)
 		_tooltip_box.position = at
-	skip_label.position = Vector2(rect.size.x - 100, 6)
+	skip_label.position = Vector2(rect.size.x - skip_label.size.x - 6, 6)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast_box.reset_size()
@@ -235,11 +236,13 @@ func hide_narration(seconds: float = 0.6) -> void:
 	narration.hide()
 
 
-func dismiss_narration() -> void:
+func clear_narration_text() -> void:
 	if _narration_tween:
 		_narration_tween.kill()
+	Audio.stop_loop()
 	_advance = true
-	narration.hide()
+	narration_label.text = ""
+	narration_hint.text = ""
 
 
 func set_warnings(count: int, maximum: int) -> void:

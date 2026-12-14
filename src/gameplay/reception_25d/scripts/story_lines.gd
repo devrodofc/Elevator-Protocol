@@ -6,13 +6,17 @@ extends RefCounted
 ## Os .tres dos dias continuam com os textos antigos (usados pela recepção 2D). Na 3D, story_director.gd
 ## aplica estes textos em memória (nunca salva os recursos). As falas comuns dos visitantes não mudam.
 
-## Tutorial: [falante ("" = narração), texto, destaque] (destaque = TutorialStep.Destaque:
+## Narração provisória da campanha, antes da chegada de Marta.
+const INTRO_NARRATION := [
+	"Seis meses sem emprego. As contas chegando, a poupança no fim.",
+	"Então veio o e-mail: \"Vaga de recepcionista. Início imediato. Não é preciso experiência.\"",
+	"Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.",
+	"Quando a gente precisa tanto de um emprego, não faz muitas perguntas.",
+]
+
+## Tutorial: [falante, texto, destaque] (destaque = TutorialStep.Destaque:
 ## 0 nenhum, 1 fala, 2 livro, 3 regras, 4 painel).
 const TUTORIAL := [
-	["", "Seis meses sem emprego. As contas chegando, a poupança no fim.", 0],
-	["", "Então veio o e-mail: \"Vaga de recepcionista. Início imediato. Não é preciso experiência.\"", 0],
-	["", "Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.", 0],
-	["", "Quando a gente precisa tanto de um emprego, não faz muitas perguntas.", 0],
 	["Marta", "Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!", 0],
 	["Marta", "Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.", 1],
 	["Marta", "Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar.", 2],
@@ -20,14 +24,20 @@ const TUTORIAL := [
 	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 4],
 	["Marta", "O S é o subsolo. Quase ninguém vai para lá.", 4],
 	["Marta", "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?", 0],
-	["Marta", "Bom, é isso! Qualquer coisa, eu estou por perto.", 0],
+]
+
+## Despedida no fim do tutorial (D1-00).
+const DAY1_FAREWELL := [
+	"Prontinho! Acho que já te mostrei tudo.",
+	"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!",
+	"Boa sorte no seu primeiro dia!",
 ]
 
 ## Mensagens do dia (substituem mensagem_inicio/fim/falha do dayN.tres).
 const DAY_MESSAGES := {
 	# Dia 1 (roteiro v4.1, D1-00): o fim do dia é a cena do Lucas (LUCAS_D1); "fim" só vale se ela não acontecer.
 	1: {
-		"inicio": "Boa sorte no seu primeiro dia!",
+		"inicio": DAY1_FAREWELL[2],
 		"fim": "Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!",
 		"falha": "Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo.",
 	},
@@ -88,10 +98,6 @@ const GODOFREDO_INTRO_DAY1 := [
 const GODOFREDO_RULE_LINE := 2
 ## Falas da Marta antes de "inicio" (DAY_MESSAGES).
 const MARTA_INTRO := {
-	1: [
-		"Prontinho! Acho que já te mostrei tudo.",
-		"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!",
-	],
 	2: [
 		"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele.",
 	],
