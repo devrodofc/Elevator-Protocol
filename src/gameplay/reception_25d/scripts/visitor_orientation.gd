@@ -13,6 +13,9 @@ enum Mode { BILLBOARD, PAPER }
 ## P toggles BILLBOARD/PAPER (experiment). Off in the 3D game scene, where P is the cheat menu.
 @export var allow_mode_key: bool = true
 
+var paper_height_scale := 1.0
+var idle_yaw_offset := 0.0
+
 var _previous_position: Vector3
 var _target_yaw: float
 var _original_billboard: int
@@ -62,8 +65,8 @@ func _process(delta: float) -> void:
 		if is_instance_valid(target):
 			var facing := target.global_position - position
 			if Vector2(facing.x, facing.z).length_squared() > 0.000001:
-				_target_yaw = atan2(facing.x, facing.z)
-	# Rotate only the visual around world Y; its height and the ground anchor stay untouched.
+				_target_yaw = atan2(facing.x, facing.z) + idle_yaw_offset
+	# Apply the turn to the sprite while keeping the ground anchor fixed.
 	var yaw := rotate_toward(sprite.global_rotation.y, _target_yaw, deg_to_rad(rotation_speed) * delta)
 	_set_visual_yaw(yaw)
 
@@ -74,7 +77,8 @@ func face_when_idle(target: Node3D) -> void:
 
 func _set_visual_yaw(yaw: float) -> void:
 	# Rebuild from the saved scale instead of accumulating basis decomposition error.
-	sprite.global_basis = Basis(Vector3.UP, yaw).scaled(_original_global_scale)
+	var visual_scale := _original_global_scale * Vector3(1.0, paper_height_scale, 1.0)
+	sprite.global_basis = Basis(Vector3.UP, yaw).scaled(visual_scale)
 
 
 func _apply_mode() -> void:

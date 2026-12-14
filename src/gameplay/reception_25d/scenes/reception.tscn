@@ -466,22 +466,28 @@ position = Vector3(-2.7, 0, -10.1)
 position = Vector3(2.2, 0, -10.1)
 
 [node name="Approach01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-2.7, 0, -7)
+position = Vector3(-2.7, 0, -6.8)
 
 [node name="Interest01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-4.15, 0, -7)
+position = Vector3(-4.15, 0, -6.8)
 
 [node name="Approach02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-2.7, 0, -5)
+position = Vector3(-2.7, 0, -5.4)
 
 [node name="Interest02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-4.15, 0, -5)
+position = Vector3(-4.15, 0, -5.4)
 
 [node name="Approach03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-2.7, 0, -2.85)
+position = Vector3(-2.7, 0, -4)
 
 [node name="Interest03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-4.15, 0, -2.85)
+position = Vector3(-5.15, 0, -4)
+
+[node name="Approach04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -8.4)
+
+[node name="Interest04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-5.15, 0, -8.4)
 
 [node name="RearLight" type="OmniLight3D" parent="RoomViewport/Room" unique_id=295785955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7)

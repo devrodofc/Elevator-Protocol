@@ -16,8 +16,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check(await _shared_traffic(), "Shared traffic scenario completed")
+	_check(await _activities(), "Seat and conversation scenario completed")
+	_check(await _default_pair(), "Conversation and cancellation with default settings completed")
 	_check(await _pause_and_restart(), "Pause and restart scenario completed")
-	print("AMBIENT_35D_RESULT checks=%d failures=%d" % [checks, failures])
+	print("AMBIENT_35E_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
 
 
@@ -28,13 +30,14 @@ func _check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
-func _scene(population: int) -> Node:
+func _scene(population: int, fast_entries: bool = true) -> Node:
 	seed(3504)
 	load(GAME)._retry_day = 1
 	var scene: Node = load(SCENE).instantiate()
 	scene.ambient_population = population
-	scene.ambient_entry_min_seconds = 0.1
-	scene.ambient_entry_max_seconds = 0.1
+	if fast_entries:
+		scene.ambient_entry_min_seconds = 0.1
+		scene.ambient_entry_max_seconds = 0.1
 	root.add_child(scene)
 	current_scene = scene
 	scene.ambient._rng.seed = 3504
@@ -83,8 +86,10 @@ func _shared_traffic() -> bool:
 			var pos := ground.global_position
 			var id := ground.get_instance_id()
 			positions[id] = pos
-			clean_routes = clean_routes and not ground.has_meta("visit_id") and not spots.has(extra.spot)
-			spots.append(extra.spot)
+			clean_routes = clean_routes and not ground.has_meta("visit_id")
+			if extra.spot >= 0:
+				clean_routes = clean_routes and not spots.has(extra.spot)
+				spots.append(extra.spot)
 			if not saved_positions.has(id):
 				clean_routes = clean_routes and pos.distance_to(left.spawn_point.global_position) <= 0.07
 				revealed_by_door = revealed_by_door or left.state == Door.State.OPENING
@@ -116,7 +121,7 @@ func _shared_traffic() -> bool:
 					and right.state == Door.State.CLOSED
 				)
 		previous = positions
-		peak = maxi(peak, spots.size())
+		peak = maxi(peak, positions.size())
 		both_moving = both_moving or (
 			ambient._moving and ambient._moving.movement.is_processing()
 			and scene.waiting_line._moving and scene.waiting_line._moving.visible
@@ -176,6 +181,123 @@ func _start_return(scene: Node) -> void:
 	scene.watch.finish_now()
 	scene.watch.start_ride(6, texture, "Next visitor", false, false, false, {"visit_id": "next"})
 	scene.returns.on_boarding("next")
+
+
+func _activities() -> bool:
+	var scene := _scene(3)
+	scene.ambient_dwell_min_seconds = 12.0
+	scene.ambient_dwell_max_seconds = 14.0
+	var ambient: Ambient = scene.ambient
+	var seated: Ambient.Extra
+	var group: Array[Ambient.Extra]
+	var minimum_spacing := INF
+	for frame in 1400:
+		await process_frame
+		var visible: Array[Vector3] = []
+		group.clear()
+		for extra in ambient._extras:
+			if extra.ground.visible:
+				for position in visible:
+					minimum_spacing = minf(
+						minimum_spacing, position.distance_to(extra.ground.global_position)
+					)
+				visible.append(extra.ground.global_position)
+			if extra.seat_blend == 1.0:
+				seated = extra
+			if extra.talking:
+				group.append(extra)
+		if seated and group.size() == 2:
+			break
+	if not seated or group.size() != 2:
+		scene.queue_free()
+		await process_frame
+		return false
+
+	var seat := ambient._spots[seated.spot].seat
+	var seat_xz := Vector2(seat.global_position.x, seat.global_position.z)
+	var actor_xz := Vector2(seated.ground.global_position.x, seated.ground.global_position.z)
+	_check(
+		seat_xz.distance_to(actor_xz) <= 0.11 and not seated.movement.is_processing()
+		and is_equal_approx(seated.facing.sprite.global_basis.y.length(), Ambient.SEATED_HEIGHT_SCALE),
+		"An occupied chair holds a grounded, lowered PAPER sprite"
+	)
+	_check(minimum_spacing >= 0.9, "Figurants keep %.2f m of clearance" % minimum_spacing)
+	_check(
+		group[0].spot != group[1].spot and is_equal_approx(group[0].dwell_left, group[1].dwell_left)
+		and group[0].dwell_left >= 12.0 and group[0].dwell_left <= 14.0,
+		"The pair holds two reserved positions for a shared dwell sampled from the configured range"
+	)
+	var seated_time := seated.dwell_left
+	var group_time := group[0].dwell_left
+	scene.story._ring({"kind": "essential", "caller": "Marta", "lines": ["Teste de pausa"]})
+	await create_timer(1.0).timeout
+	_check(
+		seated.seat_blend == 1.0 and seated.dwell_left == seated_time
+		and group[0].talking and group[0].dwell_left == group_time,
+		"An essential call preserves the seat, conversation and dwell times"
+	)
+	for i in 2:
+		var extra := group[i]
+		var direction := (group[1 - i].ground.global_position - extra.ground.global_position)
+		var forward := extra.facing.sprite.global_basis.z.normalized()
+		_check(forward.dot(direction.normalized()) >= 0.97, "PAPER turns toward its partner")
+	scene.story._stop_ringing()
+
+	ambient.finish_shift()
+	var stood := false
+	var walked := false
+	var walking_upright := true
+	for frame in 1800:
+		await process_frame
+		stood = stood or (
+			ambient._moving == seated and ambient._leg == Ambient.Leg.STANDING
+			and not seated.movement.is_processing()
+		)
+		if ambient._moving == seated and ambient._leg == Ambient.Leg.TO_REAR:
+			walked = true
+			walking_upright = (
+				walking_upright and seated.seat_blend == 0.0
+				and seated.facing.paper_height_scale == 1.0
+			)
+		if not ambient.has_people():
+			break
+	_check(
+		stood and walked and walking_upright,
+		"The seated extra stands before taking the exit route"
+	)
+	_check(
+		not ambient.has_people() and not scene._rear_passenger and not scene._exit_door.has_passage()
+		and not is_instance_valid(seated.ground) and scene.session.served_count == 0,
+		"Closing releases spots and crossings without changing service counters"
+	)
+	scene.queue_free()
+	await process_frame
+	return true
+
+
+func _default_pair() -> bool:
+	var scene := _scene(2, false)
+	var ambient: Ambient = scene.ambient
+	var pair: Array[int] = []
+	for frame in 3100:
+		await process_frame
+		pair.clear()
+		for extra in ambient._extras:
+			if extra.talking:
+				pair.append(extra.ground.get_instance_id())
+		if pair.size() == 2:
+			break
+	_check(pair.size() == 2, "The default population and entry intervals permit a conversation")
+	scene.cancel_preview()
+	await process_frame
+	_check(
+		not ambient.has_people()
+		and pair.all(func(id: int) -> bool: return not is_instance_id_valid(id)),
+		"Cancelling an active conversation releases both positions and actors"
+	)
+	scene.queue_free()
+	await process_frame
+	return true
 
 
 func _pause_and_restart() -> bool:

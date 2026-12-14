@@ -36,6 +36,10 @@ const CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 @export_range(0, 3) var ambient_population: int = 2
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_min_seconds := 4.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_entry_max_seconds := 8.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_min_seconds := 5.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_dwell_max_seconds := 8.0
+@export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s") var ambient_group_wait_seconds := 12.0
+@export_range(0.1, 2.0, 0.05, "suffix:s") var ambient_seat_transition_seconds := 0.4
 
 var dressing: DressingScript
 var director: DirectorScript

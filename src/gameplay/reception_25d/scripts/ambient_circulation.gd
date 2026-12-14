@@ -1,25 +1,39 @@
 extends Node
-## Background circulation through the west aisle, independent of reception sessions.
+## Background circulation and activities off the west aisle.
 
 enum Leg {
-	WAIT_ENTRY, OPENING_ENTRY, TO_INTEREST, TO_REAR, WAIT_REAR, ACROSS_REAR,
+	WAIT_ENTRY, OPENING_ENTRY, TO_INTEREST, SITTING, STANDING, TO_REAR, WAIT_REAR, ACROSS_REAR,
 	WAIT_EXIT, EXIT, CLOSING_EXIT,
 }
 
 const Movement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
-const Orientation = preload("res://src/gameplay/reception_25d/scripts/visitor_orientation.gd")
+const VisitorOrientation = preload(
+	"res://src/gameplay/reception_25d/scripts/visitor_orientation.gd"
+)
 const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
 const Paper = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
+const SEATED_HEIGHT_SCALE := 0.65
 const COMMON_NPCS: Array[VisitorData] = [
 	preload("res://src/npcs/resources/Day1/common_npc_female1.tres"),
 	preload("res://src/npcs/resources/Day1/common_npc_male1.tres"),
 ]
 
+class Spot:
+	var approach: Marker3D
+	var point: Marker3D
+	# A seat marker identifies the chair. The two remaining spots form a conversation pair.
+	var seat: Marker3D
+
 class Extra:
 	var ground: Node3D
 	var movement: Movement
+	var facing: VisitorOrientation
+	var standing_sprite_y: float
+	# Reserved on admission and held until the actor clears the approach.
 	var spot: int
 	var dwell_left: float
+	var seat_blend := 0.0
+	var talking := false
 
 var _room: Node3D
 var _presentation: Node2D
@@ -32,8 +46,7 @@ var _entrance_clear: Marker3D
 var _west_turn: Marker3D
 var _rear_turn: Marker3D
 var _exit_wait: Marker3D
-var _approaches: Array[Marker3D] = []
-var _interests: Array[Marker3D] = []
+var _spots: Array[Spot] = []
 var _rng := RandomNumberGenerator.new()
 var _extras: Array[Extra] = []
 # A moving extra has the west aisle to itself. The other extras wait off the aisle.
@@ -42,6 +55,7 @@ var _leg: Leg
 var _entry_left: float
 var _started := false
 var _draining := false
+var _prefer_seat := true
 
 
 func setup(presentation: Node2D) -> void:
@@ -57,9 +71,14 @@ func setup(presentation: Node2D) -> void:
 	_west_turn = routes.get_node("WestTurn")
 	_rear_turn = routes.get_node("RearTurn")
 	_exit_wait = routes.get_node("ExitWait")
-	for i in range(1, 4):
-		_approaches.append(routes.get_node("Approach%02d" % i))
-		_interests.append(routes.get_node("Interest%02d" % i))
+	for i in range(1, 5):
+		var spot := Spot.new()
+		spot.approach = routes.get_node("Approach%02d" % i)
+		spot.point = routes.get_node("Interest%02d" % i)
+		_spots.append(spot)
+	var seats := _room.get_node("WaitingArea/SittingPositions")
+	_spots[2].seat = seats.get_node("SittingPoint02")
+	_spots[3].seat = seats.get_node("SittingPoint04")
 	_rng.randomize()
 	set_process(false)
 
@@ -90,8 +109,12 @@ func _process(delta: float) -> void:
 		for extra in _extras:
 			if extra != _moving:
 				extra.dwell_left -= delta
+				if extra.talking:
+					extra.facing.idle_yaw_offset = (
+						deg_to_rad(8.0) * sin(extra.dwell_left * 2.0 + extra.spot * PI)
+					)
 	if _moving:
-		_advance_route(paused)
+		_advance_route(delta, paused)
 	elif not paused:
 		_choose_next_movement()
 
@@ -103,15 +126,19 @@ func _choose_next_movement() -> void:
 	for extra in _extras:
 		if _draining or extra.dwell_left <= 0.0:
 			_moving = extra
-			_leg = Leg.TO_REAR
-			extra.movement.follow_route([_approaches[extra.spot], _west_turn])
+			if extra.seat_blend > 0.0:
+				_leg = Leg.STANDING
+			else:
+				_leave_spot()
 			return
 	if not _draining and _entry_left <= 0.0 and not _presentation.waiting_line.is_admitting():
-		if _extras.size() < mini(_presentation.ambient_population, _interests.size()):
-			_add_extra()
+		if _extras.size() < _presentation.ambient_population:
+			var spot := _available_spot()
+			if spot >= 0:
+				_add_extra(spot)
 
 
-func _advance_route(paused: bool) -> void:
+func _advance_route(delta: float, paused: bool) -> void:
 	var ground := _moving.ground
 	var walker := _moving.movement
 	match _leg:
@@ -123,18 +150,32 @@ func _advance_route(paused: bool) -> void:
 		Leg.OPENING_ENTRY:
 			if _left.state == Door.State.OPEN:
 				_leg = Leg.TO_INTEREST
-				walker.follow_route([
-					_entrance, _entrance_clear, _west_turn,
-					_approaches[_moving.spot], _interests[_moving.spot],
-				])
+				var spot := _spots[_moving.spot]
+				var route: Array[Marker3D] = [
+					_entrance, _entrance_clear, _west_turn, spot.approach, spot.point,
+				]
+				walker.follow_route(route)
 		Leg.TO_INTEREST:
 			if _left.has_cleared_passage(ground.global_position):
 				_left.end_passage(ground)
-			if not walker.is_processing():
-				_moving.dwell_left = _rng.randf_range(5.0, 8.0)
-				_moving = null
+			if not walker.is_processing() and not paused:
+				var spot := _spots[_moving.spot]
+				_moving.facing.face_when_idle(spot.approach)
+				if spot.seat and not _draining:
+					_leg = Leg.SITTING
+				else:
+					_begin_dwell()
+		Leg.SITTING:
+			if _draining:
+				_leg = Leg.STANDING
+			elif not paused and _move_seat_pose(delta, 1.0):
+				_begin_dwell()
+		Leg.STANDING:
+			if not paused and _move_seat_pose(delta, 0.0):
+				_leave_spot()
 		Leg.TO_REAR:
 			if not walker.is_processing():
+				_moving.spot = -1
 				_leg = Leg.WAIT_REAR
 		Leg.WAIT_REAR:
 			if not paused and _presentation.begin_rear_passage(ground):
@@ -160,13 +201,80 @@ func _advance_route(paused: bool) -> void:
 				_moving = null
 
 
+func _move_seat_pose(delta: float, target: float) -> bool:
+	var extra := _moving
+	var spot := _spots[extra.spot]
+	var duration := maxf(0.1, _presentation.ambient_seat_transition_seconds)
+	extra.seat_blend = move_toward(extra.seat_blend, target, delta / duration)
+	var weight := smoothstep(0.0, 1.0, extra.seat_blend)
+	var seated := spot.seat.global_position + spot.seat.global_basis.z * 0.1
+	var floor_position := spot.point.global_position.lerp(seated, weight)
+	floor_position.y = extra.ground.global_position.y
+	extra.ground.global_position = floor_position
+	# Keep the standing art grounded while lowering the silhouette into the chair.
+	var height_scale := lerpf(1.0, SEATED_HEIGHT_SCALE, weight)
+	extra.facing.paper_height_scale = height_scale
+	extra.facing.sprite.position.y = extra.standing_sprite_y * height_scale
+	return extra.seat_blend == target
+
+
+func _begin_dwell() -> void:
+	var extra := _moving
+	_moving = null
+	var earliest := maxf(0.1, _presentation.ambient_dwell_min_seconds)
+	var latest := maxf(earliest, _presentation.ambient_dwell_max_seconds)
+	extra.dwell_left = _rng.randf_range(earliest, latest)
+	if _spots[extra.spot].seat or _draining:
+		return
+	for peer in _extras:
+		if peer != extra and peer.spot >= 0 and not _spots[peer.spot].seat:
+			peer.dwell_left = extra.dwell_left
+			peer.facing.face_when_idle(extra.ground)
+			extra.facing.face_when_idle(peer.ground)
+			peer.talking = true
+			extra.talking = true
+			return
+	extra.dwell_left = maxf(extra.dwell_left, _presentation.ambient_group_wait_seconds)
+
+
+func _leave_spot() -> void:
+	var spot := _spots[_moving.spot]
+	if _moving.talking:
+		for extra in _extras:
+			if extra.talking:
+				extra.talking = false
+				extra.facing.idle_yaw_offset = 0.0
+				extra.facing.face_when_idle(_spots[extra.spot].approach)
+	_leg = Leg.TO_REAR
+	_moving.movement.follow_route([spot.approach, _west_turn])
+
+
+func _available_spot() -> int:
+	var chairs: Array[int] = []
+	var group: Array[int] = []
+	for i in _spots.size():
+		if _extras.any(func(extra: Extra) -> bool: return extra.spot == i):
+			continue
+		if _spots[i].seat:
+			chairs.append(i)
+		else:
+			group.append(i)
+	# Complete a pair already waiting before opening another activity.
+	if _presentation.ambient_population >= 2 and not group.is_empty():
+		if group.size() == 1 or not _prefer_seat or chairs.is_empty():
+			return group[_rng.randi_range(0, group.size() - 1)]
+	if not chairs.is_empty():
+		return chairs[_rng.randi_range(0, chairs.size() - 1)]
+	return -1
+
+
 func _schedule_entry() -> void:
 	var earliest := maxf(0.1, _presentation.ambient_entry_min_seconds)
 	var latest := maxf(earliest, _presentation.ambient_entry_max_seconds)
 	_entry_left = _rng.randf_range(earliest, latest)
 
 
-func _add_extra() -> void:
+func _add_extra(spot: int) -> void:
 	_schedule_entry()
 	var ground := Node3D.new()
 	ground.name = "AmbientNPC"
@@ -186,7 +294,7 @@ func _add_extra() -> void:
 	walker.floor_reference = _presentation.service_point
 	walker.movement_speed = _presentation.movement.movement_speed
 	ground.add_child(walker)
-	var facing := Orientation.new()
+	var facing := VisitorOrientation.new()
 	facing.sprite = sprite
 	facing.movement = walker
 	facing.service_point = _presentation.service_point
@@ -196,15 +304,13 @@ func _add_extra() -> void:
 	ground.add_child(facing)
 	facing.face_when_idle(null)
 
-	var free_spots: Array[int] = []
-	for i in _interests.size():
-		free_spots.append(i)
-	for extra in _extras:
-		free_spots.erase(extra.spot)
 	var extra := Extra.new()
 	extra.ground = ground
 	extra.movement = walker
-	extra.spot = free_spots[_rng.randi_range(0, free_spots.size() - 1)]
+	extra.facing = facing
+	extra.standing_sprite_y = sprite.position.y
+	extra.spot = spot
+	_prefer_seat = _spots[spot].seat == null
 	_extras.append(extra)
 	_moving = extra
 	_leg = Leg.WAIT_ENTRY
@@ -232,6 +338,7 @@ func cancel() -> void:
 	_moving = null
 	_started = false
 	_draining = false
+	_prefer_seat = true
 
 
 func _exit_tree() -> void:
