@@ -15,6 +15,7 @@ var _tween: Tween
 var _closed_positions: Array[Vector3] = []
 
 @onready var spawn_point: Marker3D = $SpawnPoint
+@onready var entry_hidden := get_node_or_null("EntryHidden") as Marker3D
 @onready var exit_hidden := get_node_or_null("ExitHidden") as Marker3D
 @onready var _leaves: Array[Node3D] = [
 	$DoorAssembly/LeftPanel, $DoorAssembly/LeftPanelRail,
@@ -26,12 +27,25 @@ func _ready() -> void:
 	for leaf in _leaves:
 		_closed_positions.append(leaf.position)
 	reset_closed()
-	if exit_hidden:
+	if entry_hidden or exit_hidden:
 		$DoorAssembly/VestibuleBack.hide()
 
 
+func arrival_point() -> Marker3D:
+	return entry_hidden if entry_hidden else spawn_point
+
+
+func arrival_route(waypoints: Array[Marker3D]) -> Array[Marker3D]:
+	var route: Array[Marker3D] = []
+	if entry_hidden:
+		route.append($EntryTurn)
+		route.append(spawn_point)
+	route.append_array(waypoints)
+	return route
+
+
 func departure_point() -> Marker3D:
-	return exit_hidden if exit_hidden else spawn_point
+	return exit_hidden if exit_hidden else arrival_point()
 
 
 func departure_route(entrance: Marker3D) -> Array[Marker3D]:
@@ -40,6 +54,9 @@ func departure_route(entrance: Marker3D) -> Array[Marker3D]:
 		route.append($ExitTurn)
 		route.append($ExitBend)
 		route.append(exit_hidden)
+	elif entry_hidden:
+		route.append($EntryTurn)
+		route.append(entry_hidden)
 	return route
 
 

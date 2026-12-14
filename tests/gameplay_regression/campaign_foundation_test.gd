@@ -14,6 +14,16 @@ var checks: int = 0
 var failures: int = 0
 
 
+func _book_authorizations(scene: Node) -> Array[String]:
+	var visible_names: Array[String] = []
+	scene.desk._refresh_book()
+	var contents: String = scene.desk.modal.right_page.get_parsed_text()
+	for line in contents.split("\n"):
+		if line.begins_with("• "):
+			visible_names.append(line.trim_prefix("• "))
+	return visible_names
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -421,13 +431,13 @@ func _nominal_identity_checks() -> bool:
 	original = session.queue_data[1]
 	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
 	scene.devices.phone_clicked.emit()
-	_check(scene.note._list.is_empty() and session.queue_data[1] == original,
+	_check(_book_authorizations(scene).is_empty() and session.queue_data[1] == original,
 		"Picking up the phone cannot publish an uncommunicated authorization")
 	scene.hud.hide_call()
 	for frame in 8:
 		scene.hud._call_skip = true
 		await process_frame
-	_check(scene.note._list.is_empty() and session.queue_data[1] == original,
+	_check(_book_authorizations(scene).is_empty() and session.queue_data[1] == original,
 		"Interrupting an authorization cannot change the visit or publish the rule")
 	_check(scene.story._plan_guest().name == original.nome, "Restart clears the names seen this shift")
 	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
@@ -438,7 +448,7 @@ func _nominal_identity_checks() -> bool:
 	for frame in 8:
 		scene.hud._call_skip = true
 		await process_frame
-	_check(scene.note._list == [original.nome] and scene.story.guard_has(original.nome),
+	_check(_book_authorizations(scene) == [original.nome] and scene.story.guard_has(original.nome),
 		"Completing the call publishes exactly one authorization")
 	var updated: Dictionary = session.queue_data[0]
 	_check(updated.is_read_only()
@@ -475,7 +485,7 @@ func _nominal_lifecycle_checks() -> bool:
 	scene.story._process(scene.story.RING_TIMEOUT)
 	_check(scene.story.warnings == 1 and scene.story.missed == 1 and not scene.devices.ringing,
 		"A missed Godofredo guest call warns once and does not repeat")
-	_check(scene.note._list.is_empty() and session.queue_data == before,
+	_check(_book_authorizations(scene).is_empty() and session.queue_data == before,
 		"A missed call leaves the queue and authorizations intact")
 
 	scene.story._ring(call)
@@ -486,7 +496,7 @@ func _nominal_lifecycle_checks() -> bool:
 		session.finish_interval(session.current_visit_id)
 	scene.visit_id = session.current_visit_id
 	await _finish_nominal_test_call(scene)
-	_check(scene.note._list.is_empty() and not scene.story.guard_has("Convidado"),
+	_check(_book_authorizations(scene).is_empty() and not scene.story.guard_has("Convidado"),
 		"An announcement cannot grant access to a guest who already left the queue")
 
 	for index in 2:
@@ -494,11 +504,11 @@ func _nominal_lifecycle_checks() -> bool:
 		scene.story._ring(call)
 		scene.devices.phone_clicked.emit()
 		await _finish_nominal_test_call(scene)
-	var fallback: String = scene.note._list.back()
+	var fallback: String = _book_authorizations(scene).back()
 	var registrations: Array = session.active_rules.filter(func(rule):
 		return rule.get("final") == true
 	)
-	_check(registrations.size() == 1 and scene.note._list == [fallback]
+	_check(registrations.size() == 1 and _book_authorizations(scene) == [fallback]
 		and scene.story.guard_has(fallback),
 		"Repeated fallback calls publish one rule and one name for the same fallback")
 	_check(session.queue_data.is_empty(), "Fallback does not create a visitor")

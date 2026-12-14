@@ -34,9 +34,9 @@ A referência direta à base conserva `uid://g33k8dvq7w1h`.
 
 ### Onde ajustar o balcão do jogo
 
-**Edite somente as transformações dos marcadores na cena base `reception.tscn`.**
-As posições e rotações foram capturadas do layout aprovado em runtime antes da
-migração e comparadas depois, incluindo os modelos: nenhuma diferença numérica.
+Na campanha e no tutorial, ajuste `BookRest` e `ClipboardRest` em
+`reception_3d.tscn`. Os demais marcadores vêm de `reception.tscn`, com
+ajustes de telefone e alarme em `tutorial_3d.tscn`.
 
 | Marcador em `ReceptionDesk/ServiceObjects` | Componente que utiliza o ponto |
 | --- | --- |
@@ -44,15 +44,12 @@ migração e comparadas depois, incluindo os modelos: nenhuma diferença numéri
 | `PanelRest` | `desk_service.gd` cria o painel; `desk_dressing.gd` aplica sua apresentação e layout interno. |
 | `MonitorRest` | `desk_dressing.gd: _build_monitor`. |
 | `PhoneRest`, `AlarmRest` | `desk_devices.gd: build`. |
-| `SixthFloorNoteRest` | `sixth_floor_note.gd: build`. |
 
-Os construtores existentes continuam gerando os visuais quando o serviço é
-ativado, agora sob os marcadores, com transformação local identidade. Não há
-segunda cópia dos modelos na base. `desk_dressing.gd` não reposiciona mais os
-marcadores; telefone, botão, monitor e papel não possuem posições externas
-codificadas nos scripts. Permanecem apenas os offsets internos dos modelos,
-o hover da prancheta.
-O acabamento do tampo, materiais, luzes e câmera do jogo não foram alterados.
+No nó raiz, o grupo **Consultas no balcão** define os deslocamentos em
+relação à câmera e a duração da abertura, da aproximação e da volta.
+A prancheta mostra o diretório fixo. As páginas do livro leem as regras
+ativas e o visitante no balcão. Se o texto passar da altura da página,
+use a roda do mouse sobre ela durante a consulta.
 
 O balão PAPER mantém a solução da Etapa A: Sprite3D fixo relativo a cada NPC,
 sem billboard no jogo; o modo experimental dos testes permanece independente.

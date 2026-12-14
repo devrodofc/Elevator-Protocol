@@ -31,24 +31,36 @@ var _marta_present: bool = false
 var _modal_serial: int = 0
 var _waiting_closing_line: bool = false
 var status: Label3D
+var _book_notice: Tween
 
 
 func _ready() -> void:
 	presentation = get_parent()
 	var room: Node3D = presentation.get_node("RoomViewport/Room")
 	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
-	book = Models.object_at(anchors.get_node("BookRest"), "Book", Vector3(0.55, 0.065, 0.62))
-	clipboard = Models.object_at(anchors.get_node("ClipboardRest"), "Clipboard", Vector3(0.48, 0.028, 0.57))
 	picker = Picker.new()
 	picker.room_view = presentation.get_node("RoomView")
 	picker.room_viewport = presentation.get_node("RoomViewport")
 	picker.camera = room.get_node("ReceptionCamera")
 	add_child(picker)
 	modal = Modal.new()
+	modal.picker = picker
+	modal.hinge_seconds = presentation.book_open_seconds
+	modal.travel_seconds = presentation.consultation_approach_seconds
+	modal.return_seconds = presentation.consultation_return_seconds
+	modal.book_offset = presentation.book_view_offset
+	modal.clipboard_offset = presentation.clipboard_view_offset
 	add_child(modal)
+	book = Models.book_at(anchors.get_node("BookRest"), modal.left_page, modal.right_page)
+	clipboard = Models.clipboard_at(anchors.get_node("ClipboardRest"), modal.floors)
+	modal.book = book.visual_root
+	modal.clipboard = clipboard.visual_root
+	modal.hinge = modal.book.get_node("Hinge")
 	modal.changed.connect(_modal_changed)
+	book.hover_changed.connect(modal.set_book_hover)
 	book.activated.connect(func(): _open("book"))
-	clipboard.activated.connect(func(): _open("rules"))
+	clipboard.activated.connect(func(): _open("clipboard"))
+	_refresh_book()
 	paper = Paper.new()
 	paper.fixed_to_actor = presentation.fixed_paper
 	presentation.actor.add_child(paper)
@@ -198,11 +210,12 @@ func set_marta_present(present: bool) -> void:
 	_refresh_panel()
 
 
-## I5: shows the new rule for a moment, as the 2D clipboard does. Never replaces an open consultation.
+## I5: briefly shows the announced rule without replacing a consultation already open.
 func flash_rules(seconds: float) -> void:
 	if _cancelled or not modal.kind.is_empty():
 		return
-	if not modal.open("rules", presentation.session.active_rules):
+	_refresh_book()
+	if not modal.open("book"):
 		return
 	var serial := _modal_serial
 	await get_tree().create_timer(seconds).timeout
@@ -213,7 +226,23 @@ func flash_rules(seconds: float) -> void:
 func _open(which: String) -> void:
 	if _cancelled or SceneTransition.is_busy() or _confirming:
 		return
-	modal.open(which, presentation.session.active_rules)
+	_refresh_book()
+	modal.open(which)
+
+
+func cue_book() -> void:
+	_refresh_book()
+	if _book_notice:
+		_book_notice.kill()
+	book.set_selected(true)
+	_book_notice = create_tween()
+	_book_notice.tween_interval(2.5)
+	_book_notice.tween_callback(book.set_selected.bind(false))
+
+
+func _refresh_book() -> void:
+	var visitor: String = presentation.visit_entry.get("nome", "") if is_instance_valid(paper) and paper.visible else ""
+	modal.update_book(presentation.session.active_rules, visitor)
 
 
 func _modal_changed(opened: bool) -> void:
@@ -249,6 +278,8 @@ func _process(_delta: float) -> void:
 	if presentation.stage in [presentation.Stage.CANCELLED, presentation.Stage.UNSUPPORTED] \
 		or (not _visit_id.is_empty() and (_generation != presentation.session.generation or _visit_id != presentation.session.current_visit_id)):
 		cancel()
+		return
+	_refresh_book()
 
 
 func cancel() -> void:
@@ -259,7 +290,9 @@ func cancel() -> void:
 	if _confirmation:
 		_confirmation.kill()
 	_confirming = false
-	modal.close()
+	if _book_notice:
+		_book_notice.kill()
+	modal.close(true)
 	picker.set_blocked(true)
 	paper.clear()
 	book.set_available(false)

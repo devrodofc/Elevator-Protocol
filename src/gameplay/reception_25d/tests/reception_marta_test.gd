@@ -198,13 +198,13 @@ func _intro_and_rules() -> void:
 			scene.desk.modal.close()
 			# Review Focus 1: Space mashing activates the rule exactly once.
 			await _advance_marta(scene)
-			await until(func(): return scene.desk.modal.kind == "rules", "rules flash")
+			await until(func(): return scene.desk.modal.kind == "book", "rules flash")
 			check(announced.size() == 1 and scene.session.active_rules.size() == 1, "Rule activated once after the speech")
 			var shown := 0
-			while scene.desk.modal.kind == "rules" and shown < 200:
+			while scene.desk.modal.kind == "book" and shown < 200:
 				shown += 1
 				await process_frame
-			check(shown > 90 and shown < 130, "Clipboard stays open about 1.8 s (%d frames)" % shown)
+			check(shown > 90 and shown < 130, "Rule book stays open about 1.8 s (%d frames)" % shown)
 			await until(func(): return scene.desk.paper.visible, "visitor after rule")
 			check(scene.desk.paper.dialogue._page == 0 and scene.desk.paper.dialogue._text_label.visible_ratio < 1.0, "No Space carried into the next visitor")
 		if n == 3:
@@ -216,9 +216,9 @@ func _intro_and_rules() -> void:
 	check(announced.size() == 2, "Rules only after the 2nd and 4th service (%d)" % announced.size())
 	# Review Focus 2, second half: the automatic flash never replaces an open consultation.
 	scene.desk.modal.close()
-	scene.desk._open("book")
+	scene.desk._open("clipboard")
 	await scene.desk.flash_rules(0.2)
-	check(scene.desk.modal.kind == "book", "Flash skipped while another modal is open")
+	check(scene.desk.modal.kind == "clipboard", "Flash skipped while another modal is open")
 	scene.desk.modal.close()
 	current_scene = null
 	scene.queue_free()

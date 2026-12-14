@@ -129,7 +129,7 @@ func _test() -> void:
 	_check(_is_agenda(DAY_TWO), "avanço escolhe a agenda atualizada do Dia 2")
 	_check_no_badge(2)
 	_verify_restart()
-	var guest_announced := func(): return not current_scene.note._list.is_empty()
+	var guest_announced := func(): return _book_shows_authorizations()
 	_check(await _drive_until(guest_announced), "Dia 2 gera uma autorização telefônica")
 	before = _bytes(1)
 	await _abandon()
@@ -137,7 +137,7 @@ func _test() -> void:
 	_check(await _resume(1, "day_2"), "retoma Dia 2")
 	_check(current_scene.session.served_count == 0 and _run.history() == first.day_results,
 		"retoma Dia 2 com histórico e contadores zerados")
-	_check(current_scene.note._list.is_empty() and current_scene.story.guard.convidados.is_empty(),
+	_check(not _book_shows_authorizations() and current_scene.story.guard.convidados.is_empty(),
 		"autorização da tentativa anterior é descartada")
 	var first_story: Dictionary = _state.facts_for_day(1)
 	_check(first_story.lucas.outcome == "left_alive"
@@ -335,6 +335,12 @@ func _is_agenda(path: String) -> bool:
 	return current_scene.session.schedule_config.resource_path == path
 
 
+func _book_shows_authorizations() -> bool:
+	current_scene.desk._refresh_book()
+	var page: String = current_scene.desk.modal.right_page.get_parsed_text()
+	return "\n• " in page
+
+
 func _verify_dismissal() -> void:
 	var original := current_scene.get_instance_id()
 	var before := _bytes(1)
@@ -347,7 +353,7 @@ func _verify_dismissal() -> void:
 	_check(_bytes(1) == before and _state.totals() == totals
 		and current_scene.session.served_count == 0 and current_scene.story.warnings == 0,
 		"demissão descarta contadores e preserva checkpoint e histórico")
-	_check(current_scene.note._list.is_empty() and current_scene.story.guard.convidados.is_empty()
+	_check(not _book_shows_authorizations() and current_scene.story.guard.convidados.is_empty()
 		and current_scene.returns.is_idle() and current_scene.returns.pending.is_empty(),
 		"demissão descarta autorizações e fila de retorno")
 

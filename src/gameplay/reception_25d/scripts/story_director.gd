@@ -92,7 +92,7 @@ func setup(owner_scene: Node2D) -> void:
 	devices.phone_clicked.connect(_on_phone_clicked)
 	devices.alarm_clicked.connect(_on_alarm_clicked)
 	presentation.watch.ride_resolved.connect(_on_ride_resolved)
-	# Days 2 and 3: the 6th-floor rule is already on the clipboard when the shift starts.
+	# Days 2 and 3: the 6th-floor rule is already in the book when the shift starts.
 	if day >= 2:
 		_add_guard()
 
@@ -124,11 +124,8 @@ func _apply_texts() -> void:
 func _add_guard() -> void:
 	if guard:
 		return
-	var who := "a Marta" if day >= 3 else "o Godofredo"
-	# Not on Marta's clipboard (empty text): it is written on the sheet of paper on the desk.
-	guard = PhoneRule.guarda("")
+	guard = PhoneRule.guarda("6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.")
 	presentation.session.add_extra_rule(guard)
-	presentation.note.set_rule("Só sobe quem %s ligar avisando. Os outros: negar." % who)
 
 
 # --- intro --------------------------------------------------------------------------------------
@@ -149,7 +146,7 @@ func intro_after_marta(generation: int) -> bool:
 			return false
 		if i == Lines.GODOFREDO_RULE_LINE:
 			_add_guard()
-			presentation.note.pulse()
+			presentation.desk.cue_book()
 	if not presentation._still(generation):
 		return false
 	return await godofredo.leave_into_cabin()
@@ -170,7 +167,7 @@ func marta_intro_after() -> Array:
 	return []
 
 
-## Retry after a failure: the 6th-floor rule is back on the clipboard; what was already heard is skipped.
+## Retry after a failure: the 6th-floor rule is back in the book; what was already heard is skipped.
 func on_retry() -> void:
 	_add_guard()
 	var left: Array = []
@@ -271,7 +268,7 @@ func _marker(parent: Node3D, marker_name: String, at: Vector3) -> Marker3D:
 	return marker
 
 
-## Day 2: Marta's instruction about the delivery goes on the clipboard. No effect on validation: Lucas is a free
+## Day 2: Marta's instruction about the delivery goes in the book. No effect on validation: Lucas is a free
 ## choice (S or X), both valid.
 func _add_lucas_note() -> void:
 	var note := MartaRule.new()
@@ -404,8 +401,8 @@ func _publish_guest(guest: Dictionary) -> void:
 			return
 	_add_guard()
 	session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
-	presentation.note.add_name(nome)
-	presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
+	presentation.desk.cue_book()
+	presentation.hud.toast("Autorização anotada no Livro de Regras: %s" % nome)
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -438,7 +435,7 @@ func _play_speaker(lines: Array) -> void:
 func _plan_guest() -> Dictionary:
 	var session = presentation.session
 	var queue: Array = session.queue_data
-	# Names already seen today or repeated in the queue would make the 6th-floor sheet ambiguous.
+	# Names already seen today or repeated in the queue would make the named authorizations ambiguous.
 	var counts: Dictionary = {}
 	for entry in queue:
 		var key := str(entry.get("nome", ""))

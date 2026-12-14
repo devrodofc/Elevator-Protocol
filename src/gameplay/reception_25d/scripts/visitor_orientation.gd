@@ -74,15 +74,10 @@ func _process(delta: float) -> void:
 	_set_visual_yaw(yaw)
 	var paper := sprite as PaperSprite
 	if paper and paper.has_paper_animation():
-		var view := camera.global_position - sprite.global_position
-		if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-			view = camera.global_basis.z
-		view.y = 0.0
-		var facing_camera := sprite.global_basis.z.normalized().dot(view.normalized())
 		var speed := 0.0
 		if delta > 0.0 and movement.visitor.is_visible_in_tree() and movement.is_processing():
 			speed = direction.length() / delta
-		paper.update_paper_animation(delta, facing_camera, speed)
+		paper.update_paper_animation(delta, paper.facing_camera(camera), speed)
 
 
 func _on_movement_reset() -> void:

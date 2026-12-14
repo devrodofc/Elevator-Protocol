@@ -1,8 +1,6 @@
 extends Node
 ## Dresses the I3 desk objects with the team's 2D HUD art (no new assets): the elevator panel uses the
-## original plate and button sprites (pressed state, light, click sound), the book and clipboard
-## use their HUD pictures. Also adds the desk lamp and a small monitor. The logic (picking, selection,
-## session) stays in desk_service.gd; this node only replaces visuals and reads the objects' state.
+## original plate and button sprites. Also adds the desk lamp and a small monitor.
 
 const ART := "res://src/gameplay/hud/assets/"
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
@@ -44,8 +42,8 @@ func dress(owner_scene: Node2D, service: Node) -> void:
 	var room: Node3D = presentation.get_node("RoomViewport/Room")
 	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
 	_dress_counter(room)
-	_skin_object(desk.clipboard, "rules", "rules/regras.png", Vector2(0.42, 0.547), Color("6b4a2f"))
-	_skin_object(desk.book, "book", "company_book/livro.png", Vector2(0.66, 0.486), Color("4a2c1f"))
+	_skins[desk.clipboard] = {"kind": "clipboard", "mats": desk.clipboard._materials, "press": 0.0}
+	_skins[desk.book] = {"kind": "book", "mats": desk.book._materials, "press": 0.0}
 	_skin_panel(anchors.get_node("PanelRest"))
 	desk.status.hide()
 	_build_lamp(room)
@@ -127,20 +125,6 @@ func _resize_hitbox(body: Node3D, size: Vector3, offset: Vector3 = Vector3.ZERO)
 		if child is CollisionShape3D:
 			(child.shape as BoxShape3D).size = size
 			child.position = offset
-
-
-## Book and clipboard: a thin back (cover/board) plus the HUD picture on top.
-func _skin_object(body: Node3D, kind: String, path: String, size: Vector2, back: Color) -> void:
-	var root := _hide_original(body)
-	var holder := Node3D.new()
-	# Pictures face +Y of the (tilted) anchor: lay the quad flat, top of the picture away from the player.
-	holder.rotation = Vector3(-PI * 0.5, 0, 0)
-	root.add_child(holder)
-	var board := _box(root, Vector3(size.x + 0.03, 0.022, size.y + 0.03), Vector3(0, -0.012, 0), back)
-	var quad := _quad(holder, _texture(path), size, Vector3(0, 0, 0.002), 0.06)
-	var mats: Array[StandardMaterial3D] = [board.material_override, quad.material_override]
-	_resize_hitbox(body, Vector3(size.x + 0.04, 0.09, size.y + 0.04), body.slide_offset * 0.5)
-	_skins[body] = {"kind": kind, "mats": mats, "press": 0.0}
 
 
 ## Elevator panel: the original plate and button sprites, sharp now that the 3D renders at full size.
@@ -225,7 +209,7 @@ func _on_button_activated(body: Node3D) -> void:
 	Audio.play_sfx(Audio.BOTAO)
 
 
-## Tutorial: pulses one object red ("book", "rules", "panel"); "" clears.
+## Tutorial: pulses one object red ("book", "clipboard", "panel"); "" clears.
 func highlight(kind: String) -> void:
 	_highlight = kind
 	_highlight_t = 0.0
@@ -243,7 +227,7 @@ func _process(delta: float) -> void:
 		var available: bool = body.available
 		skin["press"] = maxf(0.0, skin["press"] - delta * 5.0)
 		var highlighted: bool = (_highlight == skin["kind"]) or (_highlight == "panel" and skin["kind"] == "button")
-		var glow: float = 0.0
+		var glow: float = 0.55 if sel else 0.0
 		if lit:
 			glow = 0.55
 		if highlighted:
@@ -257,6 +241,10 @@ func _process(delta: float) -> void:
 				mat.emission_energy_multiplier = 0.06 + glow * 0.5
 				if mat.emission_texture == null:
 					mat.emission_energy_multiplier = glow * 0.25
+				if skin["kind"] == "book" or (skin["kind"] == "clipboard" and not highlighted):
+					# Keep the wood visible when the camera-facing side is backlit.
+					mat.emission = mat.albedo_color
+					mat.emission_energy_multiplier = 0.35 + glow * 0.25
 
 
 func _update_button(skin: Dictionary, sel: bool, available: bool, glow: float, highlighted: bool) -> void:

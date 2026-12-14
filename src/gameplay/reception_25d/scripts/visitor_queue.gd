@@ -81,7 +81,8 @@ func _process(_delta: float) -> void:
 				var facing := _moving.get_node("Orientation") as OrientationScript
 				facing.face_when_idle(_presentation.service_point)
 				_moving.show()
-				_walker(_moving).follow_route([_entrance, _join, _slots[_actors.size() - 1]])
+				var route := _door.arrival_route([_entrance, _join, _slots[_actors.size() - 1]])
+				_walker(_moving).follow_route(route)
 			return
 		if _entering and _door.has_cleared_passage(_moving.global_position):
 			_door.end_passage(_moving)
@@ -117,7 +118,7 @@ func _add_visitor(entry: Dictionary) -> void:
 		ground.add_child(_template.get_node(part).duplicate())
 	ground.hide()
 	_template.get_parent().add_child(ground, true)
-	ground.global_position = _door.spawn_point.global_position
+	ground.global_position = _door.arrival_point().global_position
 	_actors.append(ground)
 	var sprite := ground.get_node("TestVisitor") as VisitSprite
 	if not _presentation._apply_appearance(entry, sprite):

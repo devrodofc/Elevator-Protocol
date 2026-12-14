@@ -1,7 +1,9 @@
 extends SceneTree
 ## Real I3 objects, physics, modal input and session decisions. No fixture rewrites.
+const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
 const SCENE = "res://src/gameplay/reception_25d/tests/reception_service_fixture.tscn"
 const Session = preload("res://src/gameplay/scripts/reception_session.gd")
+const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const Validator = preload("res://src/shared/scripts/rule_validator.gd")
 var checks: int = 0
 var failures: int = 0
@@ -121,7 +123,9 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 func _interaction_checks(scene, desk, entry: Dictionary) -> void:
+	var clipboard_rest: Transform3D = desk.clipboard.visual_root.transform
 	var picker = desk.picker
+	check(is_equal_approx(desk.modal.hinge.rotation.z, -PI), "Book rests closed")
 	var view: Sprite2D = scene.get_node("RoomView")
 	var original_transform := view.transform
 	var sample := Vector2(123, 81)
@@ -167,6 +171,9 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 		check(picker.pick(point) == item, "Real ray hits nearest desk object")
 		item.set_hover(true)
 		await frames(20)
+		check(item.visual_root.position.is_equal_approx(Vector3.ZERO), "Hover never lifts either object")
+		if item == desk.book:
+			check(is_zero_approx(desk.modal.hinge.rotation.z), "Book opens on its hinge on hover")
 		var initial: float = item.glow
 		await frames(35)
 		check(item.glow != initial and item.glow > 0, "Continuous gentle pulse")
@@ -182,10 +189,12 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 		desk.clipboard.set_hover(false)
 		await frames(2)
 	await frames(20)
-	check(desk.clipboard.visual_root.position.is_equal_approx(Vector3.ZERO), "Interrupted slides do not accumulate")
+	check(desk.clipboard.visual_root.position.is_equal_approx(Vector3.ZERO), "Interrupted hovers keep the clipboard at rest")
 	desk.clipboard.set_hover(true)
 	await frames(25)
-	check(desk.clipboard.visual_root.position.is_equal_approx(desk.clipboard.slide_offset), "Clipboard slides in local desk coordinates")
+	check(desk.clipboard.visual_root.transform.is_equal_approx(clipboard_rest),
+		"Clipboard stays flat and still under sustained hover")
+	check(is_equal_approx(desk.modal.hinge.rotation.z, -PI), "Book closes when hover ends")
 	desk.clipboard.set_hover(false)
 	picker.set_physics_process(true)
 	# Actual mouse input -> physics query -> modal.
@@ -213,16 +222,79 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	key(KEY_ESCAPE)
 	check(desk.modal.kind.is_empty(), "Escape closes inspection")
 	desk._open("book")
-	var directory: CompanyDirectory = desk.modal.book.directory
-	for i in desk.modal.book.page_count():
-		for column in desk.modal.book._columns:
-			check(column.get_node("Description").text.is_empty() and not column.get_node("Description").visible, "2.5D never exposes detailed descriptions")
-		desk.modal.book.next_page()
-	check(desk.modal.book._page == 0 and not directory.empresas[0].descricao.is_empty(), "Original cyclic pages and unmodified directory")
-	desk.modal.close()
-	desk._open("rules")
-	check(desk.modal.rules._rules.is_empty() and desk.modal.rules.get_node("RulesText").text == "Nenhuma regra extra.", "No fictitious Marta rules")
-	desk.modal.close()
+	var floor_text: String = desk.modal.floors.get_parsed_text()
+	var floor_lines := PackedStringArray([
+		"ANDARES",
+		"1º andar — Refeitório",
+		"2º andar — Recursos Humanos & Contabilidade",
+		"3º andar — Tecnologia & Desenvolvimento",
+		"4º andar — Marketing & Relações Públicas",
+		"5º andar — Arquivo Morto & Pesquisa Avançada",
+		"6º andar — Presidência / Diretoria Executiva",
+		"Subsolo",
+	])
+	check(floor_text.split("\n", false) == floor_lines, "Clipboard shows only the fixed directory")
+	check(desk.modal.floors.get_content_height() <= desk.modal.floors.size.y,
+		"All floors fit on the physical sheet (%s / %s)" % [
+			desk.modal.floors.get_content_height(), desk.modal.floors.size.y])
+	check(entry.nome in desk.modal.right_page.get_parsed_text(), "Current visitor is on the right page")
+	var guard := PhoneRule.guarda("6º andar: autorização de Godofredo.")
+	scene.session.add_extra_rule(guard)
+	scene.session.add_extra_rule(PhoneRule.convidado(guard, "Visitante de Teste", ""))
+	var extra := MartaRule.new()
+	extra.texto_prancheta = "Regra temporária de teste."
+	scene.session.add_extra_rule(extra)
+	await frames(30)
+	var enlarged: Node3D = desk.book.visual_root
+	check(enlarged.global_position.distance_to(camera.global_position) < 1.0
+		and is_zero_approx(desk.modal.hinge.rotation.z), "The open book moves to the camera")
+	check(guard.texto_prancheta in desk.modal.left_page.get_parsed_text()
+		and extra.texto_prancheta in desk.modal.left_page.get_parsed_text()
+		and "Visitante de Teste" in desk.modal.right_page.get_parsed_text(),
+		"An open book updates both pages from active rules and authorized visitors")
+	var center: Vector2 = picker.main_position(camera.unproject_position(enlarged.global_position))
+	click(center)
+	await frames(2)
+	check(desk.modal.kind == "book" and desk.selected_floor == 0, "Clicks on the paper stay in the consultation")
+	extra.texto_prancheta = ("Regra longa de teste. ").repeat(36)
+	await frames(3)
+	var scroll := InputEventMouseButton.new()
+	scroll.position = picker.main_position(camera.unproject_position(
+		enlarged.to_global(Vector3(-0.2, 0.04, 0))))
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scroll.pressed = true
+	root.push_input(scroll, true)
+	check(desk.modal.left_page.get_v_scroll_bar().value > 0
+		and extra.texto_prancheta in desk.modal.left_page.get_parsed_text(),
+		"Overflow stays available by scrolling the physical page")
+	var close_uv: Vector2 = desk.modal.close_mark.get_rect().get_center() / Vector2(450, 700)
+	var close_offset := (close_uv - Vector2(0.5, 0.5)) * Models.BOOK_PAGE_SIZE
+	var close_world := enlarged.to_global(Models.BOOK_RIGHT_PAGE_CENTER
+		+ Vector3(close_offset.x, 0, close_offset.y))
+	var close_point: Vector2 = picker.main_position(camera.unproject_position(close_world))
+	check(desk.modal.close_mark.get_theme_color("font_color") == Color.BLACK, "X is black at rest")
+	var motion := InputEventMouseMotion.new()
+	motion.position = close_point
+	root.push_input(motion, true)
+	await frames(2)
+	check(desk.modal.close_mark.get_theme_color("font_color") == Color("#FFD700"),
+		"X turns gold on hover")
+	click(close_point)
+	await frames(42)
+	check(desk.modal.kind.is_empty() and enlarged.transform.is_equal_approx(Transform3D.IDENTITY)
+		and is_equal_approx(desk.modal.hinge.rotation.z, -PI), "X closes and the book returns and folds")
+	click(screen_point(scene, desk.clipboard.global_position))
+	await frames(30)
+	check(desk.modal.kind == "clipboard" and desk.clipboard.visual_root.position.length() > 0.1,
+		"Clipboard opens through a real ray click and approaches the camera")
+	check(desk.modal.floors.get_parsed_text() == floor_text, "Rules never change the clipboard")
+	var panel_point := screen_point(scene, desk.buttons[1].global_position)
+	check(desk.modal._paper_hit(panel_point) == null, "A floor button is visible beyond the clipboard")
+	click(panel_point)
+	await frames(25)
+	check(desk.modal.kind.is_empty() and desk.selected_floor == 0
+		and desk.clipboard.visual_root.transform.is_equal_approx(clipboard_rest),
+		"Outside click returns the clipboard without activating the panel")
 	key(KEY_F)
 	check(scene.get_node("DebugFreeCamera").active, "Free exploration still available outside modal")
 	desk._open("book")

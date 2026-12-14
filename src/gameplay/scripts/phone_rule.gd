@@ -2,7 +2,7 @@ extends "res://src/gameplay/scripts/marta_rule.gd"
 ## Regra que chega por telefone (recepção 3D), criada em código pela história do dia.
 ## GUARDA: quem pedir o andar (6º) só sobe se o nome foi anunciado; os outros, negar.
 ## CONVIDADO: o nome anunciado sobe ao andar, acima de qualquer outra regra (final = true).
-## Fica nas regras ativas da sessão (ReceptionSession.add_extra_rule) e aparece na prancheta.
+## Fica nas regras ativas da sessão (ReceptionSession.add_extra_rule) e aparece no Livro de Regras.
 
 enum Modo { GUARDA, CONVIDADO }
 

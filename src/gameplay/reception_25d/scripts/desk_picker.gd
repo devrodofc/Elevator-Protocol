@@ -27,6 +27,18 @@ func viewport_position(main_position: Vector2) -> Vector2:
 	return uv * Vector2(room_viewport.size)
 
 
+func main_position(point: Vector2) -> Vector2:
+	var rect := room_view.get_rect()
+	var source := room_view.region_rect if room_view.region_enabled \
+		else Rect2(Vector2.ZERO, Vector2(room_viewport.size))
+	var uv := (point - source.position) / source.size
+	if room_view.flip_h:
+		uv.x = 1.0 - uv.x
+	if room_view.flip_v:
+		uv.y = 1.0 - uv.y
+	return room_view.get_global_transform_with_canvas() * (rect.position + uv * rect.size)
+
+
 func pick(main_position: Vector2) -> Interactable:
 	if blocked or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		return null

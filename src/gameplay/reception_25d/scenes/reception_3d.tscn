@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://src/npcs/assets/tiao/paper_animation.tres" id="8_tiao"]
 [ext_resource type="Resource" path="res://src/npcs/assets/marta/paper_animation.tres" id="9_marta"]
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_male_1/paper_animation.tres" id="10_male_1"]
+[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/reception_exterior.tscn" id="11_street"]
 
 [node name="Reception3D" unique_id=2098443249 instance=ExtResource("1_base")]
 script = ExtResource("2_game")
@@ -41,3 +42,33 @@ enable_debug_exploration = false
 script = ExtResource("3_session")
 
 [node name="Pause" parent="." instance=ExtResource("3_pause")]
+
+[node name="BookRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="0"]
+position = Vector3(0, 0.93, 1.23)
+
+[node name="ClipboardRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="1"]
+position = Vector3(0.76, 1.009, 1.30)
+rotation = Vector3(0.35, 0, 0)
+
+[node name="EntryHidden" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceLeft"]
+position = Vector3(2.05, 0, -2.3)
+
+[node name="EntryTurn" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceLeft"]
+position = Vector3(0, 0, -1.55)
+
+[node name="ExitHidden" parent="RoomViewport/Room/Entrances/EntranceRight" index="9"]
+position = Vector3(4.04, 0, -3.28)
+
+[node name="ExitFloor" parent="RoomViewport/Room/Entrances/EntranceRight" index="10"]
+visible = false
+
+[node name="ExitBackWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="11"]
+visible = false
+
+[node name="ExitLeftWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="12"]
+visible = false
+
+[node name="ExitRightWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="13"]
+visible = false
+
+[node name="StreetExterior" parent="RoomViewport/Room" instance=ExtResource("11_street")]

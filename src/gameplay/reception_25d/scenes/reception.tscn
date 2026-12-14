@@ -218,10 +218,10 @@ mesh = SubResource("Mesh_counter")
 [node name="ServiceObjects" type="Node3D" parent="RoomViewport/Room/ReceptionDesk" parent_id_path=PackedInt32Array(1271229008) index="2" unique_id=472098477]
 
 [node name="BookRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="0" unique_id=465052916]
-transform = Transform3D(1, 0, 0, 0, 0.939692616, -0.342020124, 0, 0.342020124, 0.939692616, 0.5, 1.04276562, 1.08000004)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.76)
 
 [node name="ClipboardRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="1" unique_id=1477899374]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.134656, 0.958, 1.046528)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 1.15, 0.43)
 
 [node name="PanelRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="2" unique_id=1743861178]
 transform = Transform3D(1, 0, 0, 0, 0.669130564, -0.74314487, 0, 0.74314487, 0.669130564, 1.16999996, 1.24240005, 1.12)
@@ -234,9 +234,6 @@ transform = Transform3D(0.95105654, 0, 0.309017003, 0, 1, 0, -0.309017003, 0, 0.
 
 [node name="AlarmRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects"]
 transform = Transform3D(0.95105654, 0, -0.309017003, 0, 1, 0, 0.309017003, 0, 0.95105654, -0.903945, 0.935000002, 0.899242)
-
-[node name="SixthFloorNoteRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects"]
-transform = Transform3D(0.997564077, -0.0180543028, -0.0673795789, 0, 0.965925813, -0.258819044, 0.0697564706, 0.258188576, 0.963572919, 0.703426, 0.969941, 1.638389)
 
 [node name="VisitorGround" type="Node3D" parent="RoomViewport/Room" unique_id=655563280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
@@ -479,7 +476,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
 position = Vector3(-3.6, 0, -8.6)
 
 [node name="WestTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-2.7, 0, -8.6)
+position = Vector3(-2.7, 0, -7.7)
 
 [node name="RearTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
 position = Vector3(-2.7, 0, -10.1)
@@ -512,73 +509,73 @@ position = Vector3(-2.7, 0, -8.4)
 position = Vector3(-5.15, 0, -8.4)
 
 [node name="WalkApproach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-2.7, 0, -5.1)
+position = Vector3(-2.7, 0, 1.4)
 
 [node name="WalkPoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-4.15, 0, -5.1)
+position = Vector3(-4.22, 0, 1.4)
 
 [node name="FrontGroup" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(-4.15, 0, -2.9)
+position = Vector3(-4.22, 0, -3.95)
 
 [node name="Spot01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
-position = Vector3(0.5, 0, -0.45)
+position = Vector3(0, 0, 3.3)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot01"]
-position = Vector3(0.95, 0, 0.0)
+position = Vector3(1.52, 0, 0)
 
 [node name="Spot02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
-position = Vector3(0.5, 0, 0.45)
+position = Vector3(0, 0, 1.05)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot02"]
-position = Vector3(0.95, 0, 0.0)
+position = Vector3(1.52, 0, 0)
 
 [node name="Spot03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
-position = Vector3(-0.45, 0, -0.45)
+position = Vector3(0, 0, -1.15)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot03"]
-position = Vector3(1.9, 0, -0.78)
+position = Vector3(1.52, 0, 0)
 
 [node name="Turn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot03"]
-position = Vector3(0, 0, -0.78)
+position = Vector3(0.76, 0, 0)
 
 [node name="Spot04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
-position = Vector3(-0.45, 0, 0.45)
+position = Vector3(0, 0, -3.35)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot04"]
-position = Vector3(1.9, 0, 0.78)
+position = Vector3(1.52, 0, 0)
 
 [node name="Turn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot04"]
-position = Vector3(0, 0, 0.78)
+position = Vector3(0.76, 0, 0)
 
 [node name="EastTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(4.65, 0, -10.125)
+position = Vector3(4.6, 0, -10.1)
 
 [node name="RightGroup" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
-position = Vector3(6.1, 0, -10.125)
+position = Vector3(6.24, 0, -10.17)
 
 [node name="Spot01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
-position = Vector3(-0.55, 0, 0.675)
+position = Vector3(0, 0, 0)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot01"]
-position = Vector3(0, 0, -0.675)
+position = Vector3(-1.64, 0, 0)
 
 [node name="Spot02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
-position = Vector3(-0.55, 0, -0.675)
+position = Vector3(0, 0, 3.15)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot02"]
-position = Vector3(0, 0, 0.675)
+position = Vector3(-1.64, 0, 0)
 
 [node name="Spot03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
-position = Vector3(0.55, 0, 0.675)
+position = Vector3(0, 0, 6.65)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot03"]
-position = Vector3(0, 0, -0.675)
+position = Vector3(-1.64, 0, 0)
 
 [node name="Spot04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
-position = Vector3(0.55, 0, -0.675)
+position = Vector3(0, 0, 10.2)
 
 [node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot04"]
-position = Vector3(0, 0, 0.675)
+position = Vector3(-1.64, 0, 0)
 
 [node name="RearLight" type="OmniLight3D" parent="RoomViewport/Room" unique_id=295785955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7)

@@ -115,6 +115,7 @@ func _setup_environment() -> void:
 	env.adjustment_contrast = 1.05
 	# Night falls a little more each day outside the windows.
 	var sky: Color = [Color(0.22, 0.36, 0.5), Color(0.09, 0.13, 0.22), Color(0.07, 0.03, 0.05)][day - 1]
+	var exterior_visible := room.has_node("StreetExterior")
 	for window in room.get_node("WaitingArea/Windows").get_children():
 		var pane := window.get_node_or_null("Pane") as MeshInstance3D
 		if pane:
@@ -123,6 +124,10 @@ func _setup_environment() -> void:
 			mat.emission_enabled = true
 			mat.emission = sky
 			mat.emission_energy_multiplier = 0.7
+			if exterior_visible:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a = 0.17
+				pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			pane.material_override = mat
 
 

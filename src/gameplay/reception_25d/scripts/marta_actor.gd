@@ -80,11 +80,12 @@ func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 		return false
 	sprite.apply_visit_texture(default_sprite)
 	orientation.face_when_idle(null)
-	movement.reset_at(door.spawn_point)
+	movement.reset_at(door.arrival_point())
 	ground.show()
 	if not await _until(func(): return door.state == Door.State.OPEN, version):
 		return false
-	_follow([entrance, _room.get_node("VisitorPositions/QueueJoinPoint") as Marker3D, _service_point])
+	var join := _room.get_node("VisitorPositions/QueueJoinPoint") as Marker3D
+	_follow(door.arrival_route([entrance, join, _service_point]))
 	var settled := func() -> bool:
 		if not door.has_cleared_passage(ground.global_position):
 			return false

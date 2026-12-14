@@ -167,6 +167,30 @@ func _expanded_population(count: int) -> bool:
 
 func _full_reception_traffic(scene: Node) -> void:
 	var ambient: Ambient = scene.ambient
+	var camera: Camera3D = scene.orientation.camera
+	var saved_rotation := camera.rotation
+	var bounds := ambient._hall_bounds.grow(-ambient._paper_radius - scene.ambient_wall_margin)
+	var radius := ambient._paper_radius
+	var right_group: Node3D = ambient._room.get_node("VisitorPositions/AmbientRoutes/RightGroup")
+	var routes: Node3D = ambient._room.get_node("ElevatorRoutes")
+	var corridor_x: float = routes.get_node("CorridorEntry").position.x
+	var clear := true
+	for point: Node3D in right_group.get_children():
+		var at := ambient._room.to_local(point.global_position)
+		clear = clear and bounds.has_point(Vector2(at.x, at.z))
+		clear = clear and at.x - corridor_x >= radius + 0.87 + scene.ambient_actor_margin
+		for cabin in ["Elevator02TurnPoint", "Elevator03TurnPoint"]:
+			clear = clear and absf(at.z - routes.get_node(cabin).position.z) >= radius + 0.87
+	_check(clear, "Right parking keeps full PAPER width clear of the walls and E2/E3 routes")
+	var visible := false
+	var yaw_limit: int = roundi(camera.directional_angular_amplitude)
+	for yaw in range(-yaw_limit, yaw_limit + 1):
+		camera.rotation.y = deg_to_rad(yaw)
+		for point: Node3D in right_group.get_children():
+			visible = visible or camera.is_position_in_frustum(point.global_position + Vector3.UP)
+	camera.rotation = saved_rotation
+	_check(visible, "Right parking remains visible within the allowed desk yaw")
+
 	var guest = scene.story.godofredo
 	var returning = scene.returns.actor
 	var texture: Texture2D = Ambient.COMMON_NPCS[0].sprites[0]
@@ -305,7 +329,7 @@ func _shared_traffic() -> bool:
 				clean_routes = clean_routes and not spots.has(extra.spot)
 				spots.append(extra.spot)
 			if not saved_positions.has(id):
-				clean_routes = clean_routes and pos.distance_to(left.spawn_point.global_position) <= 0.07
+				clean_routes = clean_routes and pos.distance_to(left.arrival_point().global_position) <= 0.07
 				revealed_by_door = revealed_by_door or left.state == Door.State.OPENING
 				var sprite: Texture2D = ground.get_node("TestVisitor").source_texture
 				var common := Ambient.COMMON_NPCS.any(func(data: VisitorData): return sprite in data.sprites)
@@ -676,7 +700,7 @@ func _pause_and_restart() -> bool:
 	scene.story._stop_ringing()
 	for frame in 1800:
 		await process_frame
-		if ambient._moving and ambient._leg == Ambient.Leg.ACROSS_REAR:
+		if ambient._moving and ambient._leg == Ambient.Leg.CLEARING_ENTRY:
 			break
 	_check(
 		scene._rear_passenger == actor and actor.visible,

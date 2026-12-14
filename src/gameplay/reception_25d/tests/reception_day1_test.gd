@@ -124,7 +124,9 @@ func _scenario() -> bool:
 				origins.append(rule.andar_pedido)
 		origins.sort()
 		check(origins == [2, 4], "Day 1 rules are RH (2) and Marketing (4) (got %s)" % [origins])
-		check(scene.note != null and scene.story.guard != null, "Godofredo's 6th-floor rule is on the desk sheet")
+		var book_text: String = scene.desk.modal.left_page.get_parsed_text()
+		check(scene.story.guard != null and scene.story.guard.texto_prancheta in book_text,
+			"Godofredo's 6th-floor rule is in the book")
 	check(takeovers == 0, "No elevator takeover on day 1 (%d)" % takeovers)
 	check(wrong_left_right, "A wrong S on a common visitor does not go down: the visitor leaves by the right door")
 	check(not outcomes.has("taken"), "Nobody disappears on day 1")

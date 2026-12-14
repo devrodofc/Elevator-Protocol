@@ -14,7 +14,6 @@ const CameraControls = preload("res://src/gameplay/reception_25d/scripts/desk_ca
 const DevicesScript = preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
 const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_watch.gd")
 const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
-const NoteScript = preload("res://src/gameplay/reception_25d/scripts/sixth_floor_note.gd")
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 ## Roteiro v4.1 (G06), by distance from the desk: E1 = Elevator01 (boarding), E2 = Elevator02 (visitors coming
@@ -56,6 +55,11 @@ var ambient_wind_down_entry_min_seconds := 18.0
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:s")
 var ambient_wind_down_entry_max_seconds := 26.0
 
+@export_group("Ambient Clearance", "ambient_")
+## Extra floor clearance outside the visible PAPER footprint, in meters.
+@export_range(0.0, 0.30, 0.01, "suffix:m") var ambient_wall_margin := 0.05
+@export_range(0.0, 0.30, 0.01, "suffix:m") var ambient_actor_margin := 0.06
+
 @export_group("Ambient Activities", "ambient_")
 @export_range(2, 4) var ambient_group_min_size := 2
 @export_range(2, 4) var ambient_group_max_size := 4
@@ -73,7 +77,6 @@ var hud: HudScript
 var devices: DevicesScript
 var watch: WatchScript
 var story: StoryScript
-var note: NoteScript
 ## Roteiro v4.1 (G06): safe visitors coming back down in cabin 2 (null in the tutorial).
 var returns: ReturnsScript
 var waiting_line: QueueScript
@@ -136,7 +139,7 @@ func _setup_view() -> void:
 	camera.rotation.x = deg_to_rad(CAMERA_PITCH_DEG)
 	camera._base_pitch = camera.rotation.x
 	camera.directional_controls = true
-	camera.far = 60.0
+	camera.far = 80.0  # The street remains visible until traffic passes behind the corner.
 
 
 ## The 3D renders at the window's real size (not 640x360): sharp geometry and 3D text.
@@ -161,13 +164,8 @@ func _create_desk() -> void:
 	devices.cabin_occupied = _has_elevator_occupant
 	devices.dialogue_active = _alarm_dialogue_active
 	devices.build($RoomViewport/Room)
-	note = NoteScript.new()
-	note.name = "SixthFloorNote"
-	add_child(note)
-	note.build($RoomViewport/Room)
-	_names = {desk.book: "Livro de andares", desk.clipboard: "Regras do dia",
-		desk.confirm: "Confirmar", devices.phone: "Telefone", devices.alarm: "ALARME do elevador",
-		note.body: "Quem pode subir ao 6º andar"}
+	_names = {desk.book: "Livro de Regras", desk.clipboard: "Prancheta de Andares",
+		desk.confirm: "Confirmar", devices.phone: "Telefone", devices.alarm: "ALARME do elevador"}
 	for code in desk.buttons:
 		_names[desk.buttons[code]] = "Negar acesso" if code == 999 else ("Subsolo" if code == -1 else "%dº andar" % code)
 
@@ -532,7 +530,7 @@ func _ambient_is_paused(draining: bool) -> bool:
 
 
 func _service_needs_exit() -> bool:
-	return stage in [Stage.TO_EXIT, Stage.EXITING] or (returns and not returns.is_idle()) \
+	return not _pending_result.is_empty() or stage in [Stage.TO_EXIT, Stage.EXITING] or (returns and not returns.is_idle()) \
 		or is_instance_valid(_corridor_passenger)
 
 
@@ -1007,7 +1005,7 @@ func _run_tutorial() -> void:
 
 
 func _tutorial_highlight(destaque: int) -> void:
-	var kinds := ["", "", "book", "rules", "panel"]
+	var kinds := ["", "", "book", "clipboard", "panel"]
 	var kind: String = kinds[clampi(destaque, 0, kinds.size() - 1)]
 	dressing.highlight(kind)
 

@@ -4,7 +4,7 @@ extends Node
 enum Leg {
 	WAIT_ENTRY, OPENING_ENTRY, CLEARING_ENTRY, WAIT_EAST, CROSSING_EAST, TO_INTEREST,
 	SITTING, STANDING, TO_REAR, WAIT_REAR, ACROSS_REAR,
-	WAIT_EXIT, EXIT, CLOSING_EXIT,
+	WAIT_EXIT, OPENING_EXIT, EXIT, CLOSING_EXIT,
 }
 enum Phase { INACTIVE, OPENING, MIDDLE, WIND_DOWN, CLOSING }
 
@@ -65,6 +65,8 @@ var _entry_max: float
 var _started := false
 var _draining := false
 var _opening_filled := false
+var _paper_radius: float
+var _hall_bounds: Rect2
 var _group_sizes: Dictionary[Marker3D, int] = {}
 
 
@@ -102,8 +104,57 @@ func setup(presentation: Node2D) -> void:
 	walk.point = routes.get_node("WalkPoint")
 	walk.approach = routes.get_node("WalkApproach")
 	_spots.append(walk)
+	var width := 0.0
+	var template_sprite := _template.get_node("TestVisitor") as Paper
+	for data in COMMON_NPCS:
+		for texture: Texture2D in data.sprites:
+			width = maxf(width, _paper_half_width(texture))
+			for animation in template_sprite.paper_animations:
+				if animation and animation.base_texture == texture:
+					for frame in [animation.front_idle, animation.front_walk_01, animation.front_walk_02,
+							animation.back_idle, animation.back_walk_01, animation.back_walk_02]:
+						width = maxf(width, _paper_half_width(frame))
+	_paper_radius = width * template_sprite.pixel_size * template_sprite.global_basis.x.length()
+	var left := _wall_bounds("LeftWall")
+	var right := _wall_bounds("RightWall")
+	var back := _wall_bounds("BackWall")
+	var front := _wall_bounds("FrontWall")
+	var corner := Vector2(left.end.x, back.end.z)
+	_hall_bounds = Rect2(corner, Vector2(right.position.x, front.position.z) - corner)
 	_rng.randomize()
 	set_process(false)
+
+
+func _paper_half_width(texture: Texture2D) -> float:
+	if not texture:
+		return 0.0
+	var image := texture.get_image()
+	if not image:
+		return 0.0
+	var ink := image.get_used_rect()
+	var center := image.get_width() * 0.5
+	return maxf(center - ink.position.x, ink.end.x - center)
+
+
+func _wall_bounds(wall_name: String) -> AABB:
+	var wall := _room.get_node("Structure/" + wall_name) as MeshInstance3D
+	return _room.global_transform.affine_inverse() * wall.global_transform * wall.get_aabb()
+
+
+func _spot_has_clearance(spot: Spot) -> bool:
+	var destination := spot.point.global_position
+	if spot.seat:
+		destination = spot.seat.global_position + spot.seat.global_basis.z * 0.1
+	var local := _room.to_local(destination)
+	var inset: float = _paper_radius + _presentation.ambient_wall_margin
+	if not _hall_bounds.grow(-inset).has_point(Vector2(local.x, local.z)):
+		return false
+	var separation: float = 2.0 * _paper_radius + _presentation.ambient_actor_margin
+	for extra in _extras:
+		var delta := extra.ground.global_position - destination
+		if Vector2(delta.x, delta.z).length() < separation:
+			return false
+	return true
 
 
 func start() -> void:
@@ -222,7 +273,7 @@ func _advance_route(delta: float, paused: bool) -> void:
 		Leg.OPENING_ENTRY:
 			if _left.state == Door.State.OPEN:
 				_leg = Leg.CLEARING_ENTRY
-				walker.follow_route([_entrance, _entrance_clear, _west_turn])
+				walker.follow_route(_left.arrival_route([_entrance, _entrance_clear, _west_turn]))
 		Leg.CLEARING_ENTRY:
 			if _left.has_cleared_passage(ground.global_position):
 				_left.end_passage(ground)
@@ -234,7 +285,7 @@ func _advance_route(delta: float, paused: bool) -> void:
 				else:
 					_walk_to_interest()
 		Leg.WAIT_EAST:
-			if not paused and _reserve_east_crossing(ground):
+			if not paused and _reserve_crossing(ground):
 				_leg = Leg.CROSSING_EAST
 				walker.follow_route([_rear_turn, _exit_wait, _east_turn])
 		Leg.CROSSING_EAST:
@@ -243,7 +294,10 @@ func _advance_route(delta: float, paused: bool) -> void:
 				_presentation.end_rear_passage(ground)
 				_walk_to_interest()
 		Leg.TO_INTEREST:
-			if not walker.is_processing() and not paused:
+			if not walker.is_processing():
+				_presentation.end_corridor_passage(ground)
+				if paused:
+					return
 				var spot := _spots[_moving.spot]
 				_moving.facing.face_when_idle(spot.approach)
 				if spot.seat and not _draining:
@@ -261,21 +315,29 @@ func _advance_route(delta: float, paused: bool) -> void:
 		Leg.TO_REAR:
 			if not walker.is_processing():
 				_moving.spot = -1
-				_leg = Leg.WAIT_EXIT if _leaving_from_east else Leg.WAIT_REAR
-		Leg.WAIT_REAR:
-			if not paused and _presentation.begin_rear_passage(ground):
-				_leg = Leg.ACROSS_REAR
-				walker.follow_route([_rear_turn, _exit_wait])
+				_leg = Leg.WAIT_EXIT
+		Leg.WAIT_EXIT:
+			if not paused and _reserve_crossing(ground, _leaving_from_east):
+				_right.open()
+				_leg = Leg.OPENING_EXIT
+		Leg.OPENING_EXIT:
+			if _right.state == Door.State.OPEN:
+				if _leaving_from_east:
+					var route := _route_to_spot(_spots[_moving.spot])
+					route.pop_back()
+					route.reverse()
+					route.append(_east_turn)
+					route.append_array(_right.departure_route(_exit_entrance))
+					_leg = Leg.EXIT
+					walker.follow_route(route)
+				else:
+					_leg = Leg.ACROSS_REAR
+					walker.follow_route([_rear_turn, _exit_wait])
 		Leg.ACROSS_REAR:
 			if not walker.is_processing():
 				_presentation.end_rear_passage(ground)
-				_leg = Leg.WAIT_EXIT
-		Leg.WAIT_EXIT:
-			if paused or _presentation._service_needs_exit():
-				_right.end_passage(ground)
-			elif _right.begin_passage(ground) and _right.state == Door.State.OPEN:
 				_leg = Leg.EXIT
-				walker.follow_route(_right.departure_route(_exit_entrance if _leaving_from_east else _exit_wait))
+				walker.follow_route(_right.departure_route(_exit_wait))
 		Leg.EXIT:
 			_right.update_departure(ground, not walker.is_processing())
 			if not walker.is_processing():
@@ -286,13 +348,17 @@ func _advance_route(delta: float, paused: bool) -> void:
 				_moving = null
 
 
-func _reserve_east_crossing(ground: Node3D) -> bool:
+func _reserve_crossing(ground: Node3D, needs_corridor := true) -> bool:
 	# The east crossing uses the same floor space as the right-door approach.
 	if _presentation._service_needs_exit() or _right.has_passage():
 		return false
 	if not _presentation.begin_rear_passage(ground):
 		return false
+	if needs_corridor and not _presentation.begin_corridor_passage(ground):
+		_presentation.end_rear_passage(ground)
+		return false
 	if not _right.begin_passage(ground, false):
+		_presentation.end_corridor_passage(ground)
 		_presentation.end_rear_passage(ground)
 		return false
 	return true
@@ -367,12 +433,15 @@ func _leave_spot() -> void:
 			peer.talking = false
 			peer.facing.idle_yaw_offset = 0.0
 			peer.facing.face_when_idle(_spots[peer.spot].approach)
+	_leaving_from_east = _is_east(spot)
+	if _leaving_from_east:
+		_leg = Leg.WAIT_EXIT
+		return
 	_leg = Leg.TO_REAR
 	var route := _route_to_spot(spot)
 	route.pop_back()
 	route.reverse()
-	_leaving_from_east = _is_east(spot)
-	route.append(_east_turn if _leaving_from_east else _west_turn)
+	route.append(_west_turn)
 	_moving.movement.follow_route(route)
 
 
@@ -405,6 +474,8 @@ func _available_spot() -> int:
 		if i in occupied:
 			continue
 		var spot := _spots[i]
+		if not _spot_has_clearance(spot):
+			continue
 		if spot.seat:
 			chairs.append(i)
 		elif spot.group:
@@ -475,7 +546,7 @@ func _add_extra(spot: int) -> void:
 	for part in ["TestVisitor", "ContactShadow"]:
 		ground.add_child(_template.get_node(part).duplicate())
 	_room.add_child(ground, true)
-	ground.global_position = _left.spawn_point.global_position
+	ground.global_position = _left.arrival_point().global_position
 	var sprite := ground.get_node("TestVisitor") as Paper
 	if not sprite.apply_visit_texture(_choose_texture()):
 		ground.queue_free()
@@ -518,6 +589,7 @@ func _remove_extra(extra: Extra) -> void:
 			_right.end_passage(ground)
 		if is_instance_valid(_presentation):
 			_presentation.end_rear_passage(ground)
+			_presentation.end_corridor_passage(ground)
 		ground.queue_free()
 	_extras.erase(extra)
 

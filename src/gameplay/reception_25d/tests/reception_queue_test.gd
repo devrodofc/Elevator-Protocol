@@ -48,7 +48,16 @@ func _scenario() -> bool:
 	var continuous_steps := true
 	var min_spacing := INF
 	var settled := false
-	for frame in 1000:
+	# The exterior approach adds walking time to each of the five admissions.
+	var door: Door = scene._door
+	var approach := door.arrival_route([])
+	var distance := 0.0
+	var origin := door.arrival_point().global_position
+	for point in approach:
+		distance += origin.distance_to(point.global_position)
+		origin = point.global_position
+	var extra_frames := ceili(60.0 * distance / scene.movement.movement_speed) * 5
+	for frame in 1000 + extra_frames:
 		await process_frame
 		var visible: Array[Node3D] = []
 		var people: Array = scene.waiting_line._actors.duplicate()
@@ -61,7 +70,8 @@ func _scenario() -> bool:
 			var at := ground.global_position
 			if not by_id.has(id):
 				by_id[id] = ground
-				stable_appearance = stable_appearance and at.x < -3.5
+				stable_appearance = (stable_appearance and door.name == &"EntranceLeft"
+					and at.distance_to(door.arrival_point().global_position) <= 0.07)
 			else:
 				continuous_steps = (
 					continuous_steps
@@ -225,8 +235,8 @@ func _pause_and_drain() -> bool:
 
 	var first: Node3D = scene.waiting_line._moving
 	_check(
-		first.global_position.is_equal_approx(scene._door.spawn_point.global_position),
-		"The waiting actor is already anchored at the vestibule before becoming visible"
+		first.global_position.is_equal_approx(scene._door.arrival_point().global_position),
+		"The waiting actor is already anchored outside behind the facade before becoming visible"
 	)
 	scene.story.set_process(false)
 	scene.story._ring({"kind": "essential", "caller": "Marta", "lines": ["Teste de espera"]})

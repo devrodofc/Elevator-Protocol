@@ -52,9 +52,6 @@ class Sidewalk:
 	preload("res://src/ui/menus/assets/pedestrians/male_1.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/male_2.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/woman_1.tres"),
-	preload("res://src/ui/menus/assets/pedestrians/manfredo.tres"),
-	preload("res://src/ui/menus/assets/pedestrians/marta.tres"),
-	preload("res://src/ui/menus/assets/pedestrians/lucas.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/woman_2.tres"),
 ]
 @export_range(0.0, 1.0, 0.01) var wait_probability := 0.38
@@ -62,6 +59,13 @@ class Sidewalk:
 @export_range(0.0, 30.0, 0.1, "or_greater", "suffix:s") var max_wait := 10.0
 ## Zero sorteia uma nova semente ao ligar.
 @export var random_seed := 0
+
+@export_group("Rotas locais")
+## Intervalo em X para ambas as calçadas. Vazio usa o enquadramento do menu.
+@export var fixed_route := Vector2.ZERO
+@export var near_sidewalk_z := NEAR_Z
+@export var far_sidewalk_z := FAR_Z
+@export var sidewalk_height := PAVEMENT_HEIGHT
 
 var _rng := RandomNumberGenerator.new()
 var _sidewalks: Array[Sidewalk] = []
@@ -103,7 +107,7 @@ func _set_active() -> void:
 	for i in 2:
 		var sidewalk := Sidewalk.new()
 		sidewalk.direction = 1.0 if i == 0 else -1.0
-		sidewalk.z = NEAR_Z if i == 0 else FAR_Z
+		sidewalk.z = near_sidewalk_z if i == 0 else far_sidewalk_z
 		sidewalk.stop_x = 10.6 if i == 0 else -22.0
 		sidewalk.capacity = floori(_pool_size * 0.5)
 		if i == first_extra and _pool_size % 2 == 1:
@@ -121,6 +125,12 @@ func _set_active() -> void:
 
 func _update_route_limits() -> void:
 	if _sidewalks.is_empty():
+		return
+	if fixed_route.x < fixed_route.y:
+		_sidewalks[0].entry = fixed_route.x
+		_sidewalks[0].exit = fixed_route.y
+		_sidewalks[1].entry = -fixed_route.y
+		_sidewalks[1].exit = -fixed_route.x
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	var aspect := viewport_size.x / maxf(viewport_size.y, 1.0)
@@ -174,7 +184,7 @@ func _walk(sidewalk: Sidewalk, delta: float) -> void:
 		walker.person.rotation.y = rotate_toward(
 			walker.person.rotation.y, walker.target_yaw, PAPER_TURN_SPEED * delta
 		)
-		walker.person.animate(walker.speed)
+		walker.person.animate(delta, walker.speed)
 		ahead = walker.progress
 
 	while not sidewalk.walkers.is_empty() and sidewalk.walkers[0].progress >= sidewalk.exit:
@@ -204,7 +214,7 @@ func _spawn(sidewalk: Sidewalk, progress: float) -> bool:
 	if pause - progress > 1.0 and _rng.randf() < wait_probability:
 		walker.stop_at = pause
 	_place(walker, sidewalk)
-	walker.person.animate(walker.speed)
+	walker.person.animate(0.0, walker.speed)
 	walker.person.show()
 	sidewalk.walkers.append(walker)
 	return true
@@ -212,7 +222,10 @@ func _spawn(sidewalk: Sidewalk, progress: float) -> bool:
 
 func _place(walker: Walker, sidewalk: Sidewalk) -> void:
 	var x := walker.progress * sidewalk.direction
-	walker.person.position = Vector3(x, _paving_height(x, sidewalk.direction < 0.0), sidewalk.z)
+	var y := sidewalk_height if fixed_route.x < fixed_route.y else _paving_height(
+		x, sidewalk.direction < 0.0
+	)
+	walker.person.position = Vector3(x, y, sidewalk.z)
 
 
 func _retire(walker: Walker) -> void:

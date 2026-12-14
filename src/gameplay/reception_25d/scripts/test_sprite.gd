@@ -46,6 +46,15 @@ func has_paper_animation() -> bool:
 	return _animation != null
 
 
+## Compare the PAPER plane's real horizontal normal with the camera's view.
+func facing_camera(camera: Camera3D) -> float:
+	var view := camera.global_position - global_position
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		view = camera.global_basis.z
+	view.y = 0.0
+	return global_basis.z.normalized().dot(view.normalized())
+
+
 ## Holds a narrative pose through motion and turns, keeping the original visitor identity.
 func set_special_texture(special_texture: Texture2D) -> bool:
 	var frame := PaperAnimation.prepare_frame(special_texture)

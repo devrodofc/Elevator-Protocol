@@ -49,6 +49,14 @@ static var dia_em_andamento: DayScheduleConfig = null
 ## Roteiro v4.1 (G06): cabin used by Marta (story characters use the farthest one). Empty = MartaActor default.
 @export var story_cabin: String = ""
 
+@export_group("Consultas no balcão")
+## Poses em metros, relativas à câmera. A distância se ajusta se a janela for estreita.
+@export var book_view_offset := Vector3(0, 0, -0.78)
+@export var clipboard_view_offset := Vector3(0, 0, -0.67)
+@export_range(0.05, 2.0, 0.01, "suffix:s") var book_open_seconds := 0.30
+@export_range(0.05, 2.0, 0.01, "suffix:s") var consultation_approach_seconds := 0.38
+@export_range(0.05, 2.0, 0.01, "suffix:s") var consultation_return_seconds := 0.30
+
 var _exit_approach: Marker3D
 var _corridor_passenger: Node3D
 
@@ -263,7 +271,7 @@ func _run_conclusion() -> void:
 		"Dia %d" % proximo.dia_numero if proximo else "")
 
 
-## I5: the rule only becomes active after the last Space; the clipboard opens by itself while she leaves.
+## I5: the rule only becomes active after the last Space; the rule book opens by itself while she leaves.
 func _announce_rule(rule: MartaRule) -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
@@ -318,7 +326,7 @@ func _begin_visit() -> bool:
 		_follow([service_point])
 		return true
 	_issuing_route = true
-	movement.reset_at(_door.spawn_point)
+	movement.reset_at(_door.arrival_point())
 	_issuing_route = false
 	stage = Stage.WAITING_FOR_DOOR
 	if _door.begin_passage(actor):
@@ -379,7 +387,7 @@ func _process(_delta: float) -> void:
 		var route: Array[Marker3D] = [_entrance, join_point, service_point]
 		stage = Stage.WALKING
 		_issuing_route = true
-		movement.start_from(_door.spawn_point, route)
+		movement.start_from(_door.arrival_point(), _door.arrival_route(route))
 		_issuing_route = false
 	if stage in [Stage.WALKING, Stage.AT_SERVICE] and _door.has_cleared_passage(actor.global_position):
 		_door.end_passage(actor)
@@ -407,6 +415,7 @@ func _advance_departure() -> void:
 				cabin.close()
 			# Closing started is not closing finished: wait for both the stop point and CLOSED.
 			if _route_finished(cabin.cabin_stop_point):
+				end_corridor_passage(actor)
 				orientation.face_when_idle(cabin.cabin_facing_target)
 				if cabin.state == Cabin.State.CLOSED:
 					_release()
@@ -455,6 +464,8 @@ func _on_decision_processed(result: Dictionary) -> void:
 
 func _start_departure() -> void:
 	var refused: bool = _pending_result.floor_code == RuleValidator.DENY_ACTION
+	if exit_right and not refused and not begin_corridor_passage(actor):
+		return
 	_pending_result = {}
 	if refused:
 		_start_exit()
