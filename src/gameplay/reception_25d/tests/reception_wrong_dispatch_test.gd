@@ -86,16 +86,15 @@ func run() -> void:
 			await process_frame
 		check(scene.stage == scene.Stage.AT_SERVICE, "Visitor reaches service")
 		var entry: Dictionary = scene.session.current_entry
-		var wrong := -1
-		if validator.validar_decisao(
-			entry.visitor,
-			entry.dialogue,
-			wrong,
-			scene.session.day_number,
-			scene.session.active_rules,
-			entry
-		):
-			wrong = 6
+		# Day 1 disables S for common visits, so the wrong destination is a regular floor.
+		var wrong := 6
+		for candidate in [6, 5, 4, 3, 2, 1]:
+			wrong = candidate
+			if not validator.validar_decisao(
+				entry.visitor, entry.dialogue, wrong, scene.session.day_number,
+				scene.session.active_rules, entry
+			):
+				break
 		scene.desk.select_floor(wrong)
 		check(scene.session.wrong_dispatches == count - 1, "Selection alone does not count")
 		scene.desk.confirm_selection()

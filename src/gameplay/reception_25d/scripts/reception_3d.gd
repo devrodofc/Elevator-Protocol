@@ -6,6 +6,7 @@ extends "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
 ## - the failure jump scare, the end of day with the indicator rising from the basement, the final scene;
 ## - tutorial_mode: the tutorial script played in the same room; F9 skips the day (test hack, like the 2D).
 
+const PARTING_READ_SECONDS := 3.0
 const PaperScript = preload("res://src/gameplay/reception_25d/scripts/paper_dialogue.gd")
 const DressingScript = preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const DirectorScript = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
@@ -16,6 +17,7 @@ const WatchScript = preload("res://src/gameplay/reception_25d/scripts/elevator_w
 const StoryScript = preload("res://src/gameplay/reception_25d/scripts/story_director.gd")
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const GAME_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+var _parting_pending := false
 ## Roteiro v4.1 (G06), by distance from the desk: E1 = Elevator01 (boarding), E2 = Elevator02 (visitors coming
 ## back down), E3 = Elevator03 (Marta, Godofredo and the other story characters).
 const STORY_CABIN := "Elevator03"
@@ -589,6 +591,7 @@ func _on_decision_processed(result: Dictionary) -> void:
 	if not parting.is_empty() and result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
 		desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
 		desk.paper.dialogue.display_dialogue(str(visit_entry.get("nome", "")), parting)
+		_close_parting_line(visit_id, session.generation)
 	if not result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
 		hud.set_wrong_dispatches(session.wrong_dispatches)
 		if session.wrong_dispatches >= 3:
@@ -607,7 +610,19 @@ func _on_decision_processed(result: Dictionary) -> void:
 	super(result)
 
 
+## The parting line is read at the desk: departure waits until it ends, so the balloon never follows the
+## walking visitor (it is anchored to the actor every frame). Also cleared at boarding as a backstop.
+func _close_parting_line(id: String, generation: int) -> void:
+	_parting_pending = true
+	await desk.paper.dialogue.wait_for_advance(PARTING_READ_SECONDS)
+	_parting_pending = false
+	if _still(generation) and visit_id == id and desk.paper.dialogue.is_open():
+		desk.paper.clear()
+
+
 func _advance_departure() -> void:
+	if stage == Stage.AT_SERVICE and _parting_pending:
+		return
 	if stage == Stage.TO_CABIN and watch:
 		if not watch.is_cabin_ready():
 			return
@@ -624,6 +639,7 @@ func _advance_departure() -> void:
 
 func _release() -> void:
 	if stage == Stage.ENTERING_CABIN and story:
+		desk.paper.clear()
 		# The ride is watched on the desk monitor while the next visitor comes in.
 		if story.begin_ride(visit_id, _last_floor, visual.source_texture, _boarding_operation):
 			_boarding_operation = 0

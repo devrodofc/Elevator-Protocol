@@ -203,6 +203,9 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 ## Botão habilitado para a visita atual (visitas fixas podem limitar: ex. só S, ou S e X).
 func is_choice_allowed(floor_code: int) -> bool:
 	var allowed: Array = Array(_entry.get("botoes", PackedInt32Array()))
+	# Campaign day 1 (roteiro v4.1): S is only enabled when a scripted visit lists it (Lucas).
+	if floor_code == -1 and day_number == 1 and _schedule and _schedule.usa_marcos():
+		return allowed.has(-1)
 	return allowed.is_empty() or allowed.has(floor_code)
 
 
