@@ -1,5 +1,5 @@
 extends SceneTree
-## Teste isolado do prólogo (E1 a E4):
+## Teste isolado do prólogo (E1 a E5):
 ## godot --headless --fixed-fps 60 --path . -s res://src/gameplay/prologue/prologue_test.gd
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
@@ -33,7 +33,8 @@ func _initialize() -> void:
 	await _walk_and_phone()
 	await _lobby_and_sit()
 	await _desk_and_marta()
-	print("PROLOGUE_E4_RESULT checks=%d failures=%d" % [checks, failures])
+	await _audio_hooks()
+	print("PROLOGUE_E5_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
@@ -406,3 +407,69 @@ func _desk_and_marta() -> void:
 	check(seen["pose_at_signal"], "câmera na pose do jogo quando prologue_finished é emitido")
 	full.queue_free()
 	await process_frame
+
+
+## E5: cada gancho dispara uma vez, na ordem, e só os mapeados tocam. Headless: nada é ouvido,
+## o que se verifica é o estado dos players do autoload Audio.
+func _audio_hooks() -> void:
+	var audio: Node = root.get_node("Audio")
+	audio.stop_music()
+	audio.stop_loop()
+	for player: AudioStreamPlayer in audio._sfx:
+		player.stop()
+		player.stream = null
+	var node := _spawn()
+	node.time_scale = 20.0
+	var fired: Array[String] = []
+	var music_at := {}
+	var sounds := {"marta_sfx": false}
+	node.audio.hook_fired.connect(
+		func(event: String) -> void:
+			fired.append(event)
+			music_at[event] = audio._music.playing
+	)
+	var frames := 0
+	while not node.finished and frames < 12000:
+		await process_frame
+		frames += 1
+		for player: AudioStreamPlayer in audio._sfx:
+			if player.stream != null:
+				sounds["marta_sfx"] = true
+	check(node.finished, "execução com áudio termina")
+	var expected: Array[String] = [
+		"street", "steps_sidewalk", "phone_out", "phone_away", "enter_building", "door_open",
+		"lobby_music", "steps_stairs", "steps_lobby", "door_close", "sit_down",
+		"marta_appears", "settle_camera",
+	]
+	for event in expected:
+		check(fired.count(event) == 1, "gancho %s dispara uma vez" % event)
+	check(fired.size() == expected.size(), "nenhum gancho a mais: %s" % [fired])
+	check(fired.find("door_open") < fired.find("lobby_music"), "porta abre antes da música")
+	check(fired.find("lobby_music") < fired.find("door_close"), "música entra antes de a porta fechar")
+	check(fired.find("steps_lobby") < fired.find("marta_appears"), "Marta depois da caminhada")
+	check(music_at.get("door_open") == false, "rua e porta sem música")
+	check(music_at.get("steps_stairs") == true, "música tocando depois da porta")
+	check(audio._music.stream == audio.MUSICA_GAMEPLAY, "música mapeada = MUSICA_GAMEPLAY")
+	check(not sounds["marta_sfx"], "nenhum SFX: passos, porta, celular e Marta silenciosos")
+	check(not audio._loop.playing, "nenhum loop de SFX")
+	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "volume normal ao entregar ao tutorial")
+	node.queue_free()
+	await process_frame
+	# Volume conservador durante o prólogo, e restaurado pelo Esc.
+	audio.stop_music()
+	var skipped := _spawn_manual()
+	await process_frame
+	skipped.audio.fire("lobby_music", 1000.0)
+	for i in 10:
+		await process_frame
+	var soft: float = audio.MUSIC_VOLUME_DB + skipped.audio.SOFT_DB
+	check(is_equal_approx(audio._music.volume_db, soft), "música a -8 dB do volume do jogo")
+	skipped.skip()
+	frames = 0
+	while not skipped.finished and frames < 600:
+		await process_frame
+		frames += 1
+	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "Esc restaura o volume")
+	skipped.queue_free()
+	await process_frame
+	audio.stop_music()

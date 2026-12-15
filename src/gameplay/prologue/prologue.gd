@@ -14,6 +14,7 @@ const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
 const Phone = preload("res://src/gameplay/prologue/prologue_phone.gd")
 const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
+const AudioHooks = preload("res://src/gameplay/prologue/prologue_audio.gd")
 const MartaScript = preload("res://src/gameplay/prologue/prologue_marta.gd")
 const POST_SHADER = preload("res://src/gameplay/reception_25d/shaders/room_post.gdshader")
 ## Pós-processamento do Dia 1 (horror_director.gd: DAY_LOOK[0]).
@@ -43,6 +44,7 @@ var walk: Walk
 var world: Dictionary
 var lobby: Dictionary
 var marta: MartaScript
+var audio: AudioHooks
 var finished: bool = false
 var walk_time: float = 0.0
 
@@ -91,6 +93,7 @@ func _ready() -> void:
 		a, away, Lines.beat_seconds(beats[0]), Lines.beat_seconds(beats[2]),
 		Lines.beat_seconds(beats[3])
 	)
+	audio = AudioHooks.new(self, walk)
 	_apply_walk(0.0)
 
 	var layer := CanvasLayer.new()
@@ -116,6 +119,8 @@ func _process(delta: float) -> void:
 	if _walking:
 		walk_time = minf(walk_time + delta * time_scale, walk.end_time())
 		_apply_walk(walk_time)
+		if not _skipping:
+			audio.update(walk_time)
 	if marta:
 		marta.update(delta, camera)
 
@@ -133,6 +138,7 @@ func play() -> void:
 	_skipping = false
 	walk_time = 0.0
 	walk.t_marta = INF
+	audio.reset()
 	marta.cancel()
 	marta.ground.hide()
 	_walking = true
@@ -153,6 +159,7 @@ func play() -> void:
 				await _say(beat["text"], beat["kind"])
 	if not _alive(generation):
 		return
+	audio.release(FADE_OUT / time_scale)
 	await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
@@ -165,6 +172,7 @@ func skip() -> void:
 	_generation += 1
 	var generation := _generation
 	_subtitles.clear()
+	audio.release(FADE_OUT / time_scale)
 	await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
@@ -219,6 +227,7 @@ func _apply_environment(amount: float) -> void:
 ## `settle_camera`: a câmera já está na pose final; só marca o fim do tranco.
 func _perform(action: String) -> void:
 	var seconds := Lines.ACTION_SECONDS
+	audio.fire(action, time_scale)
 	match action:
 		"phone_out":
 			_move_phone(1.0)
@@ -277,6 +286,7 @@ func _finish(generation: int) -> void:
 	if generation != _generation or finished:
 		return
 	finished = true
+	audio.restore_now()
 	_walking = false
 	prologue_finished.emit()
 
@@ -312,6 +322,8 @@ func _apply_resolution() -> void:
 
 
 func _exit_tree() -> void:
+	if audio:
+		audio.restore_now()
 	for helper in lobby.get("desk", {}).get("helpers", []):
 		if is_instance_valid(helper) and not helper.is_inside_tree():
 			helper.free()
