@@ -1,6 +1,6 @@
 # Elevator Protocol
 
-Jogo de terror psicológico e dedução da equipe Coffee & Games. Você assume o turno na recepção de um prédio comercial, confere crachás, consulta as regras e decide quem pode usar o elevador. Com o passar do expediente, a rotina começa a dar sinais de que algo está errado.
+Jogo de terror psicológico e dedução da equipe Coffee & Games. Você assume o turno na recepção de um prédio comercial, consulta o Livro de Regras e decide quem pode usar o elevador. Com o passar do expediente, a rotina começa a dar sinais de que algo está errado.
 
 ## Como abrir e jogar
 
