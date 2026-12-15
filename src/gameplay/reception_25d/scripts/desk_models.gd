@@ -2,6 +2,8 @@ extends RefCounted
 ## Provisional native meshes only. No authoring assets or room geometry are modified.
 const Interactable = preload("res://src/gameplay/reception_25d/scripts/desk_interactable.gd")
 const FONT = preload("res://assets/fonts/pixeloid_sans.ttf")
+const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
+const PANEL_KEY_HEIGHT := 0.043
 
 const BOOK_SIZE := Vector2(0.94, 0.72)
 const BOOK_PAGE_SIZE := Vector2(BOOK_SIZE.x * 0.5 - 0.032, BOOK_SIZE.y - 0.035)
@@ -102,22 +104,56 @@ static func _page(parent: Node3D, text: RichTextLabel, size: Vector2, at: Vector
 	parent.add_child(face)
 
 
-static func button(parent: Node3D, title: String, at: Vector3, dimensions: Vector3) -> Interactable:
+static func panel_case(anchor: Node3D) -> void:
+	var shell := box(anchor, Vector3(0.46, 0.082, 0.596), Vector3(0, -0.031, 0), Color("#353638"))
+	var shell_mat := shell.material_override as StandardMaterial3D
+	shell_mat.metallic = 0.55
+	shell_mat.roughness = 0.56
+	var plate := box(anchor, Vector3(0.424, 0.018, 0.564), Vector3(0, 0.010, 0), Color("#4B4D50"))
+	var plate_mat := plate.material_override as StandardMaterial3D
+	plate_mat.metallic = 0.35
+	plate_mat.emission_enabled = true
+	plate_mat.emission = plate_mat.albedo_color
+	plate_mat.emission_energy_multiplier = 0.16
+	# A shallow foot supports the raised back of the sloped enclosure.
+	var mount := Node3D.new()
+	mount.rotation.x = -anchor.rotation.x
+	anchor.add_child(mount)
+	box(mount, Vector3(0.34, 0.17, 0.14), Vector3(0, -0.102, -0.13), Color("#353638"))
+
+
+static func button(parent: Node3D, title: String, at: Vector2, size: Vector2, color: Color) -> Interactable:
 	var body := Interactable.new()
 	parent.add_child(body)
-	body.position = at
+	body.position = Vector3(at.x, PANEL_KEY_HEIGHT, at.y)
 	var visual := Node3D.new()
 	body.add_child(visual)
-	box(visual, dimensions, Vector3.ZERO, Color("606d70"))
-	var label := Label3D.new()
-	label.text = title
-	label.font = FONT
-	label.font_size = 24
-	label.pixel_size = 0.0045
-	label.position.z = dimensions.z * 0.5 + 0.003
-	label.modulate = Color("fff4d2")
-	label.outline_size = 0
-	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.add_child(label)
+	box(parent, Vector3(size.x + 0.014, 0.006, size.y + 0.014),
+		Vector3(at.x, 0.021, at.y), Color("#242526"))
+	var dimensions := Vector3(size.x, 0.024, size.y)
+	var cap := box(visual, dimensions, Vector3.ZERO, color)
+	# The cap's state is painted by DeskService. Keep the generic hover material tween off it.
+	var cap_material := cap.material_override as StandardMaterial3D
+	(cap.mesh as BoxMesh).material = cap_material
+	cap.material_override = null
+	_panel_legend(visual, title, Vector3(0, 0.013, 0),
+		0.0012 if title.length() == 1 else 0.00089, Color.BLACK)
 	body.configure(visual, dimensions)
 	return body
+
+
+static func _panel_legend(
+	parent: Node3D, title: String, at: Vector3, pixel_size: float, color: Color
+) -> void:
+	var label := Label3D.new()
+	label.text = title
+	label.font = FONT_BOLD
+	label.font_size = 44
+	label.pixel_size = pixel_size
+	label.position = at
+	label.rotation.x = -PI * 0.5
+	label.modulate = color
+	label.outline_size = 0
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
+	parent.add_child(label)

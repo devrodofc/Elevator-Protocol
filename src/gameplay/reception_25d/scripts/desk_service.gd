@@ -30,6 +30,9 @@ var _marta_present: bool = false
 ## Bumped on every modal open/close, so an automatic flash only closes its own opening.
 var _modal_serial: int = 0
 var _waiting_closing_line: bool = false
+var panel_highlight := 0.0
+var _panel_caps: Dictionary[StaticBody3D, StandardMaterial3D] = {}
+var _key_travel: Dictionary[StaticBody3D, Tween] = {}
 var status: Label3D
 var _book_notice: Tween
 
@@ -75,18 +78,18 @@ func attach_actor(ground: Node3D) -> void:
 
 
 func _build_panel(anchor: Node3D) -> void:
-	Models.box(anchor, Vector3(1.08, 0.82, 0.065), Vector3.ZERO, Color("303c43"))
+	Models.panel_case(anchor)
 	var codes := [5, 6, 3, 4, 1, 2, -1, 999]
 	for i in codes.size():
 		var code: int = codes[i]
-		var title := str(code) if code > 0 and code < 999 else ("-1" if code == -1 else "X")
-		var button = Models.button(anchor, title, Vector3(-0.32 + (i % 2) * 0.32, 0.28 - (i / 2) * 0.16, 0.055), Vector3(0.27, 0.135, 0.04))
-		button.set_available(false)
+		var title := str(code) if code > 0 and code < 999 else ("S" if code == -1 else "X")
+		var at := Vector2(-0.086 + (i % 2) * 0.172, -0.196 + floori(i * 0.5) * 0.104)
+		var button := _panel_key(anchor, title, at, Vector2(0.145, 0.080))
 		button.activated.connect(select_floor.bind(code))
 		buttons[code] = button
-	confirm = Models.button(anchor, "OK", Vector3(0.34, 0.0, 0.06), Vector3(0.27, 0.28, 0.045))
-	confirm.set_available(false)
+	confirm = _panel_key(anchor, "CONFIRMAR", Vector2(0, 0.218), Vector2(0.32, 0.065))
 	confirm.activated.connect(confirm_selection)
+	# The game HUD already exposes this status. The preview fixture still shows it in 3D.
 	status = Label3D.new()
 	status.font = Models.FONT
 	status.font_size = 20
@@ -95,6 +98,47 @@ func _build_panel(anchor: Node3D) -> void:
 	status.outline_size = 0
 	status.text = "Aguarde o visitante"
 	anchor.add_child(status)
+
+
+func _panel_key(
+	anchor: Node3D, title: String, at: Vector2, size: Vector2
+) -> StaticBody3D:
+	var button := Models.button(anchor, title, at, size, Color("#CCCCCC"))
+	var cap := button.visual_root.get_child(0) as MeshInstance3D
+	_panel_caps[button] = cap.get_active_material(0) as StandardMaterial3D
+	button.set_available(false)
+	button.activated.connect(_press_key.bind(button))
+	return button
+
+
+func _press_key(button: StaticBody3D) -> void:
+	if _key_travel.has(button):
+		_key_travel[button].kill()
+	var travel := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_key_travel[button] = travel
+	# Move the entire body, so the cap, its legend and its pick volume travel together.
+	travel.tween_property(button, "position:y", Models.PANEL_KEY_HEIGHT - 0.012, 0.045)
+	travel.tween_interval(0.055)
+	travel.tween_property(button, "position:y", Models.PANEL_KEY_HEIGHT, 0.12)
+	travel.tween_callback(func() -> void: _key_travel.erase(button))
+	Audio.play_sfx(Audio.BOTAO)
+
+
+func _paint_panel() -> void:
+	for key in _panel_caps:
+		var cap: StandardMaterial3D = _panel_caps[key]
+		var color := Color("#CCCCCC")
+		if key.selected:
+			color = Color("#BA827D") if key == buttons[999] else Color("#C5B488")
+		elif key == confirm and key.available:
+			color = Color("#AABDA9")
+		var brightness := 1.0 if key.available or key.selected else 0.68
+		cap.albedo_color = color * Color(brightness, brightness, brightness)
+		cap.emission_enabled = true
+		cap.emission = Color("#BA827D") if panel_highlight > 0.0 else color
+		cap.emission_energy_multiplier = (
+			0.19 + 0.25 * float(key.hovered) + 0.35 * float(key.selected) + 0.40 * panel_highlight
+		)
 
 
 func _arrived(id: String) -> void:
@@ -280,6 +324,7 @@ func _process(_delta: float) -> void:
 		cancel()
 		return
 	_refresh_book()
+	_paint_panel()
 
 
 func cancel() -> void:
