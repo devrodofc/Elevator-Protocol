@@ -5,6 +5,13 @@ extends RefCounted
 const THOUGHT := "thought"
 const MARTA := "marta"
 
+## Ritmo das legendas (em segundos, a 1x). A caminhada de P-01 usa estes valores.
+const FADE_IN := 1.2
+const TEXT_FADE := 0.25
+const BASE_HOLD := 0.9
+const HOLD_PER_CHAR := 0.035
+const ACTION_SECONDS := 0.2
+
 ## Cada cena: {id, beats: [{kind, text}]}. A ordem é a do roteiro.
 const SCENES: Array[Dictionary] = [
 	{"id": "P-01", "beats": [
@@ -54,3 +61,28 @@ static func spoken_texts() -> Array[String]:
 			if beat["kind"] != "action":
 				result.append(beat["text"])
 	return result
+
+
+static func beat_seconds(beat: Dictionary) -> float:
+	if beat["kind"] == "action":
+		return ACTION_SECONDS
+	return TEXT_FADE * 2.0 + BASE_HOLD + HOLD_PER_CHAR * String(beat["text"]).length()
+
+
+## Duração das `count` primeiras beats da cena `scene_index` (count < 0 = todas).
+static func scene_seconds(scene_index: int, count: int = -1) -> float:
+	var beats: Array = SCENES[scene_index]["beats"]
+	var total := 0.0
+	for i in beats.size() if count < 0 else mini(count, beats.size()):
+		total += beat_seconds(beats[i])
+	return total
+
+
+## Segundos desde o início da cena `scene_index` até a ação `action` (a 1x).
+static func seconds_until_action(scene_index: int, action: String) -> float:
+	var total := 0.0
+	for beat: Dictionary in SCENES[scene_index]["beats"]:
+		if beat["kind"] == "action" and beat["text"] == action:
+			return total
+		total += beat_seconds(beat)
+	return total

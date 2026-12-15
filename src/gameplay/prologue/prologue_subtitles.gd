@@ -12,19 +12,19 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_label = Label.new()
 	_label.add_theme_font_override("font", FONT)
-	_label.add_theme_font_size_override("font_size", 24)
+	_label.add_theme_font_size_override("font_size", 12)
 	_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.88))
 	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	_label.add_theme_constant_override("shadow_offset_x", 2)
-	_label.add_theme_constant_override("shadow_offset_y", 2)
+	_label.add_theme_constant_override("shadow_offset_x", 1)
+	_label.add_theme_constant_override("shadow_offset_y", 1)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_label.set_anchors_preset(PRESET_FULL_RECT)
-	_label.anchor_top = 0.75
-	_label.offset_left = 160
-	_label.offset_right = -160
-	_label.offset_bottom = -48
+	_label.anchor_top = 0.82
+	_label.offset_left = 40
+	_label.offset_right = -40
+	_label.offset_bottom = -16
 	_label.modulate.a = 0.0
 	add_child(_label)
 

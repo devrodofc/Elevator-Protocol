@@ -1,6 +1,7 @@
 extends Node
 ## Prólogo em primeira pessoa (roteiro v4.1, P-01 a P-04): linha do tempo automática.
-## E1 (esqueleto): fade de preto, câmera, legendas e fim. Arte e cenário vêm depois.
+## E2: rua, calçada com pedestres e carros, fachada, caminhada com balanço e celular (P-01 e a
+## chegada de P-02). O saguão (E3) e a Marta (E4) vêm depois.
 ## Quem integra (menu/tutorial) conecta `prologue_finished`; este script não troca cena.
 
 ## Emitido uma vez, ao terminar ou ao pular (Esc), com a tela já preta.
@@ -8,34 +9,69 @@ signal prologue_finished
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
 const Subtitles = preload("res://src/gameplay/prologue/prologue_subtitles.gd")
+const World = preload("res://src/gameplay/prologue/prologue_world.gd")
+const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
+const Phone = preload("res://src/gameplay/prologue/prologue_phone.gd")
 
 ## Pose de jogo do tutorial (reception_3d.gd: CAMERA_POSITION e CAMERA_PITCH_DEG;
-## fov da base reception.tscn).
-## Conferida por prologue_test.gd contra o código do tutorial.
+## fov da base reception.tscn). Usada na E4; conferida por prologue_test.gd.
 const FINAL_CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
 const FINAL_CAMERA_PITCH_DEG := -14.0
 const FINAL_CAMERA_FOV := 70.0
 
-const FADE_IN := 1.2
 const FADE_OUT := 0.6
-const TEXT_FADE := 0.25
-const BASE_HOLD := 0.9
-const HOLD_PER_CHAR := 0.035
+const PHONE_SECONDS := 0.35
+const PHONE_READING_PITCH_DEG := -10.0
+## O jogo renderiza em 640×360 × fator inteiro (até 4) e reduz na tela (reception_3d.gd).
+const BASE_SIZE := Vector2(640.0, 360.0)
 
 ## Multiplicador de tempo (testes usam valores altos). 1 = ritmo normal.
 @export_range(0.1, 100.0, 0.1) var time_scale: float = 1.0
 @export var auto_start: bool = true
 
 var camera: Camera3D
+var rig: Node3D
+var phone: Node3D
+var walk: Walk
+var world: Dictionary
 var finished: bool = false
+var walk_time: float = 0.0
 
+var _viewport: SubViewport
+var _view: Sprite2D
 var _black: ColorRect
 var _subtitles: Subtitles
 var _skipping: bool = false
+var _walking: bool = false
 var _generation: int = 0
+var _phone_tween: Tween
 
 
 func _ready() -> void:
+	_build_view()
+	var room := Node3D.new()
+	room.name = "Street"
+	_viewport.add_child(room)
+	world = World.build(room)
+	rig = Node3D.new()
+	rig.name = "WalkRig"
+	room.add_child(rig)
+	camera = Camera3D.new()
+	camera.name = "PrologueCamera"
+	camera.fov = FINAL_CAMERA_FOV
+	camera.far = 120.0
+	camera.current = true
+	rig.add_child(camera)
+	phone = Phone.new()
+	phone.name = "Phone"
+	camera.add_child(phone)
+
+	var a := Lines.FADE_IN + Lines.scene_seconds(0)
+	var b := Lines.beat_seconds(Lines.SCENES[1]["beats"][0])
+	var away := Lines.FADE_IN + Lines.seconds_until_action(0, "phone_away")
+	walk = Walk.new(a, b, away)
+	_apply_walk(0.0)
+
 	var layer := CanvasLayer.new()
 	layer.name = "Overlay"
 	layer.layer = 5
@@ -50,16 +86,14 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_black)
 	layer.move_child(_black, 0)  # a legenda fica acima do preto
-
-	camera = Camera3D.new()
-	camera.name = "PrologueCamera"
-	camera.fov = FINAL_CAMERA_FOV
-	camera.current = true
-	add_child(camera)
-	camera.position = FINAL_CAMERA_POSITION
-	camera.rotation.x = deg_to_rad(FINAL_CAMERA_PITCH_DEG)
 	if auto_start:
 		play()
+
+
+func _process(delta: float) -> void:
+	if _walking:
+		walk_time = minf(walk_time + delta * time_scale, walk.end_time())
+		_apply_walk(walk_time)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,12 +107,15 @@ func play() -> void:
 	var generation := _generation
 	finished = false
 	_skipping = false
+	walk_time = 0.0
+	_walking = true
 	_black.color.a = 1.0
 	_subtitles.clear()
+	_apply_walk(0.0)
 	await _wait(0.3)  # tela preta com o som da cidade (áudio entra na E5)
 	if not _alive(generation):
 		return
-	await _fade_black(0.0, FADE_IN)
+	await _fade_black(0.0, Lines.FADE_IN)
 	for scene in Lines.SCENES:
 		for beat: Dictionary in scene["beats"]:
 			if not _alive(generation):
@@ -105,15 +142,43 @@ func skip() -> void:
 	_finish(generation)
 
 
-## Ações da cena (E2-E4 preenchem): por ora, só marcam o ritmo.
-func _perform(_action: String) -> void:
-	await _wait(0.2)
+## Posiciona o rig, o balanço e a inclinação da câmera para o instante `t` da caminhada.
+func _apply_walk(t: float) -> void:
+	rig.position = walk.position_at(t)
+	rig.rotation.y = deg_to_rad(walk.yaw_deg_at(t))
+	var bob := walk.bob_at(t)
+	camera.position = Vector3(bob.x, bob.y, 0.0)
+	camera.rotation = Vector3(
+		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount, 0.0, deg_to_rad(bob.z)
+	)
+
+
+## Ações da cena: o celular sobe e desce; as demais chegam nas etapas E3 e E4.
+func _perform(action: String) -> void:
+	match action:
+		"phone_out":
+			_move_phone(1.0)
+		"phone_away":
+			_move_phone(0.0)
+	await _wait(Lines.ACTION_SECONDS)
+
+
+func _move_phone(target: float) -> void:
+	if _phone_tween and _phone_tween.is_valid():
+		_phone_tween.kill()
+	_phone_tween = create_tween()
+	_phone_tween.tween_method(_set_phone, phone.raise_amount, target, PHONE_SECONDS / time_scale)
+
+
+func _set_phone(amount: float) -> void:
+	phone.raise_amount = amount
+	_apply_walk(walk_time)
 
 
 func _say(text: String) -> void:
-	await _subtitles.show_text(text, TEXT_FADE / time_scale)
-	await _wait(BASE_HOLD + HOLD_PER_CHAR * text.length())
-	await _subtitles.hide_text(TEXT_FADE / time_scale)
+	await _subtitles.show_text(text, Lines.TEXT_FADE / time_scale)
+	await _wait(Lines.BASE_HOLD + Lines.HOLD_PER_CHAR * text.length())
+	await _subtitles.hide_text(Lines.TEXT_FADE / time_scale)
 
 
 func _fade_black(target: float, duration: float) -> void:
@@ -134,4 +199,41 @@ func _finish(generation: int) -> void:
 	if generation != _generation or finished:
 		return
 	finished = true
+	_walking = false
 	prologue_finished.emit()
+
+
+## Mesma técnica da recepção: 3D em SubViewport 640×360 × fator inteiro, exibido por um Sprite2D.
+func _build_view() -> void:
+	_viewport = SubViewport.new()
+	_viewport.name = "StreetViewport"
+	_viewport.own_world_3d = true
+	_viewport.handle_input_locally = false
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_viewport)
+	var layer := CanvasLayer.new()
+	layer.name = "View"
+	layer.layer = 0
+	add_child(layer)
+	_view = Sprite2D.new()
+	_view.name = "StreetView"
+	_view.centered = false
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_view.texture = _viewport.get_texture()
+	layer.add_child(_view)
+	_apply_resolution()
+	get_tree().root.size_changed.connect(_apply_resolution)
+
+
+func _apply_resolution() -> void:
+	var window := Vector2(get_tree().root.size)
+	var factor := clampf(minf(window.x / BASE_SIZE.x, window.y / BASE_SIZE.y), 1.0, 4.0)
+	var size := Vector2i((BASE_SIZE * roundf(factor)).round())
+	_viewport.size = size
+	_view.scale = BASE_SIZE / Vector2(size)
+
+
+func _exit_tree() -> void:
+	var root := get_tree().root
+	if root.size_changed.is_connected(_apply_resolution):
+		root.size_changed.disconnect(_apply_resolution)
