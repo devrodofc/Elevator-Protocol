@@ -7,13 +7,15 @@ extends RefCounted
 ##   D  fala "Ué... cadê todo mundo?": olha o balcão enquanto anda
 ##   E  fala "Disseram pra eu vir...": olha os elevadores e contorna a mesa até a cadeira
 ##   F  ação `sit_down`: puxa a cadeira e senta (a pose final é a do tutorial)
-##   G  ação `marta_appears`: olha os documentos (livro e prancheta) e, quando a Marta aparece,
-##      um tranco curto de câmera que volta à pose final
+##   G  ação `marta_appears`: depois de olhar os documentos, olha para a direita, para a esquerda
+##      (a Marta surge aqui, fora do quadro) e volta ao centro, com um tranco curto ao vê-la
 
+const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
 const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
 
-const SPEED := 1.3  # m/s na rua e na escada (ritmo de quem lê o celular)
+const PACE := Lines.PACE_SCALE
+const SPEED := 1.3 / PACE  # m/s na rua e na escada
 const A_END_Z := World.DOOR_Z - 2.5
 const STOP_X := -10.0  # a 2,4 m da fachada (x = -7,6) e 1,0 m do toldo
 const STOP_Z := World.DOOR_Z
@@ -34,17 +36,19 @@ const YAW_DESK := 282.2  # do pé da escada para o balcão
 const YAW_ELEVATORS := 297.0  # do pé da escada para os elevadores (x = 7,5, z = -5,2)
 const ELEVATOR_LOOK_SHARE := 0.55
 
-const PULL_SECONDS := 0.5  # puxar a cadeira
-const SIT_SECONDS := 1.1  # sentar e se ajeitar
+const PULL_SECONDS := 0.5 * PACE  # puxar a cadeira
+const SIT_SECONDS := 1.1 * PACE  # sentar e se ajeitar
 const SIT_DIP := 0.27  # quanto os olhos descem ao sentar (de 1,55 para 1,28)
 const GLANCE_PITCH_DEG := -7.0  # a mais, para baixo
-const GLANCE_RISE := 0.4
+const GLANCE_RISE := 0.4 * PACE
+const LOOK_LEG_SECONDS := 1.35 * PACE  # cada trecho: centro→direita, direita→esquerda, volta
+const LOOK_MARGIN_DEG := 8.0  # folga além do yaw mínimo que tira a Marta do quadro
 const JOLT_SECONDS := 0.5  # duração do tranco (some por completo)
 const JOLT_PITCH_DEG := 5.0
 const JOLT_YAW_DEG := -2.5
 const JOLT_DECAY := 0.1
-const DOOR_SECONDS := 0.7
-const DOOR_CLOSE_DELAY := 0.8  # depois de cruzar a porta
+const DOOR_SECONDS := 0.7 * PACE
+const DOOR_CLOSE_DELAY := 0.8 * PACE  # depois de cruzar a porta
 const STRIDE := 0.75  # metros por passo
 const BOB_VERTICAL := 0.018
 const BOB_SWAY := 0.012
@@ -61,6 +65,9 @@ var t_f: float
 ## Instante em que a Marta surge. Definido em tempo de execução (a ação dispara depois do
 ## pensamento de "esperar alguém"); até lá a protagonista olha os documentos sobre o balcão.
 var t_marta: float = INF
+## Início da virada da câmera (definido em tempo de execução) e amplitude dela, em graus.
+var t_look: float = INF
+var look_yaw_deg: float = 0.0
 var enter_seconds: float
 var sit_seconds: float = PULL_SECONDS + SIT_SECONDS
 
@@ -150,11 +157,54 @@ func pitch_deg_at(t: float) -> float:
 	return lerpf(0.0, FINAL_PITCH_DEG, smoothstep(0.0, 1.0, (t - start) / (t_f - start)))
 
 
-## Olhar para os documentos, em graus de inclinação a mais: de t_f até o surgimento da Marta.
+## Olhar para os documentos, em graus de inclinação a mais: desce após sentar e volta durante o
+## primeiro trecho da virada.
 func glance_pitch_deg_at(t: float) -> float:
 	if t < t_f or t >= t_marta:
 		return 0.0
-	return GLANCE_PITCH_DEG * smoothstep(0.0, 1.0, (t - t_f) / GLANCE_RISE)
+	var amount := smoothstep(0.0, 1.0, (t - t_f) / GLANCE_RISE)
+	if t > t_look:
+		amount *= 1.0 - smoothstep(0.0, 1.0, (t - t_look) / LOOK_LEG_SECONDS)
+	return GLANCE_PITCH_DEG * amount
+
+
+## Guinada da câmera na virada, em graus (negativo = direita).
+func look_yaw_deg_at(t: float) -> float:
+	if t <= t_look:
+		return 0.0
+	var u := (t - t_look) / LOOK_LEG_SECONDS
+	if u < 1.0:
+		return -look_yaw_deg * smoothstep(0.0, 1.0, u)
+	if u < 2.0:
+		return lerpf(-look_yaw_deg, look_yaw_deg, smoothstep(0.0, 1.0, u - 1.0))
+	return look_yaw_deg * (1.0 - smoothstep(0.0, 1.0, u - 2.0))
+
+
+## Instante em que a Marta passa a existir em cena: o extremo esquerdo da virada.
+func appear_time() -> float:
+	return t_look + 2.0 * LOOK_LEG_SECONDS
+
+
+## Menor guinada à esquerda (graus) em que todos os `points` ficam além do plano direito do
+## frustum da câmera na pose final, e portanto fora do quadro.
+static func min_yaw_out(points: PackedVector3Array, fov_deg: float, aspect: float) -> float:
+	var tan_h := tan(deg_to_rad(fov_deg) * 0.5) * aspect
+	var low := 0.0
+	var high := 150.0
+	for i in 30:
+		var mid := (low + high) * 0.5
+		var basis := Basis.from_euler(Vector3(deg_to_rad(FINAL_PITCH_DEG), deg_to_rad(mid), 0.0))
+		var outside := true
+		for point in points:
+			var local := (point - FINAL_POSITION) * basis
+			if local.x <= -local.z * tan_h:
+				outside = false
+				break
+		if outside:
+			high = mid
+		else:
+			low = mid
+	return high
 
 
 ## Tranco ao surgir a Marta: (inclinação, guinada) em graus, voltando a zero em JOLT_SECONDS.
@@ -182,7 +232,7 @@ func distance_at(t: float) -> float:
 
 ## Deslocamento local da câmera (x = lateral, y = vertical) e rolagem em graus. Some ao parar.
 func bob_at(t: float) -> Vector3:
-	var gain := 1.0 - smoothstep(t_e - 0.8, t_e, t)
+	var gain := 1.0 - smoothstep(t_e - 0.8 * PACE, t_e, t)
 	var phase := distance_at(t) / STRIDE * TAU
 	return Vector3(
 		BOB_SWAY * sin(phase * 0.5) * gain,
@@ -207,7 +257,7 @@ func chair_pull_at(t: float) -> float:
 ## 0 = rua, 1 = saguão (clima e luz): vira na passagem da porta até o pé da escada.
 func interior_at(t: float) -> float:
 	var crossing := t_b + (World.FACADE_FRONT_X - STOP_X) / SPEED
-	return smoothstep(0.0, 1.0, (t - (crossing - 0.2)) / (t_c - crossing + 0.2))
+	return smoothstep(0.0, 1.0, (t - (crossing - 0.2 * PACE)) / (t_c - crossing + 0.2 * PACE))
 
 
 func _lobby_waypoints_length() -> float:

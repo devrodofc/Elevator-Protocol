@@ -1,17 +1,19 @@
 extends Node3D
-## Celular na mão (primitivas), filho da câmera. `raise_amount` 0 = abaixado/fora de vista, 1 = lido.
+## Celular (primitivas, sem mão), filho da câmera: acompanha o balanço da caminhada. `raise_amount` 0 = abaixado/fora de vista, 1 = lido.
 ## Medidas reais: corpo 7,2 × 15 × 0,9 cm.
 
 const BODY_SIZE := Vector3(0.072, 0.150, 0.009)
 const SCREEN_SIZE := Vector2(0.066, 0.140)
 const MAP_SIZE := Vector2i(44, 94)
 
-## Posição no espaço da câmera. A 0,36 m de distância, com fov vertical 70°, o quadro 16:9
-## cobre ±0,252 m na vertical e ±0,448 m na horizontal; o celular fica no canto inferior direito.
-const HELD_POSITION := Vector3(0.27, -0.075, -0.36)
-const HELD_TILT_DEG := -30.0
-const LOWERED_POSITION := Vector3(0.30, -0.40, -0.30)
-const LOWERED_TILT_DEG := -10.0
+## Enquadramento calculado para o fov vertical de 70° e quadro 16:9. O corpo fica paralelo ao plano
+## da imagem, girado ROLL_DEG para o centro; a distância sai da fração de altura desejada:
+##   altura projetada = (H·cos(roll) + W·sin(roll)) / (2 · d · tan(fov/2))
+const FRAME_FRACTION := 0.40
+const ROLL_DEG := 8.0
+const CENTER_NDC := Vector2(0.72, -0.06)  # -1..1, direita e levemente abaixo do meio
+const FOV_DEG := 70.0
+const ASPECT := 16.0 / 9.0
 
 var raise_amount: float = 0.0:
 	set(value):
@@ -24,9 +26,23 @@ func _ready() -> void:
 	_apply_pose()
 
 
+static func held_position() -> Vector3:
+	var tan_v := tan(deg_to_rad(FOV_DEG) * 0.5)
+	var roll := deg_to_rad(ROLL_DEG)
+	var extent := BODY_SIZE.y * cos(roll) + BODY_SIZE.x * sin(roll)
+	var distance := extent / (2.0 * FRAME_FRACTION * tan_v)
+	return Vector3(
+		CENTER_NDC.x * distance * tan_v * ASPECT,
+		CENTER_NDC.y * distance * tan_v,
+		-(distance + BODY_SIZE.z * 0.5),
+	)
+
+
 func _apply_pose() -> void:
-	position = LOWERED_POSITION.lerp(HELD_POSITION, raise_amount)
-	rotation.x = deg_to_rad(lerpf(LOWERED_TILT_DEG, HELD_TILT_DEG, raise_amount))
+	var held := held_position()
+	var lowered := Vector3(held.x, -0.45, held.z)  # abaixo da borda do quadro
+	position = lowered.lerp(held, raise_amount)
+	rotation = Vector3(0.0, 0.0, deg_to_rad(ROLL_DEG))
 	visible = raise_amount > 0.01
 
 
@@ -45,12 +61,6 @@ func _build() -> void:
 	screen.material_override = material
 	_own(screen)
 	add_child(screen)
-	# Mão: palma e polegar, e a manga do casaco saindo do quadro.
-	var skin := Color(0.85, 0.68, 0.56)
-	_add_box("Palm", Vector3(0.078, 0.060, 0.030), Vector3(0.0, -0.095, -0.020), skin, 0.8)
-	_add_box("Thumb", Vector3(0.020, 0.052, 0.018), Vector3(0.036, -0.052, 0.006), skin, 0.8)
-	_add_box("Sleeve", Vector3(0.085, 0.220, 0.075), Vector3(0.0, -0.24, -0.040),
-		Color(0.16, 0.18, 0.24), 0.9)
 
 
 func _add_box(box_name: String, size: Vector3, at: Vector3, color: Color, rough: float) -> void:

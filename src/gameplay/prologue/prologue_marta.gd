@@ -44,6 +44,25 @@ func appear() -> void:
 	ground.show()
 
 
+## Vértices (globais) das caixas do sprite, já virado para `eye`, e da sombra de contato.
+func bounds_points(eye: Vector3) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var facing := eye - ground.global_position
+	sprite.global_basis = Basis(Vector3.UP, atan2(facing.x, facing.z)).scaled(_scale)
+	for part: VisualInstance3D in ground.find_children("*", "VisualInstance3D", false, false):
+		var box := part.get_aabb()
+		if part == sprite:
+			# O AABB do Sprite3D só é recalculado de forma adiada; o retângulo do item é imediato.
+			var rect := sprite.get_item_rect()
+			box = AABB(
+				Vector3(rect.position.x, rect.position.y, 0.0) * sprite.pixel_size,
+				Vector3(rect.size.x, rect.size.y, 0.0) * sprite.pixel_size
+			)
+		for i in 8:
+			points.append(part.global_transform * box.get_endpoint(i))
+	return points
+
+
 ## Vira o plano para a câmera e avança a animação PAPER, parada (VisitorOrientation._process).
 func update(delta: float, camera: Camera3D) -> void:
 	var facing := camera.global_position - ground.global_position

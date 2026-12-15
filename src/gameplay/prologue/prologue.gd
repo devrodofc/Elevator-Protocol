@@ -93,6 +93,9 @@ func _ready() -> void:
 		a, away, Lines.beat_seconds(beats[0]), Lines.beat_seconds(beats[2]),
 		Lines.beat_seconds(beats[3])
 	)
+	walk.look_yaw_deg = Walk.LOOK_MARGIN_DEG + Walk.min_yaw_out(
+		marta.bounds_points(Walk.FINAL_POSITION), FINAL_CAMERA_FOV, BASE_SIZE.x / BASE_SIZE.y
+	)
 	audio = AudioHooks.new(self, walk)
 	_apply_walk(0.0)
 
@@ -117,12 +120,24 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _walking:
-		walk_time = minf(walk_time + delta * time_scale, walk.end_time())
-		_apply_walk(walk_time)
-		if not _skipping:
-			audio.update(walk_time)
+		_step_walk(delta * time_scale)
 	if marta:
 		marta.update(delta, camera)
+
+
+## Avança a cena. A Marta só é ligada num quadro em que a câmera está no extremo esquerdo da
+## virada: um salto de tempo grande é cortado nesse instante.
+func _step_walk(seconds: float) -> void:
+	var next := minf(walk_time + seconds, walk.end_time())
+	var reveal := not _skipping and not marta.ground.visible and next >= walk.appear_time()
+	if reveal:
+		next = walk.appear_time()
+	walk_time = next
+	_apply_walk(walk_time)
+	if reveal:
+		marta.appear()
+	if not _skipping:
+		audio.update(walk_time)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -138,6 +153,7 @@ func play() -> void:
 	_skipping = false
 	walk_time = 0.0
 	walk.t_marta = INF
+	walk.t_look = INF
 	audio.reset()
 	marta.cancel()
 	marta.ground.hide()
@@ -145,7 +161,7 @@ func play() -> void:
 	_black.color.a = 1.0
 	_subtitles.clear()
 	_apply_walk(0.0)
-	await _wait(0.3)  # tela preta com o som da cidade (áudio entra na E5)
+	await _wait(0.3)  # tela preta, em silêncio até existir ambiente de rua
 	if not _alive(generation):
 		return
 	await _fade_black(0.0, Lines.FADE_IN)
@@ -187,7 +203,7 @@ func _apply_walk(t: float) -> void:
 	camera.rotation = Vector3(
 		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount
 		+ deg_to_rad(walk.pitch_deg_at(t) + walk.glance_pitch_deg_at(t) + jolt.x),
-		deg_to_rad(jolt.y),
+		deg_to_rad(walk.look_yaw_deg_at(t) + jolt.y),
 		deg_to_rad(bob.z),
 	)
 	var leaves: Array = world["door_panels"]
@@ -223,7 +239,8 @@ func _apply_environment(amount: float) -> void:
 
 
 ## Ações da cena: o celular sobe e desce; entrar e sentar duram o que a trajetória pede.
-## `marta_appears`: a Marta surge diante do balcão (sem passos nem som) e a câmera dá um tranco curto.
+## `marta_appears`: a câmera olha para os lados (a Marta surge enquanto ela está fora do quadro),
+## volta ao centro e dá um tranco curto. Sem passos nem som.
 ## `settle_camera`: a câmera já está na pose final; só marca o fim do tranco.
 func _perform(action: String) -> void:
 	var seconds := Lines.ACTION_SECONDS
@@ -238,8 +255,13 @@ func _perform(action: String) -> void:
 		"sit_down":
 			seconds = walk.sit_seconds
 		"marta_appears":
-			walk.t_marta = walk_time  # o tranco parte da posição de olhar os documentos
-			marta.appear()
+			walk.t_look = walk_time
+			walk.t_marta = walk.t_look + 3.0 * Walk.LOOK_LEG_SECONDS
+			var generation := _generation
+			while _alive(generation) and walk_time < walk.t_marta:
+				await get_tree().process_frame
+			if not _alive(generation):
+				return
 			seconds = Walk.JOLT_SECONDS
 		"settle_camera":
 			seconds = maxf(walk.end_time() - walk_time, 0.0)  # termina o tranco
@@ -263,9 +285,10 @@ func _say(text: String, speaker: String = "thought") -> void:
 	if speaker == "marta":
 		await marta.speak(text, Lines.beat_seconds({"kind": "marta", "text": text}) / time_scale, camera, get_tree())
 		return
-	await _subtitles.show_text(text, Lines.TEXT_FADE / time_scale)
-	await _wait(Lines.BASE_HOLD + Lines.HOLD_PER_CHAR * text.length())
-	await _subtitles.hide_text(Lines.TEXT_FADE / time_scale)
+	var pace := Lines.pace(speaker)
+	await _subtitles.show_text(text, Lines.TEXT_FADE * pace / time_scale)
+	await _wait((Lines.BASE_HOLD + Lines.HOLD_PER_CHAR * text.length()) * pace)
+	await _subtitles.hide_text(Lines.TEXT_FADE * pace / time_scale)
 
 
 func _fade_black(target: float, duration: float) -> void:

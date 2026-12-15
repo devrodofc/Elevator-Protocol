@@ -66,6 +66,9 @@ func fire(event: String, time_scale: float = 1.0) -> void:
 	var audio := _audio()
 	if audio == null or not SOUNDS.has(event):
 		return
+	var menu_music := _owner.get_node_or_null("/root/MusicMenu")
+	if menu_music:
+		menu_music.stop_music()
 	audio.play_music(audio.get(SOUNDS[event]))
 	_music_ours = true
 	var player: AudioStreamPlayer = audio._music
@@ -95,9 +98,14 @@ func restore_now() -> void:
 		audio._music.volume_db = audio.MUSIC_VOLUME_DB
 
 
+## Começo do prólogo: nenhuma música. A do menu para pela API pública do MusicMenu (o Audio não a
+## controla) e a do jogo pela do Audio. A do menu não é religada: no fim vem a do tutorial.
 func reset() -> void:
 	restore_now()
-	if _music_ours and _audio():
+	var menu_music := _owner.get_node_or_null("/root/MusicMenu")
+	if menu_music:
+		menu_music.stop_music()
+	if _audio():
 		_audio().stop_music()
 	_music_ours = false
 	_next = 0

@@ -34,6 +34,10 @@ func _initialize() -> void:
 	await _lobby_and_sit()
 	await _desk_and_marta()
 	await _audio_hooks()
+	_pace()
+	await _head_turn()
+	await _phone_framing()
+	await _single_music()
 	print("PROLOGUE_E5_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -259,8 +263,8 @@ func _lobby_and_sit() -> void:
 	check(is_equal_approx(walk.t_e - walk.t_d, PrologueLinesAlias.beat_seconds(beats[3])), "trecho E = 'Disseram...'")
 	var stairs_speed: float = (Lobby.STAIR_FOOT_X - walk.STOP_X) / walk.enter_seconds
 	check(is_equal_approx(stairs_speed, walk.SPEED), "porta e escada ao passo de %.2f m/s" % stairs_speed)
-	check(walk.lobby_speed() > 1.0 and walk.lobby_speed() < 1.6, "saguão a %.2f m/s" % walk.lobby_speed())
-	check(walk.sit_seconds <= 2.0, "puxar e sentar em %.1f s" % walk.sit_seconds)
+	check(walk.lobby_speed() > 1.0 / Walk.PACE and walk.lobby_speed() < 1.6 / Walk.PACE, "saguão a %.2f m/s" % walk.lobby_speed())
+	check(walk.sit_seconds <= 2.0 * Walk.PACE, "puxar e sentar em %.1f s" % walk.sit_seconds)
 	# Escada: olhos acompanham o degrau; nunca atravessam piso nem teto.
 	var previous_y := 99.0
 	var monotone := true
@@ -281,7 +285,7 @@ func _lobby_and_sit() -> void:
 	check(walk.door_open_at(walk.t_b - 0.1) == 0.0, "porta fechada na aproximação")
 	var crossing: float = walk.t_b + (World.FACADE_FRONT_X - walk.STOP_X) / walk.SPEED
 	check(walk.door_open_at(crossing) > 0.99, "porta aberta na passagem")
-	check(walk.door_open_at(walk.t_c + 1.0) == 0.0, "porta fechada depois")
+	check(walk.door_open_at(walk.t_c + 1.0 * Walk.PACE) == 0.0, "porta fechada depois")
 	# Clima: rua na porta de fora, saguão no pé da escada.
 	check(walk.interior_at(walk.t_b) == 0.0 and walk.interior_at(walk.t_c) == 1.0, "clima troca na entrada")
 	# Pose sentada: exatamente a do tutorial (antes da Marta, sem olhar os documentos).
@@ -470,6 +474,184 @@ func _audio_hooks() -> void:
 		await process_frame
 		frames += 1
 	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "Esc restaura o volume")
+	skipped.queue_free()
+	await process_frame
+	audio.stop_music()
+
+
+## Ajustes pós-teste manual: ritmo, virada da câmera, celular e música única.
+func _pace() -> void:
+	var p: float = Lines.PACE_SCALE
+	check(is_equal_approx(p, 1.75), "PACE_SCALE = 1,75")
+	for scene in Lines.SCENES:
+		for beat: Dictionary in scene["beats"]:
+			if beat["kind"] == "action":
+				continue
+			var base: float = 0.5 + 0.9 + 0.035 * String(beat["text"]).length()
+			var factor: float = p if beat["kind"] == "thought" else 1.0
+			check(is_equal_approx(Lines.beat_seconds(beat), base * factor), "tempo de: " + beat["text"])
+	check(is_equal_approx(Walk.SPEED, 1.3 / p), "caminhada a 1,3 / PACE_SCALE")
+	check(is_equal_approx(Walk.DOOR_SECONDS, 0.7 * p), "porta escalada")
+	check(is_equal_approx(Walk.DOOR_CLOSE_DELAY, 0.8 * p), "espera da porta escalada")
+	check(is_equal_approx(Walk.PULL_SECONDS, 0.5 * p), "puxar a cadeira escalado")
+	check(is_equal_approx(Walk.SIT_SECONDS, 1.1 * p), "sentar escalado")
+	check(is_equal_approx(Walk.LOOK_LEG_SECONDS, 1.35 * p), "trecho da virada escalado")
+	check(Walk.BOB_VERTICAL == 0.018 and Walk.BOB_SWAY == 0.012 and Walk.BOB_ROLL_DEG == 0.5, "amplitudes do balanço iguais")
+
+
+## Verdadeiro se existe um plano do frustum que deixa todos os pontos do lado de fora.
+func _fully_outside(camera: Camera3D, points: PackedVector3Array) -> bool:
+	for plane: Plane in camera.get_frustum():
+		var out_count := 0
+		for point in points:
+			if plane.is_point_over(point):
+				out_count += 1
+		if out_count == points.size():
+			return true
+	return false
+
+
+func _head_turn() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var walk = node.walk
+	var cam: Camera3D = node.camera
+	var marta = node.marta
+	var points: PackedVector3Array = marta.bounds_points(Walk.FINAL_POSITION)
+	check(points.size() >= 16, "sprite e sombra entram no cálculo")
+	var min_yaw: float = Walk.min_yaw_out(points, Pro.FINAL_CAMERA_FOV, 16.0 / 9.0)
+	print("YAW mínimo=%.2f° usado=%.2f°" % [min_yaw, walk.look_yaw_deg])
+	check(is_equal_approx(walk.look_yaw_deg, min_yaw + Walk.LOOK_MARGIN_DEG), "yaw = mínimo + margem")
+	node.walk_time = walk.t_f + 4.0
+	node._apply_walk(node.walk_time)
+	check(not _fully_outside(cam, points), "de frente, o ServicePoint está no quadro")
+	walk.t_look = node.walk_time
+	walk.t_marta = walk.t_look + 3.0 * Walk.LOOK_LEG_SECONDS
+	var early := false
+	var appeared_at := -1.0
+	var appeared_outside := false
+	var min_seen := 0.0
+	var max_seen := 0.0
+	var max_step := 0.0
+	var previous := 0.0
+	var frames := 0
+	while node.walk_time < walk.t_marta - 0.0001 and frames < 2000:
+		node._step_walk(1.0 / 60.0)
+		frames += 1
+		var yaw: float = walk.look_yaw_deg_at(node.walk_time)
+		max_step = maxf(max_step, absf(yaw - previous))
+		previous = yaw
+		if appeared_at < 0.0:
+			min_seen = minf(min_seen, yaw)
+			max_seen = maxf(max_seen, yaw)
+			if marta.ground.visible:
+				appeared_at = node.walk_time
+				appeared_outside = _fully_outside(cam, marta.bounds_points(Walk.FINAL_POSITION))
+			elif node.walk_time >= walk.appear_time():
+				early = true
+	check(not early, "Marta não fica pendente depois do extremo")
+	check(is_equal_approx(appeared_at, walk.appear_time()), "Marta invisível até o extremo esquerdo")
+	check(appeared_outside, "ao aparecer, Marta está fora do frustum (por projeção)")
+	check(absf(min_seen + walk.look_yaw_deg) < 0.05, "olhou primeiro para a direita, até o fim")
+	check(is_equal_approx(max_seen, walk.look_yaw_deg), "depois para a esquerda, até o fim")
+	check(max_step < 2.5, "virada suave (máx. %.2f°/quadro)" % max_step)
+	check(marta.ground.visible and not _fully_outside(cam, points), "ao fim da virada, Marta visível no quadro")
+	check(absf(walk.look_yaw_deg_at(node.walk_time)) < 0.01, "câmera de volta ao centro")
+	node.walk_time = walk.end_time()
+	node._apply_walk(node.walk_time)
+	check(cam.global_position.is_equal_approx(Walk.FINAL_POSITION), "posição final após a virada")
+	check(absf(cam.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG) < 0.001, "pitch final após a virada")
+	check(absf(cam.global_rotation_degrees.y) < 0.001, "yaw final após a virada")
+	# Um salto de tempo (quadro travado) não a faz surgir diante da câmera.
+	marta.ground.hide()
+	node.walk_time = walk.t_look
+	node._step_walk(999.0)
+	check(is_equal_approx(node.walk_time, walk.appear_time()), "salto de tempo para no extremo")
+	check(_fully_outside(cam, points), "mesmo com salto, surge fora do frustum")
+	node.queue_free()
+	await process_frame
+
+
+func _phone_framing() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var phone: Node3D = node.phone
+	var cam: Camera3D = node.camera
+	for part in ["Palm", "Thumb", "Sleeve"]:
+		check(phone.get_node_or_null(part) == null, "celular sem " + part)
+	check(phone.get_child_count() == 2, "só corpo e tela")
+	phone.raise_amount = 1.0
+	var size: Vector2 = cam.get_viewport().get_visible_rect().size
+	var body: MeshInstance3D = phone.get_node("Body")
+	var half: Vector3 = phone.BODY_SIZE * 0.5
+	var box := Rect2()
+	for i in 4:
+		var corner := Vector3(half.x if i & 1 else -half.x, half.y if i & 2 else -half.y, half.z)
+		var p: Vector2 = cam.unproject_position(body.global_transform * corner) / size
+		box = Rect2(p, Vector2.ZERO) if i == 0 else box.expand(p)
+	print("CELULAR no quadro: ", box)
+	check(box.size.y >= 0.35 and box.size.y <= 0.45, "corpo ocupa %.1f%% da altura" % (box.size.y * 100.0))
+	check(Rect2(0, 0, 1, 1).encloses(box), "celular inteiro dentro do quadro")
+	check(box.position.x > 0.5, "celular na lateral direita")
+	check(box.end.y < 0.82, "celular acima da faixa da legenda")
+	check(phone.rotation_degrees.z > 3.0 and phone.rotation_degrees.z < 15.0, "levemente inclinado para o centro")
+	var screen: MeshInstance3D = phone.get_node("Screen")
+	var material := screen.material_override as StandardMaterial3D
+	check(material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "tela sem sombreamento")
+	check(material.albedo_texture != null, "tela com o mapa")
+	check(screen.global_basis.z.dot(cam.global_basis.z) > 0.99, "tela de frente para a câmera")
+	node.queue_free()
+	await process_frame
+
+
+func _music_players_on() -> int:
+	var count := 0
+	for player: AudioStreamPlayer in root.find_children("*", "AudioStreamPlayer", true, false):
+		if player.playing and player.bus in [&"Music", &"MusicaGameplay"]:
+			count += 1
+	return count
+
+
+func _single_music() -> void:
+	var audio: Node = root.get_node("Audio")
+	var menu: AudioStreamPlayer = root.get_node("MusicMenu")
+	menu.play()
+	audio.play_music(audio.MUSICA_ERRADA)
+	check(_music_players_on() == 2, "pré-condição: menu e outra música tocando")
+	var node := _spawn()
+	node.time_scale = 20.0
+	check(_music_players_on() == 0, "ao iniciar, nenhuma música")
+	var state := {"door": false, "before": 0, "max": 0}
+	node.audio.hook_fired.connect(
+		func(event: String) -> void:
+			if event == "lobby_music":
+				state["door"] = true
+	)
+	var frames := 0
+	while not node.finished and frames < 12000:
+		await process_frame
+		frames += 1
+		var on := _music_players_on()
+		state["max"] = maxi(state["max"], on)
+		if not state["door"]:
+			state["before"] = maxi(state["before"], on)
+	check(node.finished, "execução termina")
+	check(state["before"] == 0, "silêncio até cruzar a porta")
+	check(state["max"] == 1, "nunca duas músicas ao mesmo tempo")
+	check(not menu.playing, "música do menu parada no fim")
+	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "volume restaurado no fim")
+	node.queue_free()
+	await process_frame
+	audio.stop_music()
+	menu.play()
+	var skipped := _spawn()
+	skipped.skip()
+	frames = 0
+	while not skipped.finished and frames < 600:
+		await process_frame
+		frames += 1
+	check(skipped.finished and _music_players_on() == 0, "Esc antes da porta: nenhuma música")
+	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "Esc: volume normal")
 	skipped.queue_free()
 	await process_frame
 	audio.stop_music()

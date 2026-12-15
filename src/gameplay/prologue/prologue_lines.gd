@@ -5,7 +5,10 @@ extends RefCounted
 const THOUGHT := "thought"
 const MARTA := "marta"
 
-## Ritmo das legendas (em segundos, a 1x). A caminhada de P-01 usa estes valores.
+## Fator único de ritmo: multiplica as legendas de pensamento, a caminhada, a porta, a escada,
+## o saguão, o sentar e a virada da câmera. As falas da Marta (balão) não o usam.
+const PACE_SCALE := 1.75
+## Ritmo base das legendas (em segundos, antes de PACE_SCALE). A caminhada deriva destes valores.
 const FADE_IN := 1.2
 const TEXT_FADE := 0.25
 const BASE_HOLD := 0.9
@@ -66,7 +69,12 @@ static func spoken_texts() -> Array[String]:
 static func beat_seconds(beat: Dictionary) -> float:
 	if beat["kind"] == "action":
 		return ACTION_SECONDS
-	return TEXT_FADE * 2.0 + BASE_HOLD + HOLD_PER_CHAR * String(beat["text"]).length()
+	var base := TEXT_FADE * 2.0 + BASE_HOLD + HOLD_PER_CHAR * String(beat["text"]).length()
+	return base * pace(beat["kind"])
+
+
+static func pace(kind: String) -> float:
+	return PACE_SCALE if kind == THOUGHT else 1.0
 
 
 ## Duração das `count` primeiras beats da cena `scene_index` (count < 0 = todas).
