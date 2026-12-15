@@ -32,6 +32,7 @@ func _initialize() -> void:
 	await _street_and_facade()
 	await _walk_and_phone()
 	await _lobby_and_sit()
+	await _city()
 	await _desk_and_marta()
 	await _audio_hooks()
 	_pace()
@@ -128,7 +129,7 @@ func _street_and_facade() -> void:
 	check(w["exterior"].scene_file_path.ends_with("reception_exterior.tscn"), "exterior = cena existente")
 	var ped: Node = w["pedestrians"]
 	check(ped.looks.size() == 4, "4 perfis genéricos (%d)" % ped.looks.size())
-	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL <= 8, "pool reduzido a 8")
+	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL == 14, "pool de 14 na rota longa")
 	var named := ["lucas", "manfredo", "godofredo", "boris", "rodolfo", "tiao", "geraldo", "marta"]
 	var anonymous := true
 	var directional := 0
@@ -146,7 +147,9 @@ func _street_and_facade() -> void:
 			directional += 1
 	check(anonymous, "pedestres anônimos: nenhum personagem nomeado da história")
 	check(directional == 1, "1 perfil com PAPER frente/costas (npc_male_2); os demais usam a pose única do menu (%d)" % directional)
-	check(ped.fixed_route == Vector2(-23, 68), "rota fixa do exterior preservada")
+	check(ped.fixed_route == World.route_local_x(), "rota dos pedestres = pontas calculadas")
+	var traffic: Node = w["traffic"]
+	check(Vector2(traffic.west_end_x, traffic.east_end_x) == World.route_local_x(), "rota dos carros = pontas calculadas")
 	# Pedestres e carros andam sozinhos.
 	for i in 400:
 		await process_frame
@@ -171,15 +174,8 @@ func _street_and_facade() -> void:
 		if door_edges[1] > z - 1.35 and door_edges[0] < z + 1.35:
 			free_of_windows = false
 	check(free_of_windows, "vão da porta não encosta nas janelas do saguão")
-	check(3.0 > World.DOOR_HEIGHT + 0.3, "toldo (3,0 m) acima da porta (2,5 m)")
-	var windows := 0
-	for child in facade.get_children():
-		if String(child.scene_file_path).contains("enterprise_office_window"):
-			windows += 1
-	check(windows == World.WINDOW_ROW_HEIGHTS.size() * World.UPPER_WINDOW_Z.size(),
-		"janelas dos andares de cima (%d)" % windows)
-	var lowest := World.GROUND_Y + World.WINDOW_ROW_HEIGHTS[0] - 0.81
-	check(lowest > World.LOBBY_WALL_TOP_Y, "janelas de cima acima da parede do saguão")
+	check(facade.get_node_or_null("StreetEnd") == null, "sem parede no fim da rua")
+	_company_checks(w["city"])
 	node.queue_free()
 	await process_frame
 
@@ -217,7 +213,7 @@ func _walk_and_phone() -> void:
 	check(gap > 2.0 and gap < 2.5, "a %.2f m da fachada" % gap)
 	var look_dir: Vector3 = -cam.global_transform.basis.z
 	check(look_dir.dot(Vector3.RIGHT) > 0.999, "olha para a fachada (+X)")
-	check(stop.x < World.FACADE_FRONT_X - World.AWNING_DEPTH, "antes do toldo")
+	check(stop.x < City.CANOPY_FRONT_X, "antes do toldo")
 	var bob_mid: Vector3 = walk.bob_at(10.0)
 	check(bob_mid.length() > 0.005, "balanço presente andando")
 	# Celular: medidas, enquadramento e ganchos.
@@ -662,3 +658,125 @@ func _single_music() -> void:
 	skipped.queue_free()
 	await process_frame
 	audio.stop_music()
+
+
+const City = preload("res://src/gameplay/prologue/prologue_city.gd")
+
+
+## Prédio do menu: 6 andares acima do saguão, marquise acima da porta, nada dentro do saguão.
+func _company_checks(city: Node3D) -> void:
+	var scene: Node3D = (load(City.ENTERPRISE) as PackedScene).instantiate()
+	var floors := scene.get_node("OfficeFloors").get_children()
+	check(floors.size() == 6, "o modelo tem 6 andares")
+	var lowest := 999.0
+	for window in scene.get_node("OfficeFloors/Floor02").get_children():
+		if not String(window.scene_file_path).contains("enterprise_office_window"):
+			continue
+		for part: MeshInstance3D in window.find_children("*", "MeshInstance3D", true, false):
+			var pose: Transform3D = scene.get_node("OfficeFloors").transform \
+				* window.get_parent().transform * window.transform * part.transform
+			lowest = minf(lowest, (pose * part.mesh.get_aabb()).position.y + World.GROUND_Y)
+	check(lowest > World.LOBBY_WALL_TOP_Y, "1º andar de janelas acima da parede do saguão (%.2f)" % lowest)
+	var soffit := scene.get_node("MainEntrance/CanopySoffit") as MeshInstance3D
+	var underside: float = (soffit.transform * soffit.mesh.get_aabb()).position.y + World.GROUND_Y
+	var door_top: float = World.GROUND_Y + World.DOOR_HEIGHT
+	check(underside > door_top + 0.3, "marquise (%.2f m) acima da porta (%.2f m) + 0,3" % [underside, door_top])
+	scene.free()
+	var company := city.get_node("Company") as MeshInstance3D
+	var top: float = (company.transform * company.mesh.get_aabb()).end.y
+	check(top > World.GROUND_Y + 19.0, "os 6 andares estão na malha fundida (topo %.1f m)" % top)
+	var inside := 0
+	for surface in company.mesh.get_surface_count():
+		var vertices: PackedVector3Array = company.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex in vertices:
+			if City.LOBBY_VOLUME.grow(-0.02).has_point(company.transform * vertex):
+				inside += 1
+	check(inside == 0, "nada do prédio dentro do saguão (%d vértices)" % inside)
+	for part_name in ["CompanyCore", "CompanySpandrel"]:
+		var part := city.get_node(part_name) as MeshInstance3D
+		check(not (part.transform * part.mesh.get_aabb()).intersects(City.LOBBY_VOLUME), part_name + " fora do saguão")
+
+
+func _city() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var city: Node3D = node.world["city"]
+	var walk = node.walk
+	# Rua longa, nos dois sentidos, sem nada atravessado nela.
+	var asphalt := city.get_node("Asphalt") as MeshInstance3D
+	var road: AABB = asphalt.transform * asphalt.mesh.get_aabb()
+	check(road.position.z < City.CAMERA_Z_MIN - City.FOG_END, "pista continua além da névoa atrás")
+	check(road.end.z > City.CAMERA_Z_MAX + City.FOG_END, "pista continua além da névoa à frente")
+	var corridor := AABB(Vector3(-19.6, 0.9, -200.0), Vector3(5.6, 2.0, 360.0))
+	var blocking: Array[String] = []
+	for part: MeshInstance3D in city.find_children("*", "MeshInstance3D", true, false):
+		if (part.transform * part.mesh.get_aabb()).intersects(corridor):
+			blocking.append(String(part.name))
+	check(blocking.is_empty(), "nenhuma parede atravessando a pista: %s" % [blocking])
+	var plaza := city.get_node("Plaza") as MeshInstance3D
+	var plaza_box: AABB = plaza.transform * plaza.mesh.get_aabb()
+	check(plaza_box.end.x < City.STREET_X, "pracinha do outro lado da rua")
+	# Névoa do prólogo e LOD.
+	var env: Environment = node.world["environment"]
+	check(env.fog_mode == Environment.FOG_MODE_DEPTH, "névoa por profundidade")
+	check(env.fog_depth_begin == City.FOG_BEGIN and env.fog_depth_end == City.FOG_END, "névoa de 30 a 140 m")
+	check(env.fog_sky_affect == 1.0 and env.fog_density == 1.0, "céu na cor da névoa, névoa total no fim")
+	check(City.fog_transmittance(World.SPAWN_DISTANCE) == 0.0, "transmitância 0 na distância de spawn")
+	var full := 0
+	var simple := 0
+	for part: MeshInstance3D in city.find_children("*", "MeshInstance3D", true, false):
+		if String(part.name).ends_with("_Simple"):
+			simple += 1
+			check(part.visibility_range_begin == City.LOD_FULL_END and part.visibility_range_end == City.LOD_SIMPLE_END, "faixa do simplificado: " + part.name)
+		elif String(part.name).begins_with("Casa") and not String(part.name).contains("_Silhouette"):
+			full += 1
+			check(part.visibility_range_end == City.LOD_FULL_END, "faixa do modelo completo: " + part.name)
+	check(full >= 4 and simple >= 4, "há casas completas e simplificadas (%d, %d)" % [full, simple])
+	check(city.get_node_or_null("FarSilhouettes") is MultiMeshInstance3D, "silhuetas ao fundo em MultiMesh")
+	# Entradas: todo carro e todo pedestre que aparece, aparece a >= 150 m do trajeto da câmera.
+	for kind in ["traffic", "pedestrians"]:
+		var controller: Node3D = node.world[kind]
+		controller.set_process(false)
+		var before := {}
+		for child: Node3D in controller.get_children():
+			before[child] = [child.visible, child.global_position.z]
+		var spawned := 0
+		var closest := INF
+		var dt := 0.25
+		for i in 8000:
+			controller._process(dt)
+			for child: Node3D in controller.get_children():
+				var z: float = child.global_position.z
+				var was: Array = before[child]
+				if child.visible and (not was[0] or absf(z - was[1]) > 50.0):
+					spawned += 1
+					closest = minf(closest, City.distance_to_camera_path(z))
+				before[child] = [child.visible, z]
+			if spawned >= 12:
+				break
+		check(spawned >= 3, "%s: houve entradas novas (%d)" % [kind, spawned])
+		check(closest >= World.SPAWN_DISTANCE - 1.0, "%s: entrada mais próxima a %.1f m" % [kind, closest])
+		check(City.fog_transmittance(closest + 1.0) == 0.0, "%s: transmitância 0 ao surgir" % kind)
+	# Troca cidade -> exterior do tutorial, no pé da escada.
+	var exterior: Node3D = node.world["exterior"]
+	var buildings: Node3D = exterior.get_node("Street/Buildings")
+	node._apply_walk(walk.t_c - 0.01)
+	check(city.visible and not buildings.visible, "do lado de fora: cidade nova")
+	node._apply_walk(walk.t_c)
+	check(not city.visible and buildings.visible, "no pé da escada: exterior do tutorial")
+	var cam: Camera3D = node.camera
+	var window_seen := false
+	for window in node.lobby["room"].get_node("WaitingArea/Windows").get_children():
+		var pane := window.get_node("Pane") as MeshInstance3D
+		var box := pane.get_aabb()
+		var points := PackedVector3Array()
+		for i in 8:
+			points.append(pane.global_transform * box.get_endpoint(i))
+		if not _fully_outside(cam, points):
+			window_seen = true
+	check(not window_seen, "nenhuma janela do saguão no frustum no quadro da troca")
+	walk.t_marta = walk.t_f + 2.0
+	node._apply_walk(walk.end_time())
+	check(not city.visible and buildings.visible, "quadro final com o exterior do tutorial")
+	node.queue_free()
+	await process_frame

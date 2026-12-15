@@ -57,6 +57,7 @@ var _walking: bool = false
 var _generation: int = 0
 var _phone_tween: Tween
 var _room_environment_active: bool = false
+var _city_applied: bool = false
 
 
 func _ready() -> void:
@@ -79,7 +80,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "PrologueCamera"
 	camera.fov = FINAL_CAMERA_FOV
-	camera.far = 120.0
+	camera.far = 180.0  # além da névoa (140 m) e do ponto de entrada dos carros
 	camera.current = true
 	rig.add_child(camera)
 	phone = Phone.new()
@@ -215,6 +216,26 @@ func _apply_walk(t: float) -> void:
 		Lobby.CHAIR_TUCKED_Z, Lobby.CHAIR_PULLED_Z, walk.chair_pull_at(t)
 	)
 	_apply_environment(walk.interior_at(t))
+	_show_city(t < walk.t_c)
+
+
+## A cidade só existe do lado de fora. Do pé da escada em diante (janelas às costas da câmera),
+## volta o exterior da recepção, o mesmo que o tutorial mostra pelas janelas.
+func _show_city(outside: bool) -> void:
+	var city: Node3D = world["city"]
+	if city.visible == outside and _city_applied:
+		return
+	_city_applied = true
+	city.visible = outside
+	var exterior: Node3D = world["exterior"]
+	var street := exterior.get_node("Street")
+	for child in exterior.get_children():
+		if child is Node3D and child != street:
+			(child as Node3D).visible = not outside
+	for child in street.get_children():
+		var always: bool = child.name in [&"Traffic", &"Pedestrians", &"StreetLight"]
+		if child is Node3D and not always:
+			(child as Node3D).visible = not outside
 
 
 ## Do clima da rua para o do saguão (o mesmo ambiente do jogo, ao final).
@@ -235,7 +256,7 @@ func _apply_environment(amount: float) -> void:
 		room_environment.ambient_light_color, amount
 	)
 	street.ambient_light_energy = lerpf(0.8, room_environment.ambient_light_energy, amount)
-	street.fog_density = lerpf(0.008, 0.0, amount)
+	street.fog_density = lerpf(1.0, 0.0, amount)
 
 
 ## Ações da cena: o celular sobe e desce; entrar e sentar duram o que a trajetória pede.
