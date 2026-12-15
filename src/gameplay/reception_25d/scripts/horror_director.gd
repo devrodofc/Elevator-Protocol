@@ -185,8 +185,7 @@ func _setup_indicators() -> void:
 		label.position = Vector3(0.82, 3.05, 0.365)
 		cabin.add_child(label)
 		indicators[cabin.name] = label
-		# Marta's cabin always rests in the basement.
-		_set_indicator(cabin.name, -1 if cabin.name == _marta_cabin() else 0)
+		_set_indicator(cabin.name, -1 if day >= 2 and cabin.name == _marta_cabin() else 0)
 
 
 func _sprite_copy(texture: Texture2D) -> Sprite3D:
@@ -365,8 +364,8 @@ func travel(
 		if not is_inside_tree() or not cabin.owns(operation):
 			return false
 		_set_indicator(cabin_name, cabin.floor + (1 if target > cabin.floor else -1))
-		if cabin.floor == -1:
-			_basement_reached()
+		if cabin.floor == -1 and day >= 2:
+			basement_reached()
 	if come_back:
 		await _wait(3.0)
 		while is_inside_tree() and cabin.owns(operation) and cabin.floor != 0:
@@ -407,7 +406,7 @@ func travel_story(floor_code: int, operation: int) -> Dictionary[String, Diction
 
 
 ## Someone just arrived where nobody goes.
-func _basement_reached() -> void:
+func basement_reached() -> void:
 	ambience.thump(0.9)
 	shake(0.45, 2.0)
 	pulse_red(0.55)
@@ -415,15 +414,21 @@ func _basement_reached() -> void:
 	_set_monitor("SUBSOLO", "acesso registrado", Color(1.0, 0.25, 0.2), 3.0)
 
 
-## Marta's cabin climbs from the basement before she shows up: the player learns to dread it.
+func marta_arrival_heartbeat() -> void:
+	marta_heart = 0.45 + 0.15 * day
+	ambience.heartbeat_bpm = 70.0 + 8.0 * day
+
+
+## The basement cue accompanies Marta's arrivals from Day 2 onward.
 func marta_incoming() -> void:
+	if day == 1:
+		return
 	var cabin_name := _marta_cabin()
 	var cabin: Cabin = _cabins[cabin_name]
 	var operation := cabin.reserve([], false)
 	if not cabin.begin_travel(operation):
 		return
-	marta_heart = 0.45 + 0.15 * day
-	ambience.heartbeat_bpm = 70.0 + 8.0 * day
+	marta_arrival_heartbeat()
 	var label: Label3D = indicators.get(cabin_name)
 	for i in 3:
 		if label:
@@ -444,6 +449,8 @@ func marta_incoming() -> void:
 
 func marta_gone() -> void:
 	marta_heart = 0.0
+	if day == 1:
+		return
 	var cabin_name := _marta_cabin()
 	if _cabins[cabin_name].is_available(false):
 		_set_indicator(cabin_name, -1)

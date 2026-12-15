@@ -18,12 +18,13 @@ const INTRO_NARRATION := [
 ## 0 nenhum, 1 fala, 2 livro, 3 prancheta, 4 painel).
 const TUTORIAL := [
 	["Marta", "Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!", 0],
+	["Marta", "Bom, vamos começar?", 0],
 	["Marta", "Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.", 1],
 	["Marta", "Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto.", 3],
 	["Marta", "Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo.", 2],
 	["Marta", "Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel.", 2],
 	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 4],
-	["Marta", "O S é o subsolo. Quase ninguém vai para lá.", 4],
+	["Marta", "O S indica o subsolo.", 4],
 	["Marta", "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?", 0],
 ]
 
@@ -97,6 +98,7 @@ const GODOFREDO_INTRO_DAY1 := [
 ]
 ## Índice da fala do Godofredo depois da qual a regra do 6º vai para o livro.
 const GODOFREDO_RULE_LINE := 2
+const GODOFREDO_ALARM_LINE := 4
 ## Falas da Marta antes de "inicio" (DAY_MESSAGES).
 const MARTA_INTRO := {
 	2: [
@@ -160,6 +162,7 @@ const LUCAS_D1 := [
 	["olha_indicador"],
 	["M", "Pera aí..."],
 	["M", "Você mandou ele pro subsolo?!"],
+	["olha_indicador"],
 	["M", "Ah, não!"],
 	["desce"],
 	["volta_com_lucas"],

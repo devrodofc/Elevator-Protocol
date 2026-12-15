@@ -307,6 +307,8 @@ func _taken(version: int) -> void:
 	_lurker_holder.hide()
 	_red_light(false)
 	director.event_heart = 0.0
+	if _ride.get("event") == "lucas_d1":
+		director.basement_reached()
 	_end()
 
 
@@ -377,6 +379,8 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	result.make_read_only()
 	if _ride_outcome == "taken":
 		director.event_heart = 0.0
+	if result.get("event") == "lucas_d1":
+		_static_time = 0.0
 	_ride = {}
 	_ride_outcome = ""
 	riding = false
@@ -389,7 +393,11 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	var floor_code := _floor
 	cabin.disembark(_cabin_operation, _occupant_id)
 	_occupant_id = ""
-	if immediate:
+	if outcome == "basement" and result.get("event") == "lucas_d1":
+		# Keep E1 at S so Marta can read its actual destination from the lobby.
+		cabin.release(_cabin_operation)
+		_cabin_operation = 0
+	elif immediate:
 		_release_cabin()
 	else:
 		_return_indicator(_version)

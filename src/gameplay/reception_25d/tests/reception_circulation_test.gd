@@ -131,6 +131,8 @@ func _cabins_scenario() -> bool:
 	side.position = Vector3(1.4, 0.0, 0.0)
 	var occupants: Array[String] = [companion.passenger_id, scene.marta.passenger_id]
 	var operation: int = e3.reserve(occupants, false, true)
+	# Stage the accompanied return from S explicitly. E3 starts at T on Day 1.
+	scene.director._set_indicator("Elevator03", -1)
 	scene.director.travel("Elevator03", 0, false, operation)
 	watch.start_ride(6, TEXTURE, "Embarque", false, false, false, {
 		"visit_id": "boarding", "generation": scene.session.generation,

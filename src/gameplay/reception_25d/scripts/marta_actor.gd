@@ -98,7 +98,7 @@ func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 ## A shared operation supplies the manifest for an accompanied arrival.
 func arrive_from_cabin(
 	arrival_sprite: Texture2D = null, start_sprite: Texture2D = null, target: Marker3D = null,
-	sound: bool = true, operation: int = 0
+	sound: bool = true, operation: int = 0, from_floor: int = 0
 ) -> bool:
 	var goal: Marker3D = target if target else _service_point
 	var routes: Node3D = _room.get_node("ElevatorRoutes")
@@ -109,7 +109,7 @@ func arrive_from_cabin(
 	]
 	var version := _version
 	var texture := start_sprite if start_sprite else default_sprite
-	if not await _exit_cabin(texture, route, passenger_id, operation, sound):
+	if not await _exit_cabin(texture, route, passenger_id, operation, sound, from_floor):
 		return false
 	if not await _finish(func(): return _at(goal), version):
 		return false
@@ -129,12 +129,15 @@ func walk_to(target: Marker3D) -> bool:
 
 
 ## From where the actor stands, out through `door` (hidden in the vestibule, door closed behind).
-func leave_through(door: Door, entrance: Marker3D) -> bool:
+func leave_through(door: Door, entrance: Marker3D, from_counter: bool = true) -> bool:
 	var version := _version
 	busy = true
 	orientation.face_when_idle(null)
 	var approach: Marker3D = presentation._exit_approach
-	_follow([presentation.desk_retreat_point(), approach])
+	var route: Array[Marker3D] = [approach]
+	if from_counter:
+		route.push_front(presentation.desk_retreat_point())
+	_follow(route)
 	return await _cross_exit(door, entrance, approach, version)
 
 
@@ -279,8 +282,8 @@ func speak(
 	return true
 
 
-## From the counter into cabin 2; hidden once the door is closed.
-func leave_into_cabin(operation: int = 0) -> bool:
+## From the counter into the actor's cabin; an owned trip can continue to a specified floor.
+func leave_into_cabin(operation: int = 0, destination: int = 0) -> bool:
 	if busy:
 		return false
 	var own_operation := operation == 0
@@ -321,6 +324,11 @@ func leave_into_cabin(operation: int = 0) -> bool:
 		if not await _until_cabin(func(): return cabin.state == Cabin.State.CLOSED, version):
 			return false
 	if own_operation:
+		if destination != 0:
+			var director: Node = presentation.get("director")
+			var arrived: bool = await director.travel(cabin_name, destination, false, operation)
+			if version != _version or not arrived:
+				return false
 		cabin.release(operation)
 	_cabin_operation = 0
 	busy = false

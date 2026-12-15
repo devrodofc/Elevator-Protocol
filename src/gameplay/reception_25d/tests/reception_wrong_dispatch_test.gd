@@ -68,12 +68,26 @@ func run() -> void:
 		check(session.wrong_dispatches == 0, "New day resets counter")
 	session.queue_free()
 
-	var scene = load(GAME).instantiate()
 	var args := OS.get_cmdline_user_args()
 	var selected_day := int(args[0]) if not args.is_empty() else 1
-	scene.test_day = selected_day
-	root.add_child(scene)
-	current_scene = scene
+	var scene: Node
+	if selected_day == 1:
+		var run: Node = root.get_node("CampaignRun")
+		var store := CampaignSaveStore.new("user://qa_wrong_dispatch_%d" % Time.get_ticks_usec())
+		var checkpoint: String = CampaignSaveStore.CHECKPOINTS[CampaignSaveStore.Format.FIRST_DAY_INDEX]
+		if store.create_campaign(1, true).error != OK \
+				or store.register_checkpoint(1, checkpoint).error != OK \
+				or run.continue_slot(1, store).error != OK:
+			check(false, "Open an isolated Day 1 campaign checkpoint")
+			quit(1)
+			return
+		await scene_changed
+		scene = current_scene
+	else:
+		scene = load(GAME).instantiate()
+		scene.test_day = selected_day
+		root.add_child(scene)
+		current_scene = scene
 	scene.story.set_process(false)
 	var rules := [0]
 	scene.rule_announced.connect(func(_rule): rules[0] += 1)
@@ -138,6 +152,13 @@ func run() -> void:
 	check(current_scene.get_instance_id() != original_id, "Last complaint page reloads scene")
 	check(current_scene.session.day_number == selected_day, "Same day restarted")
 	check(current_scene.session.wrong_dispatches == 0, "Retry resets counter")
+	if selected_day == 1:
+		await process_frame
+		check(current_scene.retrying and current_scene.story.guard != null,
+			"Day 1 retry keeps the announced sixth-floor rule and skips the opening")
+		var calls: Array = current_scene.story._calls
+		var call_milestones := calls.map(func(call: Dictionary): return call.at)
+		check(call_milestones == [1, 4], "Both authorization calls are scheduled again after retry")
 	check(
 		(
 			current_scene.watch.active_ride.is_empty()
@@ -192,6 +213,14 @@ func check_incorrect_refusal(validator: GDScript, selected_day: int) -> void:
 		scene.desk.result.get("floor_code") == deny and not scene.desk.result.get("correct", true),
 		"Desk confirms an incorrect refusal"
 	)
+	if selected_day == 1:
+		check(scene.session.wrong_dispatches == errors + 1 and scene.story.warnings == warnings,
+			"A wrong refusal on Day 1 counts as a single routing error")
+		check(scene.session.served_count == served + 1
+			and scene.story.day_result().report.refusals == refusals,
+			"The incorrectly refused visitor is counted once, without a successful refusal")
+		check(scene.session.submit_decision(visit_id, deny).is_empty(), "Duplicate refusal rejected")
+		return
 	check(scene.session.state == scene.session.State.FAILED, "Incorrect refusal fails the session")
 	check(
 		scene.stage == scene.Stage.FAILING,
