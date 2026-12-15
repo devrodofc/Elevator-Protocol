@@ -9,9 +9,11 @@ const MAP_SIZE := Vector2i(44, 94)
 ## Enquadramento calculado para o fov vertical de 70° e quadro 16:9. O corpo fica paralelo ao plano
 ## da imagem, girado ROLL_DEG para o centro; a distância sai da fração de altura desejada:
 ##   altura projetada = (H·cos(roll) + W·sin(roll)) / (2 · d · tan(fov/2))
-const FRAME_FRACTION := 0.40
+const FRAME_FRACTION := 0.46
 const ROLL_DEG := 8.0
-const CENTER_NDC := Vector2(0.72, -0.06)  # -1..1, direita e levemente abaixo do meio
+const CENTER_NDC_X := 0.72  # -1..1: lateral direita
+## Quanto o canto inferior mais baixo passa da borda de baixo, em fração da altura do corpo.
+const BOTTOM_CUT := 0.03
 const FOV_DEG := 70.0
 const ASPECT := 16.0 / 9.0
 
@@ -31,9 +33,11 @@ static func held_position() -> Vector3:
 	var roll := deg_to_rad(ROLL_DEG)
 	var extent := BODY_SIZE.y * cos(roll) + BODY_SIZE.x * sin(roll)
 	var distance := extent / (2.0 * FRAME_FRACTION * tan_v)
+	var cut := BOTTOM_CUT * BODY_SIZE.y / extent * FRAME_FRACTION  # em fração do quadro
+	var center_ndc_y := -1.0 - 2.0 * cut + FRAME_FRACTION
 	return Vector3(
-		CENTER_NDC.x * distance * tan_v * ASPECT,
-		CENTER_NDC.y * distance * tan_v,
+		CENTER_NDC_X * distance * tan_v * ASPECT,
+		center_ndc_y * distance * tan_v,
 		-(distance + BODY_SIZE.z * 0.5),
 	)
 

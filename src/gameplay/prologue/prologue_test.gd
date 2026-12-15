@@ -590,10 +590,17 @@ func _phone_framing() -> void:
 		var p: Vector2 = cam.unproject_position(body.global_transform * corner) / size
 		box = Rect2(p, Vector2.ZERO) if i == 0 else box.expand(p)
 	print("CELULAR no quadro: ", box)
-	check(box.size.y >= 0.35 and box.size.y <= 0.45, "corpo ocupa %.1f%% da altura" % (box.size.y * 100.0))
-	check(Rect2(0, 0, 1, 1).encloses(box), "celular inteiro dentro do quadro")
+	var px := Rect2(box.position * Vector2(1920, 1080), box.size * Vector2(1920, 1080))
+	print("CELULAR px 1920x1080: x %.0f..%.0f  y %.0f..%.0f" % [px.position.x, px.end.x, px.position.y, px.end.y])
+	check(absf(box.size.y - 0.46) < 0.005, "corpo ocupa %.1f%% da altura" % (box.size.y * 100.0))
+	var body_height: float = box.size.y * phone.BODY_SIZE.y / (
+		phone.BODY_SIZE.y * cos(phone.rotation.z) + phone.BODY_SIZE.x * sin(phone.rotation.z)
+	)
+	check(box.end.y >= 1.0, "borda inferior colada no limite do quadro")
+	check(box.end.y - 1.0 <= 0.03 * body_height + 0.0005, "corte de no máximo 3% do corpo")
+	check(box.position.x >= 0.0 and box.end.x <= 1.0, "celular dentro do quadro lateralmente")
+	check(box.position.y > 0.0, "topo do celular dentro do quadro")
 	check(box.position.x > 0.5, "celular na lateral direita")
-	check(box.end.y < 0.82, "celular acima da faixa da legenda")
 	check(phone.rotation_degrees.z > 3.0 and phone.rotation_degrees.z < 15.0, "levemente inclinado para o centro")
 	var screen: MeshInstance3D = phone.get_node("Screen")
 	var material := screen.material_override as StandardMaterial3D
