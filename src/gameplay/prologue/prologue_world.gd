@@ -8,7 +8,6 @@ extends RefCounted
 const City = preload("res://src/gameplay/prologue/prologue_city.gd")
 const Cast = preload("res://src/gameplay/prologue/prologue_cast.gd")
 const EXTERIOR = preload("res://src/gameplay/reception_25d/scenes/reception_exterior.tscn")
-const TREE = preload("res://src/ui/menus/scenes/urban_tree.tscn")
 const PAVING = preload("res://src/ui/menus/assets/urban_paving.tres")
 
 ## Mesma camada de luz do exterior (a DirectionalLight da rua usa a máscara 2).
@@ -23,7 +22,7 @@ const STREET_ORIGIN_X := -16.8
 const NEAR_SIDEWALK_LOCAL_Z := 4.97
 const NEAR_SIDEWALK_HALF_WIDTH := 1.175
 const WALK_LANE_LOCAL_Z := 4.25  # 0,55 m do meio-fio
-const PEDESTRIAN_LANE_LOCAL_Z := 5.5  # os pedestres passam 1,25 m ao lado
+const PEDESTRIAN_LANE_LOCAL_Z := 5.35  # os pedestres passam 1,10 m ao lado e 0,79 m dos postes
 const STREET_Z_MIN := -78.0  # fim leste do exterior (x local 68)
 const STREET_Z_MAX := 13.0  # início (x local -23)
 const PEDESTRIAN_POOL := 22  # perfis genéricos, numa rota de ~550 m
@@ -161,7 +160,7 @@ static func _sky() -> Sky:
 	return sky
 
 
-## Fica em cena também na vista pelas janelas: piso junto à parede, rodapé, porta e duas árvores.
+## Fica em cena também na vista pelas janelas: piso junto à parede, rodapé e porta.
 ## Devolve as duas folhas da porta: [esquerda (z menor), direita].
 static func _build_facade(root: Node3D) -> Array[Node3D]:
 	var trim := _material(Color(0.31, 0.34, 0.35))
@@ -181,14 +180,7 @@ static func _build_facade(root: Node3D) -> Array[Node3D]:
 		PAVING_Z_MAX - strip_z_min),
 		Vector3(-10.5 - strip_width * 0.5, STREET_Y, (strip_z_min + PAVING_Z_MAX) * 0.5), PAVING)
 
-	var panels := _build_door(root, frame, glass)
-	for z in [FACADE_Z_MIN + 1.0, FACADE_Z_MAX - 1.0]:
-		var tree: Node3D = TREE.instantiate()
-		tree.position = Vector3(-9.2, GROUND_Y, z)
-		tree.scale = Vector3.ONE * 0.82
-		root.add_child(tree)
-		_assign_layer(tree)
-	return panels
+	return _build_door(root, frame, glass)
 
 
 static func _build_door(
@@ -235,9 +227,3 @@ static func _box(
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
 	return node
-
-
-static func _assign_layer(root: Node) -> void:
-	for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
-		part.layers = LIGHT_LAYER
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -33,6 +33,7 @@ func _initialize() -> void:
 	await _walk_and_phone()
 	await _lobby_and_sit()
 	await _city()
+	await _obstacles()
 	await _desk_and_marta()
 	await _audio_hooks()
 	_pace()
@@ -819,5 +820,156 @@ func _city() -> void:
 	walk.t_marta = walk.t_f + 2.0
 	node._apply_walk(walk.end_time())
 	check(not city.visible and buildings.visible, "quadro final com o exterior do tutorial")
+	node.queue_free()
+	await process_frame
+
+
+const POLE_RADIUS := 0.15  # metade do pé do poste do menu (0,30 m); o fuste tem até 0,127
+const TRUNK_RADIUS := 0.16
+const CAMERA_POLE_CLEARANCE := 0.6
+
+
+## Malhas de mobiliário da cidade cujo primeiro material é o do poste ("Pole") ou o do tronco ("Bark").
+func _furniture(city: Node3D, material_name: String) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
+	for child in city.get_children():
+		var part := child as MeshInstance3D
+		if part and part.mesh is ArrayMesh:
+			var material: Material = part.mesh.surface_get_material(0)
+			if material and material.resource_name == material_name:
+				result.append(part)
+	return result
+
+
+## Metade da maior largura opaca dos sprites de pedestre, na estatura máxima do controlador.
+func _pedestrian_half_width() -> float:
+	var widest := 0.0
+	var scene := load("res://src/ui/menus/scenes/urban_pedestrian.tscn") as PackedScene
+	for look in load("res://src/gameplay/prologue/prologue_cast.gd").looks():
+		var person: Node3D = scene.instantiate()
+		root.add_child(person)
+		person.configure(look, 1.06, 0.0)
+		for k in 40:
+			person.animate(0.05, 1.2)
+			var sprite: Sprite3D = person.get_node("Sprite")
+			if not sprite.texture:
+				continue
+			var image := sprite.texture.get_image()
+			if image.is_compressed():
+				image.decompress()
+			if sprite.region_enabled:
+				image = image.get_region(Rect2i(sprite.region_rect))
+			elif sprite.hframes * sprite.vframes > 1:
+				var size := Vector2i(image.get_width() / sprite.hframes, image.get_height() / sprite.vframes)
+				image = image.get_region(Rect2i(sprite.frame_coords * size, size))
+			var width: float = image.get_used_rect().size.x * sprite.pixel_size
+			widest = maxf(widest, width * sprite.global_transform.basis.x.length())
+		person.free()
+	return widest * 0.5
+
+
+func _obstacles() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var city: Node3D = node.world["city"]
+	var walk = node.walk
+	var poles := _furniture(city, "Pole")
+	var trees := _furniture(city, "Bark")
+	check(poles.size() >= 5, "postes encontrados (%d)" % poles.size())
+	check(trees.size() >= 5, "árvores da rua encontradas (%d)" % trees.size())
+
+	# 1. Pedestres: as duas faixas, com a largura real do sprite.
+	var half := _pedestrian_half_width()
+	check(half > 0.2, "largura do sprite medida (%.3f m)" % half)
+	var ped: Node3D = node.world["pedestrians"]
+	var street: Node3D = ped.get_parent()
+	var pole_gap := INF
+	var trunk_gap := INF
+	for lane: float in [ped.near_sidewalk_z, ped.far_sidewalk_z]:
+		var lane_x: float = street.to_global(Vector3(0, 0, lane)).x
+		for pole in poles:
+			pole_gap = minf(pole_gap, absf(pole.global_position.x - lane_x))
+		for tree in trees:
+			trunk_gap = minf(trunk_gap, absf(tree.global_position.x - lane_x))
+	check(pole_gap > half + POLE_RADIUS, "nenhum pedestre cruza poste (%.2f m > %.2f)" % [pole_gap, half + POLE_RADIUS])
+	check(trunk_gap > half + TRUNK_RADIUS, "nenhum pedestre cruza tronco (%.2f m > %.2f)" % [trunk_gap, half + TRUNK_RADIUS])
+
+	# 2. Câmera: da calçada até sentar, com o balanço aplicado.
+	var closest := INF
+	for i in 4001:
+		node._apply_walk(walk.t_f * i / 4000.0)
+		var eye: Vector3 = node.camera.global_position
+		for pole in poles:
+			var at := pole.global_position
+			closest = minf(closest, Vector2(eye.x - at.x, eye.z - at.z).length())
+	check(closest > CAMERA_POLE_CLEARANCE, "caminho da câmera livre de postes (mínimo %.2f m)" % closest)
+
+	# 3. Teto: nenhuma face voltada para baixo, de outro nó, no plano da face inferior do teto.
+	node._apply_walk(walk.t_b)
+	check(city.visible, "a cidade está visível ao entrar")
+	var room: Node3D = node.lobby["room"]
+	var ceiling := room.get_node("Structure/Ceiling") as MeshInstance3D
+	var slab: AABB = ceiling.global_transform * ceiling.mesh.get_aabb()
+	var low: float = slab.position.y
+	var coplanar: Array[String] = []
+	var candidates: Array[Node] = room.find_children("*", "MeshInstance3D", true, false)
+	candidates.append_array(city.find_children("*", "MeshInstance3D", true, false))
+	candidates.append_array(node.world["facade"].find_children("*", "MeshInstance3D", true, false))
+	for part: MeshInstance3D in candidates:
+		if part == ceiling or part.mesh == null or not part.is_visible_in_tree():
+			continue
+		var box: AABB = part.global_transform * part.mesh.get_aabb()
+		if box.end.y < low - 0.01 or box.position.y > low + 0.01:
+			continue
+		var faces: PackedVector3Array = part.mesh.get_faces()
+		for f in range(0, faces.size(), 3):
+			var a: Vector3 = part.global_transform * faces[f]
+			var b: Vector3 = part.global_transform * faces[f + 1]
+			var c: Vector3 = part.global_transform * faces[f + 2]
+			if absf(a.y - low) > 0.01 or absf(b.y - low) > 0.01 or absf(c.y - low) > 0.01:
+				continue
+			if (c - a).cross(b - a).y >= 0.0:
+				continue
+			var min_x := minf(a.x, minf(b.x, c.x))
+			var max_x := maxf(a.x, maxf(b.x, c.x))
+			var min_z := minf(a.z, minf(b.z, c.z))
+			var max_z := maxf(a.z, maxf(b.z, c.z))
+			if max_x > slab.position.x + 0.01 and min_x < slab.end.x - 0.01 \
+					and max_z > slab.position.z + 0.01 and min_z < slab.end.z - 0.01:
+				coplanar.append(String(part.name))
+				break
+	check(coplanar.is_empty(), "teto sem planos coplanares sobrepostos: %s" % [coplanar])
+
+	# 4. Árvores fora das caixas das construções.
+	var buildings: Array[MeshInstance3D] = []
+	for child in city.get_children():
+		var part := child as MeshInstance3D
+		if not part:
+			continue
+		var label := String(part.name)
+		for prefix in ["Casa", "Sobrado", "Padaria", "Mercado", "Company"]:
+			if label.begins_with(prefix):
+				buildings.append(part)
+				break
+	check(buildings.size() >= 10, "caixas das construções encontradas (%d)" % buildings.size())
+	var tree_boxes: Array[AABB] = []
+	for tree in trees:
+		tree_boxes.append(tree.global_transform * tree.mesh.get_aabb())
+	for child: Node in node.world["facade"].get_children():
+		if not String(child.scene_file_path).contains("urban_tree"):
+			continue
+		var merged := AABB()
+		var first := true
+		for part: MeshInstance3D in child.find_children("*", "MeshInstance3D", true, false):
+			var box: AABB = part.global_transform * part.mesh.get_aabb()
+			merged = box if first else merged.merge(box)
+			first = false
+		tree_boxes.append(merged)
+	var hits: Array[String] = []
+	for tree_box in tree_boxes:
+		for building in buildings:
+			if tree_box.intersects(building.global_transform * building.mesh.get_aabb()):
+				hits.append("z=%.0f em %s" % [tree_box.get_center().z, building.name])
+	check(hits.is_empty(), "árvores fora das construções: %s" % [hits])
 	node.queue_free()
 	await process_frame

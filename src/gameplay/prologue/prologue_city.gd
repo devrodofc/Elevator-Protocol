@@ -56,7 +56,12 @@ const ENTRY_PARTS: Array[String] = [
 ## Interior do saguão (global). Nenhuma malha do prédio pode encostar nele.
 const LOBBY_VOLUME := AABB(Vector3(-7.39, 0.0, -10.9), Vector3(14.89, 3.55, 16.8))
 const LOBBY_WALL_TOP := 3.6
+## A face inferior do teto do saguão está em 3,60 (laje de 3,60 a 3,80). O miolo do prédio começa
+## dentro da laje: começando em 3,60 ficaria coplanar com o teto (z-fighting visto de dentro).
+const CORE_BOTTOM := 3.7
 const PLAZA_Z := -14.0
+## O poste que cairia em z = 1 ficava no caminho da calçada até a porta.
+const LAMP_DOOR_Z := -8.0
 
 const HOUSES: Array[String] = [
 	"Residential/SobradoDaEsquina", "Residential/CasaComGaragem",
@@ -278,12 +283,15 @@ static func _build_company(city: Node3D) -> void:
 	# Miolo recriado só acima do saguão, e a faixa entre a parede dele e as primeiras janelas.
 	var core := root.get_node("Structure/OfficeCore") as MeshInstance3D
 	var material := core.get_active_material(0)
-	var bottom := LOBBY_WALL_TOP
+	var bottom := CORE_BOTTOM
 	var top := GROUND_Y + 20.23
 	_box(city, "CompanyCore", Vector3(11.56, top - bottom, 18.18),
 		Vector3(origin.x + 0.21, (bottom + top) * 0.5, BUILDING_Z + 0.31), material)
-	_box(city, "CompanySpandrel", Vector3(0.45, 1.25, 18.18),
-		Vector3(-7.38, bottom + 0.625, BUILDING_Z + 0.31), material)
+	_box(city, "CompanySpandrel", Vector3(0.45, 1.15, 18.18),
+		Vector3(-7.38, bottom + 0.575, BUILDING_Z + 0.31), material)
+	# Fecha a fachada entre a parede e a faixa, por fora da laje (que começa em x = -7,5).
+	_box(city, "CompanyLip", Vector3(0.1, CORE_BOTTOM - LOBBY_WALL_TOP, 18.18),
+		Vector3(-7.555, (LOBBY_WALL_TOP + CORE_BOTTOM) * 0.5, BUILDING_Z + 0.31), material)
 
 	var sign_source := root.get_node_or_null("MainEntrance/CompanySign") as Node3D
 	if sign_source:
@@ -336,14 +344,18 @@ static func _build_ground(city: Node3D) -> void:
 
 
 static func _build_furniture(city: Node3D) -> void:
-	for entry: Array in [[TREE, -22.3, 13.0, 6.0], [LAMP, -11.2, 26.0, 0.0]]:
+	# [cena, x, passo, fase, giro]. Postes na borda interna da calçada, fora da faixa dos pedestres;
+	# árvores junto ao meio-fio, com a copa fora das casas e o tronco fora da outra faixa.
+	for entry: Array in [[TREE, -20.86, 13.0, 6.0, PI * 0.5], [LAMP, -10.66, 26.0, 0.0, 0.0]]:
 		var root: Node3D = (load(entry[0]) as PackedScene).instantiate()
 		var mesh := _bake(root)
 		root.free()
 		var z: float = CAMERA_Z_MIN - 30.0 + float(entry[3])
 		while z < CAMERA_Z_MAX + 40.0:
 			var node := _mesh_node(city, "Furniture", mesh,
-				Transform3D(Basis.IDENTITY, Vector3(entry[1], GROUND_Y, z)))
+				Transform3D(Basis(Vector3.UP, entry[4]), Vector3(
+					entry[1], GROUND_Y, LAMP_DOOR_Z if entry[0] == LAMP and is_equal_approx(z, 1.0) else z
+				)))
 			z += float(entry[2])
 
 
