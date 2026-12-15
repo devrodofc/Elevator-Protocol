@@ -39,6 +39,9 @@ Caminho histórico do executável na máquina do Gustavo:
 | F0 agenda por marcos, sessão, `CampaignState` | `tests/gameplay_regression/campaign_foundation_test.gd` com `-s` (300 sementes) | `F0_FOUNDATION_RESULT ... failures=0` |
 | F0 marcos jogados na 3D (abertura, telefone, S/X) | `src/gameplay/reception_25d/tests/reception_milestones_test.gd` | `F0_MILESTONES_RESULT ... failures=0` |
 | F1 circulação (esquerda → direita, Marta na E3, retornos pela E2) | `src/gameplay/reception_25d/tests/reception_circulation_test.gd` | `F1_CIRCULATION_RESULT ... failures=0` |
+| 34D circulação simultânea (porta direita, E2/E3, cancelamento e reinício) | `src/gameplay/reception_25d/tests/reception_shared_doors_test.gd` | `SHARED_DOORS_RESULT ... failures=0` |
+| 34E retorno após a primeira fala de encerramento, relatório e viagens narrativas | `src/gameplay/reception_25d/tests/reception_final_returns_test.gd` | `FINAL_RETURNS_RESULT ... failures=0` |
+| 35B fila física, avanço ao balcão e reinício | `src/gameplay/reception_25d/tests/reception_queue_test.gd` | `QUEUE_35B_RESULT ... failures=0` |
 | F2 Dia 1 da campanha jogado inteiro | `src/gameplay/reception_25d/tests/reception_day1_test.gd` | `F2_DAY1_RESULT ... failures=0` |
 | F3 Dia 2 da campanha (Lucas S e Lucas X) | `src/gameplay/reception_25d/tests/reception_day2_test.gd` | `F3_DAY2_RESULT ... failures=0` |
 | Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |
@@ -51,6 +54,12 @@ Eles esperam um número fixo de quadros por animação; sem `--fixed-fps` os qua
 aparecem falhas falsas (prancheta "não volta", "Result available for I4" e um `SCRIPT ERROR` em `.correct`).
 
 Nos testes F0–F3, cada cenário termina com `return true` e o runner conta como falha o cenário que não chegou ao fim (`_finished`): um erro de runtime aborta só a função e, sem isso, o resumo poderia mostrar `failures=0`. Os runners carregam `reception_presentation.gd`/`reception_3d.gd` com `load()` em tempo de execução, porque um `preload` compila a cena antes dos autoloads. Encerre a cena (`queue_free` e alguns quadros) antes de `quit()`: sair no meio de uma transição de dia já derrubou a Godot com segfault.
+
+Estado em 15/12/2026 (Sprint 36C.10, headless, `--fixed-fps 60`): todas as suítes acima passam, exceto as pendências abertas
+`reception_milestones_test.gd` (3 falhas: o cenário não chega a tocar a chamada essencial, igual em 85cdfe6), `reception_session_test.gd`
+(snapshot congelado do dia 2), `validator_schedule_test.gd` (bytes das agendas e sementes congeladas) e a intermitência de
+`paper_animation_test.gd` ("pilot walks and settles", 1 falha em 10 execuções, depende do sorteio da circulação). O teste do balcão
+não imprime mais o `SCRIPT ERROR` de `desk_modal.gd:150`.
 
 O aviso `N resources still in use at exit` é conhecido em execuções anteriores. Verifique o resumo de resultados, o código de saída e o restante do log, incluindo erros de script e referências.
 

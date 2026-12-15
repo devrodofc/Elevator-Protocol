@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="1"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/lucas_entregrador.png" id="2"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/front/idle.png" id="3"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/front/walk_01.png" id="4"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/front/walk_02.png" id="5"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/back/idle.png" id="6"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/back/walk_01.png" id="7"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/lucas/back/walk_02.png" id="8"]
+
+[resource]
+script = ExtResource("1")
+base_texture = ExtResource("2")
+front_idle = ExtResource("3")
+front_walk_01 = ExtResource("4")
+front_walk_02 = ExtResource("5")
+back_idle = ExtResource("6")
+back_walk_01 = ExtResource("7")
+back_walk_02 = ExtResource("8")

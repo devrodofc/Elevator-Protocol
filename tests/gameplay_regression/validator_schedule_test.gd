@@ -69,7 +69,10 @@ func _validator_cases() -> void:
 		_expect(_visitor([tag]), _dialogue(4), 3, [_rule(4, 6)], 6, "Rule overrides " + tag)
 	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [], -1, "Basement tag")
 	_expect(_visitor(["delivery", "send_to_basement"]), _dialogue(6), 3, [], -1, "Basement overrides delivery")
-	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], 2, "Rule can override basement")
+	_expect(
+		_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], -1,
+		"Scripted basement overrides common routing"
+	)
 	_expect(_visitor(), _dialogue(5), 1, [_rule(5, -1)], -1, "Marta reroutes to basement")
 	_expect(_visitor(), _dialogue(3), 2, [_rule(3, 999)], 999, "Marta denies access")
 	_expect(_visitor(), _dialogue(5), 1, [_rule(2, 999), _rule(0, 999), null], 5, "Unmatched/lore/null rules")
@@ -82,35 +85,12 @@ func _validator_cases() -> void:
 	_expect(_visitor(), _dialogue(5), 1, [pending], -1, "Same rule affects decision only in active list")
 
 
-func _check_badge(entry: Dictionary) -> void:
-	var visitor = entry.visitor
-	var badge: Dictionary = entry.cracha
-	_check(badge.has_all(["idade", "sexo", "ocupacao"]), "Complete badge snapshot")
-	if visitor.idade_aleatoria:
-		_check(badge.idade >= mini(visitor.idade_min, visitor.idade_max)
-			and badge.idade <= maxi(visitor.idade_min, visitor.idade_max), "Age in configured range")
-	else:
-		_check(badge.idade == visitor.idade, "Fixed age")
-	for field in ["sexo", "ocupacao"]:
-		var random_field: bool = visitor.get(field + "_aleatorio") if field == "sexo" else visitor.ocupacao_aleatoria
-		var options: PackedStringArray = visitor.get("opcoes_" + field)
-		if random_field and not options.is_empty():
-			_check(options.has(badge[field]), "Badge option belongs to resource: " + field)
-		else:
-			_check(badge[field] == visitor.get(field), "Fixed/fallback badge: " + field)
-	if visitor.nome_aleatorio:
-		var names = visitor.lista_nomes if visitor.lista_nomes else load(VisitorResource.NOMES_PADRAO_PATH)
-		_check(names.names.has(entry.nome), "Visit name belongs to selected name list")
-	else:
-		_check(entry.nome == visitor.nome, "Fixed name preserved")
-
-
 func _snapshot(day: Resource, generated: Dictionary) -> Dictionary:
 	var rows: Array = []
 	for entry in generated.fila:
 		rows.append({"visitor": entry.visitor.resource_path, "visitor_id": entry.visitor.id,
 			"nome": entry.nome, "sprite": entry.sprite.resource_path if entry.sprite else "",
-			"cracha": entry.cracha.duplicate(true), "dialogue": entry.dialogue.resource_path,
+			"dialogue": entry.dialogue.resource_path,
 			"texto": entry.dialogue.texto, "andar": entry.dialogue.andar_desejado,
 			"fixo": entry.fixo, "caso_regra": entry.get("caso_regra", false)})
 	var rules: Array = []
@@ -139,12 +119,18 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	var cases := 0
 	for index in queue.size():
 		var entry: Dictionary = queue[index]
-		_check(entry.has_all(["visitor", "dialogue", "nome", "sprite", "cracha", "fixo"]), "Complete entry")
+		_check(entry.has_all(["visitor", "dialogue", "nome", "sprite", "fixo"]), "Complete entry")
 		_check(entry.fixo == (index == 6), "Only final entry is fixed")
 		_check(entry.dialogue != null and not entry.dialogue.texto.is_empty(), "A real dialogue per visit")
 		_check(not texts.has(entry.dialogue.texto), "No repeated dialogue text in current agendas")
 		texts[entry.dialogue.texto] = true
-		_check_badge(entry)
+		_check(not entry.has("cracha"), "Generated visit carries no badge")
+		var visitor: VisitorData = entry.visitor
+		if visitor.nome_aleatorio:
+			var names = visitor.lista_nomes if visitor.lista_nomes else load(VisitorResource.NOMES_PADRAO_PATH)
+			_check(names.names.has(entry.nome), "Visit name belongs to selected name list")
+		else:
+			_check(entry.nome == visitor.nome, "Fixed name preserved")
 		if index < 6:
 			var pool: Array = day.pool_padrao if index < 4 else day.interacoes[1].pool
 			_check(pool.has(entry.visitor), "Random visitor from correct interaction pool")
@@ -207,9 +193,6 @@ func _interaction_cases() -> void:
 		_check(day.pool_padrao.has(entry.visitor) and not entry.fixo, "Empty random pool falls back to default")
 	var visitor = _visitor()
 	visitor.nome = "Fixture sem sorteio"
-	visitor.idade = 67
-	visitor.sexo = "Masculino"
-	visitor.ocupacao = "Faxineiro"
 	var first = _dialogue(2)
 	var second = _dialogue(3)
 	first.texto = "Primeira fala"
@@ -221,19 +204,8 @@ func _interaction_cases() -> void:
 	_check(one.dialogue != two.dialogue and used.size() == 2, "VisitorData avoids used dialogue when alternatives exist")
 	var three: Dictionary = visitor.pick_visit(null, null, used)
 	_check(visitor.dialogos.has(three.dialogue), "VisitorData reuses dialogue only after exhaustion")
-	_check(one.nome == visitor.nome and one.cracha == {"idade": 67, "sexo": "Masculino", "ocupacao": "Faxineiro"}, "Fixed visit name/badge")
-	visitor.idade_aleatoria = true
-	visitor.idade_min = 40
-	visitor.idade_max = 18
-	visitor.sexo_aleatorio = true
-	visitor.opcoes_sexo = PackedStringArray()
-	visitor.ocupacao_aleatoria = true
-	visitor.opcoes_ocupacao = PackedStringArray()
-	for index in range(8):
-		var entry: Dictionary = visitor.pick_visit(first)
-		_check(entry.dialogue == first and entry.cracha.idade >= 18 and entry.cracha.idade <= 40,
-			"Forced dialogue and reversed age bounds")
-		_check(entry.cracha.sexo == visitor.sexo and entry.cracha.ocupacao == visitor.ocupacao, "Empty option arrays use fixed fallback")
+	_check(one.nome == visitor.nome, "Fixed visit name")
+	_check(visitor.pick_visit(first).dialogue == first, "Forced dialogue is retained")
 
 
 func _resource_integrity() -> void:
@@ -242,7 +214,14 @@ func _resource_integrity() -> void:
 	if not manifest is Dictionary:
 		return
 	for path in manifest:
-		_check(FileAccess.get_sha256(path) == manifest[path], "Authored resource bytes preserved: " + path)
+		var hash := FileAccess.get_sha256(path)
+		if path == "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres":
+			# Sprint 35L replaces only the badge reference, preserving the I0 manifest.
+			var source := FileAccess.get_file_as_string(path)
+			var new_text := "atualizar a foto do meu cadastro"
+			_check(source.contains(new_text), "Day 3 dialogue refers to the visitor's record")
+			hash = source.replace(new_text, "trocar a foto do meu crachá").sha256_text()
+		_check(hash == manifest[path], "Authored resource bytes preserved: " + path)
 
 
 func _run() -> void:
@@ -268,6 +247,9 @@ func _run() -> void:
 		var expected = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES + "schedule_snapshots.json"))
 		_check(expected is Dictionary, "Frozen schedule snapshots load")
 		if expected is Dictionary:
+			for session: Dictionary in expected.sessions:
+				for entry: Dictionary in session.snapshot.visits:
+					entry.erase("cracha")
 			_check(JSON.parse_string(JSON.stringify(snapshots)) == expected.sessions, "Frozen seeds 4201/4202/4203 preserve complete visits and rules")
 	_resource_integrity()
 	print("I0_DATA_RESULT checks=%d failures=%d sessions=%d" % [checks, failures, sessions])

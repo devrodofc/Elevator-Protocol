@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
 [ext_resource type="Texture2D" uid="uid://5kg5bi67f3rc" path="res://src/npcs/assets/npc_male_2/npc_male_2 .png" id="frame_0"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_2/paper_animation.tres" id="2_paper"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("frame_0")
@@ -21,5 +22,6 @@ animations = [{
 
 [resource]
 script = ExtResource("1_look")
+paper_animation = ExtResource("2_paper")
 frames = SubResource("Frames")
 pixel_size = 0.0077232

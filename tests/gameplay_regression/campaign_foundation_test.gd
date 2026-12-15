@@ -6,10 +6,22 @@ extends SceneTree
 const Session := preload("res://src/gameplay/scripts/reception_session.gd")
 const Validator := preload("res://src/shared/scripts/rule_validator.gd")
 const Campaign := preload("res://autoload/campaign/campaign_state.gd")
+const NominalRule := preload("res://src/gameplay/scripts/phone_rule.gd")
+const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const SEEDS: int = 300
 
 var checks: int = 0
 var failures: int = 0
+
+
+func _book_authorizations(scene: Node) -> Array[String]:
+	var visible_names: Array[String] = []
+	scene.desk._refresh_book()
+	var contents: String = scene.desk.modal.right_page.get_parsed_text()
+	for line in contents.split("\n"):
+		if line.begins_with("• "):
+			visible_names.append(line.trim_prefix("• "))
+	return visible_names
 
 
 func _initialize() -> void:
@@ -68,11 +80,465 @@ func _day2_config() -> DayScheduleConfig:
 func _run() -> void:
 	_finished(_schedule_checks("day1", _day1_config(), 2), "schedule day1")
 	_finished(_schedule_checks("day2", _day2_config(), 3), "schedule day2")
+	_finished(_campaign_case_checks(), "campaign cases")
+	_finished(_case_scarcity_checks(), "case scarcity")
+	_finished(_reserved_case_call_checks(), "reserved cases and phone")
 	_finished(_session_checks(), "session")
 	_finished(_campaign_checks(), "campaign")
 	_finished(_legacy_checks(), "legacy")
+	_finished(_visitor_identity_checks(), "visitor identity")
+	_finished(await _nominal_identity_checks(), "nominal identity")
+	_finished(await _nominal_lifecycle_checks(), "nominal lifecycle")
+	_finished(_precedence_checks(), "precedence")
+	_finished(_shared_destination_checks(), "shared destination")
+	_finished(_rule_activation_conflicts(), "rule activation conflicts")
+	_finished(await _unannounced_retry_checks(), "retry announces opening rules")
+	await process_frame
 	print("F0_FOUNDATION_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+func _campaign_case_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var guard: Resource = NominalRule.guarda("")
+	for number in [1, 2, 3]:
+		var day: DayScheduleConfig = run.schedule_for_day(number)
+		for sample in SEEDS:
+			seed(sample)
+			var built := day.montar_dia()
+			_check(built.get("agenda_error", "").is_empty(), "Active agenda passes preflight")
+			_check(built.fila.size() == [6, 10, 7][number - 1]
+				and built.fila.back().fixo and built.fila.back().visitor == day.interacoes.back().visitante,
+				"The campaign keeps the same total and final fixed visitor")
+			_check(built.regras.size() == [2, 3, 2][number - 1],
+				"The campaign keeps all scheduled announcements")
+			_check_effective_cases(built, day, guard)
+	return true
+
+
+func _check_effective_cases(built: Dictionary, day: DayScheduleConfig, guard: Resource) -> void:
+	var rules: Array[MartaRule] = built.regras
+	var covered: Dictionary = {}
+	for index in built.fila.size():
+		var entry: Dictionary = built.fila[index]
+		if not entry.get("caso_regra", false):
+			continue
+		var active: Array = [guard]
+		var tested: MartaRule
+		for k in rules.size():
+			var marco: int = built.marcos[k] if built.has("marcos") else (k + 1) * day.intervalo_regras
+			if marco <= index:
+				active.append(rules[k])
+				if rules[k].tem_efeito() and entry.dialogue.andar_desejado == rules[k].andar_pedido:
+					tested = rules[k]
+		_check(tested != null and not entry.fixo, "A common case follows its announcement")
+		if tested == null:
+			continue
+		_check(not covered.has(tested), "A reserved case covers a distinct rule")
+		covered[tested] = true
+		var actual := Validator.andar_esperado(
+			entry.visitor, entry.dialogue, day.dia_numero, active, entry
+		)
+		active.erase(tested)
+		var otherwise := Validator.andar_esperado(
+			entry.visitor, entry.dialogue, day.dia_numero, active, entry
+		)
+		_check(actual == tested.andar_destino and actual != otherwise,
+			"The reserved case is affected by its rule under effective precedence")
+	_check(covered.size() == rules.filter(func(rule): return rule.tem_efeito()).size(),
+		"Every announced gameplay rule has a distinct reserved case")
+
+
+func _case_scarcity_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var day: DayScheduleConfig = run.schedule_for_day(2).duplicate()
+	var viable := _rule(4, 2, "Valid")
+	var blocked := _rule(6, 2, "Masked by direct-access restriction")
+	day.marcos_regras = PackedInt32Array([8])
+	day.regras_marta = [blocked, viable]
+	for sample in 30:
+		seed(sample)
+		var built := day.montar_dia()
+		_check(built.regras == [viable] and built.marcos == [8]
+			and built.fila[8].get("caso_regra", false) and built.agenda_error.is_empty(),
+			"Use an eligible immediate case when it is the only common slot after the milestone")
+		_check_effective_cases(built, day, NominalRule.guarda(""))
+	day.marcos_regras = PackedInt32Array([9])
+	var diagnostic: String = day.montar_dia().agenda_error
+	_check("9 atendimentos concluídos" in diagnostic and "sem visita comum" in diagnostic,
+		"A fixed visitor cannot service a late common rule")
+
+	day.marcos_regras = PackedInt32Array([0])
+	day.regras_marta = [blocked]
+	_check("sem combinação de fala e regra com efeito" in day.montar_dia().agenda_error,
+		"A masked rule cannot be announced without a case")
+	day.regras_marta = [viable]
+	day.falas_comuns = []
+	day.usar_falas_do_visitante = false
+	var ordinary: DayInteraction = day.interacoes[0].duplicate()
+	var dialogue := NPCDialogue.new()
+	dialogue.andar_desejado = 2
+	ordinary.dialogo = dialogue
+	day.interacoes = [ordinary, day.interacoes.back()]
+	_check("sem combinação de fala e regra com efeito" in day.montar_dia().agenda_error,
+		"An origin without a matching dialogue is not a case")
+
+	# A repeated milestone requests a second required announcement, not optional lore.
+	day = run.schedule_for_day(2).duplicate()
+	day.marcos_regras = PackedInt32Array([0, 0])
+	day.regras_marta = [viable]
+	var session := Session.new()
+	root.add_child(session)
+	session.start_day(day)
+	_check("Marco 2 (0 atendimentos concluídos)" in session.agenda_error
+		and "origens distintas" in session.agenda_error, "Missing mandatory opening rule is diagnosed")
+	_check(session.state == Session.State.FAILED and session.queue_data.is_empty()
+		and not session.finish_intro(session.generation), "An invalid agenda cannot start")
+	var Presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
+	Presenter.dia_em_andamento = day
+	var scene = load(RECEPTION_SCENE).instantiate()
+	root.add_child(scene)
+	var dialog := scene.get_node_or_null("AgendaError") as AcceptDialog
+	_check(scene.stage == scene.Stage.UNSUPPORTED
+		and scene.presentation_error == session.agenda_error
+		and dialog != null and dialog.dialog_text == session.agenda_error,
+		"The reception rejects the shift and presents the same diagnostic")
+	scene.queue_free()
+	Presenter.dia_em_andamento = null
+	day.marcos_regras = PackedInt32Array([0])
+	day.chance_complemento = 0.0
+	_check(day.montar_dia().complementos == [null], "Optional lore may be absent")
+	session.start_day(day)
+	_check(session.agenda_error.is_empty() and session.finish_intro(session.generation),
+		"A viable retry starts even without optional lore")
+	day.marcos_regras = PackedInt32Array([4, 1, 10])
+	diagnostic = day.montar_dia().agenda_error
+	_check("ordem crescente" in diagnostic and "fora da fila" in diagnostic,
+		"Invalid milestone order and out-of-bounds milestones are diagnosed")
+	session.queue_free()
+	return true
+
+
+func _reserved_case_call_checks() -> bool:
+	var scene = load(RECEPTION_SCENE).instantiate()
+	root.add_child(scene)
+	var day: DayScheduleConfig = root.get_node("CampaignRun").schedule_for_day(1).duplicate()
+	day.marcos_regras = PackedInt32Array([3])
+	day.regras_marta = [day.regras_marta[0]]
+	for sample in [5, 17]:
+		seed(sample)
+		scene.session.start_day(day)
+		var session: Node = scene.session
+		session.finish_intro(session.generation)
+		for index in 3:
+			_serve(session)
+			session.complete_visit(session.current_visit_id)
+			session.finish_interval(session.current_visit_id)
+		var before: Array = session.queue_data
+		var guest: Dictionary = scene.story._plan_guest()
+		var fallbacks := ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]
+		_check(guest.name in fallbacks and guest.requests.is_empty(),
+			"With no eligible guest, reuse the existing fallbacks")
+		var request := NPCDialogue.new()
+		request.andar_desejado = 6
+		_check(before.size() == 3 and before[1].caso_regra and before[2].fixo
+			and not session.override_upcoming(1, {"dialogue": request})
+			and not session.override_upcoming(2, {"dialogue": request})
+			and session.queue_data == before,
+			"Restart reserves a new case; nominal changes cannot consume it or touch Lucas")
+	scene.queue_free()
+	return true
+
+
+func _precedence_checks() -> bool:
+	var visitor := VisitorData.new()
+	var request := NPCDialogue.new()
+	request.andar_desejado = 6
+	var access: Resource = NominalRule.guarda("")
+	var guest: Resource = NominalRule.convidado(access, "Ana", "")
+	var redirect := _rule(6, 2, "Conflict")
+	var announced: Array = [access, redirect, guest]
+	for rules in [announced, [guest, redirect, access]]:
+		_check(Validator.andar_esperado(visitor, request, 2, rules, {"nome": "Ana"}) == 6,
+			"Communicated nominal approval prevails in either order")
+		_check(Validator.andar_esperado(visitor, request, 2, rules, {"nome": "Bia"}) == 999,
+			"Direct restricted request cannot bypass denial through a common redirect")
+	_check(Validator.andar_esperado(visitor, request, 2, [access], {"nome": "Ana"}) == 999,
+		"Constructing a guest rule does not authorize without activating it")
+	visitor.tags = ["send_to_basement"]
+	_check(Validator.andar_esperado(visitor, request, 3, announced, {"nome": "Ana"}) == -1,
+		"Scripted basement travel has precedence over nominal and common rules")
+	visitor.tags = ["deny_access", "send_to_basement"]
+	_check(Validator.andar_esperado(visitor, request, 3, announced, {"nome": "Ana"}) == 999,
+		"Explicit denial takes precedence even over special travel")
+	visitor.tags.clear()
+	request.andar_desejado = -1
+	var scripted := {"fixo": true, "botoes": PackedInt32Array([-1])}
+	_check(Validator.andar_esperado(visitor, request, 1, [_rule(-1, 2, "Conflict")], scripted) == -1,
+		"A fixed one-button visit keeps its authored destination")
+	request.andar_desejado = 5
+	_check(Validator.andar_esperado(visitor, request, 2, [access, _rule(5, 6, "Archive")]) == 6,
+		"An explicit redirect to the sixth is distinct from a direct request")
+	var shared: Array = [_rule(2, 1, "First"), _rule(3, 1, "Second"), _rule(1, 999, "No chaining")]
+	for origin in [2, 3]:
+		request.andar_desejado = origin
+		_check(Validator.andar_esperado(visitor, request, 2, shared) == 1,
+			"Distinct origins can share a destination without chaining")
+	return true
+
+
+func _shared_destination_checks() -> bool:
+	var config := _day1_config()
+	config.marcos_regras = PackedInt32Array([1, 2, 3])
+	config.regras_marta = [
+		_rule(2, 5, "First"), _rule(2, 5, "Same origin"), _rule(4, 5, "Same destination")
+	]
+	for index in 30:
+		seed(9110 + index)
+		var rules: Array = config.montar_dia().regras
+		_check(rules.size() == 2 and rules[0].andar_pedido != rules[1].andar_pedido
+			and rules[0].andar_destino == 5 and rules[1].andar_destino == 5,
+			"The draw excludes duplicate origins while allowing a shared destination")
+	return true
+
+
+func _rule_activation_conflicts() -> bool:
+	var session := Session.new()
+	root.add_child(session)
+	var config := _day1_config()
+	session.start_day(config)
+	var planned: MartaRule = session.rules_today.front()
+	session.add_extra_rule(planned)
+	session.add_extra_rule(_rule(planned.andar_pedido, 6, "Conflicts with announcement"))
+	_check(session.active_rules.is_empty(), "Planned origins cannot be installed as additional rules")
+	var first := _rule(1, 5, "First communicated rule")
+	var second := _rule(3, 5, "Distinct origin and same destination")
+	session.add_extra_rule(first)
+	session.add_extra_rule(second)
+	session.add_extra_rule(_rule(1, 2, "Already active origin"))
+	_check(session.active_rules == [first, second], "Only distinct common origins become active")
+	session.start_day(config)
+	_check(session.active_rules.is_empty(), "Restart clears communicated common rules")
+	session.add_extra_rule(_rule(1, 2, "Origin available again"))
+	_check(session.active_rules.size() == 1, "An origin can be reused in another attempt")
+	session.queue_free()
+	return true
+
+
+func _unannounced_retry_checks() -> bool:
+	var script = load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")
+	script._retry_day = 2
+	var scene = load(RECEPTION_SCENE).instantiate()
+	scene.test_day = 2
+	root.add_child(scene)
+	for frame in 6:
+		await process_frame
+	var active: Array = scene.session.active_rules.filter(func(rule): return rule.tem_efeito())
+	_check(active.is_empty() and scene.session.state == Session.State.RULE,
+		"Fresh opening rules stay pending on a standalone retry until announced")
+	_check(not scene.desk._can_choose() and scene.story.guard != null
+		and scene.session.active_rules.has(scene.story.guard),
+		"The desk waits for announcements while the permanent restriction remains")
+	scene.queue_free()
+	return true
+
+
+func _visitor_identity_checks() -> bool:
+	var run := root.get_node("CampaignRun")
+	var days: Array[DayScheduleConfig] = []
+	var special_ids: Dictionary = {}
+	for number in [1, 2, 3]:
+		var day: DayScheduleConfig = run.schedule_for_day(number)
+		days.append(day)
+		special_ids[day.interacoes.back().visitante.id] = true
+	for day in days:
+		var names: Dictionary = {}
+		var sprites: Dictionary = {}
+		var fixed: DayInteraction = day.interacoes.back()
+		for index in SEEDS:
+			seed(6100 + index)
+			var queue: Array[Dictionary] = day.build_queue()
+			var last: Dictionary = queue.back()
+			_check(last.fixo and last.visitor == fixed.visitante and last.nome == fixed.visitante.nome
+				and last.sprite == fixed.sprite and last.dialogue == fixed.dialogo,
+				"Fixed character retains its name, sprite and original request")
+			for entry in queue.slice(0, -1):
+				names[entry.nome] = true
+				sprites[entry.sprite] = true
+				_check(not entry.fixo and not special_ids.has(entry.visitor.id),
+					"Common pool excludes the authored narrative identities")
+				_check(not entry.nome.is_empty() and entry.sprite in entry.visitor.sprites
+					and entry.dialogue != null,
+					"Common draw keeps name, sprite and request on the same entry")
+		_check(names.size() > 1 and sprites.size() > 1, "Common names and sprites vary across seeds")
+
+	var day: DayScheduleConfig = days[0].duplicate()
+	var random: DayInteraction = day.interacoes[0].duplicate()
+	var fixed: DayInteraction = day.interacoes.back()
+	day.pool_padrao = [fixed.visitante, day.pool_padrao[0]]
+	day.interacoes = [random, fixed]
+	for explicit_pool in [false, true]:
+		if explicit_pool:
+			random.pool = [fixed.visitante.duplicate(), day.pool_padrao[1]]
+		seed(6100)
+		for entry in day.build_queue().slice(0, -1):
+			_check(entry.visitor.id != fixed.visitante.id,
+				"A fixed character cannot leak into a common pool, even as a copy")
+	return true
+
+
+func _nominal_identity_checks() -> bool:
+	var scene = load(RECEPTION_SCENE).instantiate()
+	root.add_child(scene)
+	var session: Node = scene.session
+	var day := DayScheduleConfig.new()
+	day.regras_por_dia = 0
+	var line := NPCDialogue.new()
+	line.texto = "Segundo andar."
+	line.andar_desejado = 2
+	for display_name in ["Homônimo", "Atendido", "Próximo", "Homônimo"]:
+		var template := VisitorData.new()
+		template.nome = display_name
+		var ordinary := DayInteraction.new()
+		ordinary.pool = [template]
+		ordinary.dialogo = line
+		day.interacoes.append(ordinary)
+	var authored: DayScheduleConfig = load("res://src/gameplay/schedules/campaign/campaign_day1.tres")
+	day.interacoes.append(authored.interacoes.back())
+	session.start_day(day)
+	session.finish_intro(session.generation)
+	var first_id := ""
+	for index in 2:
+		session.request_next_visit(session.generation)
+		var visit_id: String = session.current_visit_id
+		_check(not visit_id.is_empty() and visit_id != first_id, "Visit ID identifies the occurrence")
+		first_id = visit_id
+		session.service_reached(visit_id)
+		session.submit_decision(visit_id, 2)
+		session.complete_visit(visit_id)
+		session.finish_interval(visit_id)
+	var original: Dictionary = session.queue_data[1]
+	_check(scene.story._plan_guest().name != original.nome and session.queue_data[1] == original,
+		"A nominal authorization cannot reuse a name already seen at the desk")
+	_check(not session.override_upcoming(1, {"nome": "Nome inconsistente"}),
+		"The phone cannot replace the visitor identity")
+	_check(not session.override_upcoming(2, {"dialogue": line}),
+		"The phone cannot change the fixed visitor's request")
+
+	day.interacoes.assign(day.interacoes.slice(2))
+	session.start_day(day)
+	scene._session_generation = session.generation
+	original = session.queue_data[1]
+	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
+	scene.devices.phone_clicked.emit()
+	_check(_book_authorizations(scene).is_empty() and session.queue_data[1] == original,
+		"Picking up the phone cannot publish an uncommunicated authorization")
+	scene.hud.hide_call()
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
+	_check(_book_authorizations(scene).is_empty() and session.queue_data[1] == original,
+		"Interrupting an authorization cannot change the visit or publish the rule")
+	_check(scene.story._plan_guest().name == original.nome, "Restart clears the names seen this shift")
+	scene.story._ring({"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]})
+	scene.devices.phone_clicked.emit()
+	session.finish_intro(session.generation)
+	session.request_next_visit(session.generation)
+	scene.visit_id = session.current_visit_id
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
+	_check(_book_authorizations(scene) == [original.nome] and scene.story.guard_has(original.nome),
+		"Completing the call publishes exactly one authorization")
+	var updated: Dictionary = session.queue_data[0]
+	_check(updated.is_read_only()
+		and updated.visit_id == original.visit_id
+		and updated.nome == original.nome and updated.visitor == original.visitor
+		and updated.sprite == original.sprite,
+		"Authorization replaces only the request on an immutable snapshot")
+	_check(updated.dialogue.andar_desejado == 6 and original.dialogue == line,
+		"The new request is for the sixth floor without rewriting the old dialogue")
+	_check(session.current_visit_id != first_id and not session.service_reached(first_id),
+		"Restart invalidates the old service occurrence")
+	scene.queue_free()
+	return true
+
+
+func _nominal_lifecycle_checks() -> bool:
+	var scene = load(RECEPTION_SCENE).instantiate()
+	root.add_child(scene)
+	var session: Node = scene.session
+	var day := DayScheduleConfig.new()
+	day.regras_por_dia = 0
+	for display_name in ["Próximo", "Convidado"]:
+		var visitor := VisitorData.new()
+		visitor.nome = display_name
+		var interaction := DayInteraction.new()
+		interaction.pool = [visitor]
+		day.interacoes.append(interaction)
+	session.start_day(day)
+	scene._session_generation = session.generation
+	session.finish_intro(session.generation)
+	var call := {"caller": "Godofredo", "kind": "guest", "lines": ["Entrada para {nome}."]}
+	var before: Array = session.queue_data
+	scene.story._ring(call)
+	scene.story._process(scene.story.RING_TIMEOUT)
+	_check(scene.story.warnings == 1 and scene.story.missed == 1 and not scene.devices.ringing,
+		"A missed Godofredo guest call warns once and does not repeat")
+	_check(_book_authorizations(scene).is_empty() and session.queue_data == before,
+		"A missed call leaves the queue and authorizations intact")
+
+	scene.story._ring(call)
+	scene.devices.phone_clicked.emit()
+	for index in 2:
+		_serve(session)
+		session.complete_visit(session.current_visit_id)
+		session.finish_interval(session.current_visit_id)
+	scene.visit_id = session.current_visit_id
+	await _finish_nominal_test_call(scene)
+	_check(_book_authorizations(scene).is_empty() and not scene.story.guard_has("Convidado"),
+		"An announcement cannot grant access to a guest who already left the queue")
+
+	for index in 2:
+		scene.story._rng.seed = 42
+		scene.story._ring(call)
+		scene.devices.phone_clicked.emit()
+		await _finish_nominal_test_call(scene)
+	var fallback: String = _book_authorizations(scene).back()
+	var registrations: Array = session.active_rules.filter(func(rule):
+		return rule.get("final") == true
+	)
+	_check(registrations.size() == 1 and _book_authorizations(scene) == [fallback]
+		and scene.story.guard_has(fallback),
+		"Repeated fallback calls publish one rule and one name for the same fallback")
+	_check(session.queue_data.is_empty(), "Fallback does not create a visitor")
+
+	day.interacoes.resize(1)
+	day.interacoes[0].pool[0].nome = fallback
+	session.start_day(day)
+	scene._session_generation = session.generation
+	scene.visit_id = ""
+	scene.story._rng.seed = 42
+	_check(scene.story._plan_guest().name != fallback,
+		"A fallback name cannot match a real visitor already in the queue")
+	day.interacoes.clear()
+	for display_name in ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]:
+		var fixed := DayInteraction.new()
+		fixed.modo = DayInteraction.Modo.FIXO
+		fixed.visitante = VisitorData.new()
+		fixed.visitante.nome = display_name
+		day.interacoes.append(fixed)
+	session.start_day(day)
+	_check(scene.story._plan_guest().is_empty(),
+		"When every fallback would match a real visitor, withhold the authorization")
+	scene.queue_free()
+	return true
+
+
+func _finish_nominal_test_call(scene: Node) -> void:
+	for frame in 8:
+		scene.hud._call_skip = true
+		await process_frame
 
 
 func _schedule_checks(label: String, day: DayScheduleConfig, expected_rules: int) -> bool:

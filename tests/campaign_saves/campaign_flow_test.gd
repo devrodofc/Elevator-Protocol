@@ -73,6 +73,7 @@ func _test() -> void:
 	_check(await _resume(1, "tutorial"), "tutorial abandonado continua do início")
 	var tutorial := current_scene
 	var room := tutorial.get_node("RoomViewport")
+	_check(tutorial.find_child("BadgeRest", true, false) == null, "tutorial funciona sem crachá no balcão")
 	var block := _dir.path_join("slot_1.json.tmp")
 	_check(DirAccess.make_dir_absolute(block) == OK, "bloqueia escrita na saída do tutorial")
 	_check(await _drive_until(func(): return current_scene.has_node("CampaignSaveError")),
@@ -90,6 +91,7 @@ func _test() -> void:
 	_check(_store.load_slot(1).data.checkpoint == "day_1", "Dia 1 salvo antes da introdução")
 	_check(_is_agenda(DAY_ONE) and current_scene.returns.actor.cabin_name == "Elevator02",
 		"tutorial monta agenda atualizada e um ator de retorno em E2")
+	_check_no_badge(1)
 	_check(await _drive_until(func(): return current_scene.session.served_count > 0), "atende Dia 1")
 	var before := _bytes(1)
 	await _abandon()
@@ -125,8 +127,9 @@ func _test() -> void:
 		and first.day_results[0].report.basement_dispatches == 1,
 		"Dia 1 confirma seis atendimentos e o envio obrigatório de Lucas")
 	_check(_is_agenda(DAY_TWO), "avanço escolhe a agenda atualizada do Dia 2")
+	_check_no_badge(2)
 	_verify_restart()
-	var guest_announced := func(): return not current_scene.note._list.is_empty()
+	var guest_announced := func(): return _book_shows_authorizations()
 	_check(await _drive_until(guest_announced), "Dia 2 gera uma autorização telefônica")
 	before = _bytes(1)
 	await _abandon()
@@ -134,7 +137,7 @@ func _test() -> void:
 	_check(await _resume(1, "day_2"), "retoma Dia 2")
 	_check(current_scene.session.served_count == 0 and _run.history() == first.day_results,
 		"retoma Dia 2 com histórico e contadores zerados")
-	_check(current_scene.note._list.is_empty() and current_scene.story.guard.convidados.is_empty(),
+	_check(not _book_shows_authorizations() and current_scene.story.guard.convidados.is_empty(),
 		"autorização da tentativa anterior é descartada")
 	var first_story: Dictionary = _state.facts_for_day(1)
 	_check(first_story.lucas.outcome == "left_alive"
@@ -174,6 +177,7 @@ func _test() -> void:
 		and _state.totals().incerto and _is_agenda(DAY_THREE),
 		"relatórios acumulados e incerteza correspondem aos dois turnos")
 	var totals: Dictionary = _state.totals()
+	_check_no_badge(3)
 	_verify_restart("--resume-day-three", [JSON.stringify(totals).sha256_text()], 5)
 	_check(await _drive_until(func(): return current_scene.session.served_count > 0), "atende Dia 3")
 	before = _bytes(1)
@@ -186,6 +190,9 @@ func _test() -> void:
 	_check(_bytes(1) == before, "carregar e jogar outro slot preserva os bytes do primeiro")
 	_check(current_scene.session.served_count == 0 and _run.history() == second.day_results,
 		"Dia 3 reabre com os dois resultados anteriores")
+	if not await _verify_day_three_save(block):
+		_finish()
+		return
 	var at_credits := func(): return current_scene.scene_file_path.ends_with("/end_screen.tscn")
 	_check(await _drive_until(at_credits), "encerramento provisório abre os créditos existentes")
 	var provisional: Dictionary = _store.load_slot(1).data
@@ -210,6 +217,55 @@ func _test() -> void:
 		_check(false, "Esc permite voltar após os créditos")
 	await _test_isolation()
 	_finish()
+
+
+func _verify_day_three_save(block: String) -> bool:
+	var scene := current_scene
+	var before := _bytes(1)
+	var history: Array = _run.history()
+	_check(DirAccess.make_dir_absolute(block) == OK, "bloqueia a escrita do Dia 3")
+	var report_visible := await _drive_until(func(): return scene.hud._report.visible)
+	_check(report_visible, "Dia 3 exibe o relatório antes de gravar")
+	if not report_visible:
+		return false
+	var result: Dictionary = scene.story.day_result()
+	_check(scene.hud._report_text.text.contains("RELATÓRIO DO TURNO · DIA 3")
+		and scene.hud._report_text.text.contains("Atendidos: %d" % result.report.served),
+		"relatório do Dia 3 mostra o total da tentativa")
+	var save_error := await _drive_until(func(): return scene.has_node("CampaignSaveError"))
+	_check(save_error, "falha do Dia 3 oferece nova tentativa")
+	if not save_error:
+		return false
+	var first := scene.get_node("CampaignSaveError") as ConfirmationDialog
+	first.confirmed.emit()
+	first.confirmed.emit()
+	await process_frame
+	var retry := scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	var dialogs := scene.get_children().filter(func(child): return child is ConfirmationDialog)
+	_check(retry != null and retry.visible and dialogs.size() == 1,
+		"falha persistente mantém um único diálogo de retry identificável")
+	_check(_run.checkpoint == "day_3" and _run.history() == history
+		and not _state.snapshots.has(3) and _bytes(1) == before,
+		"tentativas com falha preservam histórico, bytes e checkpoint")
+	_check(DirAccess.remove_absolute(block) == OK, "restaura a escrita do Dia 3")
+	if retry == null:
+		return false
+	retry.confirmed.emit()
+	retry.confirmed.emit()
+	var stored: Dictionary = _store.load_slot(1).data
+	var expected: Variant = JSON.parse_string(JSON.stringify(result))
+	var results: Array = JSON.parse_string(JSON.stringify(stored.day_results))
+	_check(stored.checkpoint == "day_4" and not stored.completed
+		and results.size() == history.size() + 1 and results.back() == expected,
+		"confirmação duplicada grava uma vez o resultado congelado do relatório")
+	return true
+
+
+func _check_no_badge(day: int) -> void:
+	var entries: Array = current_scene.session.queue_data
+	_check(current_scene.find_child("BadgeRest", true, false) == null
+		and not entries.any(func(entry: Dictionary): return entry.has("cracha")),
+		"Dia %d sem objeto de crachá e sem dados de crachá na fila" % day)
 
 
 func _resume(slot: int, checkpoint: String) -> bool:
@@ -279,6 +335,12 @@ func _is_agenda(path: String) -> bool:
 	return current_scene.session.schedule_config.resource_path == path
 
 
+func _book_shows_authorizations() -> bool:
+	current_scene.desk._refresh_book()
+	var page: String = current_scene.desk.modal.right_page.get_parsed_text()
+	return "\n• " in page
+
+
 func _verify_dismissal() -> void:
 	var original := current_scene.get_instance_id()
 	var before := _bytes(1)
@@ -291,7 +353,7 @@ func _verify_dismissal() -> void:
 	_check(_bytes(1) == before and _state.totals() == totals
 		and current_scene.session.served_count == 0 and current_scene.story.warnings == 0,
 		"demissão descarta contadores e preserva checkpoint e histórico")
-	_check(current_scene.note._list.is_empty() and current_scene.story.guard.convidados.is_empty()
+	_check(not _book_shows_authorizations() and current_scene.story.guard.convidados.is_empty()
 		and current_scene.returns.is_idle() and current_scene.returns.pending.is_empty(),
 		"demissão descarta autorizações e fila de retorno")
 

@@ -48,8 +48,6 @@ var _calls: Array = []
 var _ring_time: float = 0.0
 var _beat_done: bool = false
 var _takeovers_left: int = 0
-var _ride_texture: Texture2D
-var _ride_character := ""
 var _refusals := 0
 var _outcomes: Dictionary = {}
 var _choices: Dictionary = {}
@@ -61,8 +59,6 @@ var _day3_alarms: int = 0
 var _reactions: int = 0
 var _taken_comments: int = 0
 var _fired: bool = false
-## Story event of the ride now on the monitor ("" = ordinary visitor), from the visit's DayInteraction.evento.
-var _ride_event: String = ""
 ## Day 1: Lucas went down; the day ends with Marta bringing him back (run_custom_ending).
 var _lucas_down: bool = false
 ## Day 2: Lucas was sent away (X); the day ends with Marta's complaint instead of the bloody scene.
@@ -88,15 +84,15 @@ func setup(owner_scene: Node2D) -> void:
 		heard = {"day": day}
 	godofredo = MartaActorScript.new()
 	godofredo.name = "Godofredo"
-	godofredo.cabin_name = "Elevator03"
+	godofredo.cabin_name = presentation.story_cabin
 	godofredo.default_sprite = GODOFREDO_SPRITE
 	presentation.add_child(godofredo)
 	godofredo.setup(presentation)
 	var devices = presentation.devices
 	devices.phone_clicked.connect(_on_phone_clicked)
 	devices.alarm_clicked.connect(_on_alarm_clicked)
-	presentation.watch.ride_ended.connect(_on_ride_ended)
-	# Days 2 and 3: the 6th-floor rule is already on the clipboard when the shift starts.
+	presentation.watch.ride_resolved.connect(_on_ride_resolved)
+	# Days 2 and 3: the 6th-floor rule is already in the book when the shift starts.
 	if day >= 2:
 		_add_guard()
 
@@ -128,11 +124,8 @@ func _apply_texts() -> void:
 func _add_guard() -> void:
 	if guard:
 		return
-	var who := "a Marta" if day >= 3 else "o Godofredo"
-	# Not on Marta's clipboard (empty text): it is written on the sheet of paper on the desk.
-	guard = PhoneRule.guarda("")
+	guard = PhoneRule.guarda("6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.")
 	presentation.session.add_extra_rule(guard)
-	presentation.note.set_rule("Só sobe quem %s ligar avisando. Os outros: negar." % who)
 
 
 # --- intro --------------------------------------------------------------------------------------
@@ -153,7 +146,7 @@ func intro_after_marta(generation: int) -> bool:
 			return false
 		if i == Lines.GODOFREDO_RULE_LINE:
 			_add_guard()
-			presentation.note.pulse()
+			presentation.desk.cue_book()
 	if not presentation._still(generation):
 		return false
 	return await godofredo.leave_into_cabin()
@@ -174,7 +167,7 @@ func marta_intro_after() -> Array:
 	return []
 
 
-## Retry after a failure: the 6th-floor rule is back on the clipboard; what was already heard is skipped.
+## Retry after a failure: the 6th-floor rule is back in the book; what was already heard is skipped.
 func on_retry() -> void:
 	_add_guard()
 	var left: Array = []
@@ -205,8 +198,6 @@ func has_pending_beat() -> bool:
 ## Godofredo comes down to complain; Marta comes up, they argue across the counter, he leaves, and she gives
 ## the instruction about the delivery (Lucas) before going back down.
 func run_beat(generation: int) -> bool:
-	_beat_done = true
-	heard["beat"] = true
 	var p = presentation
 	var desk = p.desk
 	var director = p.director
@@ -217,6 +208,8 @@ func run_beat(generation: int) -> bool:
 		await get_tree().process_frame
 	if not p._still(generation) or not await godofredo.arrive_from_cabin():
 		return false
+	_beat_done = true
+	heard["beat"] = true
 	for line in (Lines.DAY2_GODOFREDO_ALARM if _sabotage_alarmed else Lines.DAY2_GODOFREDO_NO_ALARM):
 		if not await godofredo.speak("Godofredo", line):
 			return false
@@ -275,7 +268,7 @@ func _marker(parent: Node3D, marker_name: String, at: Vector3) -> Marker3D:
 	return marker
 
 
-## Day 2: Marta's instruction about the delivery goes on the clipboard. No effect on validation: Lucas is a free
+## Day 2: Marta's instruction about the delivery goes in the book. No effect on validation: Lucas is a free
 ## choice (S or X), both valid.
 func _add_lucas_note() -> void:
 	var note := MartaRule.new()
@@ -351,7 +344,7 @@ func _missed_call() -> void:
 
 
 func _on_phone_clicked() -> void:
-	if not presentation.devices.ringing or call_active:
+	if _fired or not presentation.devices.ringing or call_active:
 		return
 	_stop_ringing()
 	_answer()
@@ -370,23 +363,46 @@ func _answer() -> void:
 	Audio.play_sfx(Audio.BOTAO, -4.0, 0.6)
 	var lines: Array = call.get("lines", [])
 	var caller: String = call.get("caller", "")
-	var nome := ""
-	if call.get("kind") == "guest":
-		nome = _stage_guest()
-		_add_guard()
-		var rule = PhoneRule.convidado(guard, nome, "")
-		presentation.session.add_extra_rule(rule)
-		presentation.note.add_name(nome)
+	var session = presentation.session
+	var generation: int = session.generation
+	var is_guest: bool = call.get("kind") == "guest"
+	var guest: Dictionary = _plan_guest() if is_guest else {}
+	var nome: String = guest.get("name", "")
+	var completed := true
+	if is_guest and nome.is_empty():
+		lines = []
+		presentation.hud.toast("Sem candidato disponível para o 6º andar.")
 	for line in lines:
 		if not await presentation.hud.show_call(caller, str(line).replace("{nome}", nome)):
+			completed = false
 			break
-	if not nome.is_empty():
-		presentation.hud.toast("Anotado no papel do 6º andar: %s" % nome)
+	if completed and not nome.is_empty() and not _fired and presentation._still(generation):
+		_publish_guest(guest)
 	presentation.hud.hide_call()
 	presentation.devices.set_off_hook(false)
 	call_active = false
 	call = {}
-	call_finished.emit(true)
+	call_finished.emit(completed)
+
+
+func _publish_guest(guest: Dictionary) -> void:
+	var nome: String = guest["name"]
+	if guard_has(nome):
+		return
+	var session = presentation.session
+	var queue: Array = session.queue_data
+	var requests: Array = guest["requests"]
+	for i in requests.size():
+		var request: Dictionary = requests[i]
+		var index: int = queue.find(request["entry"])
+		var staged: bool = session.override_upcoming(index, {"dialogue": request["dialogue"]})
+		# The first request is the announced guest. A copycat alone cannot complete the plan.
+		if i == 0 and not staged:
+			return
+	_add_guard()
+	session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
+	presentation.desk.cue_book()
+	presentation.hud.toast("Autorização anotada no Livro de Regras: %s" % nome)
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -400,7 +416,7 @@ func deliver_essential_call(caller: String, lines: Array, generation: int) -> bo
 		_ring({"caller": caller, "kind": "essential", "lines": lines})
 		var answered: bool = await call_finished
 		if answered:
-			return presentation._still(generation)
+			return not _fired and presentation._still(generation)
 	return false
 
 
@@ -415,33 +431,42 @@ func _play_speaker(lines: Array) -> void:
 	call_active = false
 
 
-## A visit that has not arrived yet becomes the announced guest (asking for the 6th floor). Sometimes a
-## second one asks for the 6th too, without being announced: that one must be denied.
-func _stage_guest() -> String:
+## Plan the guest and possible copycat without changing either request before the announcement.
+func _plan_guest() -> Dictionary:
 	var session = presentation.session
 	var queue: Array = session.queue_data
-	# Names already seen today or repeated in the queue would make the 6th-floor sheet ambiguous.
-	var counts: Dictionary = {str(session.current_entry.get("nome", "")): 2}
+	# Names already seen today or repeated in the queue would make the named authorizations ambiguous.
+	var counts: Dictionary = {}
 	for entry in queue:
 		var key := str(entry.get("nome", ""))
 		counts[key] = counts.get(key, 0) + 1
 	var candidates: Array[int] = []
 	for i in range(1, queue.size()):
 		var entry: Dictionary = queue[i]
-		if not entry.get("fixo", false) and not entry.get("caso_regra", false) 				and counts.get(str(entry.get("nome", "")), 0) == 1 and not guard_has(str(entry.get("nome", ""))):
+		var display_name: String = entry.get("nome", "")
+		if (
+			not entry.get("fixo", false) and not entry.get("caso_regra", false)
+			and not display_name.is_empty() and counts[display_name] == 1
+			and not session.has_started_visit_named(display_name) and not guard_has(display_name)
+		):
 			candidates.append(i)
 	if candidates.is_empty():
-		# Nobody left to stage: a name that never shows up (whoever asks for the 6th is denied).
-		return ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"][_rng.randi() % 3]
+		var fallbacks: Array[String] = []
+		for fallback in ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]:
+			if not counts.has(fallback) and not session.has_started_visit_named(fallback):
+				fallbacks.append(fallback)
+		if fallbacks.is_empty():
+			return {}
+		return {"name": fallbacks[_rng.randi() % fallbacks.size()], "requests": []}
 	var index: int = candidates[mini(_rng.randi() % 2, candidates.size() - 1)]
 	var guest: Dictionary = queue[index]
-	session.override_upcoming(index, {"dialogue": _sixth_floor_line()})
+	var requests: Array[Dictionary] = [{"entry": guest, "dialogue": _sixth_floor_line()}]
 	# Uninvited copycat later in the queue.
 	for j in candidates:
 		if j > index + 1 and _rng.randf() < 0.75:
-			session.override_upcoming(j, {"dialogue": _sixth_floor_line()})
+			requests.append({"entry": queue[j], "dialogue": _sixth_floor_line()})
 			break
-	return str(guest.get("nome", ""))
+	return {"name": guest["nome"], "requests": requests}
 
 
 func guard_has(name: String) -> bool:
@@ -458,19 +483,19 @@ func _sixth_floor_line() -> NPCDialogue:
 # --- elevator ------------------------------------------------------------------------------------
 
 ## The visitor just boarded cabin 1 to floor_code. Decides whether this ride is taken over.
-func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
-	# Termina a viagem anterior antes de trocar a identidade e a textura de seu passageiro.
-	presentation.watch.finish_now()
-	_ride_texture = texture
-	var visitor: VisitorData = presentation.visit_entry.get("visitor")
-	_ride_character = _character_id(visitor)
+func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation: int) -> bool:
+	var session = presentation.session
+	if visit_id.is_empty() or visit_id != session.current_visit_id \
+			or presentation.watch.has_started_visit(visit_id) \
+			or not presentation.cabin.has_passenger(operation, visit_id) \
+			or visit_id not in presentation.cabin.occupants:
+		return false
+	var entry: Dictionary = presentation.visit_entry
+	var visitor: VisitorData = entry.get("visitor")
+	var dialogue: NPCDialogue = entry.get("dialogue")
 	var cleaner: bool = visitor != null and visitor.has_tag("send_to_basement")
-	var locked: bool = presentation.visit_entry.get("alarme_bloqueado", false)
-	_ride_event = str(presentation.visit_entry.get("evento", ""))
-	if _ride_event in ["lucas_d1", "lucas_d2"]:
-		_ride_character = "lucas"
-	if _ride_event == "lucas_d1":
-		_lucas_down = true
+	var locked: bool = entry.get("alarme_bloqueado", false)
+	var event: String = entry.get("evento", "")
 	var takeover := false
 	if not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
 		var remaining: int = presentation.session.queue_data.size() + 1
@@ -479,13 +504,27 @@ func begin_ride(floor_code: int, texture: Texture2D, passenger: String) -> void:
 	if day == 2 and not _sabotaged and not _beat_done and not cleaner and not locked and floor_code >= 1 \
 			and _takeovers_left > 0:
 		takeover = true
+	presentation.watch.start_ride(floor_code, texture, entry.get("nome", ""), takeover, cleaner, locked, {
+		"visit_id": visit_id,
+		"character_id": visitor.id if visitor else "",
+		"story_character": "lucas" if event in ["lucas_d1", "lucas_d2"] else _character_id(visitor),
+		"requested_floor": dialogue.andar_desejado if dialogue else 1,
+		"generation": session.generation,
+		"event": event,
+	}, operation)
+	if presentation.watch.active_ride.get("visit_id") != visit_id:
+		return false
+	if event == "lucas_d1":
+		_lucas_down = true
 	if takeover:
 		_takeovers_left -= 1
 		_sabotaged = true
-	presentation.watch.start_ride(floor_code, texture, passenger, takeover, cleaner, locked)
+	return true
 
 
 func _on_alarm_clicked() -> void:
+	if _fired:
+		return
 	if presentation.watch.riding and presentation.watch.alarm_locked:
 		# Scripted ride (Lucas): the button does nothing and costs nothing.
 		return
@@ -507,18 +546,23 @@ func _on_alarm_clicked() -> void:
 	_warn("Alarme falso · advertência")
 
 
-func _on_ride_ended(outcome: String, passenger: String, floor: int) -> void:
-	presentation.devices.stop_alarm_flash()
-	if not _ride_character.is_empty():
-		_outcomes[_ride_character] = {"destination": floor, "ride_outcome": outcome}
-	_ride_character = ""
-	var event := _ride_event
-	_ride_event = ""
+func _on_ride_resolved(result: Dictionary) -> void:
+	if is_instance_valid(presentation.devices):
+		presentation.devices.stop_alarm_flash()
+	var outcome: String = result["ride_outcome"]
+	var generation: int = presentation.session.generation
+	if outcome == "cancelled" or _fired or result.get("generation", generation) != generation:
+		return
+	var passenger: String = result["passenger"]
+	var character: String = result.get("story_character", "")
+	var event: String = result.get("event", "")
+	if not character.is_empty():
+		_outcomes[character] = {"destination": result["dispatched_floor"], "ride_outcome": outcome}
 	if not event.is_empty():
 		# Scripted ride (Lucas): counted as sent to the basement, never as a victim.
 		if outcome == "basement":
 			basement += 1
-			if event == "lucas_d2":
+			if result["outcome"] == "uncertain":
 				_lucas_down_d2 = true
 				_outcomes["lucas"]["outcome"] = "uncertain"
 		return
@@ -539,11 +583,12 @@ func _on_ride_ended(outcome: String, passenger: String, floor: int) -> void:
 				presentation.hud.toast("%s sumiu no elevador" % passenger)
 			else:
 				basement += 1
-			Director.victims.append(_ride_texture)
+			var texture: Texture2D = result["texture"]
+			Director.victims.append(texture)
 			Director.victim_names.append(passenger)
-			if _ride_texture and _is_npc_art(_ride_texture.resource_path):
+			if texture and _is_npc_art(texture.resource_path):
 				_basement_visitors.append({
-					"name": passenger, "texture": _ride_texture.resource_path, "outcome": outcome,
+					"name": passenger, "texture": texture.resource_path, "outcome": outcome,
 				})
 			while Director.victims.size() > 4:
 				Director.victims.pop_front()
@@ -598,9 +643,11 @@ func run_custom_ending(generation: int) -> bool:
 	if day == 2:
 		return await _run_lucas_refused(generation)
 	var p = presentation
-	var marta = p.marta
+	var marta: MartaActorScript = p.marta
 	var director = p.director
 	var lucas: MartaActorScript = null
+	var story_cabin := marta.cabin
+	var operation := 0
 	# Lucas reaches the basement first.
 	while p.watch.riding and p._still(generation):
 		await get_tree().process_frame
@@ -624,29 +671,37 @@ func run_custom_ending(generation: int) -> bool:
 					return false
 				marta.orientation.face_when_idle(marta.orientation.camera)
 			"desce":
-				if not await marta.leave_into_cabin():
+				operation = story_cabin.reserve([marta.passenger_id])
+				if operation == 0 or not await marta.leave_into_cabin(operation):
 					return false
-				director.travel(marta.cabin_name, -1, false)
 				Audio.stop_music()
-				if not await _pause(2.5, generation):
+				var descent: Dictionary = await director.travel_story(-1, operation)
+				if descent.get(marta.passenger_id, {}).get("outcome") != "arrived" \
+						or not await _pause(2.0, generation):
 					return false
+				story_cabin.release(operation)
 				director.ambience.knock(3)
 				if not await _pause(3.0, generation):
 					return false
-				director.travel(marta.cabin_name, 0, false)
-				if not await _pause(1.0, generation):
+				lucas = _lucas_actor(p.visit_id)
+				operation = story_cabin.reserve([lucas.passenger_id, marta.passenger_id], false, true)
+				if operation == 0:
+					return false
+				var ascent: Dictionary = await director.travel_story(0, operation)
+				if ascent.get(marta.passenger_id, {}).get("outcome") != "arrived" \
+						or ascent.get(lucas.passenger_id, {}).get("outcome") != "arrived" \
+						or not await _pause(0.5, generation):
 					return false
 			"volta_com_lucas":
-				lucas = _lucas_actor()
 				# He steps out first, to the side of the counter; she follows and takes the counter.
 				var side := Marker3D.new()
 				side.name = "LucasSide"
 				p.get_node("RoomViewport/Room/VisitorPositions").add_child(side)
 				side.position = Vector3(1.4, 0.0, -1.9)
-				lucas.arrive_from_cabin(null, null, side, false, false)
+				lucas.arrive_from_cabin(null, null, side, false, operation)
 				if not await _pause(0.6, generation):
 					return false
-				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE):
+				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE, null, null, true, operation):
 					return false
 				while lucas.busy and p._still(generation):
 					await get_tree().process_frame
@@ -679,11 +734,13 @@ func _run_lucas_refused(generation: int) -> bool:
 	return p._still(generation)
 
 
-func _lucas_actor() -> MartaActorScript:
+func _lucas_actor(visit_id: String = "") -> MartaActorScript:
 	var actor := MartaActorScript.new()
 	actor.name = "Lucas"
+	actor.character_id = "lucas"
 	actor.cabin_name = presentation.marta.cabin_name
 	actor.default_sprite = LUCAS_SPRITE
+	actor.visit_id = visit_id
 	presentation.add_child(actor)
 	actor.setup(presentation)
 	return actor
@@ -697,11 +754,14 @@ func _pause(seconds: float, generation: int) -> bool:
 # --- warnings ------------------------------------------------------------------------------------
 
 func _warn(text: String) -> void:
+	if _fired:
+		return
 	warnings += 1
 	presentation.hud.toast(text)
 	presentation.director.pulse_red(0.4)
-	if warnings >= MAX_WARNINGS and not _fired:
+	if warnings >= MAX_WARNINGS:
 		_fired = true
+		_stop_ringing()
 		presentation.call_deferred("_run_fired")
 
 

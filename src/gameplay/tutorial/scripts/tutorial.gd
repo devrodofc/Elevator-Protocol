@@ -151,8 +151,6 @@ func _highlight_target(destaque: int) -> Control:
 			return %ReceptionHUD.get_node_or_null("CompanyBook")
 		TutorialStep.Destaque.REGRAS:
 			return %ReceptionHUD.get_node_or_null("RulesBoard")
-		TutorialStep.Destaque.CRACHA:
-			return %ReceptionHUD.get_node_or_null("Badge")
 		TutorialStep.Destaque.PAINEL:
 			return _elevator_panel.get_node_or_null("Panel")
 	return null

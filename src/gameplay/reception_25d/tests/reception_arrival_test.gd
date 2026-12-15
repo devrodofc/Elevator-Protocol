@@ -107,8 +107,12 @@ func _preview_contract() -> void:
 	_check(randi() == rng_after, "Preview generates the agenda exactly once")
 	_check(session.is_arrival_preview and session.state == Session.State.READY, "Explicit preview starts ready without a narrative intro")
 	_check(not session.finish_intro(session.generation), "Preview cannot report a fictional intro completion")
+	var waiting_id: String = session.queue_data[0].visit_id
+	original.fila[0]["visit_id"] = waiting_id
 	var entry: Dictionary = session.request_next_visit(session.generation)
 	_check(entry == original.fila[0] and session.queue_data.size() == 6, "Preview selects the actual first FIFO visit")
+	_check(not waiting_id.is_empty() and session.current_visit_id == waiting_id,
+		"Preview consumes the ID already assigned in the queue")
 	_check(session.service_reached(session.current_visit_id), "Preview still uses shared arrival contract")
 	for code in [1, 2, 3, 4, 5, 6, -1, 999]:
 		_check(session.submit_decision(session.current_visit_id, code).is_empty(), "Preview blocks every decision code")
@@ -144,6 +148,7 @@ func _arrival(number: int, side: int) -> void:
 	var movement: Node = scene.movement
 	var orientation: Node = scene.orientation
 	var visit_id: String = session.current_visit_id
+	expected.fila[0]["visit_id"] = visit_id
 	var camera: Camera3D = orientation.camera
 	var initial_camera: Transform3D = camera.transform
 	var shadow: Node3D = actor.get_node("ContactShadow")
@@ -156,8 +161,8 @@ func _arrival(number: int, side: int) -> void:
 	_check(scene.stage == Presenter.Stage.WAITING_FOR_DOOR and session.state == Session.State.ARRIVING, "Physical opening is distinct from logical arrival")
 	_check(scene.visit_entry == expected.fila[0] and scene.visit_entry == session.current_entry, "Adapter retains exact original snapshot")
 	_check(actor.get_meta("visit_id") == visit_id and not visit_id.is_empty(), "Actor carries session occurrence identity")
-	_check(scene.visit_entry.nome == expected.fila[0].nome and scene.visit_entry.cracha == expected.fila[0].cracha
-		and scene.visit_entry.dialogue == expected.fila[0].dialogue and scene.visit_entry.visitor == expected.fila[0].visitor, "Name, badge, dialogue and data references preserved")
+	_check(scene.visit_entry.nome == expected.fila[0].nome
+		and scene.visit_entry.dialogue == expected.fila[0].dialogue and scene.visit_entry.visitor == expected.fila[0].visitor, "Name, dialogue and data references preserved")
 	_check(visual.source_texture == expected.fila[0].sprite and visual.texture is ImageTexture, "Sprite3D uses the scheduled texture")
 	_check(visual.texture.get_image().get_data() == expected.fila[0].sprite.get_image().get_data(), "Scene's visible pixels match the snapshot")
 	_check(visual.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST and visual.alpha_cut == SpriteBase3D.ALPHA_CUT_DISCARD, "Nearest and transparency settings preserved")

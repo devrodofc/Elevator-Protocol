@@ -83,7 +83,7 @@ func _play_day(day: int, entrance: int, refusal_rule: MartaRule) -> Array:
 	for n in total:
 		var id: String = scene.visit_id
 		var entry: Dictionary = scene.visit_entry
-		if not await until(func(): return desk.badge.available, "badge of visit %d" % n):
+		if not await until(func(): return desk._can_choose(), "service of visit %d" % n):
 			break
 		check(desk.result.is_empty() and desk.selected_floor == 0, "Fresh desk for each visit")
 		check(desk.paper.visible and desk.paper.dialogue._name_label.text == entry.nome, "Speech of the current visit")
@@ -96,13 +96,20 @@ func _play_day(day: int, entrance: int, refusal_rule: MartaRule) -> Array:
 			break
 		check(desk.result.correct and desk.result.floor_code == code, "Correct floor code, not a cabin index")
 		check(session.served_count == n + 1, "Counted at the decision, before the release")
-		check(scene.stage == Presenter.Stage.AT_SERVICE and desk.transfer.collecting, "Waits for the badge to return")
+		check(departed.size() == n, "Confirmation does not release the visit before the physical exit")
 		if code == Validator.DENY_ACTION:
 			refusals += 1
 			await until(func(): return scene.stage == Presenter.Stage.TO_EXIT, "exit route")
 			check(scene._door.state != Door.State.CLOSED, "Exit door opens for the refused visitor")
 			await until(func(): return scene.stage == Presenter.Stage.CLOSING_EXIT, "exit closing")
-			check(not scene.actor.visible, "Hidden in the vestibule before the leaves close")
+			if scene._exit_door.exit_hidden:
+				check(
+					scene.actor.visible and not scene.movement.is_processing()
+					and scene._exit_door.has_passage(),
+					"The visitor reaches the hidden endpoint before release"
+				)
+			else:
+				check(not scene.actor.visible, "Legacy exit hides the actor in the vestibule")
 			check(departed.size() == n, "Closing started is not a release")
 		else:
 			boardings += 1
@@ -118,8 +125,8 @@ func _play_day(day: int, entrance: int, refusal_rule: MartaRule) -> Array:
 		if n < total - 1:
 			check(scene.visit_id != id and scene.stage == Presenter.Stage.WAITING_FOR_DOOR, "Next visit only after release")
 			check(scene.cabin.state == Cabin.State.CLOSED, "Cabin closed when the next visit enters")
-			check(not desk.badge.visible and desk.result.is_empty() and not desk.paper.visible and desk.selected_floor == 0,
-				"No inherited badge, result, speech or selection")
+			check(desk.result.is_empty() and not desk.paper.visible and desk.selected_floor == 0,
+				"No inherited result, speech or selection")
 			check(session.submit_decision(id, code).is_empty(), "Old identity rejected")
 	await frames(5)
 	check(scene.stage == Presenter.Stage.DAY_DONE and session.state == Session.State.CONCLUDING, "Day ends after the queue")
@@ -136,7 +143,7 @@ func _wrong_answer() -> void:
 	root.add_child(scene)
 	var desk = scene.desk
 	var entry: Dictionary = scene.visit_entry
-	await until(func(): return desk.badge.available, "badge before error")
+	await until(func(): return desk._can_choose(), "service before error")
 	var code: int = Validator.andar_esperado(entry.visitor, entry.dialogue, 1, [])
 	var wrong: int = 1 if code != 1 else 2
 	desk.select_floor(wrong)
@@ -160,7 +167,7 @@ func _cancel_during_departure() -> void:
 	var departed: Array = []
 	scene.visit_departed.connect(func(id): departed.append(id))
 	var entry: Dictionary = scene.visit_entry
-	await until(func(): return desk.badge.available, "badge before cancel")
+	await until(func(): return desk._can_choose(), "service before cancel")
 	desk.select_floor(Validator.andar_esperado(entry.visitor, entry.dialogue, 1, []))
 	desk.confirm_selection()
 	await until(func(): return scene.stage == Presenter.Stage.ENTERING_CABIN, "boarding before cancel")

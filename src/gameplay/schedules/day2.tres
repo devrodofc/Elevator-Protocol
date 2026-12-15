@@ -34,11 +34,13 @@
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 4
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Interaction_aleatorias_pool"]
 script = ExtResource("3_inter")
 repeticoes = 2
 pool = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_entregador"]
 script = ExtResource("1_fala")
@@ -52,6 +54,7 @@ modo = 1
 visitante = ExtResource("5_entregador")
 sprite = ExtResource("6_lucas")
 dialogo = SubResource("Fala_entregador")
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Regra_ti"]
 script = ExtResource("4_rule")
@@ -78,10 +81,10 @@ falas_caso = Array[ExtResource("1_fala")]([ExtResource("f4a"), ExtResource("f4b"
 
 [sub_resource type="Resource" id="Regra_arquivo"]
 script = ExtResource("4_rule")
-fala = "Quem pedir o 5º andar hoje sobe direto para o 6º. O diretor quer conhecer pessoalmente quem anda mexendo no arquivo."
-texto_prancheta = "Pediu o 5º andar? Mande para o 6º."
+fala = "Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+texto_prancheta = "Pediu o 5º andar? Mande para o 2º."
 andar_pedido = 5
-andar_destino = 6
+andar_destino = 2
 falas_caso = Array[ExtResource("1_fala")]([ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c")])
 
 [sub_resource type="Resource" id="Regra_recepcionista"]
@@ -116,6 +119,8 @@ som_no_escuro = ExtResource("11_ketchup")
 mensagem_falha = "Dois dias e você já está errando? Que pena... Vamos começar o dia de novo. Eu tenho todo o tempo do mundo."
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Regra_recepcionista"), SubResource("Regra_botao_s"), SubResource("Regra_contagem")])
 regras_obrigatorias = Array[ExtResource("4_rule")]([SubResource("Regra_entrega_marta")])
+marcos_regras = null
+marcos_telefone = null
 pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
 interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_aleatorias_pool"), SubResource("Interaction_entregador")])
 andares_do_dia = null

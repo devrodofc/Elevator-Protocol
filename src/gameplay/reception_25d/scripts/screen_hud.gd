@@ -9,7 +9,7 @@ const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const STATUS := {
 	"Aguarde o visitante": "Aguarde o próximo visitante...",
 	"Escolha · X: recusar · OK": "Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia",
-	"Marta está falando": "A Marta está falando  ·  [Espaço/clique] continuar",
+	"Marta está falando": "A Marta está falando",
 	"Registrado: correto": "",
 	"Registrado: incorreto": "",
 }
@@ -57,11 +57,12 @@ func _ready() -> void:
 	_tooltip_box.add_child(tooltip)
 	_tooltip_box.hide()
 	hint = _label(FONT, 7, Color(0.8, 0.8, 0.8, 0.85))
-	hint.text = "[A/D ou ←/→] olhar ao redor   [Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
+	hint.text = "[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
 	hint.position = Vector2(8, 20)
 	add_child(hint)
 	skip_label = _label(FONT, 8, Color(0.85, 0.85, 0.85))
-	skip_label.text = "Pular tutorial [Esc]"
+	skip_label.text = "Pular introdução [Esc]"
+	skip_label.z_index = 1
 	skip_label.hide()
 	add_child(skip_label)
 	narration = ColorRect.new()
@@ -155,9 +156,12 @@ func _label(font: Font, size: int, color: Color) -> Label:
 	return label
 
 
-func set_status(text: String) -> void:
+func set_status(text: String, show_service_help: bool = true) -> void:
 	var shown: String = STATUS.get(text, text)
-	if text.begins_with("Confirmar "):
+	var confirming := text.begins_with("Confirmar ")
+	if not show_service_help and (text == "Escolha · X: recusar · OK" or confirming):
+		shown = ""
+	elif confirming:
 		var what := text.trim_prefix("Confirmar ").trim_suffix(" em OK")
 		shown = "Aperte Confirmar para %s" % ("negar o acesso" if what == "recusa" else
 			("mandar ao subsolo" if what == "-1" else "mandar ao %sº andar" % what))
@@ -185,7 +189,7 @@ func _process(delta: float) -> void:
 		at.x = clampf(at.x, 4, rect.size.x - _tooltip_box.size.x - 4)
 		at.y = clampf(at.y, 4, rect.size.y - _tooltip_box.size.y - 4)
 		_tooltip_box.position = at
-	skip_label.position = Vector2(rect.size.x - 100, 6)
+	skip_label.position = Vector2(rect.size.x - skip_label.size.x - 6, 6)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast_box.reset_size()
@@ -232,11 +236,13 @@ func hide_narration(seconds: float = 0.6) -> void:
 	narration.hide()
 
 
-func dismiss_narration() -> void:
+func clear_narration_text() -> void:
 	if _narration_tween:
 		_narration_tween.kill()
+	Audio.stop_loop()
 	_advance = true
-	narration.hide()
+	narration_label.text = ""
+	narration_hint.text = ""
 
 
 func set_warnings(count: int, maximum: int) -> void:
@@ -292,6 +298,11 @@ func show_report(text: String) -> void:
 		await get_tree().process_frame
 
 
+func dismiss_report() -> void:
+	_report.hide()
+	_report_done = true
+
+
 ## A left click works like Space on the report and the tutorial narration (anywhere: they cover the screen) and
 ## on the phone call box (only inside it, so the desk stays clickable during a call).
 func _input(event: InputEvent) -> void:
@@ -301,6 +312,12 @@ func _input(event: InputEvent) -> void:
 	if _report.visible:
 		_report_done = true
 	elif _call_box.visible and _call_box.get_global_rect().has_point(click.position):
+		var controls := get_node_or_null("DeskCameraControls")
+		if controls and controls.reserves_pointer(click.position):
+			return
+		for balloon in get_tree().get_nodes_in_group("world_dialogue_navigation"):
+			if balloon.navigation_at(click.position) != 0:
+				return
 		_call_skip = true
 	elif narration.visible:
 		_advance_narration()

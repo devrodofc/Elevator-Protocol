@@ -13,19 +13,6 @@ const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.g
 const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const MARTA_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const MARTA_BLOODY = preload("res://src/npcs/assets/marta/marta_bloody.png")
-## Walk cycles built from the existing frames (first entry = the sprite used by the agendas).
-const WALK_CYCLES := {
-	"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png": [
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-		"res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png"],
-	"res://src/npcs/assets/marta/marta_1_frame.png": [
-		"res://src/npcs/assets/marta/marta_1_frame.png",
-		"res://src/npcs/assets/marta/marta_2_frame.png",
-		"res://src/npcs/assets/marta/marta_1_frame.png",
-		"res://src/npcs/assets/marta/marta_3_frame.png"],
-}
 ## Per day (index 0 = day 1): light strength, fog, ambient, post effect, how often things happen.
 const DAY_LOOK := [
 	{"light": 1.0, "fog": 0.010, "ambient": 0.5, "vignette": 0.32, "grain": 0.025, "aberration": 0.0, "events": 0.35, "hum": 0.55},
@@ -52,8 +39,7 @@ var _flick: Dictionary = {}
 ## Global light multiplier: 0 = blackout. Lights start off and are turned on by lights_on().
 var light_level: float = 0.0
 var indicators: Dictionary = {}
-var _indicator_floor: Dictionary = {}
-var _travel_version: Dictionary = {}
+var _cabins: Dictionary[String, Cabin] = {}
 var _ghost: Node3D
 var _ghost_sprite: Sprite3D
 var _chair_ghosts: Array[Node3D] = []
@@ -69,7 +55,7 @@ var _clock_minutes: float = 8 * 60.0
 var _monitor_override: float = 0.0
 var _checked_ghost_visit: String = ""
 var _subliminal_visit: String = ""
-var _walk_cache: Dictionary = {}
+var _runtime_textures: Dictionary = {}
 var _walk_phase: Dictionary = {}
 var _shake: float = 0.0
 var _shake_time: float = 0.0
@@ -129,6 +115,7 @@ func _setup_environment() -> void:
 	env.adjustment_contrast = 1.05
 	# Night falls a little more each day outside the windows.
 	var sky: Color = [Color(0.22, 0.36, 0.5), Color(0.09, 0.13, 0.22), Color(0.07, 0.03, 0.05)][day - 1]
+	var exterior_visible := room.has_node("StreetExterior")
 	for window in room.get_node("WaitingArea/Windows").get_children():
 		var pane := window.get_node_or_null("Pane") as MeshInstance3D
 		if pane:
@@ -137,6 +124,10 @@ func _setup_environment() -> void:
 			mat.emission_enabled = true
 			mat.emission = sky
 			mat.emission_energy_multiplier = 0.7
+			if exterior_visible:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a = 0.17
+				pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			pane.material_override = mat
 
 
@@ -174,7 +165,8 @@ func apply_visual_effects(effects: Dictionary) -> void:
 
 
 func _setup_indicators() -> void:
-	for cabin in room.get_node("Elevators").get_children():
+	for cabin: Cabin in room.get_node("Elevators").get_children():
+		_cabins[str(cabin.name)] = cabin
 		var back := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.46, 0.3, 0.04)
@@ -344,7 +336,9 @@ func _indicator_text(floor_code: int) -> String:
 
 
 func _set_indicator(cabin_name: String, floor_code: int) -> void:
-	_indicator_floor[cabin_name] = floor_code
+	var cabin: Cabin = _cabins.get(cabin_name)
+	if is_instance_valid(cabin):
+		cabin.floor = floor_code
 	var label: Label3D = indicators.get(cabin_name)
 	if label == null:
 		return
@@ -353,28 +347,63 @@ func _set_indicator(cabin_name: String, floor_code: int) -> void:
 
 
 ## The cabin "travels" one floor at a time; ends back on the ground floor after a while.
-func travel(cabin_name: String, floor_code: int, come_back: bool = true) -> void:
-	var serial: int = _travel_version.get(cabin_name, 0) + 1
-	_travel_version[cabin_name] = serial
-	var current: int = _indicator_floor.get(cabin_name, 0)
+func travel(
+	cabin_name: String, floor_code: int, come_back: bool = true, operation: int = 0,
+	empty_call: bool = false
+) -> bool:
+	var cabin: Cabin = _cabins[cabin_name]
+	var own_operation := operation == 0
+	if own_operation:
+		operation = cabin.reserve([], false)
+	if not cabin.begin_travel(operation, empty_call):
+		if own_operation:
+			cabin.release(operation)
+		return false
 	var target := 0 if floor_code == 999 else floor_code
-	while current != target:
+	while cabin.floor != target:
 		await _wait(0.5)
-		if _travel_version.get(cabin_name) != serial or not is_inside_tree():
-			return
-		current += 1 if target > current else -1
-		_set_indicator(cabin_name, current)
-		if current == -1:
+		if not is_inside_tree() or not cabin.owns(operation):
+			return false
+		_set_indicator(cabin_name, cabin.floor + (1 if target > cabin.floor else -1))
+		if cabin.floor == -1:
 			_basement_reached()
-	if not come_back:
-		return
-	await _wait(3.0)
-	while current != 0:
-		await _wait(0.3)
-		if _travel_version.get(cabin_name) != serial or not is_inside_tree():
-			return
-		current += 1 if current < 0 else -1
-		_set_indicator(cabin_name, current)
+	if come_back:
+		await _wait(3.0)
+		while is_inside_tree() and cabin.owns(operation) and cabin.floor != 0:
+			await _wait(0.3)
+			if not is_inside_tree() or not cabin.owns(operation):
+				return false
+			_set_indicator(cabin_name, cabin.floor + (1 if cabin.floor < 0 else -1))
+	if not is_inside_tree() or not cabin.owns(operation):
+		return false
+	cabin.end_travel(operation)
+	if own_operation:
+		cabin.release(operation)
+	return true
+
+
+## A story leg reports the actual occupants of its reservation. The caller owns disembarkation.
+func travel_story(floor_code: int, operation: int) -> Dictionary[String, Dictionary]:
+	var results: Dictionary[String, Dictionary] = {}
+	var cabin_name := _marta_cabin()
+	var cabin: Cabin = _cabins[cabin_name]
+	var passengers := cabin.occupants
+	if passengers.is_empty() or not cabin.all_aboard(operation) \
+			or cabin.moving or cabin.state != Cabin.State.CLOSED:
+		return results
+	var arrived := await travel(cabin_name, floor_code, false, operation)
+	for passenger in passengers:
+		var reached := arrived and cabin.has_passenger(operation, passenger)
+		var result := {
+			"passenger_id": passenger,
+			"cabin": cabin.name,
+			"effective_floor": cabin.floor if reached else null,
+			"outcome": "arrived" if reached else "cancelled",
+		}
+		result.make_read_only()
+		results[passenger] = result
+	results.make_read_only()
+	return results
 
 
 ## Someone just arrived where nobody goes.
@@ -388,24 +417,36 @@ func _basement_reached() -> void:
 
 ## Marta's cabin climbs from the basement before she shows up: the player learns to dread it.
 func marta_incoming() -> void:
+	var cabin_name := _marta_cabin()
+	var cabin: Cabin = _cabins[cabin_name]
+	var operation := cabin.reserve([], false)
+	if not cabin.begin_travel(operation):
+		return
 	marta_heart = 0.45 + 0.15 * day
 	ambience.heartbeat_bpm = 70.0 + 8.0 * day
-	var label: Label3D = indicators.get(_marta_cabin())
+	var label: Label3D = indicators.get(cabin_name)
 	for i in 3:
 		if label:
 			label.visible = false
 		await _wait(0.18)
+		if not cabin.owns(operation):
+			return
 		if label:
 			label.visible = true
 		await _wait(0.22)
-	_set_indicator(_marta_cabin(), 0)
+		if not cabin.owns(operation):
+			return
+	_set_indicator(cabin_name, 0)
+	cabin.release(operation)
 	flicker(0.35, 0.5, true)
 	await _wait(0.25)
 
 
 func marta_gone() -> void:
 	marta_heart = 0.0
-	_set_indicator(_marta_cabin(), -1)
+	var cabin_name := _marta_cabin()
+	if _cabins[cabin_name].is_available(false):
+		_set_indicator(cabin_name, -1)
 
 
 ## Cabin Marta uses (the scene's story_cabin; cabin 2 in the old setup).
@@ -727,47 +768,32 @@ func _watch_stage() -> void:
 				_maybe_subliminal()
 
 
-## Walk cycle from the existing frames + a step bob; still sprites breathe a little.
+## Keep the legacy bob for actors without PAPER frames.
 func _animate(sprite: Sprite3D, movement: Node, delta: float) -> void:
 	if not is_instance_valid(sprite) or sprite.texture == null:
 		return
+	if sprite.has_paper_animation():
+		# The directional walk frames already include their own foot placement.
+		if sprite.offset.y != 0.0:
+			sprite.offset.y = 0.0
+		return
 	var moving: bool = movement.is_processing() and sprite.is_visible_in_tree()
 	var phase: float = _walk_phase.get(sprite, 0.0)
-	var source: Texture2D = sprite.source_texture
-	var frames: Array = _walk_frames(source)
 	if moving:
 		phase += delta * 7.5
 		sprite.offset.y = absf(sin(phase)) * 5.0
-		if not frames.is_empty():
-			var frame: Texture2D = frames[int(phase / PI) % frames.size()]
-			if sprite.texture != frame:
-				sprite.texture = frame
 	else:
 		phase = 0.0
 		sprite.offset.y = sin(_t * 1.6) * 0.6
-		if not frames.is_empty() and sprite.texture in frames and sprite.texture != frames[0]:
-			sprite.texture = frames[0]
 	_walk_phase[sprite] = phase
-
-
-func _walk_frames(source: Texture2D) -> Array:
-	if source == null or not WALK_CYCLES.has(source.resource_path):
-		return []
-	var path := source.resource_path
-	if not _walk_cache.has(path):
-		var frames: Array = []
-		for frame_path in WALK_CYCLES[path]:
-			frames.append(_runtime_texture(load(frame_path)))
-		_walk_cache[path] = frames
-	return _walk_cache[path]
 
 
 func _runtime_texture(texture: Texture2D) -> Texture2D:
 	var key := "rt:" + texture.resource_path
-	if _walk_cache.has(key):
-		return _walk_cache[key]
+	if _runtime_textures.has(key):
+		return _runtime_textures[key]
 	var runtime := ImageTexture.create_from_image(texture.get_image())
-	_walk_cache[key] = runtime
+	_runtime_textures[key] = runtime
 	return runtime
 
 
@@ -779,6 +805,16 @@ func cancel() -> void:
 	_version += 1
 	if ambience:
 		ambience.stop()
+
+
+func cancel_cabins() -> void:
+	for cabin_name in _cabins:
+		var cabin := _cabins[cabin_name]
+		if is_instance_valid(cabin):
+			cabin.cancel_operation()
+		var label: Label3D = indicators.get(cabin_name)
+		if is_instance_valid(label):
+			label.show()
 
 
 func _exit_tree() -> void:

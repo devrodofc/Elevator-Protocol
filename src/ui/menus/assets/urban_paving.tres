@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://src/ui/menus/assets/urban_surface_grain.tres" id="1_grain"]
+
+[resource]
+resource_name = "Paving"
+albedo_color = Color(0.504, 0.493, 0.455, 1)
+roughness = 0.88
+albedo_texture = ExtResource("1_grain")
+texture_filter = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.37, 0.37, 0.37)

@@ -33,7 +33,7 @@ os checkpoints e os pontos de integração com a campanha.
 
 ## Cenas 3D e responsabilidades
 
-O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetura-definitiva--etapa-c-07112026) detalha a herança, os fixtures, os oito marcadores do balcão e os contratos de [encaminhamento incorreto](../../src/gameplay/reception_25d/README.md#encaminhamentos-incorretos-no-jogo-3d) e [alarme](../../src/gameplay/reception_25d/README.md#botão-vermelho--ocupação-e-cooldown). A base `scenes/reception.tscn` fornece ambiente, rotas e marcadores. `reception_3d.tscn` herda a base e configura a sessão. `tutorial_3d.tscn` herda a recepção, liga `tutorial_mode` e usa os passos de `story_lines.gd` na mesma sala, com destaque para livro, prancheta, crachá e painel. O jogo usa a textura de `RoomViewport` em `RoomView`. A recepção 2D e os fixtures são pontos de entrada separados.
+O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetura-definitiva--etapa-c-07112026) detalha a herança, os fixtures, os marcadores do balcão e os contratos de [encaminhamento incorreto](../../src/gameplay/reception_25d/README.md#encaminhamentos-incorretos-no-jogo-3d) e [alarme](../../src/gameplay/reception_25d/README.md#botão-vermelho--ocupação-e-cooldown). A base `scenes/reception.tscn` fornece ambiente, rotas e marcadores. `reception_3d.tscn` herda a base e configura a sessão. `tutorial_3d.tscn` herda a recepção, liga `tutorial_mode` e usa os passos de `story_lines.gd` na mesma sala, com destaque para livro, prancheta e painel. O jogo usa a textura de `RoomViewport` em `RoomView`. A recepção 2D e os fixtures são pontos de entrada separados.
 
 `ReceptionSession` é a autoridade sobre fila, regras ativas e decisões. A apresentação coordena movimento, portas e UI. O painel seleciona um destino (1–6, -1 ou 999) e a apresentação define a cabine. **Cabines e circulação (roteiro G04/G06, fase F1).** Medido na cena: as cabines ficam na parede direita e a distância ao balcão segue o nome. `Elevator01` (z −1,8) = **E1**, embarque dos visitantes (`PILOT_CABIN`); `Elevator02` (z −5,2) = **E2**, retorno de quem subiu em segurança; `Elevator03` (z −8,6) = **E3**, Marta, Godofredo e demais personagens de história (`reception_3d.gd: STORY_CABIN/RETURN_CABIN`). Na cena jogável, `exit_right = true` faz os visitantes entrarem pela porta esquerda e os recusados saírem pela direita (`_exit_door/_exit_entrance`), e `story_cabin = "Elevator03"` põe a Marta na E3. Os dois exports ficam desligados nos fixtures I2–I6 (Marta na cabine 2, saída pela entrada usada).
 
@@ -43,7 +43,7 @@ O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetu
   `visit_reached_service(id)`, `visit_departed(id)`, `presentation_failed(motivo)`.
 - `desk_service.gd` (I3): objetos do balcão (`desk_models.gd` = caixas provisórias), picking por raycast
   (`desk_picker.gd`), consultas modais (`desk_modal.gd` + `inspection_*.gd`, que reaproveitam a HUD 2D), fala
-  (`paper_dialogue.gd`, a cena `Dialogue` original numa textura) e crachá (`badge_transfer.gd`). Emite
+  (`paper_dialogue.gd`, a cena `Dialogue` original numa textura). Emite
   `decision_processed(result)`.
 - `ElevatorSelection` e `VisitorMovementTest` (harness da sala pura) ficam **desligados** na cena de gameplay.
 - `marta_actor.gd` (I5): a Marta é um **segundo ator** (`MartaGround`, cópia do sprite e da sombra do visitante),
@@ -63,8 +63,9 @@ O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetu
 
 | Script | O que faz |
 |---|---|
-| `reception_3d.gd` | Raiz. 3D ajustado à janela por `_apply_resolution` com proporção 16:9, entre 640×360 e 2560×1440, câmera (posição, inclinação −14°, A/D/setas, borda do mouse de 3,5%, sem girar com o mouse sobre algo clicável), HUD, tooltip, F9, susto do erro, fim do dia, final do dia 3 e o tutorial. |
-| `desk_dressing.gd` | Veste o balcão com a **arte da HUD**: painel com `painel elevador.png` e os sprites dos botões (afunda, acende, `BotãoPressionado`), livro, prancheta e crachá com as figuras originais, balcão com o miolo de `mesa.png`, abajur, luz de rosto e monitor com relógio do turno. `DESK_TOP` = 0,93 m (balcão mais baixo que o da sala experimental para os chibis aparecerem). |
+| `reception_3d.gd` | Raiz. 3D ajustado à janela por `_apply_resolution` com proporção 16:9, entre 640×360 e 2560×1440, câmera (posição, inclinação −14°; giro só pelas setas `<` e `>` da tela, `desk_camera_controls.gd`: 32°/s com o mouse sobre a seta, 64°/s com o botão apertado, amplitude `directional_angular_amplitude` = ±25°; a borda do mouse e A/D não giram mais, e o antigo limite de ±55° só vale no modo legado de bordas), HUD, tooltip, F9, susto do erro, fim do dia, final do dia 3 e o tutorial. |
+| `desk_dressing.gd` | Veste o balcão com a **arte da HUD**: balcão com o miolo de `mesa.png`, abajur, luz de rosto e monitor com relógio do turno. `DESK_TOP` = 0,93 m (balcão mais baixo que o da sala experimental para os chibis aparecerem). |
+| `desk_models.gd` / `desk_service.gd` | Objetos 3D do balcão. **Painel do elevador:** carcaça inclinada ~45° com **9 botões em 2 colunas** (5/6, 3/4, 1/2, S/X e CONFIRMAR), que afundam ao apertar (`_press_key`); botão desabilitado fica escuro e não reage. **Livro de Regras** fechado sobre o balcão (abre no modal) e prancheta de andares. Posições e escalas ficam em `reception_3d.tscn` (`PanelRest`, `BookRest`, `ClipboardRest`). `desk_service.gd` habilita cada tecla por `ReceptionSession.is_choice_allowed`. |
 | `horror_director.gd` | Camada de terror (só apresentação: nunca decide nem valida). Ver abaixo. |
 | `screen_hud.gd` | HUD 2D nítida: barra de instrução (traduz o `status` do `desk_service`), dia e atendidos, nome do objeto sob o mouse, dica de controles, narração do tutorial. |
 | `ambience.gd` | Áudio **procedural** (AudioStreamGenerator, bus SFX): zumbido de lâmpada, estalos, batimento cardíaco, batidas no poço, impacto grave, drone no dia 3. Nenhum arquivo de áudio novo. |
@@ -112,16 +113,16 @@ Textos em `story_lines.gd`; lógica em `story_director.gd` e `reception_3d.gd`.
 
 - **Dia 1** (`campaign_day1.tres`, fase F2): a Marta abre o dia ("Prontinho!...") e sai pela E3; depois o Godofredo
   desce, explica telefone, 6º andar e alarme (sem falar do subsolo) e sobe. 5 visitantes aleatórios (andares 1–6) +
-  **Lucas** no 6º atendimento (`evento = "lucas_d1"`, só S, alarme bloqueado, fala de saída "Valeu! É rapidinho.").
+  **Lucas** no 6º atendimento (`evento = "lucas_d1"`, só S, alarme bloqueado, fala de saída "Valeu! É rapidinho."). **S fica desabilitado em todo o Dia 1 da campanha até o Lucas** (`ReceptionSession.is_choice_allowed`: dia 1 com marcos de regras só permite S quando a visita o lista em `botoes`); `submit_decision` rejeita S fora do Lucas sem contar erro. A fala de saída é exibida no balcão e a partida espera o fim dela (`reception_3d.gd: _close_parting_line`, no máximo `PARTING_READ_SECONDS` = 3 s, ou Espaço); o balão é do ator e seguiria o Lucas andando, por isso nunca sobrevive ao embarque.
   Regras depois do 1º e do 3º: RH (2→5) e Marketing (4→negar), em ordem sorteada, com as falas de chegada e saída de
-  `RULE_TALK[1]` e lore opcional (Rogério, batidas, câmeras). Nenhum desvio de elevador (`TAKEOVERS[1] = 0`). S errado
-  de visitante comum conta como erro e o visitante sai pela porta direita, sem descer. Fim do dia
+  `RULE_TALK[1]` e lore opcional (Rogério, batidas, câmeras). Nenhum desvio de elevador (`TAKEOVERS[1] = 0`). Como o S
+  está bloqueado fora do Lucas, o visitante comum não pode ser mandado ao Subsolo. Fim do dia
   (`run_custom_ending`, `LUCAS_D1`): o Lucas chega ao S, a Marta sai da E3, percebe, desce, volta com ele, grita, ele
   sai vivo pela direita, ela sorri e avisa que o subsolo precisa da autorização dela; depois o relatório. O Lucas
   conta como "mandado ao subsolo", nunca como vítima.
 - **Dia 2** (`campaign_day2.tres`, fase F3): a Marta sai da E3, fala de ontem e dita **duas regras** na mesma conversa
-  (marcos `[0, 0, 6]`; banco TI 3→negar, Refeitório 1→S, Marketing 4→2, Arquivo 5→6; lore recepcionista, botão S e
-  contagem). Godofredo liga com 0 atendimentos (aviso) e com 1 (convidado, "confira o nome no crachá"). 9 aleatórios +
+  (marcos `[0, 0, 6]`; banco TI 3→negar, Refeitório 1→S, Marketing 4→2, Arquivo 5→2; lore recepcionista, botão S e
+  contagem). Godofredo liga com 0 atendimentos (aviso) e com 1 (convidado, "confira o nome do visitante"). 9 aleatórios +
   **Lucas** no 10º (`evento = "lucas_d2"`, só S/X, escolha livre, `chave_escolha = "lucas_d2"`). A primeira viagem
   elegível antes da discussão sempre desce sozinha (máx. 2 sabotagens no dia). **Discussão** (`run_beat`, `DAY2_VISIT`):
   depois do 4º atendimento e da primeira sabotagem (se a jogadora negou todos até só restar o Lucas, acontece assim
@@ -173,7 +174,7 @@ src/
 	reception/         scenes/reception.tscn + scripts/reception_manager.gd (recepção 2D legada)
 	reception_25d/     Recepção 3D do jogo, base experimental e fixtures
 	hud/               scenes/ + scripts/: reception_hud, elevator_panel/button, company_book, rules_board,
-					   badge_details, shift_summary; assets/ (arte da HUD 4x: main_hud, badge, buttons,
+					   shift_summary; assets/ (arte da HUD 4x: main_hud, buttons,
 					   company_book, rules, Elevador)
 	resources/         company_directory.tres (livro de andares)
 	scenes/            elevator.tscn (elevador 2D da parede)
@@ -255,7 +256,7 @@ Códigos: andares 1–6, subsolo **-1**, negar **999** (`RuleValidator.DENY_ACTI
 	(marcado com `"caso_regra": true`); a ordem das regras não muda.
 	O caso **nunca é o visitante logo depois da regra** (vem pelo menos um depois), e o visitante
 	logo depois de qualquer regra com efeito não pede o andar dela (`_evitar_caso_no_proximo`).
-- Entrada da fila: `{visitor, dialogue, nome, sprite, cracha, fixo, caso_regra?}` (+ `botoes`, `escolha_livre`,
+- Entrada da fila: `{visitor, dialogue, nome, sprite, fixo, caso_regra?}` (+ `botoes`, `escolha_livre`,
   `alarme_bloqueado`, `chave_escolha`, `evento`, `fala_saida` nas visitas fixas que os definem).
 - **Modo de marcos (roteiro v4.1, fase F0):** com `marcos_regras` preenchido (ex.: dia 2 = `[0, 0, 6]`), cada marco
   recebe uma regra **com efeito**, sorteada sem repetir o andar de origem no dia; a lore vira complemento opcional
@@ -285,8 +286,8 @@ descreve as fronteiras de gravação e a navegação.
 ### Dados de visitantes e ator 2D
 
 - `VisitorData` (`@tool`): `nome`, `nome_aleatorio` + `lista_nomes` (padrão `male_names.tres`),
-  `cena` **ou** `sprites` (sorteia um), `tags`, `dialogos`, grupo Crachá (idade/sexo/ocupação fixos ou
-  sorteados, `retrato`). `pick_visit()` sorteia fala (sem repetir), nome, sprite e dados do crachá.
+  `cena` **ou** `sprites` (sorteia um), `tags`, `dialogos`. `pick_visit()` sorteia fala (sem repetir), nome e sprite.
+  Os campos legados ocultos preservam a sequência dos sorteios das agendas existentes. A visita gerada carrega apenas os dados usados no atendimento.
 - `Visitor` (Node2D): `setup`, `move_to_slot(pos, callback, is_desk_slot)`, `leave_to`, animação de
   passos (bob). Tem efeito de profundidade (`queue_scale` → `desk_scale`) que a recepção **neutraliza**.
 - A Marta usa o mesmo `visitor.gd`.
@@ -369,7 +370,7 @@ Para tirar da build final: remover a linha `CheatMenu` de `[autoload]` no `proje
   Visitantes (não aceleráveis) também passam página com Espaço. Não diminuir a letra para caber:
   com `line_spacing = -2` as linhas se encostam.
 - `autoload/scene_transition/scene_transition.tscn`: CanvasLayer 50, `Fade` + `Title` (PixeloidSans).
-- `src/gameplay/hud/scenes/company_book.tscn`, `rules_board.tscn`, `badge_details.tscn`: componentes da HUD
+- `src/gameplay/hud/scenes/company_book.tscn` e `rules_board.tscn`: componentes da HUD
   (também reaproveitados pelas consultas do balcão 2.5D).
 - `src/npcs/scenes/visitor.tscn`: nó base do visitante (script `visitor.gd`).
 - `src/npcs/scenes/marta.tscn`: Marta = `visitor.gd` + Sprite2D 256 px.

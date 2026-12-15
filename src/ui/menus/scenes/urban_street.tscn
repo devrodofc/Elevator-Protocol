@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/menus/scenes/urban_street_light.tscn" id="lamp"]
 
 [ext_resource type="FontFile" uid="uid://diu3d6k46wgvo" path="res://assets/fonts/pixeloid_sans_bold.ttf" id="font"]
+[ext_resource type="Material" path="res://src/ui/menus/assets/urban_asphalt.tres" id="urban_asphalt"]
+[ext_resource type="Material" path="res://src/ui/menus/assets/urban_paving.tres" id="urban_paving"]
 
 [sub_resource type="StandardMaterial3D" id="Terrain"]
 resource_name = "Terrain"
@@ -18,29 +20,9 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 uv1_scale = Vector3(0.37, 0.37, 0.37)
 
-[sub_resource type="StandardMaterial3D" id="Asphalt"]
-resource_name = "Asphalt"
-albedo_color = Color(0.269, 0.282, 0.287, 1)
-roughness = 0.88
-albedo_texture = ExtResource("texture")
-texture_filter = 2
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.37, 0.37, 0.37)
-
 [sub_resource type="StandardMaterial3D" id="AsphaltPatch"]
 resource_name = "AsphaltPatch"
 albedo_color = Color(0.233, 0.251, 0.259, 1)
-roughness = 0.88
-albedo_texture = ExtResource("texture")
-texture_filter = 2
-uv1_triplanar = true
-uv1_world_triplanar = true
-uv1_scale = Vector3(0.37, 0.37, 0.37)
-
-[sub_resource type="StandardMaterial3D" id="Paving"]
-resource_name = "Paving"
-albedo_color = Color(0.504, 0.493, 0.455, 1)
 roughness = 0.88
 albedo_texture = ExtResource("texture")
 texture_filter = 2
@@ -173,19 +155,19 @@ material = SubResource("Terrain")
 size = Vector3(444, 0.84, 276)
 
 [sub_resource type="BoxMesh" id="Mesh_MainAsphalt"]
-material = SubResource("Asphalt")
+material = ExtResource("urban_asphalt")
 size = Vector3(340, 0.05, 8.8)
 
 [sub_resource type="BoxMesh" id="Mesh_JunctionAsphalt"]
-material = SubResource("Asphalt")
+material = ExtResource("urban_asphalt")
 size = Vector3(5.75, 0.05, 99.48)
 
 [sub_resource type="BoxMesh" id="Mesh_BackStreetAsphalt"]
-material = SubResource("Asphalt")
+material = ExtResource("urban_asphalt")
 size = Vector3(105.4, 0.042, 5.52)
 
 [sub_resource type="BoxMesh" id="Mesh_EastServiceAlley"]
-material = SubResource("Asphalt")
+material = ExtResource("urban_asphalt")
 size = Vector3(4.2, 0.046, 72.5)
 
 [sub_resource type="BoxMesh" id="Mesh_EnterpriseForecourt"]
@@ -193,7 +175,7 @@ material = SubResource("Forecourt")
 size = Vector3(23, 0.16, 2.9)
 
 [sub_resource type="BoxMesh" id="Mesh_FarSidewalk1"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(78.715, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_FarCurb1"]
@@ -201,7 +183,7 @@ material = SubResource("Curb")
 size = Vector3(78.715, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_FarSidewalk2"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(1.495, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_FarCurb2"]
@@ -209,7 +191,7 @@ material = SubResource("Curb")
 size = Vector3(1.495, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_FarSidewalk3"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(20.71, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_FarCurb3"]
@@ -217,7 +199,7 @@ material = SubResource("Curb")
 size = Vector3(20.71, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_FarSidewalk4"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(25.47, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_FarCurb4"]
@@ -225,7 +207,7 @@ material = SubResource("Curb")
 size = Vector3(25.47, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_FarSidewalk5"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(169.41, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_FarCurb5"]
@@ -233,7 +215,7 @@ material = SubResource("Curb")
 size = Vector3(169.41, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_WestNearSidewalk"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(85.96, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_WestNearCurb"]
@@ -241,7 +223,7 @@ material = SubResource("Curb")
 size = Vector3(85.96, 0.18, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_EastNearSidewalk"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(221.26, 0.16, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_EastNearCurb"]
@@ -253,7 +235,7 @@ material = SubResource("GarageApron")
 size = Vector3(2.76, 0.085, 1.399)
 
 [sub_resource type="BoxMesh" id="Mesh_FarRampLanding"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(2.76, 0.16, 1.4)
 
 [sub_resource type="BoxMesh" id="Mesh_FarTactileStrip"]
@@ -269,11 +251,11 @@ material = SubResource("GarageApron")
 size = Vector3(2.31, 0.092, 2.8)
 
 [sub_resource type="BoxMesh" id="Mesh_WestServiceWalk"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(1.95, 0.144, 83.9)
 
 [sub_resource type="BoxMesh" id="Mesh_EastServiceWalk"]
-material = SubResource("Paving")
+material = ExtResource("urban_paving")
 size = Vector3(1.93, 0.144, 83.9)
 
 [sub_resource type="BoxMesh" id="Mesh_WestServiceCurb"]

@@ -38,11 +38,13 @@
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 4
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Resource_df8m6"]
 script = ExtResource("3_inter")
 repeticoes = 2
 pool = Array[ExtResource("1_ha2se")]([ExtResource("5_3djo4"), ExtResource("4_3djo4")])
+botoes_permitidos = PackedInt32Array()
 metadata/_custom_type_script = "uid://brn4guv252f6e"
 
 [sub_resource type="Resource" id="Resource_6es8l"]
@@ -57,6 +59,7 @@ modo = 1
 visitante = ExtResource("2_00xs8")
 sprite = ExtResource("4_1mxdf")
 dialogo = SubResource("Resource_6es8l")
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Regra_subsolo"]
 script = ExtResource("9_rule")
@@ -107,6 +110,8 @@ script = ExtResource("2_1agin")
 proximo_dia = ExtResource("10_dia2")
 mensagem_fim = "Excelente trabalho por hoje! ... Mas... você deixou aquele entregador ir para o terceiro andar, certo?... Tudo bem... você não sabia!"
 regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_subsolo"), SubResource("Regra_rogerio"), SubResource("Regra_quarto"), SubResource("Regra_presidencia"), SubResource("Regra_rh"), SubResource("Regra_batidas"), SubResource("Regra_cameras")])
+marcos_regras = null
+marcos_telefone = null
 pool_padrao = Array[ExtResource("1_ha2se")]([ExtResource("4_3djo4"), ExtResource("5_3djo4")])
 interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Resource_df8m6"), SubResource("Interaction_entregador")])
 andares_do_dia = PackedInt32Array(1, 2, 4, 5, 6)

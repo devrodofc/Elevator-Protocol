@@ -8,11 +8,15 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 @export_range(0.1, 3.0, 0.1, "or_greater") var passage_clearance: float = 1.5
 
 var state: State = State.CLOSED
+var _passenger: Node3D
+var _closing_behind_passenger := false
 var _openness: float = 0.0
 var _tween: Tween
 var _closed_positions: Array[Vector3] = []
 
 @onready var spawn_point: Marker3D = $SpawnPoint
+@onready var entry_hidden := get_node_or_null("EntryHidden") as Marker3D
+@onready var exit_hidden := get_node_or_null("ExitHidden") as Marker3D
 @onready var _leaves: Array[Node3D] = [
 	$DoorAssembly/LeftPanel, $DoorAssembly/LeftPanelRail,
 	$DoorAssembly/RightPanel, $DoorAssembly/RightPanelRail,
@@ -23,21 +27,93 @@ func _ready() -> void:
 	for leaf in _leaves:
 		_closed_positions.append(leaf.position)
 	reset_closed()
+	if entry_hidden or exit_hidden:
+		$DoorAssembly/VestibuleBack.hide()
+
+
+func arrival_point() -> Marker3D:
+	return entry_hidden if entry_hidden else spawn_point
+
+
+func arrival_route(waypoints: Array[Marker3D]) -> Array[Marker3D]:
+	var route: Array[Marker3D] = []
+	if entry_hidden:
+		route.append($EntryTurn)
+		route.append(spawn_point)
+	route.append_array(waypoints)
+	return route
+
+
+func departure_point() -> Marker3D:
+	return exit_hidden if exit_hidden else arrival_point()
+
+
+func departure_route(entrance: Marker3D) -> Array[Marker3D]:
+	var route: Array[Marker3D] = [entrance, spawn_point]
+	if exit_hidden:
+		route.append($ExitTurn)
+		route.append($ExitBend)
+		route.append(exit_hidden)
+	elif entry_hidden:
+		route.append($EntryTurn)
+		route.append(entry_hidden)
+	return route
+
+
+func has_cleared_exit(world_position: Vector3) -> bool:
+	return to_local(world_position).z <= _closed_positions[0].z - passage_clearance
+
+
+## Keep the passage reserved while the actor walks beyond the panels.
+func update_departure(passenger: Node3D, reached_end: bool) -> bool:
+	if (has_cleared_exit(passenger.global_position) if exit_hidden else reached_end):
+		close_behind(passenger)
+	return reached_end and state == State.CLOSED and _passenger == passenger
 
 
 func open() -> void:
-	if state == State.OPEN or state == State.OPENING:
+	if _closing_behind_passenger or state == State.OPEN or state == State.OPENING:
 		return
 	_animate_to(1.0, State.OPENING, State.OPEN)
 
 
 func close() -> void:
-	if state == State.CLOSED or state == State.CLOSING:
+	if has_passage() or state == State.CLOSED or state == State.CLOSING:
 		return
 	_animate_to(0.0, State.CLOSING, State.CLOSED)
 
 
+func has_passage() -> bool:
+	return is_instance_valid(_passenger)
+
+
+func begin_passage(passenger: Node3D, open_panels: bool = true) -> bool:
+	if has_passage() and _passenger != passenger:
+		return false
+	_passenger = passenger
+	if open_panels:
+		open()
+	return true
+
+
+func end_passage(passenger: Node3D) -> void:
+	if _passenger == passenger:
+		_passenger = null
+		_closing_behind_passenger = false
+		if is_inside_tree():
+			close()
+
+
+## Close the panels without giving the next passenger access to the exit route.
+func close_behind(passenger: Node3D) -> void:
+	if has_passage() and _passenger == passenger and state == State.OPEN:
+		_closing_behind_passenger = true
+		_animate_to(0.0, State.CLOSING, State.CLOSED)
+
+
 func reset_closed() -> void:
+	_passenger = null
+	_closing_behind_passenger = false
 	_cancel_tween()
 	_set_openness(0.0)
 	state = State.CLOSED

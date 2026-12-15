@@ -9,6 +9,15 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 @export_range(0.1, 3.0, 0.05, "or_greater") var passage_clearance: float = 1.0
 
 var state: State = State.CLOSED
+var floor: int = 0
+var moving: bool = false
+var occupants: Array[String]:
+	get: return _occupants.duplicate()
+var _operation: int = 0
+var _serial: int = 0
+var _manifest: Array[String] = []
+var _occupants: Array[String] = []
+var _crossing: String = ""
 var _openness: float = 0.0
 var _tween: Tween
 var _closed_positions: Array[Vector3] = []
@@ -26,12 +35,12 @@ func _ready() -> void:
 
 
 func open() -> void:
-	if state != State.OPEN and state != State.OPENING:
+	if floor == 0 and not moving and state != State.OPEN and state != State.OPENING:
 		_animate_to(1.0, State.OPENING, State.OPEN, opening_duration)
 
 
 func close() -> void:
-	if state != State.CLOSED and state != State.CLOSING:
+	if _crossing.is_empty() and state != State.CLOSED and state != State.CLOSING:
 		_animate_to(0.0, State.CLOSING, State.CLOSED, closing_duration)
 
 
@@ -39,6 +48,91 @@ func reset_closed() -> void:
 	_cancel_tween()
 	_set_openness(0.0)
 	state = State.CLOSED
+
+
+func is_available(at_lobby: bool = true) -> bool:
+	return _operation == 0 and state == State.CLOSED and (not at_lobby or floor == 0)
+
+
+## A reservation covers a single boarding, an explicitly shared group or an empty repositioning.
+func reserve(passengers: Array[String], at_lobby: bool = true, aboard: bool = false) -> int:
+	if not is_available(at_lobby):
+		return 0
+	var unique: Array[String] = []
+	for passenger in passengers:
+		if passenger.is_empty() or passenger in unique:
+			return 0
+		unique.append(passenger)
+	_serial += 1
+	_operation = _serial
+	_manifest = unique
+	if aboard:
+		_occupants.assign(unique)
+	return _operation
+
+
+func owns(operation: int) -> bool:
+	return operation != 0 and _operation == operation
+
+
+func has_passenger(operation: int, passenger: String) -> bool:
+	return owns(operation) and passenger in _manifest
+
+
+func begin_passage(operation: int, passenger: String) -> bool:
+	if not has_passenger(operation, passenger) or moving or floor != 0 or not _crossing.is_empty():
+		return false
+	_crossing = passenger
+	return true
+
+
+func board(operation: int, passenger: String) -> bool:
+	if not has_passenger(operation, passenger) or moving or floor != 0 or passenger in _occupants:
+		return false
+	_occupants.append(passenger)
+	if _crossing == passenger:
+		_crossing = ""
+	return true
+
+
+func disembark(operation: int, passenger: String) -> void:
+	if owns(operation):
+		_manifest.erase(passenger)
+		_occupants.erase(passenger)
+		if _crossing == passenger:
+			_crossing = ""
+
+
+func all_aboard(operation: int) -> bool:
+	return owns(operation) and _manifest.size() == _occupants.size()
+
+
+func begin_travel(operation: int, empty_call: bool = false) -> bool:
+	if not owns(operation) or moving or state != State.CLOSED or not _crossing.is_empty():
+		return false
+	if not all_aboard(operation) and not (empty_call and _occupants.is_empty()):
+		return false
+	moving = true
+	return true
+
+
+func end_travel(operation: int) -> void:
+	if owns(operation):
+		moving = false
+
+
+func release(operation: int) -> void:
+	if owns(operation):
+		cancel_operation()
+
+
+func cancel_operation() -> void:
+	_operation = 0
+	moving = false
+	_crossing = ""
+	_manifest.clear()
+	_occupants.clear()
+	reset_closed()
 
 
 func has_cleared_passage(world_position: Vector3) -> bool:

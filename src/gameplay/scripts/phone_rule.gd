@@ -2,13 +2,13 @@ extends "res://src/gameplay/scripts/marta_rule.gd"
 ## Regra que chega por telefone (recepção 3D), criada em código pela história do dia.
 ## GUARDA: quem pedir o andar (6º) só sobe se o nome foi anunciado; os outros, negar.
 ## CONVIDADO: o nome anunciado sobe ao andar, acima de qualquer outra regra (final = true).
-## Fica nas regras ativas da sessão (ReceptionSession.add_extra_rule) e aparece na prancheta.
+## Fica nas regras ativas da sessão (ReceptionSession.add_extra_rule) e aparece no Livro de Regras.
 
 enum Modo { GUARDA, CONVIDADO }
 
 var modo: Modo = Modo.GUARDA
 var andar: int = 6
-## CONVIDADO: nome exato da visita (o mesmo do balão e do crachá).
+## CONVIDADO: nome exato da visita (o mesmo do balão).
 var nome: String = ""
 ## GUARDA: nomes já anunciados (os CONVIDADO se registram aqui).
 var convidados: Array[String] = []
@@ -49,9 +49,9 @@ func aplicar_visita(visita: Dictionary, andar_solicitado: int, andar_atual: int)
 	var quem: String = str(visita.get("nome", ""))
 	match modo:
 		Modo.GUARDA:
-			# Só quem ainda está indo para o andar (Seu Tião, entregas etc. já têm outro destino).
-			if andar_solicitado == andar and andar_atual == andar:
-				return andar if convidados.has(quem) else NEGAR
+			# Pedidos diretos exigem uma regra CONVIDADO ativa. Redirecionamentos não são pedidos.
+			if andar_solicitado == andar:
+				return NEGAR
 		Modo.CONVIDADO:
 			if andar_solicitado == andar and quem == nome:
 				return andar

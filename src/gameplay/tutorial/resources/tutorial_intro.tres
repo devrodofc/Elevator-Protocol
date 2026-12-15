@@ -42,23 +42,22 @@ falante = "Marta"
 texto = "As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então leia sempre."
 destaque = 3
 
-[sub_resource type="Resource" id="Resource_passo09"]
-script = ExtResource("2_step")
-falante = "Marta"
-texto = "E repare no crachá de quem está na sua frente. As pessoas nem sempre são quem dizem ser."
-destaque = 4
-
 [sub_resource type="Resource" id="Resource_passo10"]
 script = ExtResource("2_step")
 falante = "Marta"
 texto = "Depois é só escolher o andar no painel do elevador, ou negar o acesso."
-destaque = 5
+destaque = 4
 
 [sub_resource type="Resource" id="Resource_passo11"]
 script = ExtResource("2_step")
 falante = "Marta"
 texto = "Ah, e o subsolo... ninguém desce lá. A não ser que eu peça, é claro."
-destaque = 5
+destaque = 4
+
+[sub_resource type="Resource" id="Resource_advertencias"]
+script = ExtResource("2_step")
+falante = "Marta"
+texto = "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?"
 
 [sub_resource type="Resource" id="Resource_passo12"]
 script = ExtResource("2_step")
@@ -67,4 +66,4 @@ texto = "Vou estar sempre de olho em você. Bom trabalho!"
 
 [resource]
 script = ExtResource("1_script")
-passos = Array[ExtResource("2_step")]([SubResource("Resource_passo01"), SubResource("Resource_passo02"), SubResource("Resource_passo03"), SubResource("Resource_passo04"), SubResource("Resource_passo05"), SubResource("Resource_passo06"), SubResource("Resource_passo07"), SubResource("Resource_passo08"), SubResource("Resource_passo09"), SubResource("Resource_passo10"), SubResource("Resource_passo11"), SubResource("Resource_passo12")])
+passos = Array[ExtResource("2_step")]([SubResource("Resource_passo01"), SubResource("Resource_passo02"), SubResource("Resource_passo03"), SubResource("Resource_passo04"), SubResource("Resource_passo05"), SubResource("Resource_passo06"), SubResource("Resource_passo07"), SubResource("Resource_passo08"), SubResource("Resource_passo10"), SubResource("Resource_passo11"), SubResource("Resource_advertencias"), SubResource("Resource_passo12")])

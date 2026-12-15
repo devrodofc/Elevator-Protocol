@@ -6,6 +6,15 @@
 
 [ext_resource type="Script" uid="uid://c441c63n1hito" path="res://src/gameplay/scripts/reception_session.gd" id="3_session"]
 
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="4_paper"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_2/paper_animation.tres" id="5_pilot"]
+[ext_resource type="Resource" path="res://src/npcs/assets/lucas/paper_animation.tres" id="6_lucas"]
+[ext_resource type="Resource" path="res://src/npcs/assets/manfredo/paper_animation.tres" id="7_godofredo"]
+[ext_resource type="Resource" path="res://src/npcs/assets/tiao/paper_animation.tres" id="8_tiao"]
+[ext_resource type="Resource" path="res://src/npcs/assets/marta/paper_animation.tres" id="9_marta"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_1/paper_animation.tres" id="10_male_1"]
+[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/reception_exterior.tscn" id="11_street"]
+
 [node name="Reception3D" unique_id=2098443249 instance=ExtResource("1_base")]
 script = ExtResource("2_game")
 enable_service = true
@@ -15,6 +24,7 @@ fixed_paper = true
 
 [node name="TestVisitor" parent="RoomViewport/Room/VisitorGround" parent_id_path=PackedInt32Array(655563280) index="0" unique_id=1751512308]
 source_texture = null
+paper_animations = Array[ExtResource("4_paper")]([ExtResource("5_pilot"), ExtResource("6_lucas"), ExtResource("7_godofredo"), ExtResource("8_tiao"), ExtResource("9_marta"), ExtResource("10_male_1")])
 
 [node name="VisitorMovement" parent="." index="2" unique_id=768934271]
 movement_speed = 3.6
@@ -32,3 +42,39 @@ enable_debug_exploration = false
 script = ExtResource("3_session")
 
 [node name="Pause" parent="." instance=ExtResource("3_pause")]
+
+[node name="BookRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="0"]
+position = Vector3(-0.05, 0.93, 1.23)
+
+[node name="ClipboardRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="1"]
+position = Vector3(0.64, 1.009, 1.32)
+rotation = Vector3(0.35, 0, 0)
+
+[node name="PanelRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="2"]
+position = Vector3(1.12, 1.1013, 1.69)
+rotation_order = 2
+rotation = Vector3(0.785, -0.51, 0)
+scale = Vector3(0.638, 0.638, 0.638)
+
+[node name="EntryHidden" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceLeft"]
+position = Vector3(2.05, 0, -2.3)
+
+[node name="EntryTurn" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceLeft"]
+position = Vector3(0, 0, -1.55)
+
+[node name="ExitHidden" parent="RoomViewport/Room/Entrances/EntranceRight" index="9"]
+position = Vector3(4.04, 0, -3.28)
+
+[node name="ExitFloor" parent="RoomViewport/Room/Entrances/EntranceRight" index="10"]
+visible = false
+
+[node name="ExitBackWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="11"]
+visible = false
+
+[node name="ExitLeftWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="12"]
+visible = false
+
+[node name="ExitRightWall" parent="RoomViewport/Room/Entrances/EntranceRight" index="13"]
+visible = false
+
+[node name="StreetExterior" parent="RoomViewport/Room" instance=ExtResource("11_street")]

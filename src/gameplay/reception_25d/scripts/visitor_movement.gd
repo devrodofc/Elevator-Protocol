@@ -19,10 +19,14 @@ func _ready() -> void:
 	set_process(false)
 
 
-func reset_at(entrance: Marker3D) -> void:
+func stop() -> void:
 	_path.clear()
 	_point_index = 0
 	set_process(false)
+
+
+func reset_at(entrance: Marker3D) -> void:
+	stop()
 	visitor.global_position = _sprite_position(entrance)
 	movement_reset.emit()
 

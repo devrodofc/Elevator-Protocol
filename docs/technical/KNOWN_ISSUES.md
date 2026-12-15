@@ -99,7 +99,6 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
 - Ao criar um dia novo, preencher `falas_comuns` (senão andares sem fala ficam sem visitante).
 - O tutorial destaca o "painel" e diz "escolher o andar no painel do elevador, ou negar o acesso";
   se a mecânica mudar, conferir `tutorial_intro.tres` no 2D e `story_lines.gd` no 3D.
-- Na HUD 2D, a prancheta de regras aberta cobre o crachá.
 - Os efeitos sonoros vieram baixos nos arquivos (ex.: `sucess` -46 dBFS de média, `passando_pagina` -61):
   se ficarem enterrados sob a música, subir `SFX_VOLUME_DB` (até ~+6) ou reexportar os arquivos.
 - **Campanha 3D em andamento (plano F0–F9):** os Dias 1 e 2 usam as agendas da campanha do

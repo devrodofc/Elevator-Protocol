@@ -29,8 +29,6 @@ func _manager_contracts() -> void:
 	if not await _wait_until(func(): return is_instance_valid(scene.current_visitor_node), "I1 arrival starts"):
 		return
 	var first_id: String = session.current_visit_id
-	var first_actor: Node = scene.current_visitor_node
-	var first_badge_callback: Callable = scene._badge_arrival_callback
 	var first_decision_callback: Callable = scene._decision_callback
 	scene._on_floor_selected(1, first_id)
 	scene._call_next_visitor()
@@ -39,12 +37,10 @@ func _manager_contracts() -> void:
 	if actor == null:
 		return
 	_check(scene.current_entry == session.current_entry and scene._served_count == session.served_count, "Current visit/count have one owner")
-	_check(first_actor.arrived.is_connected(first_badge_callback), "Arrival signal carries occurrence identity")
 	var code: int = Validator.andar_esperado(entries[0].visitor, entries[0].dialogue, 1)
 	_submit(scene, code)
 	if not await _wait_until(func(): return session.served_count == 1, "I1 first actual UI decision"):
 		return
-	_check(not first_actor.arrived.is_connected(first_badge_callback), "Bound badge callback is really disconnected on departure")
 	first_decision_callback.call(code)
 	scene._process_success(code, first_id)
 	scene._call_next_visitor()
@@ -53,13 +49,11 @@ func _manager_contracts() -> void:
 	if actor == null:
 		return
 	var second_id: String = session.current_visit_id
-	var current_hud_actor = scene.reception_hud._current_visitor
-	first_badge_callback.call()
 	scene._on_visitor_arrived_at_desk(first_id)
 	first_decision_callback.call(code)
 	_check(session.current_visit_id == second_id and session.state == Session.State.SERVING
-		and scene._served_count == 1 and scene.reception_hud._current_visitor == current_hud_actor,
-		"Old actor/decision callbacks cannot alter next visit or badge")
+		and scene._served_count == 1 and scene.current_visitor_node == actor,
+		"Old actor/decision callbacks cannot alter the next visit")
 	# Confirmar de verdade e apertar F9 durante os 0,15 s pendentes.
 	code = Validator.andar_esperado(entries[1].visitor, entries[1].dialogue, 1)
 	_submit(scene, code)
