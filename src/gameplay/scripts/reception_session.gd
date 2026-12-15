@@ -329,7 +329,8 @@ func override_upcoming(index: int, changes: Dictionary) -> bool:
 	if index < 0 or index >= _queue.size() or _state in [State.TRANSITION, State.CLOSED]:
 		return false
 	var original: Dictionary = _queue[index]
-	if original.get("fixo", false) or original.get("caso_regra", false):
+	if original.get("fixo", false) or original.get("caso_regra", false) \
+			or original.get("viagem_inicial_reservada", false):
 		return false
 	if changes.size() != 1 or not changes.get("dialogue") is NPCDialogue:
 		return false

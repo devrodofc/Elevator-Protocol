@@ -115,3 +115,4 @@ interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"
 andares_do_dia = null
 falas_comuns = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"), ExtResource("f1c"), ExtResource("f2a"), ExtResource("f2b"), ExtResource("f2c"), ExtResource("f3a"), ExtResource("f3b"), ExtResource("f3c"), ExtResource("f4a"), ExtResource("f4b"), ExtResource("f4c"), ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c"), ExtResource("f6a"), ExtResource("f6b"), ExtResource("f6c")])
 usar_falas_do_visitante = false
+garantir_sabotagem_inicial = true

@@ -57,6 +57,8 @@ extends Resource
 ## Desligado: os aleatórios só usam falas_comuns (ex.: dia 2 com falas próprias, sem repetir
 ## as falas que ficam no recurso de cada visitante).
 @export var usar_falas_do_visitante: bool = true
+## D2-E: três viagens normais nos quatro primeiros atendimentos cobrem até dois erros tolerados.
+@export var garantir_sabotagem_inicial: bool = false
 
 
 ## Monta a fila completa do dia: {"visitor", "dialogue", "nome", "sprite", "fixo"} por visitante.
@@ -135,13 +137,81 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 			_reservar_andar(plano, j, casos[j], casos)
 	_evitar_origem_no_proximo(regras, marcos, plano, livres, casos)
 	_aplicar_falas(fila, livres, plano, casos)
+	var erro := _diagnosticar_marcos(marcos, fila.size(), livres, opcoes)
+	if erro.is_empty() and garantir_sabotagem_inicial and not _reservar_viagens_iniciais(fila, regras, marcos):
+		erro = "A abertura precisa de três viagens comuns elegíveis para sabotagem."
 	return {
 		"fila": fila,
 		"regras": regras,
 		"marcos": marcos,
 		"complementos": _sortear_complementos(regras.size()),
-		"agenda_error": _diagnosticar_marcos(marcos, fila.size(), livres, opcoes),
+		"agenda_error": erro,
 	}
+
+
+func _reservar_viagens_iniciais(
+	fila: Array[Dictionary], regras: Array[MartaRule], marcos: Array[int]
+) -> bool:
+	const BLOCO := 4
+	const MINIMO := 3
+	var acesso := preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
+	var abertura: Array = [acesso]
+	for i in regras.size():
+		if marcos[i] == 0:
+			abertura.append(regras[i])
+	var elegiveis: Array[int] = []
+	var vagas_tardias: Array[int] = []
+	var falas_usadas: Dictionary = {}
+	for i in fila.size():
+		var visita := fila[i]
+		var fala: NPCDialogue = visita.dialogue
+		if fala:
+			falas_usadas[fala.texto] = true
+		if visita.get("fixo", false) or visita.get("alarme_bloqueado", false):
+			continue
+		# Um caso posterior fica onde está para preservar o marco da sua regra.
+		if i >= BLOCO and visita.get("caso_regra", false):
+			continue
+		var destino := RuleValidator.andar_esperado(
+			visita.visitor, visita.dialogue, dia_numero, abertura, visita
+		)
+		if destino >= 1 and destino <= 6 and not visita.visitor.has_tag("send_to_basement"):
+			elegiveis.append(i)
+		elif i >= BLOCO and not visita.visitor.has_tag("send_to_basement"):
+			vagas_tardias.append(i)
+	# If the original draw has too few normal trips, reuse unused dialogue from the day's bank.
+	for i in vagas_tardias:
+		if elegiveis.size() >= MINIMO:
+			break
+		var visita := fila[i]
+		var opcoes: Array[NPCDialogue] = []
+		for fala in falas_comuns:
+			if fala and not falas_usadas.has(fala.texto):
+				var destino := RuleValidator.andar_esperado(visita.visitor, fala, dia_numero, abertura, visita)
+				if destino >= 1 and destino <= 6:
+					opcoes.append(fala)
+		if not opcoes.is_empty():
+			var sorteada: NPCDialogue = opcoes.pick_random()
+			visita["dialogue"] = sorteada
+			falas_usadas[sorteada.texto] = true
+			elegiveis.append(i)
+	if elegiveis.size() < MINIMO or fila.size() < BLOCO:
+		return false
+	for i in MINIMO:
+		var indice := elegiveis[i]
+		if indice >= BLOCO:
+			for vaga in BLOCO:
+				if not elegiveis.has(vaga) and not fila[vaga].get("fixo", false) \
+						and not fila[vaga].get("viagem_inicial_reservada", false):
+					var deslocada := fila[vaga]
+					fila[vaga] = fila[indice]
+					fila[indice] = deslocada
+					indice = vaga
+					break
+			if indice >= BLOCO:
+				return false
+		fila[indice]["viagem_inicial_reservada"] = true
+	return true
 
 
 func _diagnosticar_marcos(

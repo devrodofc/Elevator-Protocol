@@ -281,6 +281,8 @@ func _alarm_dialogue_active() -> bool:
 func _has_elevator_occupant() -> bool:
 	if not is_inside_tree() or stage in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]:
 		return false
+	if story and story.is_lucas_day_two_alarm_locked():
+		return false
 	if watch and watch.has_passenger():
 		return not watch.alarm_locked or watch.active_ride.get("event") != "lucas_d1"
 	# Only the session's visitor boards through I4; named actors use separate MartaActor instances.
