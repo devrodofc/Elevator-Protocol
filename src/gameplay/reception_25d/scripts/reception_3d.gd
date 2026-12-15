@@ -122,7 +122,8 @@ func _ready() -> void:
 		return
 	if CampaignRun.is_active():
 		dia_em_andamento = CampaignRun.schedule_for_day(CampaignRun.get_checkpoint_day())
-		_retry_day = 0
+		if CampaignRun.get_checkpoint_day() != 1:
+			_retry_day = 0
 		StoryScript.restore_continuity(CampaignRun.history())
 	super()
 	if stage != Stage.UNSUPPORTED:
@@ -281,9 +282,10 @@ func _has_elevator_occupant() -> bool:
 	if not is_inside_tree() or stage in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]:
 		return false
 	if watch and watch.has_passenger():
-		return true
+		return not watch.alarm_locked or watch.active_ride.get("event") != "lucas_d1"
 	# Only the session's visitor boards through I4; named actors use separate MartaActor instances.
-	return stage == Stage.ENTERING_CABIN and _route_finished(cabin.cabin_stop_point)
+	return stage == Stage.ENTERING_CABIN and visit_entry.get("evento") != "lucas_d1" \
+		and _route_finished(cabin.cabin_stop_point)
 
 
 func _process(delta: float) -> void:
@@ -418,7 +420,6 @@ func _skip_intro(generation: int) -> void:
 	_begin_visit()
 
 
-## Before every rule her cabin climbs out of the basement.
 func _announce_rule(rule: MartaRule) -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
@@ -426,6 +427,11 @@ func _announce_rule(rule: MartaRule) -> void:
 		await _announce_rules_by_phone(rule, generation)
 		return
 	desk.set_marta_present(true)
+	if session.day_number == 1:
+		while story.call_active and _still(generation):
+			await get_tree().process_frame
+		if not _still(generation):
+			return
 	await director.marta_incoming()
 	if not _still(generation):
 		return
@@ -592,14 +598,15 @@ func _on_decision_processed(result: Dictionary) -> void:
 		desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
 		desk.paper.dialogue.display_dialogue(str(visit_entry.get("nome", "")), parting)
 		_close_parting_line(visit_id, session.generation)
-	if not result.get("correct", false) and result.get("floor_code") != RuleValidator.DENY_ACTION:
+	var count_wrong_refusal := session.day_number == 1 and session.schedule_config.usa_marcos()
+	if not result.correct and (result.floor_code != RuleValidator.DENY_ACTION or count_wrong_refusal):
 		hud.set_wrong_dispatches(session.wrong_dispatches)
 		if session.wrong_dispatches >= 3:
 			_run_dispatch_failure()
 		elif session.complete_visit(visit_id):
 			_last_floor = result.floor_code
 			_pending_result = result
-			# Day 1 (roteiro v4.1): only Lucas goes down. A wrong S is an error and the visitor just leaves.
+			# Keep the Day 1 boarding path safe even when a schedule allows a wrong S.
 			if session.day_number == 1 and result.floor_code == -1:
 				_pending_result = result.duplicate()
 				_pending_result["floor_code"] = RuleValidator.DENY_ACTION
@@ -725,7 +732,8 @@ func _run_fired() -> void:
 		devices.set_off_hook(false)
 	else:
 		await director.marta_incoming()
-		if not await marta.arrive_from_cabin(MartaActor.ANGER_SPRITE):
+		var expression: Texture2D = null if session.day_number == 1 else MartaActor.ANGER_SPRITE
+		if not _still(generation) or not await marta.arrive_from_cabin(expression):
 			return
 		for line in story.fired_lines():
 			if not await marta.speak("Marta", line):
@@ -809,7 +817,7 @@ func _restart_shift() -> void:
 	if ambient:
 		ambient.cancel()
 	dia_em_andamento = session.schedule_config
-	_retry_day = 0 if CampaignRun.is_active() else session.day_number
+	_retry_day = 0 if CampaignRun.is_active() and session.day_number != 1 else session.day_number
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	get_tree().change_scene_to_file(_shift_scene_path())
@@ -834,6 +842,10 @@ func _run_conclusion() -> void:
 		# Day 1: Lucas went down; Marta fetches him and the day ends with her warning about the basement.
 		if not await story.run_custom_ending(generation):
 			return
+		if session.day_number == 1:
+			desk.set_marta_present(false)
+			while story.has_remaining_day_one_calls() and _still(generation):
+				await get_tree().process_frame
 		await _close_day(generation, schedule)
 		return
 	# The ending only starts once the last ride really arrived (day 2: Lucas in the basement).
@@ -1002,8 +1014,8 @@ func _run_tutorial() -> void:
 		return
 	hud.set_status("Clique no livro ou na prancheta para consultar")
 	hud._hint_time = 14.0
-	if not await marta.arrive_from_cabin():
-		return
+	marta.ground.show()
+	marta.orientation.face_when_idle(marta.orientation.camera)
 	for step in Lines.TUTORIAL:
 		if not _still(generation):
 			return

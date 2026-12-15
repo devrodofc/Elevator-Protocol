@@ -140,9 +140,9 @@ func _play_tutorial(skipped_intro: bool) -> void:
 	var narration: Array[String] = []
 	var speeches: Array[String] = []
 	var was_visible := false
-	var arrivals := 0
+	var appearances := 0
 	var departures := 0
-	var entered_via_e3 := false
+	var started_at_desk := false
 	var boarded_e3 := false
 	var opened_entrance := false
 	var saved_early := false
@@ -153,12 +153,14 @@ func _play_tutorial(skipped_intro: bool) -> void:
 			narration.append(narration_text)
 		var visible_now: bool = marta.ground.visible
 		if visible_now and not was_visible:
-			arrivals += 1
-			entered_via_e3 = marta.cabin.name == "Elevator03" \
-				and marta.passenger_id in marta.cabin.occupants
+			appearances += 1
+			started_at_desk = marta.ground.global_position.is_equal_approx(
+				game.service_point.global_position
+			) and not marta.movement.is_processing()
 		if was_visible and not visible_now:
 			departures += 1
 			boarded_e3 = marta.cabin.name == "Elevator03" \
+				and marta.is_in_cabin() \
 				and marta.passenger_id in marta.cabin.occupants
 		was_visible = visible_now
 		if not game.tutorial_mode or game.has_node("CampaignSaveError"):
@@ -179,8 +181,10 @@ func _play_tutorial(skipped_intro: bool) -> void:
 	var expected := Lines.TUTORIAL.map(func(step): return step[1])
 	expected.append_array(Lines.DAY1_FAREWELL)
 	_check(speeches == expected, "Marta apresenta todas as falas e a despedida em ordem: %s" % [speeches])
-	_check(arrivals == 1 and entered_via_e3 and departures == 1 and boarded_e3 and not opened_entrance,
-		"Marta chega e parte uma vez pelo E3")
+	_check(appearances == 1 and started_at_desk and not opened_entrance,
+		"Marta aparece uma vez, já parada diante do balcão, sem passar pela entrada")
+	_check(departures == 1 and boarded_e3 and marta.cabin.state == marta.cabin.State.CLOSED,
+		"Marta embarca uma vez no E3 e a cabine fecha antes de concluir o tutorial")
 	_check(not saved_early and game.find_child("BadgeRest", true, false) == null,
 		"tutorial não publica progresso antecipado nem repõe o crachá")
 
