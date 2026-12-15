@@ -139,17 +139,21 @@ func intro_before_marta(_generation: int) -> bool:
 func intro_after_marta(generation: int) -> bool:
 	if day != 1:
 		return true
-	if not await godofredo.arrive_from_cabin():
+	if not await godofredo.arrive_from_cabin(null, null, null, true, 0, 6):
 		return false
 	for i in Lines.GODOFREDO_INTRO_DAY1.size():
+		if i == Lines.GODOFREDO_ALARM_LINE:
+			godofredo.orientation.face_when_idle(presentation.devices.alarm)
 		if not await godofredo.speak("Godofredo", Lines.GODOFREDO_INTRO_DAY1[i]):
 			return false
+		if i == Lines.GODOFREDO_ALARM_LINE:
+			godofredo.orientation.face_when_idle(godofredo.orientation.camera)
 		if i == Lines.GODOFREDO_RULE_LINE:
 			_add_guard()
 			presentation.desk.cue_book()
 	if not presentation._still(generation):
 		return false
-	return await godofredo.leave_into_cabin()
+	return await godofredo.leave_into_cabin(0, 6)
 
 
 ## Roteiro v4.1: what Marta says before and after the rule of this announcement (0-based, in order).
@@ -290,6 +294,14 @@ func _process(delta: float) -> void:
 		return
 	if not call_active and not _speaker_queue.is_empty():
 		_play_speaker(_speaker_queue.pop_front())
+	# Hold the same ring and timeout through an in-person Day 1 conversation.
+	if day == 1 and not call_active and not call.is_empty():
+		if presentation.desk._marta_present:
+			if presentation.devices.ringing:
+				_stop_ringing()
+			return
+		if not presentation.devices.ringing and _can_ring():
+			_start_ringing()
 	if presentation.devices.ringing:
 		_ring_time += delta
 		if _ring_time >= RING_TIMEOUT:
@@ -297,7 +309,7 @@ func _process(delta: float) -> void:
 		return
 	if call_active or not _can_ring():
 		return
-	if not _pending_reaction.is_empty():
+	if day != 1 and not _pending_reaction.is_empty():
 		_ring(_pending_reaction)
 		_pending_reaction = {}
 		return
@@ -306,11 +318,21 @@ func _process(delta: float) -> void:
 		if served >= _calls[i]["at"]:
 			_ring(_calls.pop_at(i))
 			return
+	if not _pending_reaction.is_empty():
+		_ring(_pending_reaction)
+		_pending_reaction = {}
+
+
+func has_remaining_day_one_calls() -> bool:
+	return call_active or not call.is_empty() \
+		or not _calls.is_empty() or not _pending_reaction.is_empty()
 
 
 func _can_ring() -> bool:
 	var stage: int = presentation.stage
 	var s = presentation.Stage
+	if day == 1 and stage == s.CONCLUDING:
+		return not presentation.desk._marta_present
 	return stage in [s.AT_SERVICE, s.WALKING, s.WAITING_FOR_DOOR, s.TO_CABIN, s.WAITING_FOR_CABIN,
 		s.ENTERING_CABIN, s.TO_EXIT, s.EXITING, s.CLOSING_EXIT] and not presentation.desk._marta_present
 
@@ -318,6 +340,10 @@ func _can_ring() -> bool:
 func _ring(next_call: Dictionary) -> void:
 	call = next_call
 	_ring_time = 0.0
+	_start_ringing()
+
+
+func _start_ringing() -> void:
 	presentation.devices.set_ringing(true)
 	presentation.director.ambience.ringing = true
 
@@ -345,6 +371,8 @@ func _missed_call() -> void:
 
 func _on_phone_clicked() -> void:
 	if _fired or not presentation.devices.ringing or call_active:
+		return
+	if day == 1 and presentation.desk._marta_present:
 		return
 	_stop_ringing()
 	_answer()
@@ -637,8 +665,7 @@ func end_lines() -> Array:
 	return lines.duplicate() if not lines.is_empty() else [presentation.session.schedule_config.mensagem_fim]
 
 
-## Marta comes up from cabin 3, realises where Lucas went, fetches him, throws him out and explains the basement
-## rule. Ends with her at the counter after the last line; false if the scene changed meanwhile.
+## Marta fetches Lucas in E3, sends him home and explains the basement rule before leaving.
 func run_custom_ending(generation: int) -> bool:
 	if day == 2:
 		return await _run_lucas_refused(generation)
@@ -649,13 +676,14 @@ func run_custom_ending(generation: int) -> bool:
 	var story_cabin := marta.cabin
 	var operation := 0
 	# Lucas reaches the basement first.
-	while p.watch.riding and p._still(generation):
+	while (p.watch.riding or call_active) and p._still(generation):
 		await get_tree().process_frame
 	if not await _pause(1.0, generation):
 		return false
-	await director.marta_incoming()
+	director.marta_arrival_heartbeat()
 	if not p._still(generation) or not await marta.arrive_from_cabin():
 		return false
+	var noticed_indicator := false
 	for step in Lines.LUCAS_D1:
 		match step[0]:
 			"M":
@@ -666,15 +694,18 @@ func run_custom_ending(generation: int) -> bool:
 					return false
 			"olha_indicador":
 				marta.orientation.face_when_idle(p.cabin)
-				director.flicker(0.25, 0.5, true)
+				if not noticed_indicator:
+					noticed_indicator = true
+					director.flicker(0.25, 0.5, true)
 				if not await _pause(1.2, generation):
 					return false
 				marta.orientation.face_when_idle(marta.orientation.camera)
 			"desce":
+				Audio.fade_out_music(1.5)
 				operation = story_cabin.reserve([marta.passenger_id])
 				if operation == 0 or not await marta.leave_into_cabin(operation):
 					return false
-				Audio.stop_music()
+				director.marta_gone()
 				var descent: Dictionary = await director.travel_story(-1, operation)
 				if descent.get(marta.passenger_id, {}).get("outcome") != "arrived" \
 						or not await _pause(2.0, generation):
@@ -693,21 +724,27 @@ func run_custom_ending(generation: int) -> bool:
 						or not await _pause(0.5, generation):
 					return false
 			"volta_com_lucas":
-				# He steps out first, to the side of the counter; she follows and takes the counter.
+				# Leave the counter empty until Marta speaks to the receptionist again.
 				var side := Marker3D.new()
 				side.name = "LucasSide"
 				p.get_node("RoomViewport/Room/VisitorPositions").add_child(side)
-				side.position = Vector3(1.4, 0.0, -1.9)
+				side.position = Vector3(2.2, 0.0, -3.8)
 				lucas.arrive_from_cabin(null, null, side, false, operation)
 				if not await _pause(0.6, generation):
 					return false
-				if not await marta.arrive_from_cabin(MartaActorScript.ANGER_SPRITE, null, null, true, operation):
+				var marta_side: Marker3D = p.desk_retreat_point()
+				if not await marta.arrive_from_cabin(
+					null, MartaActorScript.ANGER_SPRITE, marta_side, true, operation
+				):
 					return false
 				while lucas.busy and p._still(generation):
 					await get_tree().process_frame
+				if not p._still(generation):
+					return false
 				lucas.orientation.face_when_idle(marta.ground)
+				marta.orientation.face_when_idle(lucas.ground)
 			"lucas_sai":
-				if lucas == null or not await lucas.leave_through(p._exit_door, p._exit_entrance):
+				if lucas == null or not await lucas.leave_through(p._exit_door, p._exit_entrance, false):
 					return false
 				_outcomes["lucas"]["outcome"] = "left_alive"
 			"sorri":
@@ -715,11 +752,11 @@ func run_custom_ending(generation: int) -> bool:
 					return false
 				marta.sprite.apply_visit_texture(marta.default_sprite)
 				Audio.play_music(Audio.MUSICA_GAMEPLAY)
-				if not await _pause(0.6, generation):
+				if not await marta.walk_to(p.service_point):
 					return false
 		if not p._still(generation):
 			return false
-	return p._still(generation)
+	return p._still(generation) and await marta.leave_into_cabin()
 
 
 ## Day 2 (D2-12): Lucas left alive through the right door; Marta comes up angry (no blood).

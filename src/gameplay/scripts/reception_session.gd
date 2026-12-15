@@ -190,7 +190,9 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 	var free_choice: bool = _entry.get("escolha_livre", false)
 	var correct: bool = free_choice or RuleValidator.validar_decisao(visitor, dialogue, floor_code, day_number, _active_rules, _entry)
 	var tolerated := false
-	if allow_wrong_dispatches and not correct and floor_code != RuleValidator.DENY_ACTION:
+	var count_wrong_refusal := day_number == 1 and _schedule and _schedule.usa_marcos()
+	if allow_wrong_dispatches and not correct \
+			and (floor_code != RuleValidator.DENY_ACTION or count_wrong_refusal):
 		wrong_dispatches += 1
 		tolerated = wrong_dispatches < 3
 	_state = State.RESOLVED if correct or tolerated else State.FAILED
