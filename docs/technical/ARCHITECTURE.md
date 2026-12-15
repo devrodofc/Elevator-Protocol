@@ -63,8 +63,9 @@ O [README da recepção 3D](../../src/gameplay/reception_25d/README.md#arquitetu
 
 | Script | O que faz |
 |---|---|
-| `reception_3d.gd` | Raiz. 3D ajustado à janela por `_apply_resolution` com proporção 16:9, entre 640×360 e 2560×1440, câmera (posição, inclinação −14°, A/D/setas, borda do mouse de 3,5%, sem girar com o mouse sobre algo clicável), HUD, tooltip, F9, susto do erro, fim do dia, final do dia 3 e o tutorial. |
-| `desk_dressing.gd` | Veste o balcão com a **arte da HUD**: painel com `painel elevador.png` e os sprites dos botões (afunda, acende, `BotãoPressionado`), livro e prancheta com as figuras originais, balcão com o miolo de `mesa.png`, abajur, luz de rosto e monitor com relógio do turno. `DESK_TOP` = 0,93 m (balcão mais baixo que o da sala experimental para os chibis aparecerem). |
+| `reception_3d.gd` | Raiz. 3D ajustado à janela por `_apply_resolution` com proporção 16:9, entre 640×360 e 2560×1440, câmera (posição, inclinação −14°; giro só pelas setas `<` e `>` da tela, `desk_camera_controls.gd`: 32°/s com o mouse sobre a seta, 64°/s com o botão apertado, amplitude `directional_angular_amplitude` = ±25°; a borda do mouse e A/D não giram mais, e o antigo limite de ±55° só vale no modo legado de bordas), HUD, tooltip, F9, susto do erro, fim do dia, final do dia 3 e o tutorial. |
+| `desk_dressing.gd` | Veste o balcão com a **arte da HUD**: balcão com o miolo de `mesa.png`, abajur, luz de rosto e monitor com relógio do turno. `DESK_TOP` = 0,93 m (balcão mais baixo que o da sala experimental para os chibis aparecerem). |
+| `desk_models.gd` / `desk_service.gd` | Objetos 3D do balcão. **Painel do elevador:** carcaça inclinada ~45° com **9 botões em 2 colunas** (5/6, 3/4, 1/2, S/X e CONFIRMAR), que afundam ao apertar (`_press_key`); botão desabilitado fica escuro e não reage. **Livro de Regras** fechado sobre o balcão (abre no modal) e prancheta de andares. Posições e escalas ficam em `reception_3d.tscn` (`PanelRest`, `BookRest`, `ClipboardRest`). `desk_service.gd` habilita cada tecla por `ReceptionSession.is_choice_allowed`. |
 | `horror_director.gd` | Camada de terror (só apresentação: nunca decide nem valida). Ver abaixo. |
 | `screen_hud.gd` | HUD 2D nítida: barra de instrução (traduz o `status` do `desk_service`), dia e atendidos, nome do objeto sob o mouse, dica de controles, narração do tutorial. |
 | `ambience.gd` | Áudio **procedural** (AudioStreamGenerator, bus SFX): zumbido de lâmpada, estalos, batimento cardíaco, batidas no poço, impacto grave, drone no dia 3. Nenhum arquivo de áudio novo. |
@@ -112,10 +113,10 @@ Textos em `story_lines.gd`; lógica em `story_director.gd` e `reception_3d.gd`.
 
 - **Dia 1** (`campaign_day1.tres`, fase F2): a Marta abre o dia ("Prontinho!...") e sai pela E3; depois o Godofredo
   desce, explica telefone, 6º andar e alarme (sem falar do subsolo) e sobe. 5 visitantes aleatórios (andares 1–6) +
-  **Lucas** no 6º atendimento (`evento = "lucas_d1"`, só S, alarme bloqueado, fala de saída "Valeu! É rapidinho.").
+  **Lucas** no 6º atendimento (`evento = "lucas_d1"`, só S, alarme bloqueado, fala de saída "Valeu! É rapidinho."). **S fica desabilitado em todo o Dia 1 da campanha até o Lucas** (`ReceptionSession.is_choice_allowed`: dia 1 com marcos de regras só permite S quando a visita o lista em `botoes`); `submit_decision` rejeita S fora do Lucas sem contar erro. A fala de saída é exibida no balcão e a partida espera o fim dela (`reception_3d.gd: _close_parting_line`, no máximo `PARTING_READ_SECONDS` = 3 s, ou Espaço); o balão é do ator e seguiria o Lucas andando, por isso nunca sobrevive ao embarque.
   Regras depois do 1º e do 3º: RH (2→5) e Marketing (4→negar), em ordem sorteada, com as falas de chegada e saída de
-  `RULE_TALK[1]` e lore opcional (Rogério, batidas, câmeras). Nenhum desvio de elevador (`TAKEOVERS[1] = 0`). S errado
-  de visitante comum conta como erro e o visitante sai pela porta direita, sem descer. Fim do dia
+  `RULE_TALK[1]` e lore opcional (Rogério, batidas, câmeras). Nenhum desvio de elevador (`TAKEOVERS[1] = 0`). Como o S
+  está bloqueado fora do Lucas, o visitante comum não pode ser mandado ao Subsolo. Fim do dia
   (`run_custom_ending`, `LUCAS_D1`): o Lucas chega ao S, a Marta sai da E3, percebe, desce, volta com ele, grita, ele
   sai vivo pela direita, ela sorri e avisa que o subsolo precisa da autorização dela; depois o relatório. O Lucas
   conta como "mandado ao subsolo", nunca como vítima.

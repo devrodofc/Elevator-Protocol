@@ -55,6 +55,12 @@ aparecem falhas falsas (prancheta "não volta", "Result available for I4" e um `
 
 Nos testes F0–F3, cada cenário termina com `return true` e o runner conta como falha o cenário que não chegou ao fim (`_finished`): um erro de runtime aborta só a função e, sem isso, o resumo poderia mostrar `failures=0`. Os runners carregam `reception_presentation.gd`/`reception_3d.gd` com `load()` em tempo de execução, porque um `preload` compila a cena antes dos autoloads. Encerre a cena (`queue_free` e alguns quadros) antes de `quit()`: sair no meio de uma transição de dia já derrubou a Godot com segfault.
 
+Estado em 15/12/2026 (Sprint 36C.10, headless, `--fixed-fps 60`): todas as suítes acima passam, exceto as pendências abertas
+`reception_milestones_test.gd` (3 falhas: o cenário não chega a tocar a chamada essencial, igual em 85cdfe6), `reception_session_test.gd`
+(snapshot congelado do dia 2), `validator_schedule_test.gd` (bytes das agendas e sementes congeladas) e a intermitência de
+`paper_animation_test.gd` ("pilot walks and settles", 1 falha em 10 execuções, depende do sorteio da circulação). O teste do balcão
+não imprime mais o `SCRIPT ERROR` de `desk_modal.gd:150`.
+
 O aviso `N resources still in use at exit` é conhecido em execuções anteriores. Verifique o resumo de resultados, o código de saída e o restante do log, incluindo erros de script e referências.
 
 `tests/gameplay_regression/validator_schedule_test.gd` compara o SHA-256 dos recursos com

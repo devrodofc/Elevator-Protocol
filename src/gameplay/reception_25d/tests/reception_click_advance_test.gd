@@ -61,16 +61,17 @@ func _scenario() -> bool:
 	root.add_child(scene)
 	current_scene = scene
 
-	# Marta's opening balloon: wait for it, then a click outside must not advance it.
+	# Roteiro v4.1 D1-00A: Godofredo opens day 1 (Marta already said goodbye in the tutorial).
+	# His opening balloon: wait for it, then a click outside must not advance it.
 	var waited := 0
-	while not scene.marta.paper.visible and waited < 60 * 60:
+	while not scene.story.godofredo.paper.visible and waited < 60 * 60:
 		await process_frame
 		waited += 1
-	check(scene.marta.paper.visible, "Marta speaks at the start of day 1")
-	var paper = scene.marta.paper
-	check(paper.dialogue._skip_hint.visible, "Marta's first speech shows the hint")
-	check(not scene.claim_speech_hint("marta"), "Marta cannot claim the hint again")
-	check(scene.claim_speech_hint("godofredo") and not scene.claim_speech_hint("godofredo"),
+	check(scene.story.godofredo.paper.visible, "Godofredo speaks at the start of day 1")
+	var paper = scene.story.godofredo.paper
+	check(paper.dialogue._skip_hint.visible, "Godofredo's first speech shows the hint")
+	check(not scene.claim_speech_hint("godofredo"), "Godofredo cannot claim the hint again")
+	check(scene.claim_speech_hint("marta") and not scene.claim_speech_hint("marta"),
 		"Each important character can claim the hint once")
 	await _world_balloon(scene, paper)
 	var center: Vector2 = balloon_center(scene, paper)
@@ -321,6 +322,12 @@ func _world_balloon(scene: Node, paper: Node3D) -> void:
 
 func _anchor_obstructions(paper: Node3D) -> void:
 	var room: Node3D = paper.actor.get_parent()
+	# The physical queue (decision 35B) now stands behind the speaker; its faces also obstruct the
+	# anchors. Hide the other visitors so this isolates the authored-mesh obstruction under test.
+	for person in room.get_children():
+		var sprite := person.get_node_or_null("TestVisitor") as Sprite3D
+		if sprite != null and person != paper.actor:
+			sprite.hide()
 	var right := MeshInstance3D.new()
 	right.mesh = BoxMesh.new()
 	right.mesh.size = Vector3(0.2, 0.2, 0.2)

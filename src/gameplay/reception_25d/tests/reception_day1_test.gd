@@ -77,11 +77,12 @@ func _scenario() -> bool:
 		if not is_instance_valid(scene) or campaign.snapshots.has(1):
 			break
 		var session = scene.session
+		# Roteiro v4.1 D1-00A: Marta says goodbye in the tutorial, so Godofredo opens the day.
+		if scene.story.godofredo.paper.visible and not godofredo_after_marta:
+			godofredo_after_marta = not marta_seen
+			marta_spoke_first = not marta_seen
 		if scene.marta.paper.visible:
 			marta_seen = true
-		if scene.story.godofredo.paper.visible and not godofredo_after_marta:
-			godofredo_after_marta = marta_seen
-			marta_spoke_first = marta_seen
 		var marta_rules := 0
 		for rule in session.active_rules:
 			if rule.tem_efeito():
@@ -133,7 +134,7 @@ func _scenario() -> bool:
 			desk.select_floor(code)
 			desk.confirm_selection()
 
-	check(marta_spoke_first and godofredo_after_marta, "Marta opens the day, Godofredo comes after her")
+	check(marta_spoke_first and godofredo_after_marta, "Godofredo opens the day (D1-00A); Marta has not spoken yet")
 	check(rules_at == [1, 3], "Marta's rules after the 1st and 3rd visits (got %s)" % [rules_at])
 	if is_instance_valid(scene):
 		var origins: Array = []

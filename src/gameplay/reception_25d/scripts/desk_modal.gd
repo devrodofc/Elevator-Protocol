@@ -147,7 +147,10 @@ func _write(page: RichTextLabel, text: String) -> void:
 
 
 func _refresh(page: RichTextLabel) -> void:
-	(page.get_viewport() as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+	# On scene exit the pages are already outside the tree (no viewport): nothing to redraw.
+	var viewport := page.get_viewport() as SubViewport
+	if viewport:
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func set_book_hover(value: bool) -> void:
