@@ -10,9 +10,3 @@ tutorial_mode = true
 
 [node name="RoomView" parent="." index="0" unique_id=20399849]
 texture = SubResource("ViewportTexture_fxkmt")
-
-[node name="PhoneRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="5"]
-transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -1.02, 0.935, 1.42)
-
-[node name="AlarmRest" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" parent_id_path=PackedInt32Array(472098477) index="6"]
-transform = Transform3D(0.95105654, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.95105654, -1.25, 0.935, 1.03)
