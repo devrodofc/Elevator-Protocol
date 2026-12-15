@@ -2,12 +2,13 @@ extends RefCounted
 ## Saguão do prólogo (E3), sem editar a recepção: instancia a base `reception.tscn`, move só o nó
 ## `Room` para o mundo do prólogo (na identidade, como o exterior espera) e descarta o resto
 ## (movimento, seleção, câmera de debug). Nenhum recurso compartilhado da cena é alterado:
-## só as instâncias (visibilidade, nós novos). Reaproveita o acabamento da mesa do jogo
-## (`desk_dressing.gd`: balcão, superfície de trabalho, abajur e monitor) e `desk_models.gd: box`.
+## só as instâncias (visibilidade, nós novos). A mesa é a do tutorial (prologue_desk.gd) e o clima
+## é o do Dia 1 do jogo (horror_director.gd: _setup_environment, lido e chamado, sem edição).
 
 const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
-const Dressing = preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
+const Desk = preload("res://src/gameplay/prologue/prologue_desk.gd")
+const DIRECTOR_SCRIPT := "res://src/gameplay/reception_25d/scripts/horror_director.gd"
 const BASE = preload("res://src/gameplay/reception_25d/scenes/reception.tscn")
 
 # --- escada: da calçada (0,68 m) ao piso do saguão (0), em 4 degraus ---
@@ -23,7 +24,8 @@ const STAIR_WIDTH := World.DOOR_WIDTH + 0.2
 const CHAIR_X := 0.0
 const CHAIR_TUCKED_Z := 2.45
 const CHAIR_PULLED_Z := 2.95
-const DOCUMENT_Y := Dressing.DESK_TOP  # superfície de trabalho do jogo
+## Luzes que o diretor do jogo mantém sem sombra (horror_director.gd: _setup_lights).
+const SHADOWLESS_LIGHTS: Array[String] = ["CeilingLight", "RearLight"]
 
 
 ## Altura do piso sob a protagonista em `x` (a escada), com a quina suavizada em 0,2 m.
@@ -35,30 +37,50 @@ static func floor_height(x: float) -> float:
 	return height
 
 
-## Monta o saguão sob `parent` (que já deve estar na árvore). `exterior` é o nó do exterior.
-## Devolve {room, chair, room_environment}.
-static func build(parent: Node3D, exterior: Node3D) -> Dictionary:
+## Monta o saguão sob `parent` (que já deve estar na árvore). `exterior` é o nó do exterior (passa
+## a filho do Room, como no jogo) e `owner` guarda os auxiliares da mesa.
+## Devolve {room, chair, room_environment, desk}.
+static func build(parent: Node3D, exterior: Node3D, owner: Node) -> Dictionary:
 	var base: Node = BASE.instantiate()
 	var room: Node3D = base.get_node("RoomViewport/Room")
 	room.get_parent().remove_child(room)
 	room.transform = Transform3D.IDENTITY
 	base.free()  # leva junto movimento, seleção, UI e a câmera de debug da base
 
-	var room_environment: Environment = (room.get_node("WorldEnvironment") as WorldEnvironment).environment
-	room.get_node("WorldEnvironment").free()  # o mundo do prólogo tem o seu
 	room.get_node("ReceptionCamera").free()
 	room.get_node("VisitorGround").visible = false  # visitante de teste da base
 	# Como no jogo (reception_3d.tscn): o túnel de saída fica oculto.
 	for part in ["ExitFloor", "ExitBackWall", "ExitLeftWall", "ExitRightWall"]:
 		room.get_node("Entrances/EntranceRight/" + part).visible = false
 	parent.add_child(room)
+	exterior.reparent(room, false)  # no jogo, o exterior é filho do Room
 
 	_open_left_wall(room, exterior)
 	_build_entry(room)
-	_dress_desk(room)
+	var desk := Desk.build(room, owner)
 	var chair := _build_chair(room)
-	_build_documents(room)
-	return {"room": room, "chair": chair, "room_environment": room_environment}
+	var room_environment := _apply_game_look(room)
+	return {
+		"room": room, "chair": chair, "room_environment": room_environment, "desk": desk,
+	}
+
+
+## O clima do Dia 1 no jogo: o mesmo método do diretor (ambiente, névoa, brilho, tonemap e vidros
+## das janelas), mais as luzes sem sombra. Devolve o Environment resultante e libera o nó da base.
+static func _apply_game_look(room: Node3D) -> Environment:
+	var script := load(DIRECTOR_SCRIPT) as GDScript
+	var director: Node = script.new()
+	director.room = room
+	director.day = 1
+	director.look = script.DAY_LOOK[0]
+	director._setup_environment()
+	director.free()
+	var holder := room.get_node("WorldEnvironment") as WorldEnvironment
+	var environment := holder.environment
+	holder.free()  # o mundo do prólogo tem o seu ambiente
+	for light_name in SHADOWLESS_LIGHTS:
+		(room.get_node(light_name) as Light3D).shadow_enabled = false
+	return environment
 
 
 ## Recorta a parede esquerda como o exterior faz para as janelas (mesmo método), e acrescenta o vão
@@ -108,16 +130,6 @@ static func _build_entry(room: Node3D) -> void:
 			Vector3(x0 + STAIR_TREAD * 0.5, top * 0.5, World.DOOR_Z), tone.lightened(0.05 * k))
 
 
-## Balcão, superfície de trabalho, abajur e monitor: o mesmo acabamento que o jogo aplica.
-static func _dress_desk(room: Node3D) -> void:
-	var dressing := Dressing.new()
-	dressing._dress_counter(room)
-	dressing._build_lamp(room)
-	dressing._build_monitor(room)
-	dressing.set_monitor("08:00")
-	dressing.free()
-
-
 ## Cadeira de balcão por primitivas, escondida sob a superfície de trabalho (puxada na hora de sentar).
 static func _build_chair(room: Node3D) -> Node3D:
 	var chair := Node3D.new()
@@ -130,23 +142,3 @@ static func _build_chair(room: Node3D) -> Node3D:
 	Models.box(chair, Vector3(0.06, 0.43, 0.06), Vector3(0.0, 0.215, 0.0), Color(0.3, 0.3, 0.32))
 	Models.box(chair, Vector3(0.5, 0.04, 0.5), Vector3(0.0, 0.02, 0.0), Color(0.3, 0.3, 0.32))
 	return chair
-
-
-## Papéis sobre a superfície de trabalho, diante da cadeira (folhas A4: 0,21 × 0,297 m).
-static func _build_documents(room: Node3D) -> void:
-	var papers := Node3D.new()
-	papers.name = "Documents"
-	room.get_node("ReceptionDesk").add_child(papers)
-	Models.box(papers, Vector3(0.23, 0.008, 0.31), Vector3(0.0, DOCUMENT_Y + 0.004, 1.85),
-		Color(0.74, 0.62, 0.40)).rotation.y = deg_to_rad(4.0)  # pasta
-	var sheets := [
-		[Vector3(-0.06, 0.0095, 1.84), 7.0],
-		[Vector3(0.07, 0.0125, 1.87), -5.0],
-		[Vector3(0.0, 0.0155, 1.83), 2.0],
-	]
-	for sheet: Array in sheets:
-		var node := Models.box(papers, Vector3(0.21, 0.003, 0.297),
-			Vector3(sheet[0].x, DOCUMENT_Y + sheet[0].y, sheet[0].z), Color(0.93, 0.92, 0.88))
-		node.rotation.y = deg_to_rad(sheet[1])
-	Models.box(papers, Vector3(0.14, 0.008, 0.008),
-		Vector3(0.20, DOCUMENT_Y + 0.004, 1.9), Color(0.1, 0.12, 0.35)).rotation.y = deg_to_rad(30.0)

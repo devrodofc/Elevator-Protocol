@@ -14,6 +14,11 @@ const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
 const Phone = preload("res://src/gameplay/prologue/prologue_phone.gd")
 const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
+const MartaScript = preload("res://src/gameplay/prologue/prologue_marta.gd")
+const POST_SHADER = preload("res://src/gameplay/reception_25d/shaders/room_post.gdshader")
+## Pós-processamento do Dia 1 (horror_director.gd: DAY_LOOK[0]).
+const POST_VIGNETTE := 0.32
+const POST_GRAIN := 0.025
 
 ## Pose de jogo do tutorial (reception_3d.gd: CAMERA_POSITION e CAMERA_PITCH_DEG;
 ## fov da base reception.tscn). Usada na E4; conferida por prologue_test.gd.
@@ -37,6 +42,7 @@ var phone: Node3D
 var walk: Walk
 var world: Dictionary
 var lobby: Dictionary
+var marta: MartaScript
 var finished: bool = false
 var walk_time: float = 0.0
 
@@ -57,7 +63,14 @@ func _ready() -> void:
 	room.name = "Street"
 	_viewport.add_child(room)
 	world = World.build(room)
-	lobby = Lobby.build(room, world["exterior"])
+	lobby = Lobby.build(room, world["exterior"], self)
+	marta = MartaScript.new()
+	marta.build(lobby["room"])
+	var post := ShaderMaterial.new()
+	post.shader = POST_SHADER
+	post.set_shader_parameter("vignette", POST_VIGNETTE)
+	post.set_shader_parameter("grain", POST_GRAIN)
+	_view.material = post
 	rig = Node3D.new()
 	rig.name = "WalkRig"
 	room.add_child(rig)
@@ -94,6 +107,7 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_black)
 	layer.move_child(_black, 0)  # a legenda fica acima do preto
+	marta.attach_balloon()
 	if auto_start:
 		play()
 
@@ -102,6 +116,8 @@ func _process(delta: float) -> void:
 	if _walking:
 		walk_time = minf(walk_time + delta * time_scale, walk.end_time())
 		_apply_walk(walk_time)
+	if marta:
+		marta.update(delta, camera)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -116,6 +132,9 @@ func play() -> void:
 	finished = false
 	_skipping = false
 	walk_time = 0.0
+	walk.t_marta = INF
+	marta.cancel()
+	marta.ground.hide()
 	_walking = true
 	_black.color.a = 1.0
 	_subtitles.clear()
@@ -131,7 +150,7 @@ func play() -> void:
 			if beat["kind"] == "action":
 				await _perform(beat["text"])
 			else:
-				await _say(beat["text"])
+				await _say(beat["text"], beat["kind"])
 	if not _alive(generation):
 		return
 	await _fade_black(1.0, FADE_OUT)
@@ -156,9 +175,11 @@ func _apply_walk(t: float) -> void:
 	rig.rotation.y = deg_to_rad(walk.yaw_deg_at(t))
 	var bob := walk.bob_at(t)
 	camera.position = Vector3(bob.x, bob.y, 0.0)
+	var jolt := walk.jolt_deg_at(t)
 	camera.rotation = Vector3(
-		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount + deg_to_rad(walk.pitch_deg_at(t)),
-		0.0,
+		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount
+		+ deg_to_rad(walk.pitch_deg_at(t) + walk.glance_pitch_deg_at(t) + jolt.x),
+		deg_to_rad(jolt.y),
 		deg_to_rad(bob.z),
 	)
 	var leaves: Array = world["door_panels"]
@@ -194,7 +215,8 @@ func _apply_environment(amount: float) -> void:
 
 
 ## Ações da cena: o celular sobe e desce; entrar e sentar duram o que a trajetória pede.
-## A Marta e a câmera de P-04 chegam na E4.
+## `marta_appears`: a Marta surge diante do balcão (sem passos nem som) e a câmera dá um tranco curto.
+## `settle_camera`: a câmera já está na pose final; só marca o fim do tranco.
 func _perform(action: String) -> void:
 	var seconds := Lines.ACTION_SECONDS
 	match action:
@@ -206,6 +228,12 @@ func _perform(action: String) -> void:
 			seconds = walk.enter_seconds
 		"sit_down":
 			seconds = walk.sit_seconds
+		"marta_appears":
+			walk.t_marta = walk_time  # o tranco parte da posição de olhar os documentos
+			marta.appear()
+			seconds = Walk.JOLT_SECONDS
+		"settle_camera":
+			seconds = maxf(walk.end_time() - walk_time, 0.0)  # termina o tranco
 	await _wait(seconds)
 
 
@@ -221,7 +249,11 @@ func _set_phone(amount: float) -> void:
 	_apply_walk(walk_time)
 
 
-func _say(text: String) -> void:
+## Marta fala no balão da recepção; as demais falas (pensamento) são legendas.
+func _say(text: String, speaker: String = "thought") -> void:
+	if speaker == "marta":
+		await marta.speak(text, Lines.beat_seconds({"kind": "marta", "text": text}) / time_scale, camera, get_tree())
+		return
 	await _subtitles.show_text(text, Lines.TEXT_FADE / time_scale)
 	await _wait(Lines.BASE_HOLD + Lines.HOLD_PER_CHAR * text.length())
 	await _subtitles.hide_text(Lines.TEXT_FADE / time_scale)
@@ -280,6 +312,9 @@ func _apply_resolution() -> void:
 
 
 func _exit_tree() -> void:
+	for helper in lobby.get("desk", {}).get("helpers", []):
+		if is_instance_valid(helper) and not helper.is_inside_tree():
+			helper.free()
 	var root := get_tree().root
 	if root.size_changed.is_connected(_apply_resolution):
 		root.size_changed.disconnect(_apply_resolution)

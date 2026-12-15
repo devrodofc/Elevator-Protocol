@@ -7,6 +7,8 @@ extends RefCounted
 ##   D  fala "Ué... cadê todo mundo?": olha o balcão enquanto anda
 ##   E  fala "Disseram pra eu vir...": olha os elevadores e contorna a mesa até a cadeira
 ##   F  ação `sit_down`: puxa a cadeira e senta (a pose final é a do tutorial)
+##   G  ação `marta_appears`: olha os documentos (livro e prancheta) e, quando a Marta aparece,
+##      um tranco curto de câmera que volta à pose final
 
 const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
@@ -35,6 +37,12 @@ const ELEVATOR_LOOK_SHARE := 0.55
 const PULL_SECONDS := 0.5  # puxar a cadeira
 const SIT_SECONDS := 1.1  # sentar e se ajeitar
 const SIT_DIP := 0.27  # quanto os olhos descem ao sentar (de 1,55 para 1,28)
+const GLANCE_PITCH_DEG := -7.0  # a mais, para baixo
+const GLANCE_RISE := 0.4
+const JOLT_SECONDS := 0.5  # duração do tranco (some por completo)
+const JOLT_PITCH_DEG := 5.0
+const JOLT_YAW_DEG := -2.5
+const JOLT_DECAY := 0.1
 const DOOR_SECONDS := 0.7
 const DOOR_CLOSE_DELAY := 0.8  # depois de cruzar a porta
 const STRIDE := 0.75  # metros por passo
@@ -50,6 +58,9 @@ var t_c: float
 var t_d: float
 var t_e: float
 var t_f: float
+## Instante em que a Marta surge. Definido em tempo de execução (a ação dispara depois do
+## pensamento de "esperar alguém"); até lá a protagonista olha os documentos sobre o balcão.
+var t_marta: float = INF
 var enter_seconds: float
 var sit_seconds: float = PULL_SECONDS + SIT_SECONDS
 
@@ -80,8 +91,10 @@ func _init(a: float, away: float, b: float, d: float, e: float) -> void:
 	]
 
 
+## Último instante com movimento de câmera (fim do tranco). Dali em diante, a pose é a final.
+## Enquanto a Marta não surge, não há fim.
 func end_time() -> float:
-	return t_f
+	return t_marta + JOLT_SECONDS  # INF até a Marta surgir
 
 
 ## Velocidade média (m/s) do trecho D+E, dentro do saguão.
@@ -135,6 +148,22 @@ func yaw_deg_at(t: float) -> float:
 func pitch_deg_at(t: float) -> float:
 	var start := t_e + PULL_SECONDS + SIT_SECONDS * 0.4
 	return lerpf(0.0, FINAL_PITCH_DEG, smoothstep(0.0, 1.0, (t - start) / (t_f - start)))
+
+
+## Olhar para os documentos, em graus de inclinação a mais: de t_f até o surgimento da Marta.
+func glance_pitch_deg_at(t: float) -> float:
+	if t < t_f or t >= t_marta:
+		return 0.0
+	return GLANCE_PITCH_DEG * smoothstep(0.0, 1.0, (t - t_f) / GLANCE_RISE)
+
+
+## Tranco ao surgir a Marta: (inclinação, guinada) em graus, voltando a zero em JOLT_SECONDS.
+func jolt_deg_at(t: float) -> Vector2:
+	var u := t - t_marta
+	if u < 0.0 or u >= JOLT_SECONDS:
+		return Vector2.ZERO
+	var decay := exp(-u / JOLT_DECAY) * (1.0 - smoothstep(JOLT_SECONDS * 0.6, JOLT_SECONDS, u))
+	return Vector2(JOLT_PITCH_DEG, JOLT_YAW_DEG) * decay
 
 
 ## Distância percorrida até `t` (alimenta o balanço dos passos).

@@ -1,5 +1,5 @@
 extends SceneTree
-## Teste isolado do prólogo (E1 a E3):
+## Teste isolado do prólogo (E1 a E4):
 ## godot --headless --fixed-fps 60 --path . -s res://src/gameplay/prologue/prologue_test.gd
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
@@ -32,7 +32,8 @@ func _initialize() -> void:
 	await _street_and_facade()
 	await _walk_and_phone()
 	await _lobby_and_sit()
-	print("PROLOGUE_E3_RESULT checks=%d failures=%d" % [checks, failures])
+	await _desk_and_marta()
+	print("PROLOGUE_E4_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
@@ -282,8 +283,8 @@ func _lobby_and_sit() -> void:
 	check(walk.door_open_at(walk.t_c + 1.0) == 0.0, "porta fechada depois")
 	# Clima: rua na porta de fora, saguão no pé da escada.
 	check(walk.interior_at(walk.t_b) == 0.0 and walk.interior_at(walk.t_c) == 1.0, "clima troca na entrada")
-	# Pose final: exatamente a do tutorial, sentada.
-	node._apply_walk(walk.end_time())
+	# Pose sentada: exatamente a do tutorial (antes da Marta, sem olhar os documentos).
+	node._apply_walk(walk.t_f)
 	check(cam.global_position.is_equal_approx(Walk.FINAL_POSITION), "posição final = jogo %s" % cam.global_position)
 	var pitch_ok: bool = absf(cam.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG) < 0.01
 	check(pitch_ok, "inclinação final = -14° (%.3f)" % cam.global_rotation_degrees.x)
@@ -294,7 +295,7 @@ func _lobby_and_sit() -> void:
 	check(node.phone.raise_amount == 0.0, "celular guardado ao sentar")
 	check(is_equal_approx(node.lobby["chair"].position.z, Lobby.CHAIR_PULLED_Z), "cadeira puxada ao sentar")
 	check(node.world["environment_node"].environment == node.lobby["room_environment"], "ambiente final = o do jogo")
-	check(walk.bob_at(walk.end_time()).length() < 0.0001, "balanço zerado ao sentar")
+	check(walk.bob_at(walk.t_f).length() < 0.0001, "balanço zerado ao sentar")
 	# Altura sentada: a cena termina na pose, mesmo se os olhos passarem por baixo dela antes.
 	var lowest := 99.0
 	t = walk.t_e
@@ -302,17 +303,6 @@ func _lobby_and_sit() -> void:
 		lowest = minf(lowest, walk.position_at(t).y)
 		t += 0.01
 	check(lowest > 1.2 and lowest < World.EYE_HEIGHT, "olhos descem ao sentar até %.2f m" % lowest)
-	# Mesa: documentos sobre a superfície de trabalho, à frente da cadeira.
-	var papers: Node3D = room.get_node("ReceptionDesk/Documents")
-	check(papers.get_child_count() >= 4, "documentos sobre a mesa")
-	var on_desk := true
-	for sheet: Node3D in papers.get_children():
-		var y: float = sheet.global_position.y
-		if y < Lobby.DOCUMENT_Y or y > Lobby.DOCUMENT_Y + 0.03 or absf(sheet.global_position.x) > 0.6:
-			on_desk = false
-		if sheet.global_position.z < 1.15 or sheet.global_position.z > 2.65:
-			on_desk = false
-	check(on_desk, "papéis dentro da superfície de trabalho (z 1,15 a 2,65)")
 	# O prólogo completo termina com a câmera sentada.
 	node.queue_free()
 	await process_frame
@@ -322,5 +312,97 @@ func _lobby_and_sit() -> void:
 		await process_frame
 		frames += 1
 	check(full.finished, "prólogo completo termina")
+	full.queue_free()
+	await process_frame
+
+
+const Desk = preload("res://src/gameplay/prologue/prologue_desk.gd")
+const TUTORIAL_3D := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
+
+
+## E4: mesa idêntica à do tutorial, Marta no balcão, balão, tranco e pose final.
+func _desk_and_marta() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var room: Node3D = node.lobby["room"]
+	var walk = node.walk
+	# Mesa: os suportes têm os transforms aprovados do tutorial e o livro e a prancheta estão lá.
+	var tutorial: Node = (load(TUTORIAL_3D) as PackedScene).instantiate()
+	var tutorial_anchors := tutorial.get_node("RoomViewport/Room/ReceptionDesk/ServiceObjects")
+	var anchors := room.get_node("ReceptionDesk/ServiceObjects")
+	var same := true
+	for rest_name in Desk.REST_NAMES:
+		if not (anchors.get_node(rest_name) as Node3D).transform.is_equal_approx(
+			(tutorial_anchors.get_node(rest_name) as Node3D).transform
+		):
+			same = false
+	tutorial.free()
+	check(same, "6 suportes da mesa = transforms do tutorial")
+	var desk: Dictionary = node.lobby["desk"]
+	for key in ["book", "clipboard"]:
+		var body: Node3D = desk[key]
+		check(body.is_inside_tree() and body.is_visible_in_tree(), "%s sobre a mesa" % key)
+		check(body.global_position.y > 0.9 and body.global_position.y < 1.2, "%s à altura do balcão" % key)
+	check(anchors.get_node("PanelRest").get_child_count() > 0, "painel de botões montado")
+	check(anchors.get_node("PhoneRest").get_child_count() > 0, "telefone montado")
+	check(anchors.get_node("AlarmRest").get_child_count() > 0, "alarme montado")
+	check(room.get_node_or_null("ReceptionDesk/Documents") == null, "sem as folhas soltas antigas")
+	# Luz e pós-processamento do Dia 1: o ambiente é o ajustado pelo diretor do jogo.
+	var env: Environment = node.lobby["room_environment"]
+	check(env.glow_enabled and env.adjustment_enabled, "glow e ajuste de cor do Dia 1")
+	check(env.tonemap_mode == Environment.TONE_MAPPER_FILMIC, "tonemap filmic do jogo")
+	check(env.fog_enabled and is_equal_approx(env.fog_density, 0.010), "névoa do Dia 1")
+	check(node._view.material is ShaderMaterial, "pós-processamento (vinheta e grão) como no jogo")
+	# Marta: posição do tutorial (ServicePoint), sprite do jogo, oculta até o surgimento.
+	var marta = node.marta
+	var service_point: Marker3D = room.get_node("VisitorPositions/ServicePoint")
+	check(marta.ground.position.is_equal_approx(service_point.position), "Marta no ServicePoint")
+	check(not marta.ground.visible, "Marta oculta antes do surgimento")
+	var source_path: String = marta.sprite.source_texture.resource_path
+	check(source_path.ends_with("marta_1_frame.png"), "sprite marta_1_frame")
+	check(not source_path.contains("bloody"), "sem sprite ensanguentado")
+	check(marta.sprite.has_paper_animation(), "animação PAPER da Marta")
+	# Câmera: até a Marta surgir, olha os documentos; o tranco volta à pose final.
+	check(is_inf(walk.t_marta), "tranco só depois de a Marta surgir")
+	node._apply_walk(walk.t_f + walk.GLANCE_RISE + 0.1)
+	check(node.camera.global_rotation_degrees.x < Walk.FINAL_PITCH_DEG - 3.0, "olha para baixo, para os documentos")
+	walk.t_marta = walk.t_f + 2.0
+	var peak := 0.0
+	var t: float = walk.t_marta
+	while t <= walk.end_time():
+		node._apply_walk(t)
+		peak = maxf(peak, absf(node.camera.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG))
+		t += 0.01
+	check(peak > 1.0 and peak < 8.0, "tranco curto e pequeno (%.1f°)" % peak)
+	check(walk.JOLT_SECONDS <= 0.6, "tranco de %.1f s" % walk.JOLT_SECONDS)
+	node._apply_walk(walk.end_time())
+	var cam: Camera3D = node.camera
+	check(cam.global_position.is_equal_approx(Walk.FINAL_POSITION), "posição final intacta")
+	check(absf(cam.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG) < 0.001, "inclinação final intacta")
+	check(absf(cam.global_rotation_degrees.y) < 0.001 and absf(cam.global_rotation_degrees.z) < 0.001, "guinada e rolagem finais nulas")
+	node.queue_free()
+	await process_frame
+	# Execução completa: Marta aparece, fala no balão, a câmera termina na pose do jogo.
+	var full := _spawn()
+	var seen := {"visible": false, "balloon": false, "pose_at_signal": false}
+	full.prologue_finished.connect(
+		func() -> void:
+			seen["pose_at_signal"] = (
+				full.camera.global_position.is_equal_approx(Walk.FINAL_POSITION)
+				and absf(full.camera.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG) < 0.001
+			)
+	)
+	var frames := 0
+	while not full.finished and frames < 6000:
+		await process_frame
+		frames += 1
+		if full.marta.ground.visible:
+			seen["visible"] = true
+		if full.marta.paper and full.marta.paper.visible:
+			seen["balloon"] = true
+	check(full.finished, "prólogo completo termina")
+	check(seen["visible"], "Marta apareceu")
+	check(seen["balloon"], "balão da Marta exibido")
+	check(seen["pose_at_signal"], "câmera na pose do jogo quando prologue_finished é emitido")
 	full.queue_free()
 	await process_frame
