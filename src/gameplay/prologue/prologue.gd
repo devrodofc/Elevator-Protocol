@@ -1,7 +1,8 @@
 extends Node
 ## Prólogo em primeira pessoa (roteiro v4.1, P-01 a P-04): linha do tempo automática.
-## E2: rua, calçada com pedestres e carros, fachada, caminhada com balanço e celular (P-01 e a
-## chegada de P-02). O saguão (E3) e a Marta (E4) vêm depois.
+## E2: rua, calçada com pedestres e carros, fachada, caminhada com balanço e celular (P-01).
+## E3: porta, escada, saguão vazio, caminhada até o balcão e sentar na pose de jogo do tutorial.
+## A Marta (E4) vem depois.
 ## Quem integra (menu/tutorial) conecta `prologue_finished`; este script não troca cena.
 
 ## Emitido uma vez, ao terminar ou ao pular (Esc), com a tela já preta.
@@ -12,11 +13,12 @@ const Subtitles = preload("res://src/gameplay/prologue/prologue_subtitles.gd")
 const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
 const Phone = preload("res://src/gameplay/prologue/prologue_phone.gd")
+const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
 
 ## Pose de jogo do tutorial (reception_3d.gd: CAMERA_POSITION e CAMERA_PITCH_DEG;
 ## fov da base reception.tscn). Usada na E4; conferida por prologue_test.gd.
-const FINAL_CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
-const FINAL_CAMERA_PITCH_DEG := -14.0
+const FINAL_CAMERA_POSITION := Walk.FINAL_POSITION
+const FINAL_CAMERA_PITCH_DEG := Walk.FINAL_PITCH_DEG
 const FINAL_CAMERA_FOV := 70.0
 
 const FADE_OUT := 0.6
@@ -34,6 +36,7 @@ var rig: Node3D
 var phone: Node3D
 var walk: Walk
 var world: Dictionary
+var lobby: Dictionary
 var finished: bool = false
 var walk_time: float = 0.0
 
@@ -45,6 +48,7 @@ var _skipping: bool = false
 var _walking: bool = false
 var _generation: int = 0
 var _phone_tween: Tween
+var _room_environment_active: bool = false
 
 
 func _ready() -> void:
@@ -53,6 +57,7 @@ func _ready() -> void:
 	room.name = "Street"
 	_viewport.add_child(room)
 	world = World.build(room)
+	lobby = Lobby.build(room, world["exterior"])
 	rig = Node3D.new()
 	rig.name = "WalkRig"
 	room.add_child(rig)
@@ -67,9 +72,12 @@ func _ready() -> void:
 	camera.add_child(phone)
 
 	var a := Lines.FADE_IN + Lines.scene_seconds(0)
-	var b := Lines.beat_seconds(Lines.SCENES[1]["beats"][0])
 	var away := Lines.FADE_IN + Lines.seconds_until_action(0, "phone_away")
-	walk = Walk.new(a, b, away)
+	var beats: Array = Lines.SCENES[1]["beats"]
+	walk = Walk.new(
+		a, away, Lines.beat_seconds(beats[0]), Lines.beat_seconds(beats[2]),
+		Lines.beat_seconds(beats[3])
+	)
 	_apply_walk(0.0)
 
 	var layer := CanvasLayer.new()
@@ -149,18 +157,56 @@ func _apply_walk(t: float) -> void:
 	var bob := walk.bob_at(t)
 	camera.position = Vector3(bob.x, bob.y, 0.0)
 	camera.rotation = Vector3(
-		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount, 0.0, deg_to_rad(bob.z)
+		deg_to_rad(PHONE_READING_PITCH_DEG) * phone.raise_amount + deg_to_rad(walk.pitch_deg_at(t)),
+		0.0,
+		deg_to_rad(bob.z),
 	)
+	var leaves: Array = world["door_panels"]
+	var open := walk.door_open_at(t) * World.DOOR_SLIDE
+	var quarter := World.DOOR_WIDTH * 0.25
+	leaves[0].position.z = World.DOOR_Z - quarter - open
+	leaves[1].position.z = World.DOOR_Z + quarter + open
+	lobby["chair"].position.z = lerpf(
+		Lobby.CHAIR_TUCKED_Z, Lobby.CHAIR_PULLED_Z, walk.chair_pull_at(t)
+	)
+	_apply_environment(walk.interior_at(t))
 
 
-## Ações da cena: o celular sobe e desce; as demais chegam nas etapas E3 e E4.
+## Do clima da rua para o do saguão (o mesmo ambiente do jogo, ao final).
+func _apply_environment(amount: float) -> void:
+	var street: Environment = world["environment"]
+	var room_environment: Environment = lobby["room_environment"]
+	var node: WorldEnvironment = world["environment_node"]
+	if amount >= 1.0:
+		if not _room_environment_active:
+			node.environment = room_environment
+			_room_environment_active = true
+		return
+	if _room_environment_active:
+		node.environment = street
+		_room_environment_active = false
+	street.background_color = World.SKY.lerp(room_environment.background_color, amount)
+	street.ambient_light_color = Color(0.85, 0.88, 0.93).lerp(
+		room_environment.ambient_light_color, amount
+	)
+	street.ambient_light_energy = lerpf(0.8, room_environment.ambient_light_energy, amount)
+	street.fog_density = lerpf(0.008, 0.0, amount)
+
+
+## Ações da cena: o celular sobe e desce; entrar e sentar duram o que a trajetória pede.
+## A Marta e a câmera de P-04 chegam na E4.
 func _perform(action: String) -> void:
+	var seconds := Lines.ACTION_SECONDS
 	match action:
 		"phone_out":
 			_move_phone(1.0)
 		"phone_away":
 			_move_phone(0.0)
-	await _wait(Lines.ACTION_SECONDS)
+		"enter_building":
+			seconds = walk.enter_seconds
+		"sit_down":
+			seconds = walk.sit_seconds
+	await _wait(seconds)
 
 
 func _move_phone(target: float) -> void:

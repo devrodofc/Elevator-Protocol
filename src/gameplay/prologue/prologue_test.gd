@@ -1,5 +1,5 @@
 extends SceneTree
-## Teste isolado do prólogo (E1):
+## Teste isolado do prólogo (E1 a E3):
 ## godot --headless --fixed-fps 60 --path . -s res://src/gameplay/prologue/prologue_test.gd
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
@@ -9,6 +9,8 @@ const RECEPTION_3D := "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
 const World = preload("res://src/gameplay/prologue/prologue_world.gd")
 const PrologueLinesAlias = preload("res://src/gameplay/prologue/prologue_lines.gd")
 const Cast = preload("res://src/gameplay/prologue/prologue_cast.gd")
+const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
+const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
 const BASE_SCENE := "res://src/gameplay/reception_25d/scenes/reception.tscn"
 
 var checks := 0
@@ -29,7 +31,8 @@ func _initialize() -> void:
 	await _skip_ends_smoothly()
 	await _street_and_facade()
 	await _walk_and_phone()
-	print("PROLOGUE_E2_RESULT checks=%d failures=%d" % [checks, failures])
+	await _lobby_and_sit()
+	print("PROLOGUE_E3_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
@@ -118,19 +121,25 @@ func _street_and_facade() -> void:
 	check(w["exterior"] != null and w["facade"] != null, "exterior reaproveitado e fachada criados")
 	check(w["exterior"].scene_file_path.ends_with("reception_exterior.tscn"), "exterior = cena existente")
 	var ped: Node = w["pedestrians"]
-	check(ped.looks.size() == 6, "6 pedestres provisórios (%d)" % ped.looks.size())
-	var no_marta := true
-	var heights_ok := true
+	check(ped.looks.size() == 4, "4 perfis genéricos (%d)" % ped.looks.size())
+	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL <= 8, "pool reduzido a 8")
+	var named := ["lucas", "manfredo", "godofredo", "boris", "rodolfo", "tiao", "geraldo", "marta"]
+	var anonymous := true
+	var directional := 0
 	for look in ped.looks:
 		var anim = look.animation_profile()
-		if anim == null or String(anim.resource_path).contains("marta"):
-			no_marta = false
-			continue
-		var used: int = anim.front_idle.get_image().get_used_rect().size.y if anim.front_idle else 0
-		if used > 0 and absf(used * look.pixel_size - Cast.FIGURE_HEIGHT) > 0.15:
-			heights_ok = false
-	check(no_marta, "pedestres têm PAPER e a Marta fica fora")
-	check(heights_ok, "altura das figuras ~1,73 m")
+		var paths := String(look.resource_path) + String(anim.resource_path if anim else "")
+		var generic := String(look.resource_path).contains("/pedestrians/male_") \
+			or String(look.resource_path).contains("/pedestrians/woman_")
+		if not generic:
+			anonymous = false
+		for name_part: String in named:
+			if paths.to_lower().contains(name_part):
+				anonymous = false
+		if anim and anim.front_idle and anim.back_idle:
+			directional += 1
+	check(anonymous, "pedestres anônimos: nenhum personagem nomeado da história")
+	check(directional == 1, "1 perfil com PAPER frente/costas (npc_male_2); os demais usam a pose única do menu (%d)" % directional)
 	check(ped.fixed_route == Vector2(-23, 68), "rota fixa do exterior preservada")
 	# Pedestres e carros andam sozinhos.
 	for i in 400:
@@ -145,17 +154,26 @@ func _street_and_facade() -> void:
 		if child is Node3D and child.visible:
 			cars += 1
 	check(cars >= 1, "há carros visíveis na rua (%d)" % cars)
-	# Fachada: porta no vão, toldo acima da porta, janelas.
+	# Fachada: porta fora das janelas do saguão, toldo acima da porta, andares de cima.
 	var facade: Node = w["facade"]
 	check(World.DOOR_Z > World.FACADE_Z_MIN + 1.5 and World.DOOR_Z < World.FACADE_Z_MAX - 1.5,
 		"porta dentro da fachada")
+	var door_edges := [World.DOOR_Z - World.DOOR_WIDTH * 0.5, World.DOOR_Z + World.DOOR_WIDTH * 0.5]
+	var free_of_windows := true
+	for window in node.lobby["room"].get_node("WaitingArea/Windows").get_children():
+		var z: float = window.position.z
+		if door_edges[1] > z - 1.35 and door_edges[0] < z + 1.35:
+			free_of_windows = false
+	check(free_of_windows, "vão da porta não encosta nas janelas do saguão")
 	check(3.0 > World.DOOR_HEIGHT + 0.3, "toldo (3,0 m) acima da porta (2,5 m)")
 	var windows := 0
 	for child in facade.get_children():
 		if String(child.scene_file_path).contains("enterprise_office_window"):
 			windows += 1
-	check(windows == World.GROUND_WINDOW_Z.size() + 2 * World.UPPER_WINDOW_Z.size(),
-		"janelas da fachada (%d)" % windows)
+	check(windows == World.WINDOW_ROW_HEIGHTS.size() * World.UPPER_WINDOW_Z.size(),
+		"janelas dos andares de cima (%d)" % windows)
+	var lowest := World.GROUND_Y + World.WINDOW_ROW_HEIGHTS[0] - 0.81
+	check(lowest > World.LOBBY_WALL_TOP_Y, "janelas de cima acima da parede do saguão")
 	node.queue_free()
 	await process_frame
 
@@ -176,17 +194,17 @@ func _walk_and_phone() -> void:
 	check(walk.start_z > World.STREET_Z_MIN and walk.start_z < World.STREET_Z_MAX, "início dentro da rua")
 	# Ritmo: o trecho A dura o fade + as legendas de P-01; a velocidade é constante.
 	var p01 := PrologueLinesAlias.scene_seconds(0)
-	check(is_equal_approx(walk.seconds_a, PrologueLinesAlias.FADE_IN + p01), "trecho A = fade + P-01")
-	var speed_a: float = (walk.A_END_Z - walk.start_z) / walk.seconds_a
+	check(is_equal_approx(walk.t_a, PrologueLinesAlias.FADE_IN + p01), "trecho A = fade + P-01")
+	var speed_a: float = (walk.A_END_Z - walk.start_z) / walk.t_a
 	check(is_equal_approx(speed_a, walk.SPEED), "velocidade em A = %.2f m/s" % speed_a)
 	var b_len: float = Vector2(walk.STOP_X - lane, walk.STOP_Z - walk.A_END_Z).length()
-	var speed_b: float = b_len / walk.seconds_b
+	var speed_b: float = b_len / (walk.t_b - walk.t_a)
 	check(absf(speed_b - walk.SPEED) < 0.25 * walk.SPEED, "velocidade média em B ~ A (%.2f)" % speed_b)
-	check(walk.seconds_phone_away > 0.0 and walk.seconds_phone_away < walk.seconds_a, "celular guardado dentro de A")
-	# Pose inicial e final.
+	check(walk.t_phone_away > 0.0 and walk.t_phone_away < walk.t_a, "celular guardado dentro de A")
+	# Pose inicial e parada diante da porta.
 	node._apply_walk(0.0)
 	check(absf(cam.global_position.y - World.eye_y()) <= walk.BOB_VERTICAL + 0.001, "câmera na altura dos olhos")
-	node._apply_walk(walk.end_time())
+	node._apply_walk(walk.t_b)
 	var stop: Vector3 = node.rig.global_position
 	check(absf(stop.x - walk.STOP_X) < 0.01 and absf(stop.z - walk.STOP_Z) < 0.01, "para diante da porta")
 	var gap: float = absf(World.FACADE_FRONT_X - stop.x)
@@ -194,9 +212,6 @@ func _walk_and_phone() -> void:
 	var look_dir: Vector3 = -cam.global_transform.basis.z
 	check(look_dir.dot(Vector3.RIGHT) > 0.999, "olha para a fachada (+X)")
 	check(stop.x < World.FACADE_FRONT_X - World.AWNING_DEPTH, "antes do toldo")
-	# Balanço: some na chegada.
-	var bob_end: Vector3 = walk.bob_at(walk.end_time())
-	check(bob_end.length() < 0.0001, "balanço zerado ao parar")
 	var bob_mid: Vector3 = walk.bob_at(10.0)
 	check(bob_mid.length() > 0.005, "balanço presente andando")
 	# Celular: medidas, enquadramento e ganchos.
@@ -214,4 +229,98 @@ func _walk_and_phone() -> void:
 	await create_timer(0.1).timeout
 	check(is_equal_approx(phone.raise_amount, 0.0), "gancho phone_away guarda o celular")
 	node.queue_free()
+	await process_frame
+
+
+func _lobby_and_sit() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var walk = node.walk
+	var cam: Camera3D = node.camera
+	var room: Node3D = node.lobby["room"]
+	# Reaproveitamento: o saguão é a cena base, e a escada é calculada pela altura da calçada.
+	check(room.get_node_or_null("ReceptionDesk/Countertop") != null, "saguão = reception.tscn (balcão presente)")
+	check(room.get_node_or_null("ReceptionCamera") == null, "câmera da base descartada")
+	check(not room.get_node("VisitorGround").visible, "visitante de teste da base oculto")
+	check(is_equal_approx(Lobby.STAIR_RISER * Lobby.STAIR_STEPS, World.GROUND_Y), "4 degraus somam 0,68 m")
+	check(Lobby.STAIR_RISER > 0.15 and Lobby.STAIR_RISER < 0.20, "degrau de %.3f m" % Lobby.STAIR_RISER)
+	check(is_equal_approx(Lobby.floor_height(Lobby.STAIR_FOOT_X + 0.2), 0.0), "pé da escada no piso do saguão")
+	check(is_equal_approx(Lobby.floor_height(World.FACADE_FRONT_X), World.GROUND_Y), "soleira na altura da calçada")
+	# A parede ganhou o vão da porta e manteve as janelas.
+	var cut: MeshInstance3D = room.get_node("Structure/WindowWall")
+	check(cut != null and cut.mesh != null, "parede esquerda recortada (janelas + porta)")
+	# Ritmo: tempos das falas e velocidades.
+	var beats: Array = PrologueLinesAlias.SCENES[1]["beats"]
+	check(beats[1]["text"] == "enter_building" and beats[4]["text"] == "sit_down", "ganchos de P-02 na ordem")
+	check(is_equal_approx(walk.t_b - walk.t_a, PrologueLinesAlias.beat_seconds(beats[0])), "trecho B = fala 'decente'")
+	check(is_equal_approx(walk.t_d - walk.t_c, PrologueLinesAlias.beat_seconds(beats[2])), "trecho D = 'Ué...'")
+	check(is_equal_approx(walk.t_e - walk.t_d, PrologueLinesAlias.beat_seconds(beats[3])), "trecho E = 'Disseram...'")
+	var stairs_speed: float = (Lobby.STAIR_FOOT_X - walk.STOP_X) / walk.enter_seconds
+	check(is_equal_approx(stairs_speed, walk.SPEED), "porta e escada ao passo de %.2f m/s" % stairs_speed)
+	check(walk.lobby_speed() > 1.0 and walk.lobby_speed() < 1.6, "saguão a %.2f m/s" % walk.lobby_speed())
+	check(walk.sit_seconds <= 2.0, "puxar e sentar em %.1f s" % walk.sit_seconds)
+	# Escada: olhos acompanham o degrau; nunca atravessam piso nem teto.
+	var previous_y := 99.0
+	var monotone := true
+	var min_clear := 99.0
+	var t: float = walk.t_b
+	while t <= walk.t_c:
+		node._apply_walk(t)
+		var x: float = node.rig.global_position.x
+		var ground := Lobby.floor_height(x)
+		min_clear = minf(min_clear, node.rig.global_position.y - ground)
+		if node.rig.global_position.y > previous_y + walk.BOB_VERTICAL * 2.0 + 0.001:
+			monotone = false
+		previous_y = node.rig.global_position.y
+		t += 0.02
+	check(monotone, "olhos só descem pela escada")
+	check(min_clear > World.EYE_HEIGHT - 0.001, "olhos sempre 1,55 m acima do degrau")
+	# Porta: fecha, abre ao se aproximar e fecha depois da passagem.
+	check(walk.door_open_at(walk.t_b - 0.1) == 0.0, "porta fechada na aproximação")
+	var crossing: float = walk.t_b + (World.FACADE_FRONT_X - walk.STOP_X) / walk.SPEED
+	check(walk.door_open_at(crossing) > 0.99, "porta aberta na passagem")
+	check(walk.door_open_at(walk.t_c + 1.0) == 0.0, "porta fechada depois")
+	# Clima: rua na porta de fora, saguão no pé da escada.
+	check(walk.interior_at(walk.t_b) == 0.0 and walk.interior_at(walk.t_c) == 1.0, "clima troca na entrada")
+	# Pose final: exatamente a do tutorial, sentada.
+	node._apply_walk(walk.end_time())
+	check(cam.global_position.is_equal_approx(Walk.FINAL_POSITION), "posição final = jogo %s" % cam.global_position)
+	var pitch_ok: bool = absf(cam.global_rotation_degrees.x - Walk.FINAL_PITCH_DEG) < 0.01
+	check(pitch_ok, "inclinação final = -14° (%.3f)" % cam.global_rotation_degrees.x)
+	var forward: Vector3 = -cam.global_transform.basis.z
+	check(absf(cam.global_rotation_degrees.y) < 0.01 and absf(cam.global_rotation_degrees.z) < 0.01, "guinada e rolagem finais nulas")
+	check(forward.z < -0.9, "olha para o balcão (-Z)")
+	check(is_equal_approx(cam.fov, Pro.FINAL_CAMERA_FOV), "fov final = jogo")
+	check(node.phone.raise_amount == 0.0, "celular guardado ao sentar")
+	check(is_equal_approx(node.lobby["chair"].position.z, Lobby.CHAIR_PULLED_Z), "cadeira puxada ao sentar")
+	check(node.world["environment_node"].environment == node.lobby["room_environment"], "ambiente final = o do jogo")
+	check(walk.bob_at(walk.end_time()).length() < 0.0001, "balanço zerado ao sentar")
+	# Altura sentada: a cena termina na pose, mesmo se os olhos passarem por baixo dela antes.
+	var lowest := 99.0
+	t = walk.t_e
+	while t <= walk.t_f:
+		lowest = minf(lowest, walk.position_at(t).y)
+		t += 0.01
+	check(lowest > 1.2 and lowest < World.EYE_HEIGHT, "olhos descem ao sentar até %.2f m" % lowest)
+	# Mesa: documentos sobre a superfície de trabalho, à frente da cadeira.
+	var papers: Node3D = room.get_node("ReceptionDesk/Documents")
+	check(papers.get_child_count() >= 4, "documentos sobre a mesa")
+	var on_desk := true
+	for sheet: Node3D in papers.get_children():
+		var y: float = sheet.global_position.y
+		if y < Lobby.DOCUMENT_Y or y > Lobby.DOCUMENT_Y + 0.03 or absf(sheet.global_position.x) > 0.6:
+			on_desk = false
+		if sheet.global_position.z < 1.15 or sheet.global_position.z > 2.65:
+			on_desk = false
+	check(on_desk, "papéis dentro da superfície de trabalho (z 1,15 a 2,65)")
+	# O prólogo completo termina com a câmera sentada.
+	node.queue_free()
+	await process_frame
+	var full := _spawn()
+	var frames := 0
+	while not full.finished and frames < 3000:
+		await process_frame
+		frames += 1
+	check(full.finished, "prólogo completo termina")
+	full.queue_free()
 	await process_frame
