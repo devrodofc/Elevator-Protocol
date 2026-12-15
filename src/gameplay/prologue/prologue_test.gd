@@ -129,7 +129,7 @@ func _street_and_facade() -> void:
 	check(w["exterior"].scene_file_path.ends_with("reception_exterior.tscn"), "exterior = cena existente")
 	var ped: Node = w["pedestrians"]
 	check(ped.looks.size() == 4, "4 perfis genéricos (%d)" % ped.looks.size())
-	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL == 14, "pool de 14 na rota longa")
+	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL == 22, "pool de 22 na rota longa")
 	var named := ["lucas", "manfredo", "godofredo", "boris", "rodolfo", "tiao", "geraldo", "marta"]
 	var anonymous := true
 	var directional := 0
@@ -719,21 +719,62 @@ func _city() -> void:
 	# Névoa do prólogo e LOD.
 	var env: Environment = node.world["environment"]
 	check(env.fog_mode == Environment.FOG_MODE_DEPTH, "névoa por profundidade")
-	check(env.fog_depth_begin == City.FOG_BEGIN and env.fog_depth_end == City.FOG_END, "névoa de 30 a 140 m")
-	check(env.fog_sky_affect == 1.0 and env.fog_density == 1.0, "céu na cor da névoa, névoa total no fim")
+	check(env.fog_depth_begin == City.FOG_BEGIN and env.fog_depth_end == City.FOG_END, "névoa de 50 a 240 m")
+	check(is_equal_approx(env.fog_depth_curve, City.FOG_CURVE) and env.fog_density == 1.0, "névoa total no fim")
+	check(City.fog_transmittance(100.0) > 0.85, "névoa fraca: mais de 85%% passa a 100 m (%.2f)" % City.fog_transmittance(100.0))
+	check(World.SPAWN_DISTANCE > City.FOG_END, "spawn além do fim da névoa")
+	check(node.camera.far > City.FOG_END + 50.0, "plano far além do fim da névoa")
+	check(road.position.z < World.ROUTE_Z_MIN and road.end.z > World.ROUTE_Z_MAX, "há pista sob os dois pontos de spawn")
+	check(env.background_mode == Environment.BG_SKY, "céu por shader")
+	var clouds: ShaderMaterial = env.sky.sky_material
+	check(clouds.shader.resource_path == "res://src/ui/menus/assets/menu_urban_clouds.gdshader", "shader de nuvens da tela inicial")
+	check(clouds.resource_path.is_empty(), "material de nuvens é do prólogo, não o do menu")
+	check(clouds.get_shader_parameter(&"horizon_color") == World.SKY, "horizonte no cinza da névoa")
+	node._apply_walk(5.0)
+	check(is_equal_approx(clouds.get_shader_parameter(&"cloud_time"), 5.0), "nuvens andam com o tempo")
 	check(City.fog_transmittance(World.SPAWN_DISTANCE) == 0.0, "transmitância 0 na distância de spawn")
 	var full := 0
 	var simple := 0
-	for part: MeshInstance3D in city.find_children("*", "MeshInstance3D", true, false):
+	var ranged: Array[String] = []
+	for part: GeometryInstance3D in city.find_children("*", "GeometryInstance3D", true, false):
+		if part.visibility_range_begin != 0.0 or part.visibility_range_end != 0.0 \
+				or part.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+			ranged.append(String(part.name))
 		if String(part.name).ends_with("_Simple"):
 			simple += 1
-			check(part.visibility_range_begin == City.LOD_FULL_END and part.visibility_range_end == City.LOD_SIMPLE_END, "faixa do simplificado: " + part.name)
-		elif String(part.name).begins_with("Casa") and not String(part.name).contains("_Silhouette"):
+		elif String(part.name).begins_with("Casa"):
 			full += 1
-			check(part.visibility_range_end == City.LOD_FULL_END, "faixa do modelo completo: " + part.name)
+	check(ranged.is_empty(), "LOD à frente: nenhum fade nem corte por distância: %s" % [ranged])
 	check(full >= 4 and simple >= 4, "há casas completas e simplificadas (%d, %d)" % [full, simple])
+	# Ao longo de toda a caminhada: nada à frente oculto, e o que se oculta está fora do frustum.
+	var ahead_hidden: Array[String] = []
+	var seen_hidden: Array[String] = []
+	var culled := 0
+	for i in 121:
+		node._apply_walk((walk.t_c - 0.01) * i / 120.0)
+		var cam_z: float = node.camera.global_position.z
+		for part: Node3D in city.get_children():
+			if part.visible or not part is MeshInstance3D:
+				continue
+			culled += 1
+			var mesh_part := part as MeshInstance3D
+			var box: AABB = mesh_part.global_transform * mesh_part.mesh.get_aabb()
+			if box.end.z >= cam_z:
+				ahead_hidden.append(String(part.name))
+			var points := PackedVector3Array()
+			for k in 8:
+				points.append(box.get_endpoint(k))
+			if not _fully_outside(node.camera, points):
+				seen_hidden.append("%s@%d" % [part.name, i])
+	check(ahead_hidden.is_empty(), "LOD à frente nunca oculta: %s" % [ahead_hidden.slice(0, 6)])
+	check(seen_hidden.is_empty(), "nada oculto dentro do frustum: %s" % [seen_hidden.slice(0, 6)])
+	check(culled > 0, "o que ficou atrás é ocultado")
+	City.cull_behind(city, 1000.0)
+	check(not (city.get_node("Plaza") as Node3D).visible, "ocultação atrás: pracinha some depois de passada")
+	City.cull_behind(city, -1000.0)
+	check((city.get_node("Plaza") as Node3D).visible, "ocultação só atrás: pracinha visível quando está à frente")
 	check(city.get_node_or_null("FarSilhouettes") is MultiMeshInstance3D, "silhuetas ao fundo em MultiMesh")
-	# Entradas: todo carro e todo pedestre que aparece, aparece a >= 150 m do trajeto da câmera.
+	# Entradas: todo carro e todo pedestre que aparece, aparece a >= 250 m do trajeto da câmera.
 	for kind in ["traffic", "pedestrians"]:
 		var controller: Node3D = node.world[kind]
 		controller.set_process(false)

@@ -80,7 +80,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "PrologueCamera"
 	camera.fov = FINAL_CAMERA_FOV
-	camera.far = 180.0  # além da névoa (140 m) e do ponto de entrada dos carros
+	camera.far = 400.0  # cobre a rua visível inteira; o fim da névoa é 240 m
 	camera.current = true
 	rig.add_child(camera)
 	phone = Phone.new()
@@ -217,6 +217,9 @@ func _apply_walk(t: float) -> void:
 	)
 	_apply_environment(walk.interior_at(t))
 	_show_city(t < walk.t_c)
+	World.City.cull_behind(world["city"], camera.global_position.z)
+	var clouds: ShaderMaterial = world["environment"].sky.sky_material
+	clouds.set_shader_parameter(&"cloud_time", t)
 
 
 ## A cidade só existe do lado de fora. Do pé da escada em diante (janelas às costas da câmera),
@@ -251,7 +254,11 @@ func _apply_environment(amount: float) -> void:
 	if _room_environment_active:
 		node.environment = street
 		_room_environment_active = false
-	street.background_color = World.SKY.lerp(room_environment.background_color, amount)
+	var clouds: ShaderMaterial = street.sky.sky_material
+	var sky_color := World.SKY.lerp(room_environment.background_color, amount)
+	clouds.set_shader_parameter(&"zenith_color", sky_color)
+	clouds.set_shader_parameter(&"horizon_color", sky_color)
+	clouds.set_shader_parameter(&"cloud_intensity", World.CLOUD_INTENSITY * (1.0 - amount))
 	street.ambient_light_color = Color(0.85, 0.88, 0.93).lerp(
 		room_environment.ambient_light_color, amount
 	)

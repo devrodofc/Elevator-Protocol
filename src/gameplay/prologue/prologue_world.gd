@@ -26,13 +26,13 @@ const WALK_LANE_LOCAL_Z := 4.25  # 0,55 m do meio-fio
 const PEDESTRIAN_LANE_LOCAL_Z := 5.5  # os pedestres passam 1,25 m ao lado
 const STREET_Z_MIN := -78.0  # fim leste do exterior (x local 68)
 const STREET_Z_MAX := 13.0  # início (x local -23)
-const PEDESTRIAN_POOL := 14  # perfis genéricos, numa rota de ~350 m
-const TRAFFIC_POOL := 6
+const PEDESTRIAN_POOL := 22  # perfis genéricos, numa rota de ~550 m
+const TRAFFIC_POOL := 9
 ## Carros e pedestres entram e saem a esta distância de qualquer posição da câmera: 10 m além do
 ## fim da névoa (City.FOG_END), onde a transmitância é 0.
-const SPAWN_DISTANCE := 150.0
-const ROUTE_Z_MIN := City.CAMERA_Z_MIN - SPAWN_DISTANCE  # -197
-const ROUTE_Z_MAX := City.CAMERA_Z_MAX + SPAWN_DISTANCE  # 154
+const SPAWN_DISTANCE := 250.0
+const ROUTE_Z_MIN := City.CAMERA_Z_MIN - SPAWN_DISTANCE  # -297
+const ROUTE_Z_MAX := City.CAMERA_Z_MAX + SPAWN_DISTANCE  # 254
 const STREET_NODE_Z := -10.0  # o nó Street do exterior: z global = -10 - x local
 const PEDESTRIAN_SEED := 7
 
@@ -48,6 +48,11 @@ const DOOR_SLIDE := 0.95  # cada folha corre quase a metade da largura
 const PAVING_Z_MAX := 14.5
 
 const SKY := Color(0.64, 0.70, 0.76)
+## Nuvens da tela inicial: o shader do menu, num material próprio do prólogo. Horizonte e zênite
+## ficam no cinza do prólogo; o horizonte é a cor da névoa.
+const CLOUDS = preload("res://src/ui/menus/assets/menu_urban_clouds.gdshader")
+const CLOUD_COLOR := Color(0.32, 0.36, 0.42)
+const CLOUD_INTENSITY := 0.45
 
 
 static func walk_lane_x() -> float:
@@ -112,8 +117,11 @@ static func build(parent: Node3D) -> Dictionary:
 
 static func _environment() -> Environment:
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = SKY
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = _sky()
+	# O céu é só fundo: sem radiância dele na luz ambiente nem nos reflexos (custo por pixel).
+	environment.ambient_light_sky_contribution = 0.0
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.85, 0.88, 0.93)
 	environment.ambient_light_energy = 0.8
@@ -121,11 +129,36 @@ static func _environment() -> Environment:
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_light_color = SKY
 	environment.fog_density = 1.0
-	environment.fog_sky_affect = 1.0  # o céu fecha na cor da névoa: o fundo some nele
-	environment.fog_depth_curve = 1.0
+	environment.fog_sky_affect = 0.0  # o shader já fecha o horizonte na cor da névoa
+	environment.fog_depth_curve = City.FOG_CURVE
 	environment.fog_depth_begin = City.FOG_BEGIN
 	environment.fog_depth_end = City.FOG_END
 	return environment
+
+
+static func _sky() -> Sky:
+	# Mesmo ruído da tela inicial (menu_urban_blockout.tscn).
+	var noise := FastNoiseLite.new()
+	noise.seed = 19
+	noise.frequency = 0.022
+	noise.fractal_octaves = 3
+	var texture := NoiseTexture2D.new()
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	texture.noise = noise
+	var material := ShaderMaterial.new()
+	material.shader = CLOUDS
+	material.set_shader_parameter(&"cloud_noise", texture)
+	material.set_shader_parameter(&"zenith_color", SKY)
+	material.set_shader_parameter(&"horizon_color", SKY)
+	material.set_shader_parameter(&"cloud_color", CLOUD_COLOR)
+	material.set_shader_parameter(&"cloud_intensity", CLOUD_INTENSITY)
+	var sky := Sky.new()
+	sky.sky_material = material
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	return sky
 
 
 ## Fica em cena também na vista pelas janelas: piso junto à parede, rodapé, porta e duas árvores.

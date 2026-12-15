@@ -19,19 +19,24 @@ const ROAD_TOP := 0.572
 const ROAD_HALF_WIDTH := 3.795
 const SIDEWALK_OFFSET := 4.97
 const SIDEWALK_HALF_WIDTH := 1.175
-const Z_MIN := -260.0
-const Z_MAX := 220.0
+const Z_MIN := -360.0
+const Z_MAX := 320.0
 
 ## Extremos em Z percorridos pela câmera do lado de fora e no saguão, com folga.
 const CAMERA_Z_MIN := -47.0
 const CAMERA_Z_MAX := 4.0
 
-# --- névoa e LOD (metros até a câmera) ---
-const FOG_BEGIN := 30.0
-const FOG_END := 140.0
-const LOD_FULL_END := 45.0
-const LOD_SIMPLE_END := 100.0
-const LOD_MARGIN := 5.0
+# --- névoa (metros até a câmera) ---
+const FOG_BEGIN := 50.0
+const FOG_END := 240.0
+const FOG_CURVE := 1.6
+## O nível de cada lote é fixado na construção, pela menor distância dele ao trajeto da câmera. Não
+## há visibility_range: nada troca, esmaece ou some à frente de quem anda.
+const LOD_FULL_MAX := 55.0
+const LOD_SIMPLE_MAX := 170.0
+## Um nó só é ocultado quando o AABB inteiro ficou esta distância atrás da câmera, em Z. A folga
+## cobre o campo de visão lateral quando ela vira para a porta.
+const BEHIND_MARGIN := 25.0
 
 const NEAR_FRONT_X := -10.5  # testada dos lotes do lado +X
 const FAR_FRONT_X := -23.0  # testada dos lotes do lado -X
@@ -62,7 +67,14 @@ const SHOPS: Array[String] = ["Commerce/PadariaSantaRosa", "Commerce/MercadoDoPa
 
 
 static func fog_transmittance(distance: float) -> float:
-	return 1.0 - clampf((distance - FOG_BEGIN) / (FOG_END - FOG_BEGIN), 0.0, 1.0)
+	return 1.0 - pow(clampf((distance - FOG_BEGIN) / (FOG_END - FOG_BEGIN), 0.0, 1.0), FOG_CURVE)
+
+
+## Culling da cidade: só oculta o que já ficou para trás.
+static func cull_behind(city: Node3D, camera_z: float) -> void:
+	for child in city.get_children():
+		if child.has_meta(&"z_max"):
+			(child as Node3D).visible = float(child.get_meta(&"z_max")) > camera_z - BEHIND_MARGIN
 
 
 ## Menor distância em Z entre `z` e qualquer posição da câmera.
@@ -100,7 +112,6 @@ static func build(parent: Node3D, sky: Color) -> Node3D:
 		FAR_FRONT_X - placed.end.x, GROUND_Y - placed.position.y,
 		PLAZA_Z - placed.get_center().z
 	)))
-	plaza_node.visibility_range_end = FOG_END
 	var mixed := houses.duplicate()
 	mixed.reverse()
 	_row(city, models, mixed, FAR_FRONT_X, -1.0, PLAZA_Z - half_plaza - 1.0, Z_MIN, lod, far_blocks)
@@ -145,35 +156,21 @@ static func _row(
 			front_x - front, GROUND_Y - box.position.y, center_z - box.get_center().z
 		))
 		var bounds := pose * mesh.get_aabb()
-		var nearest := distance_to_camera_path(center_z)
+		var nearest := maxf(distance_to_camera_path(center_z) - width * 0.5, 0.0)
 		var height := bounds.size.y
 		var label := path.get_file() + "_%d" % city.get_child_count()
-		if nearest < LOD_FULL_END + width:
-			var full := _mesh_node(city, label, mesh, pose)
-			full.visibility_range_end = LOD_FULL_END
-			full.visibility_range_end_margin = LOD_MARGIN
-			full.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		var body := Transform3D(
 			Basis.from_scale(Vector3(bounds.size.x * 0.6, height, width * 0.85)),
 			Vector3(bounds.get_center().x, GROUND_Y + height * 0.5, center_z)
 		)
-		if nearest < LOD_SIMPLE_END + width:
-			var simple := _mesh_node(city, label + "_Simple", lod["simple_mesh"], body)
-			_range(simple, LOD_FULL_END, LOD_SIMPLE_END)
-			var far := _mesh_node(city, label + "_Silhouette", lod["silhouette_mesh"], body)
-			_range(far, LOD_SIMPLE_END, FOG_END + LOD_MARGIN)
+		if nearest < LOD_FULL_MAX:
+			_mesh_node(city, label, mesh, pose)
+		elif nearest < LOD_SIMPLE_MAX:
+			_mesh_node(city, label + "_Simple", lod["simple_mesh"], body)
 		else:
 			far_blocks.append(body)
 		z += step * (width + LOT_GAP)
 		index += 1
-
-
-static func _range(node: GeometryInstance3D, begin: float, end: float) -> void:
-	node.visibility_range_begin = begin
-	node.visibility_range_begin_margin = LOD_MARGIN
-	node.visibility_range_end = end
-	node.visibility_range_end_margin = LOD_MARGIN
-	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 static func _lod_materials(sky: Color) -> Dictionary:
@@ -218,6 +215,7 @@ static func _mesh_node(
 	node.transform = pose
 	node.layers = LIGHT_LAYER
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.set_meta(&"z_max", (pose * mesh.get_aabb()).end.z)
 	parent.add_child(node)
 	return node
 
@@ -276,7 +274,6 @@ static func _build_company(city: Node3D) -> void:
 		return not (pose * box).intersects(LOBBY_VOLUME)
 	var mesh := _bake(root, keep, shift)
 	var building := _mesh_node(city, "Company", mesh, pose)
-	building.visibility_range_end = FOG_END
 
 	# Miolo recriado só acima do saguão, e a faixa entre a parede dele e as primeiras janelas.
 	var core := root.get_node("Structure/OfficeCore") as MeshInstance3D
@@ -347,9 +344,6 @@ static func _build_furniture(city: Node3D) -> void:
 		while z < CAMERA_Z_MAX + 40.0:
 			var node := _mesh_node(city, "Furniture", mesh,
 				Transform3D(Basis.IDENTITY, Vector3(entry[1], GROUND_Y, z)))
-			node.visibility_range_end = LOD_FULL_END
-			node.visibility_range_end_margin = LOD_MARGIN
-			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			z += float(entry[2])
 
 
