@@ -19,6 +19,7 @@ const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const MartaActorScript = preload("res://src/gameplay/reception_25d/scripts/marta_actor.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
+const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
 const GODOFREDO_SPRITE = preload("res://src/npcs/assets/manfredo/manfredo_diretor.png")
 const LUCAS_SPRITE = preload("res://src/npcs/assets/lucas/lucas_entregrador.png")
 const RING_TIMEOUT: float = 22.0
@@ -137,6 +138,11 @@ func intro_before_marta(_generation: int) -> bool:
 
 ## Roteiro v4.1 (D1-00A): after Marta leaves, Godofredo comes down from the 6th floor and sets his rules.
 func intro_after_marta(generation: int) -> bool:
+	if day == 2 and not _calls.is_empty() and _calls.front()["at"] == 0:
+		_ring(_calls.pop_front())
+		while presentation._still(generation) and not call.is_empty():
+			await get_tree().process_frame
+		return presentation._still(generation)
 	if day != 1:
 		return true
 	if not await godofredo.arrive_from_cabin(null, null, null, true, 0, 6):
@@ -190,13 +196,12 @@ func fired_lines() -> Array:
 
 # --- day 2 visit ----------------------------------------------------------------------------------
 
-## Day 2 (roteiro v4.1, D2-06): after the 4th service, once a sabotage happened. If the player refused everyone
-## and only Lucas is left, it happens anyway (the "no alarm" lines) so the day can go on.
+## D2-06: a real sabotage is required and the counter pauses after visit four.
 func has_pending_beat() -> bool:
 	if day != 2 or _beat_done or _fired:
 		return false
 	var session = presentation.session
-	return session.served_count >= DAY2_VISIT_AT and (_sabotaged or session.queue_data.size() <= 1)
+	return session.served_count == DAY2_VISIT_AT and _sabotaged
 
 
 ## Godofredo comes down to complain; Marta comes up, they argue across the counter, he leaves, and she gives
@@ -208,7 +213,7 @@ func run_beat(generation: int) -> bool:
 	var marta = p.marta
 	desk.set_marta_present(true)
 	# Any ride still running (the sabotage itself) ends before the scene.
-	while p.watch.riding and p._still(generation):
+	while (p.watch.riding or call_active) and p._still(generation):
 		await get_tree().process_frame
 	if not p._still(generation) or not await godofredo.arrive_from_cabin():
 		return false
@@ -230,15 +235,15 @@ func run_beat(generation: int) -> bool:
 				# Godofredo to the left of the counter, Marta to the right, both diagonal (seen from the desk).
 				var left := _marker(positions, "GodofredoSide", Vector3(-1.35, 0.0, -1.9))
 				var right := _marker(positions, "MartaSide", Vector3(1.35, 0.0, -1.9))
-				godofredo.movement.follow_route([left] as Array[Marker3D])
 				await director.marta_incoming()
-				while godofredo.movement.is_processing() and p._still(generation):
-					await get_tree().process_frame
 				if not p._still(generation) or not await marta.arrive_from_cabin(null, null, right):
 					return false
-				godofredo.orientation.face_when_idle(marta.ground)
-				marta.orientation.face_when_idle(godofredo.ground)
+				var diagonal := _marker(positions, "ArgumentFacing", Vector3(0.0, 0.0, -0.55))
+				marta.orientation.face_when_idle(diagonal)
+				if not await _sidestep_godofredo(left, diagonal, generation):
+					return false
 			"godofredo_sai":
+				marta.orientation.face_when_idle(godofredo.ground)
 				if not await godofredo.leave_into_cabin():
 					return false
 			"marta_balcao":
@@ -272,6 +277,26 @@ func _marker(parent: Node3D, marker_name: String, at: Vector3) -> Marker3D:
 	return marker
 
 
+## Keep the front walk cycle during this sidestep, then hand the turn back to PAPER.
+func _sidestep_godofredo(left: Marker3D, diagonal: Marker3D, generation: int) -> bool:
+	var orientation := godofredo.orientation
+	var movement := godofredo.movement
+	var paper := godofredo.sprite as PaperSprite
+	var previous_position := godofredo.ground.global_position
+	orientation.set_process(false)
+	movement.follow_route([left] as Array[Marker3D])
+	while movement.is_processing() and presentation._still(generation):
+		await get_tree().process_frame
+		var position := godofredo.ground.global_position
+		var delta := get_process_delta_time()
+		if paper and delta > 0.0:
+			paper.update_paper_animation(delta, 1.0, position.distance_to(previous_position) / delta)
+		previous_position = position
+	orientation.face_when_idle(diagonal)
+	orientation.set_process(true)
+	return await _pause(0.3, generation)
+
+
 ## Day 2: Marta's instruction about the delivery goes in the book. No effect on validation: Lucas is a free
 ## choice (S or X), both valid.
 func _add_lucas_note() -> void:
@@ -294,9 +319,9 @@ func _process(delta: float) -> void:
 		return
 	if not call_active and not _speaker_queue.is_empty():
 		_play_speaker(_speaker_queue.pop_front())
-	# Hold the same ring and timeout through an in-person Day 1 conversation.
-	if day == 1 and not call_active and not call.is_empty():
-		if presentation.desk._marta_present:
+	# Hold the same ring and timeout through an in-person conversation.
+	if day in [1, 2] and not call_active and not call.is_empty() and call.get("kind") != "essential":
+		if _hold_phone_for_dialogue():
 			if presentation.devices.ringing:
 				_stop_ringing()
 			return
@@ -326,6 +351,11 @@ func _process(delta: float) -> void:
 func has_remaining_day_one_calls() -> bool:
 	return call_active or not call.is_empty() \
 		or not _calls.is_empty() or not _pending_reaction.is_empty()
+
+
+func _hold_phone_for_dialogue() -> bool:
+	var confrontation: bool = day == 2 and presentation.session.served_count == DAY2_VISIT_AT
+	return presentation.desk._marta_present and (day == 1 or confrontation)
 
 
 func _can_ring() -> bool:
@@ -372,7 +402,7 @@ func _missed_call() -> void:
 func _on_phone_clicked() -> void:
 	if _fired or not presentation.devices.ringing or call_active:
 		return
-	if day == 1 and presentation.desk._marta_present:
+	if _hold_phone_for_dialogue():
 		return
 	_stop_ringing()
 	_answer()
@@ -474,6 +504,7 @@ func _plan_guest() -> Dictionary:
 		var display_name: String = entry.get("nome", "")
 		if (
 			not entry.get("fixo", false) and not entry.get("caso_regra", false)
+			and not entry.get("viagem_inicial_reservada", false)
 			and not display_name.is_empty() and counts[display_name] == 1
 			and not session.has_started_visit_named(display_name) and not guard_has(display_name)
 		):
@@ -551,7 +582,7 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 
 
 func _on_alarm_clicked() -> void:
-	if _fired:
+	if _fired or is_lucas_day_two_alarm_locked():
 		return
 	if presentation.watch.riding and presentation.watch.alarm_locked:
 		# Scripted ride (Lucas): the button does nothing and costs nothing.
@@ -657,6 +688,10 @@ func on_choice(entry: Dictionary, code: int) -> void:
 		_choices[key] = code
 	if entry.get("evento") == "lucas_d2":
 		_lucas_refused = code == RuleValidator.DENY_ACTION
+
+
+func is_lucas_day_two_alarm_locked() -> bool:
+	return day == 2 and _choices.get("lucas_d2") == -1
 
 
 ## Closing lines of a normal end of day (several for day 2), or the schedule's single message.
