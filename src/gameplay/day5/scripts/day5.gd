@@ -4,6 +4,8 @@ extends Node3D
 ## com as portas fechadas, sem troca de cena.
 
 signal arrived
+## A sala terminou (Marta caiu). Ponto de entrada da futura perseguição.
+signal chase_ready
 
 enum Stage { WAITING, BOARDING, CLOSING, TRAVELING, SUBSOLO }
 
@@ -23,11 +25,14 @@ var travel_elapsed: float = 0.0
 @onready var lobby_door: AnimatableBody3D = $Entrada/E3Door
 @onready var subsolo_door: AnimatableBody3D = $Subsolo/E3Door
 @onready var ambience: AudioStreamPlayer = $Subsolo/Ambience
+@onready var room: Node3D = $Subsolo/Sala
 
 
 func _ready() -> void:
 	subsolo.visible = false
 	player.interact_pressed.connect(_on_interact)
+	room.setup(player, hud)
+	room.chase_ready.connect(chase_ready.emit)
 	# O wav é importado sem loop.
 	ambience.finished.connect(ambience.play)
 
@@ -43,6 +48,8 @@ func _on_interact() -> void:
 	if can_interact():
 		stage = Stage.BOARDING
 		lobby_door.open()
+	elif stage == Stage.SUBSOLO:
+		room.interact()
 
 
 ## A cápsula inteira passou da folha da porta e está dentro da cabine.
@@ -52,7 +59,7 @@ func is_player_inside_cabin() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	hud.set_prompt_visible(can_interact())
+	hud.set_prompt_visible(can_interact() or (stage == Stage.SUBSOLO and room.can_interact()))
 	match stage:
 		Stage.BOARDING:
 			if lobby_door.is_open() and is_player_inside_cabin():

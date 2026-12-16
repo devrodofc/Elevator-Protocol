@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_hud.gd" id="3_hud"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_door.gd" id="4_door"]
 [ext_resource type="AudioStream" uid="uid://u87iy2ki7qj0" path="res://sounds/ambience/ambience_basement.wav" id="5_ambience"]
+[ext_resource type="PackedScene" path="res://src/gameplay/day5/scenes/day5_room.tscn" id="6_room"]
 
 [sub_resource type="Environment" id="Environment_day5"]
 background_mode = 1
@@ -187,6 +188,8 @@ stream = ExtResource("5_ambience")
 volume_db = -8.0
 bus = &"SFX"
 
+[node name="Sala" parent="Subsolo" instance=ExtResource("6_room")]
+
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 6)
 script = ExtResource("2_player")
@@ -242,3 +245,21 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 12
 text = "Aperte E para interagir"
 horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -112.0
+offset_right = 230.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3

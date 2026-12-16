@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_room.gd" id="1_room"]
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/test_sprite.gd" id="2_sprite"]
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="3_paper"]
+[ext_resource type="Resource" path="res://src/npcs/assets/marta/paper_animation.tres" id="4_marta"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/marta/marta_1_frame.png" id="5_marta_tex"]
+[ext_resource type="Resource" path="res://src/npcs/assets/boris/paper_animation.tres" id="6_boris"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/boris/front/idle.png" id="7_boris_tex"]
+[ext_resource type="Resource" path="res://src/npcs/assets/tiao/paper_animation.tres" id="8_tiao"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/tiao/tiao_jardineiro.png" id="9_tiao_tex"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/rodolfo/states/bloody.png" id="10_rodolfo_tex"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody_captured.png" id="11_captured"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/front/idle.png" id="12_front_idle"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/front/walk_01.png" id="13_front_walk1"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/front/walk_02.png" id="14_front_walk2"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/idle.png" id="15_back_idle"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/walk_01.png" id="16_back_walk1"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/walk_02.png" id="17_back_walk2"]
+
+[sub_resource type="Resource" id="Paper_godofredo"]
+script = ExtResource("3_paper")
+base_texture = ExtResource("12_front_idle")
+front_idle = ExtResource("12_front_idle")
+front_walk_01 = ExtResource("13_front_walk1")
+front_walk_02 = ExtResource("14_front_walk2")
+back_idle = ExtResource("15_back_idle")
+back_walk_01 = ExtResource("16_back_walk1")
+back_walk_02 = ExtResource("17_back_walk2")
+
+[sub_resource type="CylinderShape3D" id="Shape_actor"]
+radius = 0.28
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="Shape_chair"]
+size = Vector3(0.7, 1.0, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.3, 0.2, 0.13, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_metal"]
+albedo_color = Color(0.5, 0.51, 0.53, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Material_door"]
+albedo_color = Color(0.2, 0.22, 0.21, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_rope"]
+albedo_color = Color(0.55, 0.47, 0.31, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_fallen"]
+albedo_color = Color(0.45, 0.2, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_seat"]
+material = SubResource("Material_wood")
+size = Vector3(0.5, 0.45, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_backrest"]
+material = SubResource("Material_wood")
+size = Vector3(0.08, 1.05, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_service_door"]
+material = SubResource("Material_door")
+size = Vector3(0.06, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_rope"]
+material = SubResource("Material_rope")
+size = Vector3(0.14, 0.14, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_handle"]
+material = SubResource("Material_wood")
+size = Vector3(0.04, 0.95, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_blade"]
+material = SubResource("Material_metal")
+size = Vector3(0.22, 0.28, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_fallen_body"]
+material = SubResource("Material_fallen")
+size = Vector3(1.35, 0.25, 0.45)
+
+[sub_resource type="SphereMesh" id="Mesh_fallen_head"]
+material = SubResource("Material_fallen")
+radius = 0.14
+height = 0.28
+
+[node name="Sala" type="Node3D"]
+script = ExtResource("1_room")
+
+[node name="Marta" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 0, 13.9)
+
+[node name="Sprite" type="Sprite3D" parent="Marta"]
+pixel_size = 0.0075
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+script = ExtResource("2_sprite")
+source_texture = ExtResource("5_marta_tex")
+paper_animations = [ExtResource("4_marta")]
+
+[node name="Body" type="StaticBody3D" parent="Marta"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Marta/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_actor")
+
+[node name="Boris" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 11.1)
+
+[node name="Sprite" type="Sprite3D" parent="Boris"]
+pixel_size = 0.0088
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+script = ExtResource("2_sprite")
+source_texture = ExtResource("7_boris_tex")
+paper_animations = [ExtResource("6_boris")]
+
+[node name="Body" type="StaticBody3D" parent="Boris"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boris/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_actor")
+
+[node name="Tiao" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 21.6, 0, 16.0)
+
+[node name="Sprite" type="Sprite3D" parent="Tiao"]
+pixel_size = 0.0075
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+script = ExtResource("2_sprite")
+source_texture = ExtResource("9_tiao_tex")
+paper_animations = [ExtResource("8_tiao")]
+
+[node name="Body" type="StaticBody3D" parent="Tiao"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Tiao/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_actor")
+
+[node name="Rodolfo" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.5, 0, 12.75)
+
+[node name="Sprite" type="Sprite3D" parent="Rodolfo"]
+pixel_size = 0.0065
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+script = ExtResource("2_sprite")
+source_texture = ExtResource("10_rodolfo_tex")
+
+[node name="Cadeira" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 12.75)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cadeira"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_chair")
+
+[node name="Assento" type="MeshInstance3D" parent="Cadeira"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+mesh = SubResource("Mesh_seat")
+
+[node name="Encosto" type="MeshInstance3D" parent="Cadeira"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.525, 0)
+mesh = SubResource("Mesh_backrest")
+
+[node name="PortaDeServico" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.97, 1.1, 10)
+mesh = SubResource("Mesh_service_door")
+
+[node name="Godofredo" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19, 0, 17.55)
+
+[node name="Sprite" type="Sprite3D" parent="Godofredo"]
+pixel_size = 0.0075
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+script = ExtResource("2_sprite")
+source_texture = ExtResource("11_captured")
+paper_animations = [SubResource("Paper_godofredo")]
+
+[node name="Amarras" type="Node3D" parent="Godofredo"]
+
+[node name="PulsoE" type="MeshInstance3D" parent="Godofredo/Amarras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 1.55, -0.1)
+mesh = SubResource("Mesh_rope")
+
+[node name="PulsoD" type="MeshInstance3D" parent="Godofredo/Amarras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 1.55, -0.1)
+mesh = SubResource("Mesh_rope")
+
+[node name="TornozeloE" type="MeshInstance3D" parent="Godofredo/Amarras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.12, -0.1)
+mesh = SubResource("Mesh_rope")
+
+[node name="TornozeloD" type="MeshInstance3D" parent="Godofredo/Amarras"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.12, -0.1)
+mesh = SubResource("Mesh_rope")
+
+[node name="Pa" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.45, 0, 17.55)
+
+[node name="Modelo" type="Node3D" parent="Pa"]
+
+[node name="Cabo" type="MeshInstance3D" parent="Pa/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Mesh_handle")
+
+[node name="Lamina" type="MeshInstance3D" parent="Pa/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("Mesh_blade")
+
+[node name="MartaCaida" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, 14.2)
+
+[node name="Corpo" type="MeshInstance3D" parent="MartaCaida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("Mesh_fallen_body")
+
+[node name="Cabeca" type="MeshInstance3D" parent="MartaCaida"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0.14, 0)
+mesh = SubResource("Mesh_fallen_head")

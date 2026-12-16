@@ -1,10 +1,11 @@
 extends CanvasLayer
-## HUD do Dia 5: barra de stamina e prompt de interação. Aparência provisória.
+## HUD do Dia 5: barra de stamina, prompt de interação e legenda das falas. Aparência provisória.
 
 @export var player_path: NodePath
 
 @onready var bar: ProgressBar = $StaminaBar
 @onready var prompt: Label = $Prompt
+@onready var subtitle: Label = $Subtitle
 @onready var _player: Node = get_node(player_path)
 
 
@@ -16,3 +17,8 @@ func _process(_delta: float) -> void:
 
 func set_prompt_visible(shown: bool) -> void:
 	prompt.visible = shown
+
+
+func set_subtitle(text: String) -> void:
+	subtitle.text = text
+	subtitle.visible = not text.is_empty()

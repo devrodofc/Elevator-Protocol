@@ -5,7 +5,7 @@ extends SceneTree
 
 # Coordenadas locais ao Subsolo, no plano XZ.
 const OUTBOUND: Array[Vector2] = [
-	Vector2(0, 1), Vector2(0, 12.75), Vector2(13, 12.75), Vector2(19, 12.75)
+	Vector2(0, 1), Vector2(0, 12.75), Vector2(13, 12.75), Vector2(16, 9.3)
 ]
 const INBOUND: Array[Vector2] = [
 	Vector2(13, 12.75), Vector2(0, 12.75), Vector2(0, 1), Vector2(0, -1.4)
@@ -152,7 +152,7 @@ func _scenario() -> void:
 		)
 
 	# Parede da sala bloqueia (limite em x local = 24).
-	_face(subsolo.to_global(Vector3(30, 0, 12.75)))
+	_face(subsolo.to_global(Vector3(30, 0, 9.3)))
 	_key(KEY_W)
 	await _frames(240)
 	_key(KEY_W, false)
