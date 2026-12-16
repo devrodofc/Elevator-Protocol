@@ -1,8 +1,8 @@
 extends Node3D
 ## Sala do Subsolo (roteiro v4.1, D5-04 a D5-06): discussão, resgate, pá e golpe.
 ## Filha do Subsolo: todas as posições são locais a ele. A sala só avança por `step`, que nunca
-## retrocede; sair e voltar não reinicia nada. Termina em `chase_ready`; a perseguição é de outra
-## sprint.
+## retrocede; sair e voltar não reinicia nada. Termina em `chase_ready`; a perseguição fica em
+## `day5_chaser.gd`, que move Boris e informa a velocidade dele em `boris_speed`.
 
 ## Emitido uma única vez, depois que o golpe termina e Marta está no chão.
 signal chase_ready
@@ -43,6 +43,8 @@ const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(23.7, 0, 10)
 @export_range(15.0, 90.0, 1.0, "suffix:°") var strike_half_angle: float = 60.0
 
 var step: Step = Step.WAITING
+## Velocidade de Boris na perseguição, para a animação de passos.
+var boris_speed: float = 0.0
 
 var _player: CharacterBody3D
 var _hud: CanvasLayer
@@ -181,6 +183,8 @@ func _speed_of(actor: Node3D) -> float:
 		return tiao_speed
 	if actor == godofredo and _godofredo_fleeing:
 		return godofredo_speed
+	if actor == boris:
+		return boris_speed
 	return 0.0
 
 

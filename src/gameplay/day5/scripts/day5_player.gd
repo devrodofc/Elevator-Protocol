@@ -16,6 +16,8 @@ const TRACKED_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT]
 
 var stamina := Stamina.new()
 var running: bool = false
+## Desfecho da perseguição: sem movimento, olhar nem interação.
+var locked: bool = false
 
 var _keys: Dictionary[Key, bool] = {}
 
@@ -45,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.physical_keycode in TRACKED_KEYS:
 			_keys[key.physical_keycode] = key.pressed
 		elif key.pressed and not key.echo:
-			if key.physical_keycode == KEY_E:
+			if key.physical_keycode == KEY_E and not locked:
 				interact_pressed.emit()
 			elif key.physical_keycode == KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -55,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	var motion := event as InputEventMouseMotion
-	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not locked:
 		look(motion.screen_relative)
 
 
@@ -78,6 +80,8 @@ func _physics_process(delta: float) -> void:
 		)
 		. limit_length()
 	)
+	if locked:
+		input = Vector2.ZERO
 	var moving: bool = not input.is_zero_approx()
 	var run_time: float = stamina.step(delta, _held(KEY_SHIFT), moving)
 	running = run_time > 0.0

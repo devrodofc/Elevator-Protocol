@@ -4,8 +4,11 @@ extends Node3D
 ## com as portas fechadas, sem troca de cena.
 
 signal arrived
-## A sala terminou (Marta caiu). Ponto de entrada da futura perseguição.
+## A sala terminou (Marta caiu). A perseguição começa neste sinal.
 signal chase_ready
+## Desfechos exclusivos da perseguição, para a sprint dos finais. Só um dispara, uma vez.
+signal escaped
+signal captured
 
 enum Stage { WAITING, BOARDING, CLOSING, TRAVELING, SUBSOLO }
 
@@ -26,6 +29,7 @@ var travel_elapsed: float = 0.0
 @onready var subsolo_door: AnimatableBody3D = $Subsolo/E3Door
 @onready var ambience: AudioStreamPlayer = $Subsolo/Ambience
 @onready var room: Node3D = $Subsolo/Sala
+@onready var chaser: Node = $Subsolo/Perseguicao
 
 
 func _ready() -> void:
@@ -33,6 +37,10 @@ func _ready() -> void:
 	player.interact_pressed.connect(_on_interact)
 	room.setup(player, hud)
 	room.chase_ready.connect(chase_ready.emit)
+	chaser.setup(player, room, hud)
+	room.chase_ready.connect(chaser.start)
+	chaser.escaped.connect(escaped.emit)
+	chaser.captured.connect(captured.emit)
 	# O wav é importado sem loop.
 	ambience.finished.connect(ambience.play)
 
@@ -48,7 +56,7 @@ func _on_interact() -> void:
 	if can_interact():
 		stage = Stage.BOARDING
 		lobby_door.open()
-	elif stage == Stage.SUBSOLO:
+	elif stage == Stage.SUBSOLO and not chaser.escape():
 		room.interact()
 
 
@@ -59,7 +67,9 @@ func is_player_inside_cabin() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	hud.set_prompt_visible(can_interact() or (stage == Stage.SUBSOLO and room.can_interact()))
+	hud.set_prompt_visible(
+		can_interact() or (stage == Stage.SUBSOLO and (room.can_interact() or chaser.can_escape()))
+	)
 	match stage:
 		Stage.BOARDING:
 			if lobby_door.is_open() and is_player_inside_cabin():

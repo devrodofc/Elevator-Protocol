@@ -36,6 +36,9 @@ const DISCUSSION: Array[Dictionary] = [
 	{"speaker": "MARTA", "text": "Pode deixar, senhor."},
 ]
 
+## Pensamento da protagonista ao começar a perseguição (D5-07), em maiúsculas no roteiro.
+const CHASE_THOUGHT := "PRECISO CORRER!"
+
 const RESCUE: Dictionary = {
 	"speaker": "GODOFREDO",
 	"text": "Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!",
