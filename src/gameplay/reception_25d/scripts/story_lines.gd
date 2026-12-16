@@ -112,6 +112,8 @@ const MARTA_INTRO := {
 	],
 }
 
+const BORIS_INTRO := "Humpf... Boris aqui... Vou ficar ali..."
+
 ## Roteiro v4.1: o que a Marta diz antes e depois de cada regra, por dia e na ordem dos anúncios.
 ## A regra sorteada (e a lore de complemento, se sair) fica entre "antes" e "depois".
 const RULE_TALK := {

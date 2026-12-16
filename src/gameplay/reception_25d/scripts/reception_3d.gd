@@ -122,7 +122,7 @@ func _ready() -> void:
 		return
 	if CampaignRun.is_active():
 		dia_em_andamento = CampaignRun.schedule_for_day(CampaignRun.get_checkpoint_day())
-		if CampaignRun.get_checkpoint_day() != 1:
+		if CampaignRun.get_checkpoint_day() not in [1, 3]:
 			_retry_day = 0
 		StoryScript.restore_continuity(CampaignRun.history())
 	super()
@@ -303,6 +303,8 @@ func _process(delta: float) -> void:
 		papers.append(marta.paper)
 	if story:
 		papers.append(story.godofredo.paper)
+		if story.boris:
+			papers.append(story.boris.paper)
 	for balloon in papers:
 		var board: CanvasItem = balloon.dialogue.get_node("Board")
 		var target_alpha := 0.0 if not desk.modal.kind.is_empty() else 1.0
@@ -403,6 +405,8 @@ func _finish_day_intro(generation: int) -> void:
 func _skip_intro(generation: int) -> void:
 	director.lights_now()
 	story.on_retry()
+	if story.boris:
+		story.restore_boris_post()
 	var opening: MartaRule = session.take_waiting_rule(generation)
 	if opening != null:
 		desk.set_marta_present(true)
@@ -833,7 +837,7 @@ func _restart_shift() -> void:
 	if ambient:
 		ambient.cancel()
 	dia_em_andamento = session.schedule_config
-	_retry_day = 0 if CampaignRun.is_active() and session.day_number != 1 else session.day_number
+	_retry_day = 0 if CampaignRun.is_active() and session.day_number == 2 else session.day_number
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	get_tree().change_scene_to_file(_shift_scene_path())
@@ -1179,8 +1183,12 @@ func cancel_preview() -> void:
 
 
 func _cancel_story_walks() -> void:
-	if is_instance_valid(story) and is_instance_valid(story.godofredo):
-		story.godofredo.cancel()
+	if is_instance_valid(story):
+		if is_instance_valid(story.godofredo):
+			story.godofredo.cancel()
+		if is_instance_valid(story.boris):
+			end_rear_passage(story.boris.ground)
+			story.boris.cancel()
 	var lucas := get_node_or_null("Lucas") as MartaActor
 	if lucas:
 		lucas.cancel()

@@ -169,12 +169,31 @@ func _day_three(retry: bool) -> bool:
 		previous.queue_free()
 		await process_frame
 	var presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
-	presenter.dia_em_andamento = load("res://src/gameplay/schedules/day3.tres")
 	seed(4203)
-	change_scene_to_file(SCENE)
+	if retry:
+		var save_dir := DirAccess.create_temp("elevator-day3-boris")
+		if save_dir == null:
+			return false
+		var store := CampaignSaveStore.new(save_dir.get_current_dir())
+		if store.create_campaign(1, true).error != OK \
+				or store.register_checkpoint(1, "day_1").error != OK \
+				or store.register_checkpoint(1, "day_2", {"day": 1}).error != OK \
+				or store.register_checkpoint(1, "day_3", {"day": 2}).error != OK:
+			return false
+		if root.get_node("CampaignRun").continue_slot(1, store).error != OK:
+			return false
+	else:
+		presenter.dia_em_andamento = load("res://src/gameplay/schedules/day3.tres")
+		change_scene_to_file(SCENE)
 	await scene_changed
 	var scene := current_scene
 	scene.story._rng.seed = 4203
+	var boris = scene.story.boris
+	var boris_ground: Node3D = boris.ground
+	var saw_marta := false
+	var saw_boris_in_e3 := false
+	var saw_boris_speak := false
+	var saw_boris_walk_back := false
 	var essential_expirations: Array[int] = []
 	scene.story.call_finished.connect(func(answered):
 		if not answered and scene.session.state == scene.session.State.RULE:
@@ -205,10 +224,36 @@ func _day_three(retry: bool) -> bool:
 			check(current_scene.session.active_rules.size() == 1,
 				"Retry restores only Godofredo's permanent rule")
 			check(current_scene.story._calls.size() == 2, "Retry restores the two named authorizations")
+			check(root.get_node("CampaignRun").checkpoint == "day_3",
+				"Retry stays on the campaign checkpoint")
+			for i in 120:
+				if current_scene.story.boris.ground.visible:
+					break
+				await process_frame
+			check(not is_instance_valid(boris_ground), "The previous Boris was freed")
+			check(not current_scene.marta.ground.visible and not current_scene.story.boris.paper.visible,
+				"Retry skips the opening conversations")
+			_check_boris_post(current_scene)
 			presenter.dia_em_andamento = null
 			return true
 		var session = scene.session
 		var served: int = session.served_count
+		if not saw_boris_speak and scene.marta.paper.visible:
+			saw_marta = true
+		if boris.passenger_id in boris.cabin.occupants:
+			saw_boris_in_e3 = boris.cabin.name == "Elevator03"
+		if boris.paper.visible and not saw_boris_speak:
+			saw_boris_speak = true
+			check(saw_marta and saw_boris_in_e3 and not scene.marta.ground.visible,
+				"Boris disembarks from E3 and speaks after Marta has left")
+			check(boris.character_id == "boris" and boris.paper.dialogue._name_label.text == "Boris",
+				"Boris speaks under his own identity")
+			check(" ".join(boris.paper.dialogue._pages) == "Humpf... Boris aqui... Vou ficar ali...",
+				"Boris speaks the approved introduction")
+			check(session.queue_data.size() == 12 and served == 0 and scene.waiting_line._actors.is_empty(),
+				"Neither story actor counts as a visit and the queue waits until Boris reaches his post")
+		if saw_boris_speak and boris.movement.is_processing() and boris.sprite._back:
+			saw_boris_walk_back = true
 		if scene.stage == scene.Stage.CONCLUDING:
 			break
 		if scene.watch.riding and scene.watch.active_ride.get("passenger") in ["Rodolfo", "Seu Tião"] \
@@ -256,6 +301,8 @@ func _day_three(retry: bool) -> bool:
 				and not scene.desk._waiting_closing_line and visits.size() == served:
 			var entry: Dictionary = scene.visit_entry
 			if served == 0:
+				check(saw_boris_speak and saw_boris_walk_back, "Boris shows his back walking to the post")
+				_check_boris_post(scene)
 				check(session.active_rules.size() == 1 and story.guard != null,
 					"Only the permanent sixth-floor guard is active at opening")
 			visits.append(entry.nome)
@@ -286,6 +333,28 @@ func _day_three(retry: bool) -> bool:
 	check(scene.story._takeovers_left in [0, 1, 2], "Common sabotages occurred within the three-sabotage budget")
 	presenter.dia_em_andamento = null
 	return true
+
+
+func _check_boris_post(scene: Node2D) -> void:
+	var boris = scene.story.boris
+	var positions := scene.get_node("RoomViewport/Room/VisitorPositions")
+	var post: Vector3 = boris.ground.global_position
+	var left: Vector3 = positions.get_node("EntranceLeft").global_position
+	var right: Vector3 = positions.get_node("EntranceRight").global_position
+	var rear: Vector3 = positions.get_node("AmbientRoutes/RearTurn").global_position
+	check(boris.ground.visible and not boris.movement.is_processing() \
+		and post.is_equal_approx(scene.story._boris_post.global_position),
+		"Boris stands at his post")
+	check(left.x < post.x and post.x < right.x and rear.z - post.z >= 0.6,
+		"Boris stays between the doors behind the rear crossing")
+	check(boris.sprite.source_texture.resource_path.ends_with("/boris/front/idle.png")
+		and boris.sprite.has_paper_animation() and boris.sprite.billboard == BaseMaterial3D.BILLBOARD_DISABLED,
+		"Boris uses his own PAPER resource")
+	check(not boris.sprite._back and boris.sprite.facing_camera(boris.orientation.camera) > 0.0,
+		"Boris faces the protagonist at his post")
+	check(boris.cabin.occupants.is_empty() and boris.cabin.state == boris.cabin.State.CLOSED
+		and scene._rear_passenger != boris.ground and scene._corridor_passenger != boris.ground,
+		"The post does not retain the E3, rear crossing or corridor reservations")
 
 
 ## godot-gdscript-headless-testing: a runtime error aborts only the scenario function, which then hands back

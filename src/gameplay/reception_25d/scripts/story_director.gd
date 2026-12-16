@@ -13,6 +13,7 @@ const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const MartaActorScript = preload("res://src/gameplay/reception_25d/scripts/marta_actor.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
 const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
+const BORIS_PAPER = preload("res://src/npcs/assets/boris/paper_animation.tres")
 const GODOFREDO_SPRITE = preload("res://src/npcs/assets/manfredo/manfredo_diretor.png")
 const LUCAS_SPRITE = preload("res://src/npcs/assets/lucas/lucas_entregrador.png")
 const RING_TIMEOUT: float = 22.0
@@ -30,6 +31,8 @@ var presentation: Node2D
 var day: int = 1
 var guard: Resource
 var godofredo: MartaActorScript
+var boris: MartaActorScript
+var _boris_post: Marker3D
 var warnings: int = 0
 var saved: int = 0
 var taken: int = 0
@@ -80,6 +83,21 @@ func setup(owner_scene: Node2D) -> void:
 	godofredo.default_sprite = GODOFREDO_SPRITE
 	presentation.add_child(godofredo)
 	godofredo.setup(presentation)
+	if day == 3:
+		var positions := presentation.get_node("RoomViewport/Room/VisitorPositions") as Node3D
+		# Leave the rear crossing in front of the post and the door approaches to either side.
+		_boris_post = _marker(positions, "BorisPost", Vector3(-1.65, 0.0, -10.75))
+		boris = MartaActorScript.new()
+		boris.name = "Boris"
+		boris.character_id = "boris"
+		boris.cabin_name = "Elevator03"
+		boris.default_sprite = BORIS_PAPER.base_texture
+		presentation.add_child(boris)
+		boris.setup(presentation)
+		boris.ground.name = "BorisGround"
+		var sprite := boris.sprite as PaperSprite
+		sprite.paper_animations = [BORIS_PAPER]
+		sprite.apply_visit_texture(boris.default_sprite)
 	var devices = presentation.devices
 	devices.phone_clicked.connect(_on_phone_clicked)
 	devices.alarm_clicked.connect(_on_alarm_clicked)
@@ -129,6 +147,8 @@ func intro_before_marta(_generation: int) -> bool:
 
 ## Roteiro v4.1 (D1-00A): after Marta leaves, Godofredo comes down from the 6th floor and sets his rules.
 func intro_after_marta(generation: int) -> bool:
+	if day == 3:
+		return await _introduce_boris(generation)
 	if day == 2 and not _calls.is_empty() and _calls.front()["at"] == 0:
 		_ring(_calls.pop_front())
 		while presentation._still(generation) and not call.is_empty():
@@ -151,6 +171,27 @@ func intro_after_marta(generation: int) -> bool:
 	if not presentation._still(generation):
 		return false
 	return await godofredo.leave_into_cabin(0, 6)
+
+
+func _introduce_boris(generation: int) -> bool:
+	if not await boris.arrive_from_cabin() or not presentation._still(generation):
+		return false
+	if not await boris.speak("Boris", Lines.BORIS_INTRO) or not presentation._still(generation):
+		return false
+	if not presentation.begin_rear_passage(boris.ground):
+		return false
+	var arrived := await boris.walk_to(_boris_post)
+	presentation.end_rear_passage(boris.ground)
+	if not arrived or not presentation._still(generation):
+		return false
+	boris.orientation.face_when_idle(boris.orientation.camera)
+	return true
+
+
+func restore_boris_post() -> void:
+	boris.movement.reset_at(_boris_post)
+	boris.ground.show()
+	boris.orientation.face_when_idle(boris.orientation.camera)
 
 
 ## Roteiro v4.1: what Marta says before and after the rule of this announcement (0-based, in order).
