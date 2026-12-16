@@ -17,8 +17,13 @@ const PASSANDO_PAGINA := preload("res://sounds/sfx/passando_pagina.mp3")
 const MUSICA_GAMEPLAY := preload("res://sounds/music/music_gameplay.mp3")
 const MUSICA_ERRADA := preload("res://sounds/music/music_reverse.mp3")
 
-## Volume inicial de cada bus, em % (0 a 100), igual aos sliders das opções. 50% = -6 dB.
-const DEFAULT_BUS_PERCENT := {&"Master": 100.0, &"Music": 50.0, &"SFX": 100.0}
+## Volume inicial de cada bus, em % (0 a 100), igual aos sliders das opções.
+## Geral e SFX: ganho = % x MAX_GAIN (50% = 0 dB). Música: ganho = % (50% = -6 dB).
+const DEFAULT_BUS_PERCENT := {&"Master": 50.0, &"Music": 50.0, &"SFX": 50.0}
+const MAX_GAIN: float = 2.0
+const GAIN_BUSES: Array[StringName] = [&"Master", &"SFX"]
+## Teto de saída do limitador do Master (default_bus_layout.tres).
+const OUTPUT_CEILING_DB: float = -0.5
 
 ## Volumes de cada player, em dB (0 = volume do arquivo; não passar de ~+6).
 ## Medido: menu a -6 dB e gameplay a 0 dB (com o limitador) ficam iguais, ~-19,5 dBFS de média;
@@ -127,9 +132,39 @@ func _apply_default_volumes() -> void:
 		if bus == -1:
 			push_warning("Bus de áudio não encontrado: " + bus_name)
 			continue
-		var percent: float = DEFAULT_BUS_PERCENT[bus_name]
-		AudioServer.set_bus_mute(bus, percent <= 0.0)
-		AudioServer.set_bus_volume_linear(bus, maxf(percent, 0.0) / 100.0)
+		set_bus_percent(bus_name, DEFAULT_BUS_PERCENT[bus_name])
+
+
+## Valor do slider (0 a 100) correspondente ao volume atual do bus.
+static func bus_percent(bus_name: StringName) -> float:
+	var bus := AudioServer.get_bus_index(bus_name)
+	if bus == -1 or AudioServer.is_bus_mute(bus):
+		return 0.0
+	var max_gain := MAX_GAIN if bus_name in GAIN_BUSES else 1.0
+	return clampf(AudioServer.get_bus_volume_linear(bus) / max_gain * 100.0, 0.0, 100.0)
+
+
+## Aplica o valor do slider (0 a 100) ao bus. 0 silencia.
+static func set_bus_percent(bus_name: StringName, percent: float) -> void:
+	var bus := AudioServer.get_bus_index(bus_name)
+	if bus == -1:
+		push_warning("Bus de áudio não encontrado: " + bus_name)
+		return
+	AudioServer.set_bus_mute(bus, percent <= 0.0)
+	if percent <= 0.0:
+		return
+	var max_gain := MAX_GAIN if bus_name in GAIN_BUSES else 1.0
+	AudioServer.set_bus_volume_linear(bus, percent / 100.0 * max_gain)
+	if bus_name == &"Master":
+		_update_master_ceiling(bus)
+
+
+## O volume do bus é aplicado depois dos efeitos dele: o teto desconta o ganho do Geral.
+static func _update_master_ceiling(bus: int) -> void:
+	for index in AudioServer.get_bus_effect_count(bus):
+		var limiter := AudioServer.get_bus_effect(bus, index) as AudioEffectHardLimiter
+		if limiter:
+			limiter.ceiling_db = minf(0.0, OUTPUT_CEILING_DB - AudioServer.get_bus_volume_db(bus))
 
 
 ## Bus da música do gameplay com o limitador (criado em código para não mexer no default_bus_layout.tres).

@@ -40,36 +40,11 @@ func refresh() -> void:
 
 
 func _load_slider(slider: HSlider, bus_name: String) -> void:
-	var bus := AudioServer.get_bus_index(bus_name)
-
-	if bus == -1:
-		push_warning("Bus de áudio não encontrado: " + bus_name)
-		return
-
-	var volume := 0.0
-
-	if not AudioServer.is_bus_mute(bus):
-		volume = db_to_linear(
-			AudioServer.get_bus_volume_db(bus)
-		) * 100.0
-
-	slider.set_value_no_signal(clampf(volume, 0.0, 100.0))
+	slider.set_value_no_signal(Audio.bus_percent(bus_name))
 
 
 func _set_volume(bus_name: String, value: float) -> void:
-	var bus := AudioServer.get_bus_index(bus_name)
-
-	if bus == -1:
-		return
-
-	if value <= 0.0:
-		AudioServer.set_bus_mute(bus, true)
-	else:
-		AudioServer.set_bus_mute(bus, false)
-		AudioServer.set_bus_volume_db(
-			bus,
-			linear_to_db(value / 100.0)
-		)
+	Audio.set_bus_percent(bus_name, value)
 
 
 func _toggle_fullscreen() -> void:
