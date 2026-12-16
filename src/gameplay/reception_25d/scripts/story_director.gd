@@ -19,6 +19,7 @@ const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const MartaActorScript = preload("res://src/gameplay/reception_25d/scripts/marta_actor.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
+const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
 const GODOFREDO_SPRITE = preload("res://src/npcs/assets/manfredo/manfredo_diretor.png")
 const LUCAS_SPRITE = preload("res://src/npcs/assets/lucas/lucas_entregrador.png")
 const RING_TIMEOUT: float = 22.0
@@ -234,15 +235,13 @@ func run_beat(generation: int) -> bool:
 				# Godofredo to the left of the counter, Marta to the right, both diagonal (seen from the desk).
 				var left := _marker(positions, "GodofredoSide", Vector3(-1.35, 0.0, -1.9))
 				var right := _marker(positions, "MartaSide", Vector3(1.35, 0.0, -1.9))
-				godofredo.movement.follow_route([left] as Array[Marker3D])
 				await director.marta_incoming()
-				while godofredo.movement.is_processing() and p._still(generation):
-					await get_tree().process_frame
 				if not p._still(generation) or not await marta.arrive_from_cabin(null, null, right):
 					return false
 				var diagonal := _marker(positions, "ArgumentFacing", Vector3(0.0, 0.0, -0.55))
-				godofredo.orientation.face_when_idle(diagonal)
 				marta.orientation.face_when_idle(diagonal)
+				if not await _sidestep_godofredo(left, diagonal, generation):
+					return false
 			"godofredo_sai":
 				marta.orientation.face_when_idle(godofredo.ground)
 				if not await godofredo.leave_into_cabin():
@@ -276,6 +275,26 @@ func _marker(parent: Node3D, marker_name: String, at: Vector3) -> Marker3D:
 		parent.add_child(marker)
 		marker.position = at
 	return marker
+
+
+## Keep the front walk cycle during this sidestep, then hand the turn back to PAPER.
+func _sidestep_godofredo(left: Marker3D, diagonal: Marker3D, generation: int) -> bool:
+	var orientation := godofredo.orientation
+	var movement := godofredo.movement
+	var paper := godofredo.sprite as PaperSprite
+	var previous_position := godofredo.ground.global_position
+	orientation.set_process(false)
+	movement.follow_route([left] as Array[Marker3D])
+	while movement.is_processing() and presentation._still(generation):
+		await get_tree().process_frame
+		var position := godofredo.ground.global_position
+		var delta := get_process_delta_time()
+		if paper and delta > 0.0:
+			paper.update_paper_animation(delta, 1.0, position.distance_to(previous_position) / delta)
+		previous_position = position
+	orientation.face_when_idle(diagonal)
+	orientation.set_process(true)
+	return await _pause(0.3, generation)
 
 
 ## Day 2: Marta's instruction about the delivery goes in the book. No effect on validation: Lucas is a free
