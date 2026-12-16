@@ -242,7 +242,7 @@ reais, foco, renderização, leitura ou áudio.
 
 Abrir **`src/gameplay/reception/scenes/reception.tscn`**, a recepção 2D, em
 Godot 4.7.2 e usar F6. Não usar a cena 2.5D para aprovar esta baseline. Uma nova
-execução começa no dia 1; para revisar dias 2/3 isolados, P abre o cheat original,
+execução começa no dia 1; para revisar dias 2/3 isolados, `/jump` abre o cheat original,
 mas isso não substitui a progressão natural.
 
 Registrar por execução: data, engine, branch, dia, regra anunciada, pedido,

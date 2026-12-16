@@ -189,7 +189,7 @@ Pronto quando: um dia inteiro roda com entrada à esquerda, saída à direita, r
 - SFX novos (risada, pá, impacto, passos/corrida, ligação cortada), mixagem.
 - Se houver "Continuar" com save em disco: seguir a skill `save-systems` (JSON com `version`, gravação atômica com
   `.bak`, em `user://`), a partir dos dados que o `CampaignState` já guarda (escolhas e relatórios, só dados).
-- Revisar `AGENTS.md` e `docs/technical/`, cheat (P) com Dias 1–5, F9 pulando até o Dia 5, export e QA completa
+- Revisar `AGENTS.md` e `docs/technical/`, cheat (`/jump`) com Dias 1–5, F9 pulando até o Dia 5, export e QA completa
   (checklists de cada parte do roteiro).
 
 ---

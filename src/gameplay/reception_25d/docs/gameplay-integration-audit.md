@@ -84,7 +84,7 @@ arquivos existentes para conferir a preservação ao final, incluindo os não ra
 | `SceneTransition` | `autoload/scene_transition/scene_transition.tscn`, `autoload/scene_transition/scene_transition.gd` | Fade/título, bloqueio de cliques, troca de cena, `_busy` e `finished`. Layer 50. |
 | `MusicMenu` | `sounds/music/menu/music_menu.tscn`, `sounds/music/menu/music_menu.gd` | Música do menu; `play_if_stopped()` / `stop_music()`. Inicia também ao executar uma cena com F6. |
 | `Audio` | `autoload/audio/audio.gd` | Música, SFX, loops, fade, volumes e bus de música criado em execução; `PROCESS_MODE_ALWAYS`. Reutilizável sem posições 3D. |
-| `CheatMenu` | `autoload/cheat_menu/cheat_menu.gd` | P abre menu pausado, layer 100. `go_to_day()` grava a variável estática do controlador 2D e abre caminho 2D fixo; não seleciona a apresentação 2.5D. |
+| `CheatMenu` | `autoload/cheat_menu/cheat_menu.gd` | `/jump` abre menu pausado, layer 100. `go_to_day()` grava a variável estática do controlador 2D e abre caminho 2D fixo; não seleciona a apresentação 2.5D. |
 
 ## 3. Inventário do gameplay original
 

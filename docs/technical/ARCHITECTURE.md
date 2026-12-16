@@ -75,7 +75,7 @@ A cena jogável configura opções dos scripts compartilhados para manter os com
 `reception_presentation.gd: fixed_paper` (habilitado na recepção e herdado pelo tutorial 3D, propagado às instâncias de
 `paper_dialogue.gd`: balão no mundo, fixo ao NPC, sem billboard; o modo experimental é preservado),
 `reception_camera.gd: keyboard_look/edge_hold/effect_rotation`, `visitor_orientation.gd: allow_mode_key`
-(desligado no jogo: o **P** volta a abrir o cheat).
+(desligado no jogo; o cheat abre pelo `/jump` do console de desenvolvimento).
 
 **Terror (`horror_director.gd`), crescendo por dia (`DAY_LOOK`):**
 - Na primeira abertura do turno, a sala começa no escuro: as lâmpadas acendem falhando (`lights_on`). Neblina, luz, janelas (anoitecendo) e
@@ -159,7 +159,7 @@ Jersey10, Chewy, DynaPuff e os recursos `dynapuff_*.tres` não existem mais (a a
 autoload/
   dialogue/            Caixa de fala global (balão de fala, com páginas)
   scene_transition/    Fade + título entre cenas
-  cheat_menu/          cheat_menu.gd (autoload CheatMenu: atalho P)
+  cheat_menu/          cheat_menu.gd (autoload CheatMenu: aberto por `/jump`)
   audio/               audio.gd (autoload Audio: música do gameplay + efeitos sonoros, players de música e SFX)
   campaign/            campaign_state.gd (autoload CampaignState: escolhas e relatórios da campanha, em memória)
 assets/fonts/          pixeloid_sans.ttf, pixeloid_sans_bold.ttf, pixeloid_mono.ttf
@@ -354,7 +354,7 @@ Os MP3 foram importados sem loop: `audio.gd` liga `loop` em código nas músicas
 ### Menu de testes
 
 `autoload/cheat_menu/cheat_menu.gd` (registrado pelo caminho; interface montada em código, sem `.tscn`).
-No fluxo jogável, a tecla **P** abre ou fecha o menu de testes e pausa o jogo quando aberto. **Esc** fecha o cheat e restaura a pausa anterior se ela já estava aberta. Botões: Primeira/Segunda/Terceira fase (Dia 1/2/3) e Menu inicial.
+No fluxo jogável, o comando `/jump` do console de desenvolvimento abre o menu de testes e pausa o jogo enquanto aberto. **Esc** fecha o cheat e restaura a pausa anterior se ela já estava aberta. Botões: Primeira/Segunda/Terceira fase (Dia 1/2/3) e Menu inicial.
 Ir para um dia = `reception_presentation.gd: dia_em_andamento = <agenda do dia>` (Dias 1 e 2: `schedules/campaign/campaign_dayN.tres`; Dia 3: `day3.tres`) + `SceneTransition.transition_to(reception_3d, "Dia N")`,
 o mesmo caminho do fim do dia. Antes de trocar: despausa, limpa a fala, para o loop do `Audio` e a música do menu;
 depois que a cena nova entra, limpa a fala de novo (a cena antiga continua rodando durante o fade).
