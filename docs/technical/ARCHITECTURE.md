@@ -343,8 +343,9 @@ Os MP3 foram importados sem loop: `audio.gd` liga `loop` em código nas músicas
 `play_music` não reinicia a mesma música (ao falhar e recarregar a cena ela continua).
 
 **Volumes (tudo no `audio.gd`):**
-- `DEFAULT_BUS_PERCENT`: volume inicial dos buses em %, aplicado só ao abrir o jogo (Master 100, **Music 50**,
-  SFX 100). É o que os sliders das opções mostram; depois quem manda são os sliders (o volume não é salvo).
+- `DEFAULT_BUS_PERCENT`: volume inicial dos sliders em % (50 nos três). Em Master e SFX o ganho é
+  `% × MAX_GAIN` (50% = 0 dB); em Music é `%` (50% = -6 dB). O menu urbano salva e restaura os valores em
+  `user://menu_preferences.cfg`. O Master tem um limitador cujo teto desconta o ganho do próprio bus.
 - `MENU_MUSIC_VOLUME_DB` (-6): o `audio.gd` sobrescreve o `volume_db` do `MusicMenu` (o -33 do `music_menu.tscn`
   não vale mais). `MUSIC_VOLUME_DB` (0), `SFX_VOLUME_DB`, `LOOP_VOLUME_DB`: **em dB, não em %**.
 - A música do gameplay veio ~17 dB mais baixa que a do menu (média -30,7 dBFS): passa pelo bus `MusicaGameplay`
