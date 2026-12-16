@@ -53,8 +53,8 @@ botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_tiao"]
 script = ExtResource("1_fala")
-texto = "Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?"
-andar_desejado = 6
+texto = "Ô, minha filha, bom dia! Dona Marta pediu pra eu vir... Pra onde devo ir?"
+andar_desejado = 0
 metadata/_custom_type_script = "uid://30jqbkcb4q5"
 
 [sub_resource type="Resource" id="Interaction_tiao"]
@@ -63,7 +63,11 @@ modo = 1
 visitante = ExtResource("5_tiao")
 sprite = ExtResource("6_tiao_sprite")
 dialogo = SubResource("Fala_tiao")
-botoes_permitidos = PackedInt32Array()
+botoes_permitidos = PackedInt32Array(-1, 999)
+escolha_livre = true
+alarme_bloqueado = true
+chave_escolha = "tiao_d3"
+evento = "tiao_d3"
 
 [sub_resource type="Resource" id="Regra_rh"]
 script = ExtResource("4_rule")

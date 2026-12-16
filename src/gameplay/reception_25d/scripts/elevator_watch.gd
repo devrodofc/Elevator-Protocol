@@ -77,6 +77,8 @@ var feed: SubViewport
 var feed_camera: Camera3D
 var _feed_env: Environment
 var _feed_clock: float = 0.0
+var _upper_floor_set: Node3D
+var _exit_tween: Tween
 var screen: MeshInstance3D
 var title: Label3D
 var floor_label: Label3D
@@ -193,8 +195,9 @@ func _label(parent: Node3D, at: Vector3, size: int, text: String) -> Label3D:
 
 func _place_camera() -> void:
 	# Upper corner by the door, looking at the back of the cabin where the passenger stands.
-	var eye: Vector3 = cabin.to_global(Vector3(0.95, 2.35, -0.8))
-	var look: Vector3 = cabin.to_global(Vector3(-0.15, 1.05, -2.4))
+	var view_cabin: Node3D = _upper_floor_set if is_instance_valid(_upper_floor_set) else cabin
+	var eye: Vector3 = view_cabin.to_global(Vector3(0.95, 2.35, -0.8))
+	var look: Vector3 = view_cabin.to_global(Vector3(-0.15, 1.05, -2.4))
 	feed_camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(look, Vector3.UP)
 
 
@@ -239,7 +242,8 @@ func _refresh_feed() -> void:
 func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = Color.WHITE) -> Sprite3D:
 	for child in holder.get_children():
 		child.queue_free()
-	holder.position = room.to_local(cabin.to_global(local))
+	var view_cabin: Node3D = _upper_floor_set if is_instance_valid(_upper_floor_set) else cabin
+	holder.position = room.to_local(view_cabin.to_global(local))
 	holder.position.y = 0.0
 	var sprite: Sprite3D = director._sprite_copy(texture)
 	sprite.modulate = tint
@@ -258,8 +262,11 @@ func start_ride(
 	if riding or has_started_visit(visit_id):
 		return
 	var occupant_id := visit_id if not visit_id.is_empty() else "monitor"
-	var accompanied: bool = visit.get("event") == "rodolfo_d3"
-	if accompanied != is_instance_valid(accompanied_cabin):
+	var event: String = visit.get("event", "")
+	var accompanied := event in ["rodolfo_d3", "tiao_d3"]
+	var final_ascent := event == "boris_d3"
+	var scripted := accompanied or final_ascent
+	if scripted != is_instance_valid(accompanied_cabin):
 		return
 	if accompanied:
 		if floor_code != -1 or not locked or not accompanied_cabin.all_aboard(operation) \
@@ -267,12 +274,17 @@ func start_ride(
 				or occupant_id not in accompanied_cabin.occupants or not companion_texture:
 			return
 		_select_cabin(accompanied_cabin)
+	elif final_ascent:
+		if floor_code != 6 or not locked or accompanied_cabin.floor != -1 \
+				or accompanied_cabin.occupants != [occupant_id] or not accompanied_cabin.owns(operation):
+			return
+		_select_cabin(accompanied_cabin)
 	if operation == 0:
 		operation = cabin.reserve([occupant_id])
 	var aboard := occupant_id in cabin.occupants or cabin.board(operation, occupant_id)
 	if not aboard or not cabin.begin_travel(operation):
 		cabin.release(operation)
-		if accompanied:
+		if scripted:
 			_select_cabin(room.get_node("Elevators/" + CABIN_NAME))
 		return
 	_cabin_operation = operation
@@ -292,7 +304,7 @@ func start_ride(
 		"dispatched_floor": floor_code,
 	}, true)
 	if accompanied:
-		_ride_outcome = "taken"
+		_ride_outcome = "taken" if event == "rodolfo_d3" else "cleaner"
 	elif floor_code == -1:
 		_ride_outcome = "cleaner" if cleaner else "basement"
 	else:
@@ -300,6 +312,11 @@ func start_ride(
 	_floor = floor_code
 	_cleaner = cleaner
 	_static_time = 0.0
+	if final_ascent:
+		# Render the upper-floor doors in a copy outside the lobby.
+		_upper_floor_set = cabin.duplicate(0) as Node3D
+		room.add_child(_upper_floor_set)
+		_upper_floor_set.global_transform = cabin.global_transform.translated(Vector3(100.0, 0.0, 0.0))
 	_place_camera()
 	if accompanied:
 		_figure(_rider_holder, texture, Vector3(0.5, 0.0, -2.2))
@@ -308,7 +325,7 @@ func start_ride(
 		_figure(_rider_holder, texture, Vector3(0.0, 0.0, -2.1))
 		_lurker_holder.hide()
 	_show_feed(true)
-	_set_floor(0)
+	_set_floor(-1 if final_ascent else 0)
 	title.text = "CAM ELEV %s  ● REC" % str(cabin.name).right(2)
 	await _wait(0.6)
 	if version != _version:
@@ -317,7 +334,7 @@ func start_ride(
 		await _descend(version, false)
 		return
 	var turn_at := 1 if floor_code > 1 else 0
-	var current := 0
+	var current := -1 if final_ascent else 0
 	while current < floor_code:
 		if takeover and current == turn_at:
 			await _descend(version, true)
@@ -343,9 +360,25 @@ func start_ride(
 	if version != _version:
 		return
 	Audio.play_sfx(Audio.CHEGOU_ELEVADOR, -14.0, 1.1)
+	if final_ascent:
+		await _show_boris_exit(version)
+		return
 	_rider_holder.hide()
 	await _wait(0.9)
 	if version == _version:
+		_end()
+
+
+func _show_boris_exit(version: int) -> void:
+	var left := _upper_floor_set.get_node("DoorAssembly/LeftPanel") as Node3D
+	var right := _upper_floor_set.get_node("DoorAssembly/RightPanel") as Node3D
+	_exit_tween = create_tween().set_parallel(true)
+	_exit_tween.tween_property(left, "position:x", left.position.x - cabin.slide_distance, cabin.opening_duration)
+	_exit_tween.tween_property(right, "position:x", right.position.x + cabin.slide_distance, cabin.opening_duration)
+	var exit_position := _upper_floor_set.to_global(Vector3(0.0, 0.0, 0.65))
+	_exit_tween.chain().tween_property(_rider_holder, "global_position", exit_position, 1.15)
+	await _wait(cabin.opening_duration + 1.2)
+	if version == _version and cabin.owns(_cabin_operation):
 		_end()
 
 
@@ -470,8 +503,10 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	if not riding:
 		return
 	var result := _ride
-	var accompanied: bool = result.get("event") == "rodolfo_d3"
-	if accompanied and (cabin.floor != -1 or not cabin.owns(_cabin_operation)):
+	var event: String = result.get("event", "")
+	var accompanied := event in ["rodolfo_d3", "tiao_d3"]
+	var final_ascent := event == "boris_d3"
+	if (accompanied or final_ascent) and (cabin.floor != _floor or not cabin.owns(_cabin_operation)):
 		cancelled = true
 	var outcome := "cancelled" if cancelled else _ride_outcome
 	result["ride_outcome"] = outcome
@@ -503,7 +538,18 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	var floor_code := _floor
 	cabin.disembark(_cabin_operation, _occupant_id)
 	_occupant_id = ""
-	if accompanied:
+	if final_ascent:
+		if _exit_tween:
+			_exit_tween.kill()
+		_upper_floor_set.queue_free()
+		_upper_floor_set = null
+		if cancelled:
+			_release_cabin()
+		else:
+			cabin.release(_cabin_operation)
+			_cabin_operation = 0
+		_select_cabin(room.get_node("Elevators/" + CABIN_NAME))
+	elif accompanied:
 		if cancelled:
 			_release_cabin()
 		else:
@@ -550,7 +596,7 @@ func has_started_visit(visit_id: String) -> bool:
 
 ## Explicitly skip the remaining presentation, retaining the outcome of the ride and its alarm.
 func finish_now() -> void:
-	if not riding or _ride.get("event") == "rodolfo_d3":
+	if not riding or _ride.get("event") in ["rodolfo_d3", "tiao_d3", "boris_d3"]:
 		return
 	_version += 1
 	_end(true)

@@ -204,6 +204,23 @@ func descend_with_rodolfo(visit_id: String, texture: Texture2D, operation: int, 
 	return presentation._still(generation) and _outcomes.has("rodolfo")
 
 
+func finish_tiao_trip(visit_id: String, texture: Texture2D, operation: int, generation: int) -> bool:
+	await presentation.watch.start_ride(-1, texture, "Seu Tião", false, true, true, {
+		"visit_id": visit_id, "generation": generation, "event": "tiao_d3",
+	}, operation, boris.cabin, boris.default_sprite)
+	if not presentation._still(generation) or not _outcomes.has("tiao"):
+		return false
+	var line: String = Lines.DAY3_TIAO_CALL[_choices["tiao_d3"]]
+	if not await deliver_essential_call("Marta", [line], generation, "tiao_reaction"):
+		return false
+	_outcomes["tiao"]["marta_reaction"] = "obedience" if _choices["tiao_d3"] == -1 else "disobedience"
+	Audio.stop_music()
+	await presentation.watch.start_ride(6, boris.default_sprite, "Boris", false, false, true, {
+		"visit_id": boris.passenger_id, "generation": generation, "event": "boris_d3",
+	}, operation, boris.cabin)
+	return presentation._still(generation) and _outcomes.has("boris")
+
+
 func run_rodolfo_confrontation(generation: int) -> bool:
 	if not await _return_boris_to_post(generation):
 		return false
@@ -558,12 +575,12 @@ func _publish_guest(guest: Dictionary) -> void:
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
 ## in its RULE state meanwhile, so no visitor is served. Unanswered: warning, and it rings again; the third
 ## warning fires the player (_warn). Returns true once the lines were heard.
-func deliver_essential_call(caller: String, lines: Array, generation: int) -> bool:
+func deliver_essential_call(caller: String, lines: Array, generation: int, kind := "essential") -> bool:
 	while presentation._still(generation) and not _fired:
 		if call_active or presentation.devices.ringing:
 			await get_tree().process_frame
 			continue
-		_ring({"caller": caller, "kind": "essential", "lines": lines})
+		_ring({"caller": caller, "kind": kind, "lines": lines})
 		var answered: bool = await call_finished
 		if answered:
 			return not _fired and presentation._still(generation)
@@ -703,6 +720,15 @@ func _on_ride_resolved(result: Dictionary) -> void:
 			return
 		_outcomes["rodolfo"] = {"destination": -1, "ride_outcome": "taken", "outcome": "taken"}
 		taken += 1
+		return
+	if event == "tiao_d3":
+		if outcome == "cleaner" and result.get("effective_floor") == -1 and not _outcomes.has("tiao"):
+			_outcomes["tiao"] = {"destination": -1, "outcome": "arrived"}
+			basement += 1
+		return
+	if event == "boris_d3":
+		if outcome == "arrived" and result.get("effective_floor") == 6:
+			_outcomes["boris"] = {"destination": 6, "outcome": "left_cabin"}
 		return
 	if not character.is_empty():
 		_outcomes[character] = {"destination": result["dispatched_floor"], "ride_outcome": outcome}
