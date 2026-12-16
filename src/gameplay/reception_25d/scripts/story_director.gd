@@ -1,15 +1,8 @@
 extends Node
 ## Story of the 3D game. The text lives in story_lines.gd; this node runs it.
-## Godofredo (grumpy owner, the obvious suspect) disappears on day 3. Marta seems helpful on day 1, protective
-## and controlling on day 2, and on day 3 stops pretending. Whoever goes down to the basement does not come back:
-## nobody calls from there. Seu Tião, the cleaner, goes down to clean her mess.
-##
-## Mechanics owned here:
-## - PHONE: the desk phone rings; clicking it answers. Godofredo (Marta on day 3) announces by name who may go
-##   up to the 6th floor (PhoneRule, validated by the session like Marta's rules). Missing his call = warning.
-## - ELEVATOR: every boarding is watched on the desk monitor (elevator_watch.gd); some rides go down on their own.
-##   Days 1-2: the ALARM saves the passenger (a false alarm = warning). Day 3: Marta forbids the alarm; pressing it
-##   still stops the cabin, but she answers over the speaker and the player gets a warning, every time.
+## Godofredo authorizes individual guests to go to the sixth floor.
+## Missing his call adds a warning.
+## Every boarding is watched on the desk monitor. The alarm can stop a sabotaged ride.
 ## - WARNINGS: 3 = fired (the day restarts, Marta "fixed it").
 
 ## Every call ends here: answered (lines shown) or missed (timed out).
@@ -55,8 +48,6 @@ var _choices: Dictionary = {}
 var _basement_visitors: Array[Dictionary] = []
 var _marta_comments: Array[String] = []
 var _pending_reaction: Dictionary = {}
-var _speaker_queue: Array = []
-var _day3_alarms: int = 0
 var _reactions: int = 0
 var _taken_comments: int = 0
 var _fired: bool = false
@@ -317,8 +308,6 @@ func take_marta_comments() -> Array:
 func _process(delta: float) -> void:
 	if presentation == null or _fired:
 		return
-	if not call_active and not _speaker_queue.is_empty():
-		_play_speaker(_speaker_queue.pop_front())
 	# Hold the same ring and timeout through an in-person conversation.
 	if day in [1, 2] and not call_active and not call.is_empty() and call.get("kind") != "essential":
 		if _hold_phone_for_dialogue():
@@ -338,11 +327,13 @@ func _process(delta: float) -> void:
 		_ring(_pending_reaction)
 		_pending_reaction = {}
 		return
-	var served: int = presentation.session.served_count
-	for i in _calls.size():
-		if served >= _calls[i]["at"]:
-			_ring(_calls.pop_at(i))
-			return
+	# Day 3 guest calls start in the service interval, before the next visit begins.
+	if day != 3:
+		var served: int = presentation.session.served_count
+		for i in _calls.size():
+			if served >= _calls[i]["at"]:
+				_ring(_calls.pop_at(i))
+				return
 	if not _pending_reaction.is_empty():
 		_ring(_pending_reaction)
 		_pending_reaction = {}
@@ -478,18 +469,6 @@ func deliver_essential_call(caller: String, lines: Array, generation: int) -> bo
 	return false
 
 
-## Marta over the speaker (day 3): shown at once, no phone to answer.
-func _play_speaker(lines: Array) -> void:
-	call_active = true
-	presentation.director.ambience.static_burst(0.25)
-	for line in lines:
-		if not await presentation.hud.show_call(Lines.DAY3_ALARM_SPEAKER, str(line), true):
-			break
-	presentation.hud.hide_call()
-	call_active = false
-
-
-## Plan the guest and possible copycat without changing either request before the announcement.
 func _plan_guest() -> Dictionary:
 	var session = presentation.session
 	var queue: Array = session.queue_data
@@ -499,7 +478,7 @@ func _plan_guest() -> Dictionary:
 		var key := str(entry.get("nome", ""))
 		counts[key] = counts.get(key, 0) + 1
 	var candidates: Array[int] = []
-	for i in range(1, queue.size()):
+	for i in range(0 if day == 3 else 1, queue.size()):
 		var entry: Dictionary = queue[i]
 		var display_name: String = entry.get("nome", "")
 		if (
@@ -509,6 +488,11 @@ func _plan_guest() -> Dictionary:
 			and not session.has_started_visit_named(display_name) and not guard_has(display_name)
 		):
 			candidates.append(i)
+	if day == 3:
+		if candidates.is_empty():
+			return {}
+		var guest: Dictionary = queue[candidates[_rng.randi_range(0, candidates.size() - 1)]]
+		return {"name": guest["nome"], "requests": [{"entry": guest, "dialogue": _sixth_floor_line()}]}
 	if candidates.is_empty():
 		var fallbacks: Array[String] = []
 		for fallback in ["Sr. Albuquerque", "Dona Cecília", "Dr. Fontes"]:
@@ -556,7 +540,10 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 	var locked: bool = entry.get("alarme_bloqueado", false)
 	var event: String = entry.get("evento", "")
 	var takeover := false
-	if not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
+	if day == 3:
+		takeover = not entry.get("fixo", false) and not cleaner and not locked \
+			and floor_code >= 2 and _takeovers_left > 0 and _rng.randf() < 0.45
+	elif not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
 		var remaining: int = presentation.session.queue_data.size() + 1
 		takeover = remaining <= _takeovers_left * 2 or _rng.randf() < 0.45
 	# Day 2 (roteiro v4.1): the first eligible ride before the confrontation is always taken over.
@@ -591,12 +578,6 @@ func _on_alarm_clicked() -> void:
 	var stopped: bool = presentation.watch.press_alarm()
 	if stopped:
 		presentation.devices.stop_alarm_flash()
-	if day >= 3:
-		# She said not to press it. Every press answers back, and costs a warning.
-		_speaker_queue.append([Lines.DAY3_ALARM[mini(_day3_alarms, Lines.DAY3_ALARM.size() - 1)]])
-		_day3_alarms += 1
-		_warn("Advertência da Marta")
-		return
 	if stopped:
 		return
 	presentation.hud.toast("Alarme falso!")
@@ -658,7 +639,7 @@ func _on_ride_resolved(result: Dictionary) -> void:
 				_taken_comments += 1
 
 
-## Reaction call of this day (none on day 3: Marta already answered over the speaker).
+## Reaction call when the story supplies one for the current day.
 func _queue_reaction(by_day: Dictionary) -> void:
 	if not by_day.has(day):
 		return

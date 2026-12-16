@@ -83,8 +83,11 @@ func _finish_marta(scene: Node, text: String, kind: String) -> bool:
 	if kind == "rule":
 		pending = scene._rules_today[active_before]
 		_check(not scene.active_rules.has(pending), "Announced rule is not active at dialogue start")
-		_check(scene._served_count == 2 or scene._served_count == 4, "Announcements occur after 2/4 served visitors")
-		_check(scene.current_entry.is_empty() and scene.queue_data.size() == 7 - scene._served_count, "Marta does not consume visitor queue")
+		var day_three: bool = scene.schedule_config.dia_numero == 3
+		var milestones := [2, 5, 6] if day_three else [2, 4]
+		var total := 12 if day_three else 7
+		_check(scene._served_count == milestones[active_before], "Announcements occur at their exact milestones")
+		_check(scene.current_entry.is_empty() and scene.queue_data.size() == total - scene._served_count, "Marta does not consume visitor queue")
 	# Advance real pages, but withhold the final accept after text is complete.
 	var complete := false
 	for frame in range(600):
@@ -182,10 +185,11 @@ func _new_scene(day_number: int, random_seed: int) -> Node:
 
 
 func _check_day_start(scene: Node, number: int) -> Array:
-	_check(scene.schedule_config.dia_numero == number and scene.queue_data.size() == 7, "Day starts with configured seven visits")
+	var total := 12 if number == 3 else 7
+	_check(scene.schedule_config.dia_numero == number and scene.queue_data.size() == total, "Day starts with configured visit count")
 	_check(scene.current_entry.is_empty() and scene.active_rules.is_empty() and scene._served_count == 0, "Day starts with no service/count/active rules")
 	_check(scene.elevator_panel.locked, "Panel locked before service")
-	_check(scene._rules_today.size() == 2, "Rules selected but not active at day start")
+	_check(scene._rules_today.size() == (3 if number == 3 else 2), "Rules selected but not active at day start")
 	scene.elevator_panel.floor_selected.connect(func(_code: int): confirmations += 1)
 	# Keep the actual generated queue. Never call montar_dia() again for comparison.
 	return scene.queue_data.duplicate(true)
@@ -197,13 +201,16 @@ func _success_day(scene: Node, number: int) -> bool:
 		return false
 	var intro_actor = weakref(scene.marta_instance)
 	var departing_actors: Array[WeakRef] = []
-	for index in range(7):
+	var milestones := [2, 5, 6] if number == 3 else [2, 4]
+	if number == 3:
+		_check(entries[3].nome == "Rodolfo" and entries[11].nome == "Seu Tião", "Day 3 fixed slots")
+	for index in entries.size():
 		var actor = await _arrival(scene, entries[index])
 		if actor == null:
 			return false
 		_check(intro_actor.get_ref() == null, "Introduction Marta really exits before first service")
 		_check(scene._served_count == index, "No count before decision")
-		_check(scene.active_rules.size() == mini(index / 2, 2), "Active rules match completed announcement count")
+		_check(scene.active_rules.size() == milestones.filter(func(marco): return marco <= index).size(), "Active rules match completed announcement count")
 		if index == 0:
 			var book = scene.reception_hud.get_node("CompanyBook")
 			var page_before: int = book._page
@@ -217,7 +224,7 @@ func _success_day(scene: Node, number: int) -> bool:
 			board.close()
 			_check(not board.is_open, "Rule board closes")
 		var code: int = Validator.andar_esperado(entries[index].visitor, entries[index].dialogue, number, scene.active_rules)
-		if index == 6:
+		if index == entries.size() - 1:
 			_check(code == (3 if number == 1 else -1), "Concrete final visitor destination")
 		var sent_before := confirmations
 		departing_actors.append(weakref(actor))
@@ -237,19 +244,19 @@ func _success_day(scene: Node, number: int) -> bool:
 		else:
 			_check(scene.elevator.is_busy() and actor.is_moving, "Authorized visitor uses real elevator receive")
 		decisions += 1
-		if index == 1 or index == 3:
-			if not await _finish_marta(scene, scene._rules_today[index / 2].fala, "rule"):
+		if index + 1 in milestones:
+			if not await _finish_marta(scene, scene._rules_today[milestones.find(index + 1)].fala, "rule"):
 				return false
 		await _frames(2)
-	_check(scene._served_count == 7 and scene.queue_data.is_empty(), "Day consumes seven visits")
-	_check(scene.active_rules.size() == 2 and scene._next_rule_index == 2, "No extra announcement after final visitor")
+	_check(scene._served_count == entries.size() and scene.queue_data.is_empty(), "Day consumes all configured visits")
+	_check(scene.active_rules.size() == milestones.size() and scene._next_rule_index == milestones.size(), "No extra announcement after final visitor")
 	if not await _finish_marta(scene, scene.schedule_config.mensagem_fim, "ending"):
 		return false
 	for actor_ref in departing_actors:
-		_check(actor_ref.get_ref() == null, "All seven outgoing actors are actually freed by day ending")
+		_check(actor_ref.get_ref() == null, "All outgoing actors are actually freed by day ending")
 	if number == 2:
 		_check(scene.marta_instance.get_node("Sprite2D").texture == scene.schedule_config.sprite_marta_fim, "Day-two Marta uses configured final sprite")
-	print("I0_DAY_COMPLETED day=%d decisions=7 active_rules=2" % number)
+	print("I0_DAY_COMPLETED day=%d decisions=%d active_rules=%d" % [number, entries.size(), milestones.size()])
 	return true
 
 
@@ -282,7 +289,7 @@ func _failure_case(number: int, automatic_timeout: bool = false) -> void:
 	if not await _wait_until(func(): return current_scene != null and current_scene.get_instance_id() != original_id, "Actual same-day scene reload"):
 		return
 	_check(current_scene.scene_file_path == RECEPTION and current_scene.schedule_config.dia_numero == number, "Reload stays on same day/presentation")
-	_check(current_scene.queue_data.size() == 7 and current_scene.active_rules.is_empty()
+	_check(current_scene.queue_data.size() == (12 if number == 3 else 7) and current_scene.active_rules.is_empty()
 		and current_scene._served_count == 0 and current_scene.current_entry.is_empty(), "Reload rebuilds queue and clears transient state")
 	_check(current_scene.elevator_panel.locked, "Reload restarts introduction with locked UI")
 	_check(actor_ref.get_ref() == null, "Failed visitor was freed before reloaded session")
@@ -323,8 +330,8 @@ func _run() -> void:
 					_check(current_scene.scene_file_path == END_SCREEN, "Third day opens actual final scene")
 					var manager_script = load("res://src/gameplay/reception/scripts/reception_manager.gd")
 					_check(manager_script.dia_em_andamento == null, "Final transition clears static day")
-		_check(decisions == (7 if scenario == "denial" else 21), "All planned decisions completed")
-		_check(announcements == (2 if scenario == "denial" else 6), "All planned announcements completed")
+		_check(decisions == (12 if scenario == "denial" else 26), "All planned decisions completed")
+		_check(announcements == (3 if scenario == "denial" else 7), "All planned announcements completed")
 		if scenario == "denial":
 			_check(denials > 0, "Dedicated seeded scenario exercises real correct refusal")
 	else:

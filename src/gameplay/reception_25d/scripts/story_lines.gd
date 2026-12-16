@@ -50,7 +50,7 @@ const DAY_MESSAGES := {
 		"falha": "Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.",
 	},
 	3: {
-		"inicio": "O Seu Tião vai passar aqui hoje. Na hora certa, eu te explico o que fazer com ele.",
+		"inicio": "Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!",
 		"fim": "O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?",
 		"falha": "Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.",
 	},
@@ -105,9 +105,10 @@ const MARTA_INTRO := {
 		"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele.",
 	],
 	3: [
-		"O seu Godofredo não vem hoje. Nem amanhã. A partir de agora, quem cuida do prédio sou eu.",
-		"Então eu ligo quando alguém puder subir ao sexto. Os outros, você nega. Igual a antes.",
-		"E o alarme do elevador: não aperte. Se o elevador descer sozinho, deixe descer. Eu sei para onde ele vai.",
+		"Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã.",
+		"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje.",
+		"Trabalhe direitinho, como você sempre faz, está certo?",
+		"Aliás, contratei um novo segurança para nossa empresa, o Boris.",
 	],
 }
 
@@ -130,6 +131,13 @@ const RULE_TALK := {
 		{"antes": ["Ah, só mais uma coisinha."]},
 		{"antes": ["Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir."],
 		"depois": ["Anota aí no livro pra não esquecer, tá? Obrigada!"]},
+	],
+	3: [
+		{"depois": ["Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo."]},
+		{"antes": ["Boris é um amorzinho, não é? Achei ele numa competição de luta livre!"],
+			"depois": ["Preciso que ele limpe uma mancha que fiz ontem... De óleo.", "Boris vai acompanhá-lo!"]},
+		{"antes": ["Esqueci de avisar..."],
+			"depois": ["Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?"]},
 	],
 }
 
@@ -203,12 +211,12 @@ const CALLS := {
 			"Confira o nome do visitante antes de mandar subir."]},
 	],
 	3: [
-		{"at": 1, "caller": "Marta (ramal do 6º)", "kind": "guest", "lines": [
-			"Sou eu, do ramal do seu Godofredo. Hoje o sexto recebe {nome}.",
-			"Só {nome}. Os outros, você já sabe."]},
-		{"at": 4, "caller": "Marta (ramal do 6º)", "kind": "lore", "lines": [
-			"A sala do Godofredo ficou tão vazia...",
-			"O Seu Tião vai subir para dar uma limpada aqui. Depois que terminar lá embaixo."]},
+		{"at": 1, "caller": "Godofredo", "kind": "guest", "lines": [
+			"Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.",
+			"Só {nome}. Mais ninguém."]},
+		{"at": 7, "caller": "Godofredo", "kind": "guest", "lines": [
+			"Godofredo de novo. Mais uma: {nome}. Sexto andar.",
+			"E agiliza essa fila, o barulho chega aqui em cima."]},
 	],
 }
 
@@ -273,13 +281,6 @@ const ALARM_REPEAT := {
 const FALSE_ALARM := {"caller": "Godofredo", "lines": [
 	"Quem apertou o alarme? O elevador estava normal.",
 	"Isso custa dinheiro. Fica registrado."]}
-## Dia 3: a Marta fala pelo alto-falante sempre que o alarme é apertado (e o jogador leva advertência).
-const DAY3_ALARM_SPEAKER := "Marta (alto-falante)"
-const DAY3_ALARM := [
-	"Eu falei para não apertar.",
-	"Solta esse botão.",
-	"Por que você insiste? Eu pedi com educação.",
-]
 
 ## Comentário da Marta na próxima vez que ela vem ao balcão, se alguém sumiu no elevador.
 const MARTA_AFTER_TAKEN := {
@@ -287,14 +288,13 @@ const MARTA_AFTER_TAKEN := {
 	# Dia 2 (D2-E): a primeira não pressupõe desaparecimentos anteriores; "mais um" só depois.
 	2: ["O elevador está com pressa hoje, né? Deixa ele.",
 		"Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso."],
-	3: ["Lá embaixo está ficando cheio.", "Eles não estão perdidos. Estão comigo.", "Mais um. Obrigada."],
 }
 
 ## Demissão (3 advertências): a Marta "resolve" e o dia recomeça.
 const FIRED := {
 	1: ["O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.", "Vamos de novo, do começo do dia."],
 	2: ["O Godofredo queria te mandar embora. De novo eu precisei falar com ele.", "Você me deve essa. Recomeça."],
-	3: ["Eu pedi para não apertar. Eu pedi com educação.", "Começa de novo."],
+	3: ["Recepção? É a Marta. Você recebeu três advertências hoje.", "Começa de novo."],
 }
 
 ## Nota da Marta no relatório do turno.

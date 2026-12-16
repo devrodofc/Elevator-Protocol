@@ -106,6 +106,11 @@ func _process(_delta: float) -> void:
 	if _actors.size() < _slots.size():
 		var waiting := _session.queue_data
 		if _actors.size() < waiting.size():
+			if _session.day_number == 3:
+				var position := 12 - waiting.size() + _actors.size()
+				if (_session.served_count < 4 and position >= 4) \
+						or (_session.served_count < 8 and position == 11):
+					return
 			_add_visitor(waiting[_actors.size()])
 
 

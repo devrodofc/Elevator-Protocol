@@ -4,6 +4,7 @@ extends SceneTree
 ## 2º atendimento, visita roteirizada só com S/X (escolha livre guardada no CampaignState) e o relatório do dia
 ## registrado no CampaignState. Rodar SEMPRE com --fixed-fps 60:
 ## Godot --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_milestones_test.gd
+## Passe -- --day3-only para executar apenas os cenários do Dia 3.
 
 const SCENE = "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const Validator = preload("res://src/shared/scripts/rule_validator.gd")
@@ -53,7 +54,13 @@ func _config() -> DayScheduleConfig:
 
 
 func _run() -> void:
-	_finished(await _scenario(), "F0_MILESTONES")
+	if "--day3-only" not in OS.get_cmdline_user_args():
+		_finished(await _scenario(), "F0_MILESTONES")
+		var transition := root.get_node("SceneTransition")
+		while transition.is_busy():
+			await process_frame
+	_finished(await _day_three(false), "DAY3_MILESTONES")
+	_finished(await _day_three(true), "DAY3_PHONE_RETRY")
 	print("F0_MILESTONES_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -152,6 +159,132 @@ func _scenario() -> bool:
 		check(campaign.snapshots[1].get("atendidos", 0) == 5, "Report counts the 5 visits")
 		check(campaign.snapshots[1].get("advertencias", 0) == 2, "Report counts two warnings")
 	Presenter.dia_em_andamento = null
+	return true
+
+
+func _day_three(retry: bool) -> bool:
+	var previous := current_scene
+	current_scene = null
+	if is_instance_valid(previous):
+		previous.queue_free()
+		await process_frame
+	var presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
+	presenter.dia_em_andamento = load("res://src/gameplay/schedules/day3.tres")
+	seed(4203)
+	change_scene_to_file(SCENE)
+	await scene_changed
+	var scene := current_scene
+	scene.story._rng.seed = 4203
+	var essential_expirations: Array[int] = []
+	scene.story.call_finished.connect(func(answered):
+		if not answered and scene.session.state == scene.session.State.RULE:
+			essential_expirations.append(scene.session.served_count)
+	)
+	var announcements: Array[int] = []
+	scene.rule_announced.connect(func(rule):
+		announcements.append(scene.session.served_count)
+		check(rule in scene.session.active_rules, "Announcement publishes exactly the spoken rule")
+	)
+	var guest_calls: Array[int] = []
+	var visits: Array[String] = []
+	var initially_locked := false
+	var allowed_to_miss := true
+	var essential_lines: Dictionary = {}
+	var fixed_sabotages := 0
+	for frame in MAX_FRAMES:
+		await process_frame
+		if not is_instance_valid(scene):
+			if not retry:
+				check(false, "Day 3 was unexpectedly interrupted")
+				return true
+			if current_scene == null:
+				await scene_changed
+			check(essential_expirations == [2, 2, 2], "Three expirations at the same essential milestone")
+			check(current_scene.session.day_number == 3 and current_scene.session.served_count == 0,
+				"Third essential-call expiration restarts day 3")
+			check(current_scene.session.active_rules.size() == 1,
+				"Retry restores only Godofredo's permanent rule")
+			check(current_scene.story._calls.size() == 2, "Retry restores the two named authorizations")
+			presenter.dia_em_andamento = null
+			return true
+		var session = scene.session
+		var served: int = session.served_count
+		if scene.stage == scene.Stage.CONCLUDING:
+			break
+		if scene.watch.riding and scene.watch.active_ride.get("passenger") in ["Rodolfo", "Seu Tião"] \
+				and scene.watch._ride_outcome == "taken":
+			fixed_sabotages += 1
+		for queued in scene.waiting_line._actors:
+			var entry: Dictionary = queued.get_meta("visit_entry")
+			var waiting: Array = session.queue_data
+			var next_block := waiting.slice(maxi(0, waiting.size() - 8))
+			var early_common: bool = served < 4 and next_block.any(
+				func(future): return future.visit_id == entry.visit_id
+			)
+			if early_common or (served < 8 and entry.nome == "Seu Tião"):
+				check(false, "A visitor entered before the appropriate block")
+				return true
+		var story = scene.story
+		if scene.devices.ringing:
+			var kind: String = story.call.get("kind", "")
+			if kind == "guest":
+				guest_calls.append(served)
+				check(served in [1, 7] and not scene.desk._can_choose(),
+					"Named call rings before the next visitor can be served")
+				scene.devices.phone_clicked.emit()
+			elif kind == "essential":
+				if not essential_lines.has(served):
+					essential_lines[served] = story.call["lines"]
+					check(session.pending_rule not in session.active_rules, "Ringing alone does not publish the pending rule")
+				if not initially_locked:
+					initially_locked = true
+					check(served == 2 and session.active_rules.size() == 2,
+						"Only the permanent rule and the first guest authorization are active at 2")
+				if not retry and (served == 6 or story.missed > 0):
+					if allowed_to_miss:
+						check(story.warnings == 1 and served == 2, "An expired essential call adds one warning")
+						allowed_to_miss = false
+					scene.devices.phone_clicked.emit()
+				if scene.desk._can_choose():
+					check(false, "Essential call must keep the panel locked")
+					return true
+			else:
+				scene.devices.phone_clicked.emit()
+		if frame % 8 == 0:
+			key(KEY_SPACE)
+		if scene.stage == scene.Stage.AT_SERVICE and scene.desk._can_choose() \
+				and not scene.desk._waiting_closing_line and visits.size() == served:
+			var entry: Dictionary = scene.visit_entry
+			if served == 0:
+				check(session.active_rules.size() == 1 and story.guard != null,
+					"Only the permanent sixth-floor guard is active at opening")
+			visits.append(entry.nome)
+			var code := Validator.andar_esperado(entry.visitor, entry.dialogue, 3, session.active_rules, entry)
+			if story.guard_has(entry.nome):
+				check(entry.dialogue.andar_desejado == 6 and code == 6,
+					"The named guest requests and is authorized for the sixth floor")
+			scene.desk.select_floor(code)
+			scene.desk.confirm_selection()
+	if retry:
+		check(false, "Third expiration did not restart the shift")
+		return true
+	check(visits.size() == 12 and visits[3] == "Rodolfo" and visits[11] == "Seu Tião",
+		"Reception serves all twelve visits in agenda order")
+	check(guest_calls == [1, 7] and scene.story.guard.convidados.size() == 2,
+		"Both Godofredo calls published one authorization at each milestone")
+	for guest in scene.story.guard.convidados:
+		check(visits.has(guest) and guest not in ["Rodolfo", "Seu Tião"], "Named guest was served")
+	check(announcements == [2, 5, 6], "Marta publishes each rule or instruction once")
+	var first_lines: Array = essential_lines.get(2, [])
+	var second_lines: Array = essential_lines.get(6, [])
+	check(first_lines.size() == 2 and str(first_lines.back()).begins_with("Ah, e não estranhe o Boris."),
+		"First Marta call carries the Boris lore after the rule")
+	check(second_lines.size() == 3 and second_lines.front() == "Esqueci de avisar..." \
+		and str(second_lines.back()).begins_with("Encontrei algumas coisas da moça"),
+		"Second Marta call carries the approved introduction and lore around the rule")
+	check(fixed_sabotages == 0, "Rodolfo and Tião are outside the common sabotage draw")
+	check(scene.story._takeovers_left in [0, 1, 2], "Common sabotages occurred within the three-sabotage budget")
+	presenter.dia_em_andamento = null
 	return true
 
 

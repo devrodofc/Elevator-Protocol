@@ -429,8 +429,8 @@ func _announce_rule(rule: MartaRule) -> void:
 		await _announce_rules_by_phone(rule, generation)
 		return
 	desk.set_marta_present(true)
-	if session.day_number == 1:
-		while story.call_active and _still(generation):
+	if session.day_number in [1, 3]:
+		while (story.call_active or (session.day_number == 3 and devices.ringing)) and _still(generation):
 			await get_tree().process_frame
 		if not _still(generation):
 			return
@@ -504,9 +504,12 @@ func _announce_rules_by_phone(rule: MartaRule, generation: int) -> void:
 
 ## Story beats (Godofredo's visit on day 2) happen between visits, like Marta's rules.
 func _begin_visit() -> bool:
-	if story and story.has_pending_beat() and stage not in [Stage.CANCELLED, Stage.LEAVING_SCENE]:
-		_run_beat_then_visit()
-		return true
+	if story and stage not in [Stage.CANCELLED, Stage.LEAVING_SCENE]:
+		var guest_call_due: bool = session.day_number == 3 and not story._calls.is_empty() \
+			and story._calls.front()["at"] == session.served_count
+		if story.has_pending_beat() or guest_call_due:
+			_run_beat_then_visit()
+			return true
 	return _begin_queued_visit()
 
 
@@ -574,7 +577,18 @@ func desk_retreat_point() -> Marker3D:
 func _run_beat_then_visit() -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
-	if not await story.run_beat(generation) or not _still(generation):
+	if session.day_number == 3:
+		var planned: Dictionary = story._calls.pop_front()
+		while (story.call_active or devices.ringing) and _still(generation):
+			await get_tree().process_frame
+		if not _still(generation) or story._fired:
+			return
+		story._ring(planned)
+		while not story.call.is_empty() and _still(generation):
+			await get_tree().process_frame
+		if not _still(generation) or story._fired:
+			return
+	elif not await story.run_beat(generation) or not _still(generation):
 		return
 	_begin_queued_visit()
 
