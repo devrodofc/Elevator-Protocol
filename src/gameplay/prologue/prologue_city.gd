@@ -53,6 +53,13 @@ const ENTRY_PARTS: Array[String] = [
 	"Canopy", "WestCanopyFixture", "EastCanopyFixture",
 	"WestEntryPier", "EastEntryPier", "WestPierFoot", "EastPierFoot",
 ]
+## Peças que no menu se apoiam no patamar elevado (RaisedLanding, topo 1,135), omitido aqui. As
+## esticadas descem até a calçada mantendo o topo; os plintos descem inteiros.
+const STRETCHED_TO_GROUND: Array[String] = [
+	"FrontCornerWestPier", "RearCornerWestPier", "WestGroundWall", "ServiceSidePanel",
+	"AccessSidePanel", "WestEntryPier", "EastEntryPier",
+]
+const LOWERED_TO_GROUND: Array[String] = ["WestPlinth", "WestPierFoot", "EastPierFoot"]
 ## Interior do saguão (global). Nenhuma malha do prédio pode encostar nele.
 const LOBBY_VOLUME := AABB(Vector3(-7.39, 0.0, -10.9), Vector3(14.89, 3.55, 16.8))
 const LOBBY_WALL_TOP := 3.6
@@ -227,7 +234,9 @@ static func _mesh_node(
 
 ## Funde todas as malhas sob `root` numa ArrayMesh com uma superfície por material, no espaço local
 ## de `root`. `keep` recebe (caminho relativo, AABB local) e decide se a malha entra.
-static func _bake(root: Node3D, keep := Callable(), shift := Callable()) -> ArrayMesh:
+static func _bake(
+	root: Node3D, keep := Callable(), shift := Callable(), fit := Callable()
+) -> ArrayMesh:
 	var tools: Dictionary = {}
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh == null or not part.visible:
@@ -243,6 +252,8 @@ static func _bake(root: Node3D, keep := Callable(), shift := Callable()) -> Arra
 			pose.origin += shift.call(path)
 		if keep.is_valid() and not keep.call(path, pose * part.mesh.get_aabb()):
 			continue
+		if fit.is_valid():
+			pose = (fit.call(path, pose * part.mesh.get_aabb()) as Transform3D) * pose
 		for surface_index in part.mesh.get_surface_count():
 			var material := part.get_active_material(surface_index)
 			if not tools.has(material):
@@ -277,7 +288,18 @@ static func _build_company(city: Node3D) -> void:
 					return true
 			return false
 		return not (pose * box).intersects(LOBBY_VOLUME)
-	var mesh := _bake(root, keep, shift)
+	# O y local 0 do modelo é o topo da calçada (a origem está em GROUND_Y).
+	var fit := func(path: String, box: AABB) -> Transform3D:
+		var part := path.get_slice("/", 1)
+		if LOWERED_TO_GROUND.has(part):
+			return Transform3D(Basis.IDENTITY, Vector3(0, -box.position.y, 0))
+		if STRETCHED_TO_GROUND.has(part):
+			var factor := box.end.y / box.size.y
+			return Transform3D(
+				Basis.from_scale(Vector3(1, factor, 1)), Vector3(0, box.end.y * (1.0 - factor), 0)
+			)
+		return Transform3D.IDENTITY
+	var mesh := _bake(root, keep, shift, fit)
 	var building := _mesh_node(city, "Company", mesh, pose)
 
 	# Miolo recriado só acima do saguão, e a faixa entre a parede dele e as primeiras janelas.
@@ -322,8 +344,13 @@ static func _build_ground(city: Node3D) -> void:
 		_box(city, "Sidewalk", Vector3(SIDEWALK_HALF_WIDTH * 2.0, 0.32, length),
 			Vector3(STREET_X + side * SIDEWALK_OFFSET, GROUND_Y - 0.16, center_z), PAVING)
 	# Faixas entre as calçadas e as testadas.
-	_box(city, "NearPaving", Vector3(2.9, 0.32, length),
-		Vector3(-9.1, GROUND_Y - 0.162, center_z), PAVING)
+	# Piso sob a lateral do prédio, entre o "Paving" da fachada e o canto dos fundos.
+	_box(city, "CompanyApron", Vector3(12.0, 0.32, 1.0),
+		Vector3(-1.6, GROUND_Y - 0.16, -11.5), PAVING)
+	# Interrompidas diante da fachada, onde o piso é o "Paving" de prologue_world.gd.
+	for part: Array in [["NearPavingSouth", Z_MIN, -12.0], ["NearPavingNorth", 14.5, Z_MAX]]:
+		_box(city, part[0], Vector3(2.9, 0.32, part[2] - part[1]),
+			Vector3(-9.1, GROUND_Y - 0.162, (part[1] + part[2]) * 0.5), PAVING)
 	var dash := BoxMesh.new()
 	dash.size = Vector3(0.14, 0.02, 2.4)
 	var paint := StandardMaterial3D.new()

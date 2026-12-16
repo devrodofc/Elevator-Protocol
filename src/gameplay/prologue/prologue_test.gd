@@ -34,6 +34,8 @@ func _initialize() -> void:
 	await _lobby_and_sit()
 	await _city()
 	await _obstacles()
+	await _door_geometry()
+	await _facade_support()
 	await _desk_and_marta()
 	await _audio_hooks()
 	_pace()
@@ -971,5 +973,211 @@ func _obstacles() -> void:
 			if tree_box.intersects(building.global_transform * building.mesh.get_aabb()):
 				hits.append("z=%.0f em %s" % [tree_box.get_center().z, building.name])
 	check(hits.is_empty(), "árvores fora das construções: %s" % [hits])
+	node.queue_free()
+	await process_frame
+
+
+func _door_geometry() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	node._apply_walk(node.walk.t_b)  # porta fechada, cidade visível
+	var facade: Node3D = node.world["facade"]
+	var city: Node3D = node.world["city"]
+	var door: Array[MeshInstance3D] = []
+	var around: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in facade.find_children("*", "MeshInstance3D", true, false):
+		var owner_name := String(part.get_parent().name)
+		if owner_name.begins_with("DoorLeaf") or String(part.name) == "DoorLintel" \
+				or ((part.mesh as BoxMesh).size.is_equal_approx(Vector3(0.1, (part.mesh as BoxMesh).size.y, 0.1))):
+			door.append(part)
+		else:
+			around.append(part)
+	for part: Node in node.lobby["room"].get_node("EntryStairs").find_children("*", "MeshInstance3D", true, false):
+		around.append(part as MeshInstance3D)
+	for child in city.get_children():
+		if String(child.name).contains("NearPaving"):
+			around.append(child as MeshInstance3D)
+	check(door.size() == 7, "folhas, puxadores, batentes e verga encontrados (%d)" % door.size())
+
+	var inside_out: Array[String] = []
+	for part in door + around:
+		var size: Vector3 = (part.mesh as BoxMesh).size
+		if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+			inside_out.append("%s %s" % [part.name, size])
+	check(inside_out.is_empty(), "nenhuma caixa do avesso (tamanho negativo): %s" % [inside_out])
+
+	var below: Array[String] = []
+	var crossing: Array[String] = []
+	for part in door:
+		var box: AABB = part.global_transform * part.mesh.get_aabb()
+		if box.position.y < World.GROUND_Y - 0.001:
+			below.append("%s em y=%.3f" % [part.name, box.position.y])
+		for other in around:
+			var hit: AABB = box.intersection((other.global_transform * other.mesh.get_aabb()).abs())
+			if hit.size.x > 0.002 and hit.size.y > 0.002 and hit.size.z > 0.002:
+				crossing.append("%s/%s x %s" % [part.get_parent().name, part.name, other.name])
+	check(below.is_empty(), "nenhuma face da porta ou do batente abaixo do piso: %s" % [below])
+	check(crossing.is_empty(), "porta e batente não atravessam rodapé, piso nem degraus: %s" % [crossing])
+
+	# Faces de mesma orientação, no mesmo plano (3 mm) e com área em comum.
+	var coplanar: Array[String] = []
+	var all := door + around
+	for i in all.size():
+		var p: AABB = (all[i].global_transform * all[i].mesh.get_aabb()).abs()
+		for j in range(i + 1, all.size()):
+			var q: AABB = (all[j].global_transform * all[j].mesh.get_aabb()).abs()
+			for axis in 3:
+				var u := (axis + 1) % 3
+				var v := (axis + 2) % 3
+				if minf(p.end[u], q.end[u]) - maxf(p.position[u], q.position[u]) < 0.005:
+					continue
+				if minf(p.end[v], q.end[v]) - maxf(p.position[v], q.position[v]) < 0.005:
+					continue
+				if absf(p.position[axis] - q.position[axis]) < 0.003 \
+						or absf(p.end[axis] - q.end[axis]) < 0.003:
+					coplanar.append("%s | %s (eixo %d)" % [all[i].name, all[j].name, axis])
+	check(coplanar.is_empty(), "porta, batentes, rodapé, piso e degraus sem faces coplanares sobrepostas: %s" % [coplanar])
+
+	# Há piso sob a porta, sem fresta entre a calçada e a soleira.
+	var gaps: Array[String] = []
+	var x := -10.49
+	while x < -7.31:
+		var covered := false
+		for part in around:
+			var size: Vector3 = (part.mesh as BoxMesh).size
+			var box: AABB = (part.global_transform * part.mesh.get_aabb()).abs()
+			if size.x > 0.0 and absf(box.end.y - World.GROUND_Y) < 0.003 \
+					and x >= box.position.x - 0.001 and x <= box.end.x + 0.001 \
+					and World.DOOR_Z >= box.position.z and World.DOOR_Z <= box.end.z:
+				covered = true
+		if not covered:
+			gaps.append("%.2f" % x)
+		x += 0.01
+	check(gaps.is_empty(), "piso contínuo da calçada à soleira (%d cm sem piso: %s)" % [gaps.size(), gaps.slice(0, 6)])
+	node.queue_free()
+	await process_frame
+
+
+## Peças do prédio mantidas no prólogo que começam abaixo de 2 m: {nome: caixa global no modelo}.
+## Vêm da cena do menu, e não de uma lista, para que nenhuma fique de fora.
+func _low_company_parts() -> Dictionary:
+	var result := {}
+	var source: Node3D = (load(City.ENTERPRISE) as PackedScene).instantiate()
+	var pose := Transform3D(
+		Basis(Vector3.UP, -PI * 0.5),
+		Vector3(-7.6 + City.BUILDING_FRONT_LOCAL_Z, World.GROUND_Y, City.BUILDING_Z)
+	)
+	for part: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		var local := part.transform
+		var parent: Node = part.get_parent()
+		while parent != source:
+			local = (parent as Node3D).transform * local
+			parent = parent.get_parent()
+		var path := String(source.get_path_to(part))
+		var part_name := path.get_slice("/", 1)
+		var main := path.begins_with("MainEntrance/")
+		if main:
+			local.origin.x += City.ENTRY_SHIFT
+		var box: AABB = pose * (local * part.mesh.get_aabb())
+		var kept := not box.intersects(City.LOBBY_VOLUME)
+		if main:
+			kept = City.ENTRY_PARTS.any(func(prefix: String) -> bool: return part_name.begins_with(prefix))
+		if kept and box.position.y < 2.0:
+			result[part_name] = box
+	source.free()
+	return result
+
+
+func _facade_support() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	node._apply_walk(node.walk.t_b)
+	var city: Node3D = node.world["city"]
+	var facade: Node3D = node.world["facade"]
+	var floors: Array[MeshInstance3D] = []
+	for child in city.get_children() + facade.get_children():
+		var label := String(child.name)
+		if label.contains("Paving") or label == "CompanyApron" or label == "Ground":
+			floors.append(child as MeshInstance3D)
+	for child in node.lobby["room"].get_node("EntryStairs").get_children():
+		floors.append(child as MeshInstance3D)
+	var floor_boxes: Array[AABB] = []
+	for part in floors:
+		floor_boxes.append((part.global_transform * part.mesh.get_aabb()).abs())
+
+	# Caixa real de cada peça. As do prédio estão fundidas: a base é o vértice mais baixo da malha
+	# fundida sobre os cantos (em planta) que a peça tem no modelo.
+	var pieces := {}
+	var company := city.get_node("Company") as MeshInstance3D
+	var vertices: PackedVector3Array = company.mesh.get_faces()
+	var source_parts := _low_company_parts()
+	for part_name: String in source_parts:
+		var box: AABB = source_parts[part_name]
+		var bottom := INF
+		for raw in vertices:
+			var v: Vector3 = company.global_transform * raw
+			if v.y > 2.0 or v.y >= bottom:
+				continue
+			if minf(absf(v.x - box.position.x), absf(v.x - box.end.x)) < 0.005 \
+					and minf(absf(v.z - box.position.z), absf(v.z - box.end.z)) < 0.005:
+				bottom = v.y
+		check(bottom < INF, "peça localizada na malha do prédio: " + part_name)
+		pieces[part_name] = AABB(
+			Vector3(box.position.x, bottom, box.position.z),
+			Vector3(box.size.x, box.end.y - bottom, box.size.z)
+		)
+	for wanted in ["WestEntryPier", "EastEntryPier", "WestPierFoot", "EastPierFoot"]:
+		check(pieces.has(wanted), "pilar ou plinto da porta coberto pelo teste: " + wanted)
+	for part: MeshInstance3D in facade.find_children("*", "MeshInstance3D", true, false):
+		var label := String(part.name)
+		if label.begins_with("Plinth") or label == "Glass" \
+				or (part.mesh as BoxMesh).size.is_equal_approx(Vector3(0.1, 2.55, 0.1)) \
+				or (part.mesh as BoxMesh).size.is_equal_approx(Vector3(0.1, 2.6, 0.1)):
+			var key := "%s/%s" % [part.get_parent().name, label]
+			pieces[key] = (part.global_transform * part.mesh.get_aabb()).abs()
+
+	var same_plane: Array[String] = []
+	for key: String in pieces:
+		var box: AABB = pieces[key]
+		var top := -INF
+		for floor_box in floor_boxes:
+			if minf(box.end.x, floor_box.end.x) - maxf(box.position.x, floor_box.position.x) < 0.01:
+				continue
+			if minf(box.end.z, floor_box.end.z) - maxf(box.position.z, floor_box.position.z) < 0.01:
+				continue
+			top = maxf(top, floor_box.end.y)
+			if absf(box.end.y - floor_box.end.y) < 0.003:
+				same_plane.append(key)
+		var gap: float = box.position.y - top
+		check(absf(gap) <= 0.01, "%s assenta no piso (base %.3f, piso %.3f, vão %+.3f)" % [key, box.position.y, top, gap])
+	check(same_plane.is_empty(), "nenhuma peça com face sobreposta à do piso: %s" % [same_plane])
+
+	var overlapping: Array[String] = []
+	for i in floors.size():
+		for j in range(i + 1, floors.size()):
+			var p := floor_boxes[i]
+			var q := floor_boxes[j]
+			if absf(p.end.y - World.GROUND_Y) < 0.01 and absf(p.end.y - q.end.y) < 0.003 \
+					and minf(p.end.x, q.end.x) - maxf(p.position.x, q.position.x) > 0.005 \
+					and minf(p.end.z, q.end.z) - maxf(p.position.z, q.position.z) > 0.005:
+				overlapping.append("%s | %s" % [floors[i].name, floors[j].name])
+	check(overlapping.is_empty(), "pisos sem faces sobrepostas entre si: %s" % [overlapping])
+
+	# Sem fresta entre o meio-fio interno da calçada e a soleira.
+	var curb: float = World.near_sidewalk_x_range().y
+	for z: float in [-0.37, World.DOOR_Z, 4.37]:
+		var open := 0
+		var x := curb + 0.005
+		while x < World.FACADE_FRONT_X:
+			var covered := false
+			for floor_box in floor_boxes:
+				if absf(floor_box.end.y - World.GROUND_Y) < 0.003 \
+						and x >= floor_box.position.x - 0.001 and x <= floor_box.end.x + 0.001 \
+						and z >= floor_box.position.z and z <= floor_box.end.z:
+					covered = true
+			if not covered:
+				open += 1
+			x += 0.01
+		check(open == 0, "piso contínuo da calçada à fachada em z=%.2f (%d cm abertos)" % [z, open])
 	node.queue_free()
 	await process_frame

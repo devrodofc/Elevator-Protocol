@@ -44,6 +44,7 @@ const DOOR_Z := 2.0  # fora das três janelas do saguão (z -2, -5,3 e -8,6, cad
 const DOOR_WIDTH := 2.0
 const DOOR_HEIGHT := 2.5
 const DOOR_SLIDE := 0.95  # cada folha corre quase a metade da largura
+const PAVING_Z_MIN := FACADE_Z_MIN - 1.0
 const PAVING_Z_MAX := 14.5
 
 const SKY := Color(0.64, 0.70, 0.76)
@@ -168,17 +169,20 @@ static func _build_facade(root: Node3D) -> Array[Node3D]:
 	var glass := _material(Color(0.092, 0.143, 0.165))
 	glass.metallic = 0.1
 	glass.roughness = 0.24
-	var span := FACADE_Z_MAX - FACADE_Z_MIN
-	var center_z := (FACADE_Z_MIN + FACADE_Z_MAX) * 0.5
-	_box(root, "Plinth", Vector3(0.12, 0.4, span),
-		Vector3(FACADE_FRONT_X - 0.06, GROUND_Y + 0.2, center_z), trim)
+	# O rodapé para nos batentes: não atravessa o vão da porta.
+	var post_outer := DOOR_WIDTH * 0.5 + 0.1
+	for part: Array in [
+		["Plinth", FACADE_Z_MIN, DOOR_Z - post_outer], ["PlinthNorth", DOOR_Z + post_outer, FACADE_Z_MAX]
+	]:
+		_box(root, part[0], Vector3(0.12, 0.4, part[2] - part[1]),
+			Vector3(FACADE_FRONT_X - 0.06, GROUND_Y + 0.2, (part[1] + part[2]) * 0.5), trim)
 
 	# Piso entre a calçada (termina em x = -10,65) e a fachada.
-	var strip_z_min := FACADE_Z_MIN - 1.0
-	var strip_width := -10.5 - FACADE_FRONT_X
+	var curb := near_sidewalk_x_range().y
+	var strip_width := FACADE_FRONT_X - curb
 	_box(root, "Paving", Vector3(strip_width, SIDEWALK_HALF_HEIGHT * 2.0,
-		PAVING_Z_MAX - strip_z_min),
-		Vector3(-10.5 - strip_width * 0.5, STREET_Y, (strip_z_min + PAVING_Z_MAX) * 0.5), PAVING)
+		PAVING_Z_MAX - PAVING_Z_MIN),
+		Vector3(curb + strip_width * 0.5, STREET_Y, (PAVING_Z_MIN + PAVING_Z_MAX) * 0.5), PAVING)
 
 	return _build_door(root, frame, glass)
 
@@ -199,8 +203,9 @@ static func _build_door(
 		panels.append(leaf)
 	var posts_x := door_x - 0.03
 	for side in [-1.0, 1.0]:
-		_box(root, "DoorPost", Vector3(0.10, DOOR_HEIGHT + 0.1, 0.10),
-			Vector3(posts_x, GROUND_Y + DOOR_HEIGHT * 0.5, DOOR_Z + side * (half + 0.05)), frame)
+		# Do piso até a verga.
+		_box(root, "DoorPost", Vector3(0.10, DOOR_HEIGHT + 0.05, 0.10),
+			Vector3(posts_x, GROUND_Y + (DOOR_HEIGHT + 0.05) * 0.5, DOOR_Z + side * (half + 0.05)), frame)
 	_box(root, "DoorLintel", Vector3(0.10, 0.10, DOOR_WIDTH + 0.2),
 		Vector3(posts_x, GROUND_Y + DOOR_HEIGHT + 0.1, DOOR_Z), frame)
 	return panels
