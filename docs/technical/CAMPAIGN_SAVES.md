@@ -162,7 +162,7 @@ godot --path . -s res://tools/run_campaign.gd -- continue 1
 
 `create` cria o slot no prólogo. `tutorial` é a promoção explícita de teste a partir do prólogo,
 ainda sem cena. `continue` abre o checkpoint gravado. Troque o número por 2 ou 3 para alternar
-as campanhas. Durante o tutorial, use **P → Menu inicial** para voltar ao menu e **Esc** para
+as campanhas. Durante o tutorial, use **/jump → Menu inicial** para voltar ao menu e **Esc** para
 pular ao Dia 1. Durante o expediente, volte pelo menu de pausa. Os dois caminhos retornam
 ao menu urbano, cujo seletor mostra os saves de produção. O tutorial sem slot continua acessível
 pela abertura direta da cena em desenvolvimento.

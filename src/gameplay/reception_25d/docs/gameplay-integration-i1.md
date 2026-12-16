@@ -161,7 +161,7 @@ Validar novamente M01–M12 do baseline; sequência objetiva:
    isolados, sem substituir a progressão natural.
 6. Completar 1 → 2 → 3 → final: Lucas → 3, entregador → −1, Tião → −1.
    Conferir suspense/som/sprite final de Marta, epílogo e créditos.
-7. Usar F9 durante chegada/confirmação, P durante fala, pause → menu durante
+7. Usar F9 durante chegada/confirmação, `/jump` durante fala, pause → menu durante
    atendimento/anúncio e iniciar pelo menu/tutorial. Observar ausência de falas,
    crachá ou controles antigos sobre a cena nova, além de áudio/foco corretos.
 
