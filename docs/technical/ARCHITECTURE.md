@@ -147,7 +147,7 @@ O contador de encaminhamentos incorretos cobre destinos confirmados, inclusive o
 | Snap 2D | `snap_2d_transforms_to_pixel=true` | |
 | Autoloads | `Dialogue`, `SceneTransition`, `MusicMenu`, `Audio`, `CheatMenu`, `CampaignRun`, `CampaignState` | `CampaignState`: ver [Estado da campanha](#estado-da-campanha). `MusicMenu` é registrado pelo **caminho** (`res://sounds/music/menu/music_menu.tscn`): pelo uid dava "Unrecognized UID" |
 | Áudio | `default_bus_layout.tres` | Buses `Master`, `Music`, `SFX` (os sliders das opções usam esses nomes) |
-| Input | `hack_level1`, `hack_level2` | Declarados, **não usados** em nenhum script. O atalho de pular dia usa **F9** direto no código (`SKIP_DAY_KEY` no 3D e `TECLA_PULAR_DIA` no 2D) |
+| Input | Atalhos de desenvolvimento | O atalho de pular dia usa **F9** direto no código (`SKIP_DAY_KEY` no 3D e `TECLA_PULAR_DIA` no 2D) |
 
 Fontes em uso (`assets/fonts/`, desde a reorganização do PR #52): `pixeloid_sans.ttf`,
 `pixeloid_sans_bold.ttf` e `pixeloid_mono.ttf`. As cenas da HUD e o `dialogue.tscn` já apontam para esse caminho.

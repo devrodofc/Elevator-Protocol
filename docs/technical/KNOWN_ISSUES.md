@@ -92,7 +92,7 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
   existe mas não está ligado.
 - Código/recursos sem uso: `phrase_set.gd` + `standard_phrases.tres` (frases padrão antigas),
   `src/npcs/level_day_config/day_config.gd` (`DayConfig`, substituído por `DayScheduleConfig`),
-  `src/npcs/resources/visitors/common_npc_male1.tres` (o usado é o de `Day1/`), ações `hack_level1/2`,
+  `src/npcs/resources/visitors/common_npc_male1.tres` (o usado é o de `Day1/`),
   arquivos `.bak` em `src/ui/menus/` e `autoload/cheat_menu/`.
 - `day2.tres` e `day3.tres` têm `andares_do_dia = null` (regravados pelo editor no commit 4c42c42). Funciona:
   ao carregar, o campo fica com o padrão 1–6 (conferido com `montar_dia()`).

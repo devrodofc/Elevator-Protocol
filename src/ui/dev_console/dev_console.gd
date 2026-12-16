@@ -23,12 +23,23 @@ const COMMANDS := {
 	"help": "lista os comandos",
 	"jump": "abre o seletor de dias (CheatMenu)",
 	"fps": "liga/desliga o contador de FPS",
-	"fw": "em breve",
+	"fw": "liga/desliga o avanço rápido (teclas 1-5 = 1x-5x)",
 }
+const SPEED_KEYS := {
+	KEY_1: 1, KEY_2: 2, KEY_3: 3, KEY_4: 4, KEY_5: 5,
+	KEY_KP_1: 1, KEY_KP_2: 2, KEY_KP_3: 3, KEY_KP_4: 4, KEY_KP_5: 5,
+}
+const MENU_SCENES: Array[String] = [
+	"res://src/ui/menus/scenes/menu_urban_blockout.tscn",
+	"res://src/ui/menus/scenes/menu.tscn",
+]
 
 var log_lines := PackedStringArray()
 var commands := PackedStringArray()
 var text := ""
+## Posição de edição em text, de 0 a text.length().
+var caret := 0
+var fast_forward := false
 
 var _open := false
 var _recall := 0
@@ -56,6 +67,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 	get_tree().root.child_order_changed.connect(_schedule_keep_first)
+	get_tree().scene_changed.connect(_on_scene_changed)
 	_schedule_keep_first()
 
 
@@ -73,6 +85,7 @@ func open() -> void:
 		return
 	_open = true
 	text = ""
+	caret = 0
 	_draft = ""
 	_recall = commands.size()
 	_bar.show()
@@ -86,6 +99,7 @@ func close() -> void:
 		return
 	_open = false
 	text = ""
+	caret = 0
 	_bar.hide()
 	_restore_cameras()
 	_show_recent()
@@ -120,10 +134,33 @@ func execute(line: String) -> void:
 			_fps.text = "-- FPS | -- ms"
 			log_lines.append("Contador de FPS " + ("ligado." if _fps.visible else "desligado."))
 		"fw":
-			log_lines.append("em breve")
+			fast_forward = not fast_forward
+			if not fast_forward:
+				Engine.time_scale = 1.0
+			log_lines.append("avanço rápido: " + ("ligado" if fast_forward else "desligado"))
 		_:
 			log_lines.append("Comando desconhecido: %s (use /help)" % clean)
 	_show_recent()
+
+
+func _speed_for(key: InputEventKey, id: Key) -> int:
+	if not fast_forward or not SPEED_KEYS.has(id) or not _can_open():
+		return 0
+	if key.ctrl_pressed or key.alt_pressed or key.meta_pressed or key.shift_pressed:
+		return 0
+	return SPEED_KEYS[id]
+
+
+func _set_speed(speed: int) -> void:
+	Engine.time_scale = speed
+	log_lines.append("velocidade: %dx" % speed)
+	_show_recent()
+
+
+func _on_scene_changed() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.scene_file_path in MENU_SCENES:
+		Engine.time_scale = 1.0
 
 
 func _jump() -> String:
@@ -166,7 +203,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		open()
 		text = "/"
+		caret = 1
 		_refresh_bar()
+	elif _speed_for(key, id):
+		_swallowed[id] = true
+		get_viewport().set_input_as_handled()
+		_set_speed(_speed_for(key, id))
 
 
 func _is_open_key(key: InputEventKey) -> bool:
@@ -202,13 +244,35 @@ func _type(key: InputEventKey) -> void:
 			_scroll(-_log.size.y * 0.8)
 		KEY_PAGEDOWN:
 			_scroll(_log.size.y * 0.8)
+		KEY_LEFT:
+			_move_caret(caret - 1)
+		KEY_RIGHT:
+			_move_caret(caret + 1)
+		KEY_HOME:
+			_move_caret(0)
+		KEY_END:
+			_move_caret(text.length())
+		KEY_DELETE:
+			text = text.erase(caret)
+			_refresh_bar()
 		KEY_BACKSPACE:
-			text = "" if key.ctrl_pressed else text.left(-1)
+			if key.ctrl_pressed:
+				text = ""
+				caret = 0
+			elif caret > 0:
+				caret -= 1
+				text = text.erase(caret)
 			_refresh_bar()
 		_:
 			if key.unicode >= 32 and key.unicode != 127 and text.length() < MAX_INPUT_LENGTH:
-				text += String.chr(key.unicode)
+				text = text.insert(caret, String.chr(key.unicode))
+				caret += 1
 				_refresh_bar()
+
+
+func _move_caret(position: int) -> void:
+	caret = clampi(position, 0, text.length())
+	_refresh_bar()
 
 
 func _recall_command(step: int) -> void:
@@ -218,6 +282,7 @@ func _recall_command(step: int) -> void:
 		_draft = text
 	_recall = clampi(_recall + step, 0, commands.size())
 	text = _draft if _recall == commands.size() else commands[_recall]
+	caret = text.length()
 	_refresh_bar()
 
 
@@ -229,7 +294,8 @@ func _scroll(amount: float) -> void:
 
 
 func _process(delta: float) -> void:
-	advance(delta)
+	# O delta vem multiplicado por Engine.time_scale; fade e /fps medem tempo real.
+	advance(delta / Engine.time_scale if Engine.time_scale > 0.0 else delta)
 
 
 ## Avança fade e contador; separado de _process para os testes simularem quadros.
@@ -275,7 +341,7 @@ func _layout_log() -> void:
 
 
 func _refresh_bar() -> void:
-	_bar.text = text + "_"
+	_bar.text = text.left(caret) + "_" + text.substr(caret)
 	_bar.position = Vector2(MARGIN, get_viewport().get_visible_rect().size.y - MARGIN - INPUT_HEIGHT)
 	_bar.size = Vector2(WIDTH, INPUT_HEIGHT)
 
