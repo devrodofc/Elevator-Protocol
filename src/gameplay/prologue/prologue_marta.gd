@@ -86,24 +86,38 @@ static func typing_seconds(text: String) -> float:
 	return text.length() / TYPING_CPS
 
 
-## Mostra a fala no balão por `seconds` (digitação incluída). Fala longa vira várias páginas, e
-## cada uma recebe tempo proporcional ao seu tamanho (como o jogador faria com o Espaço).
-func speak(text: String, seconds: float, camera: Camera3D, tree: SceneTree) -> void:
+## Mostra a fala no balão, até o jogador dispensá-la. Fala longa vira várias páginas. `seen`: fala
+## já vista, sem digitação; `last_page`: abre na última página (ao voltar da fala seguinte).
+func speak(text: String, camera: Camera3D, seen: bool, last_page: bool) -> void:
 	speaking = true
 	paper.present({"nome": "Marta"}, ground, sprite, camera)
 	var dialogue: CanvasLayer = paper.dialogue
+	dialogue.chars_per_second = 0.0 if seen else TYPING_CPS
 	dialogue.display_dialogue("Marta", text, true)
-	var pages: PackedStringArray = dialogue._pages
-	var total := float(maxi(text.length(), 1))
-	for i in pages.size():
-		var share := seconds * float(maxi(pages[i].length(), 1)) / total
-		await tree.create_timer(share).timeout
-		if not speaking:
-			return
-		if i < pages.size() - 1:
-			dialogue.browse(1)
-	paper.clear()
-	speaking = false
+	while last_page and dialogue.can_browse(1):
+		dialogue.browse(1)
+
+
+## Próxima página da fala (ou completa a digitação, como o Espaço no jogo). Falso: a fala acabou.
+func next_page() -> bool:
+	if not speaking:
+		return false
+	var dialogue: CanvasLayer = paper.dialogue
+	if dialogue._is_typing():
+		dialogue._advance_live_page(dialogue.can_browse(1))
+	elif dialogue.can_browse(1):
+		dialogue.browse(1)
+	else:
+		return false
+	return true
+
+
+## Página anterior da fala. Falso: já está na primeira.
+func previous_page() -> bool:
+	if not speaking or not paper.dialogue.can_browse(-1):
+		return false
+	paper.dialogue.browse(-1)
+	return true
 
 
 func cancel() -> void:
