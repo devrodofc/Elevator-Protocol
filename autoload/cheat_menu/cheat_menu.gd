@@ -30,16 +30,9 @@ func is_open() -> bool:
 
 func _input(event: InputEvent) -> void:
 	if is_open() and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_P, KEY_ESCAPE]:
+		if event.keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			close()
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P:
-		open()
-		if is_open():
-			get_viewport().set_input_as_handled()
 
 
 func _can_use() -> bool:
@@ -177,7 +170,7 @@ func _build_ui() -> void:
 	_add_button(lista, "Menu inicial", go_to_menu)
 
 	var dica := Label.new()
-	dica.text = "[P] ou [Esc] fechar"
+	dica.text = "[Esc] fechar"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dica.add_theme_font_override("font", FONTE)
 	dica.add_theme_font_size_override("font_size", 8)
