@@ -5,6 +5,12 @@ signal interact_pressed
 
 const Stamina := preload("res://src/gameplay/day5/scripts/day5_stamina.gd")
 const TRACKED_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT]
+## Abaixo desta fração do deslocamento pedido, o tick conta como travado.
+const CORNER_STUCK_FRACTION := 0.2
+## Deslocamento lateral testado para achar a passagem (pouco mais que o raio da cápsula).
+const CORNER_SIDE_REACH := 0.33
+const CORNER_FORWARD_PROBE := 0.1
+const CORNER_SPEED_FRACTION := 0.5
 
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var walk_speed: float = 3.0
 @export_range(0.5, 15.0, 0.1, "suffix:m/s") var run_speed: float = 5.0
@@ -28,6 +34,8 @@ var _keys: Dictionary[Key, bool] = {}
 func _ready() -> void:
 	stamina.drain_time = stamina_drain_time
 	stamina.recover_time = stamina_recover_time
+	# Com os 15° padrão, a cápsula não desliza quando mira perto da quina da curva.
+	wall_min_slide_angle = 0.0
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -92,3 +100,26 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	move_and_slide()
+	_round_corner(Vector3(direction.x, 0.0, direction.z), delta)
+
+
+## Na mira exata a normal da quina é oposta ao movimento e não sobra componente para deslizar:
+## contorna pelo lado que tiver passagem. Parede plana e canto côncavo não têm esse lado.
+func _round_corner(desired: Vector3, delta: float) -> void:
+	if desired.is_zero_approx() or not is_on_wall():
+		return
+	var moved: Vector3 = get_position_delta()
+	var speed: float = desired.length()
+	if Vector2(moved.x, moved.z).length() >= speed * delta * CORNER_STUCK_FRACTION:
+		return
+	var forward: Vector3 = desired / speed
+	var right: Vector3 = forward.cross(Vector3.UP)
+	for side: Vector3 in [right, -right]:
+		var offset: Vector3 = side * CORNER_SIDE_REACH
+		if test_move(global_transform, offset):
+			continue
+		if test_move(global_transform.translated(offset), forward * CORNER_FORWARD_PROBE):
+			continue
+		velocity = side * speed * CORNER_SPEED_FRACTION
+		move_and_slide()
+		return

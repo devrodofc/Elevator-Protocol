@@ -15,8 +15,8 @@ const BEHIND_MARTA := Vector2(17.8, 13.9)
 const ROOM_CORNER := Vector2(15, 8.6)
 ## Rota "razoável": pelo meio do corredor, sem cortar a curva.
 const CENTER_ROUTE: Array[Vector2] = [Vector2(13, 12.75), Vector2(0, 12.75), Vector2(0, 0.5)]
-## Rota quase mínima: corta a curva a 0,6 m da quina interna. Mirar mais perto prende a cápsula
-## na quina (CharacterBody3D não desliza abaixo de 15° da parede).
+## Rota quase mínima: corta a curva a 0,6 m da quina interna. Miras mais próximas da quina são
+## cobertas por day5_corner_test.gd.
 const TIGHT_ROUTE: Array[Vector2] = [Vector2(0.85, 11.95), Vector2(0, 0.5)]
 const WAYPOINT_REACHED := 0.2
 const E3_DOOR := Vector2(0, -0.1)
