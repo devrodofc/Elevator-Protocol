@@ -194,6 +194,66 @@ func restore_boris_post() -> void:
 	boris.orientation.face_when_idle(boris.orientation.camera)
 
 
+func descend_with_rodolfo(visit_id: String, texture: Texture2D, operation: int, generation: int) -> bool:
+	await presentation.watch.start_ride(-1, texture, "Rodolfo", false, false, true, {
+		"visit_id": visit_id,
+		"story_character": "rodolfo",
+		"generation": generation,
+		"event": "rodolfo_d3",
+	}, operation, boris.cabin, boris.default_sprite)
+	return presentation._still(generation) and _outcomes.has("rodolfo")
+
+
+func run_rodolfo_confrontation(generation: int) -> bool:
+	if not await _return_boris_to_post(generation):
+		return false
+	if not await godofredo.arrive_from_cabin(null, null, null, true, 0, 6) \
+			or not presentation._still(generation):
+		return false
+	for line in Lines.DAY3_GODOFREDO_INTRO:
+		if not await godofredo.speak("Godofredo", line) or not presentation._still(generation):
+			return false
+
+	var positions := presentation.get_node("RoomViewport/Room/VisitorPositions") as Node3D
+	var left := _marker(positions, "BorisSide", Vector3(-1.35, 0.0, -1.9))
+	var right := _marker(positions, "GodofredoSide", Vector3(1.35, 0.0, -1.9))
+	var diagonal := _marker(positions, "ArgumentFacing", Vector3(0.0, 0.0, -0.55))
+	boris.walk_to(left)
+	if not await _sidestep_godofredo(right, diagonal, generation):
+		return false
+	while boris.busy and presentation._still(generation):
+		await get_tree().process_frame
+	if not presentation._still(generation):
+		return false
+	boris.orientation.face_when_idle(diagonal)
+	if not await _pause(0.3, generation):
+		return false
+	if not await boris.speak("Boris", Lines.DAY3_BORIS_ORDER) or not presentation._still(generation):
+		return false
+	if not await godofredo.speak("Godofredo", Lines.DAY3_GODOFREDO_REPLY) \
+			or not presentation._still(generation):
+		return false
+	if not await godofredo.leave_into_cabin(0, 6) or not presentation._still(generation):
+		return false
+	boris.orientation.face_when_idle(boris.orientation.camera)
+	if not await _pause(0.5, generation):
+		return false
+	return await _return_boris_to_post(generation)
+
+
+func _return_boris_to_post(generation: int) -> bool:
+	while presentation._still(generation) and not presentation.begin_rear_passage(boris.ground):
+		await get_tree().process_frame
+	if not presentation._still(generation):
+		return false
+	var arrived := await boris.walk_to(_boris_post)
+	presentation.end_rear_passage(boris.ground)
+	if not arrived or not presentation._still(generation):
+		return false
+	boris.orientation.face_when_idle(boris.orientation.camera)
+	return await _pause(1.0, generation)
+
+
 ## Roteiro v4.1: what Marta says before and after the rule of this announcement (0-based, in order).
 func rule_talk(index: int) -> Dictionary:
 	var talks: Array = Lines.RULE_TALK.get(day, [])
@@ -637,6 +697,13 @@ func _on_ride_resolved(result: Dictionary) -> void:
 	var passenger: String = result["passenger"]
 	var character: String = result.get("story_character", "")
 	var event: String = result.get("event", "")
+	if event == "rodolfo_d3":
+		if outcome != "taken" or result.get("effective_floor") != -1 \
+				or result.get("cabin") != "Elevator03" or _outcomes.has("rodolfo"):
+			return
+		_outcomes["rodolfo"] = {"destination": -1, "ride_outcome": "taken", "outcome": "taken"}
+		taken += 1
+		return
 	if not character.is_empty():
 		_outcomes[character] = {"destination": result["dispatched_floor"], "ride_outcome": outcome}
 	if not event.is_empty():
@@ -871,6 +938,8 @@ func record_refusal() -> void:
 func _character_id(visitor: VisitorData) -> String:
 	if visitor == null:
 		return ""
+	if visitor.id == "rodolfo":
+		return "rodolfo"
 	match visitor.resource_path:
 		LUCAS:
 			return "lucas"

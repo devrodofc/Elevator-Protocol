@@ -113,6 +113,12 @@ const MARTA_INTRO := {
 }
 
 const BORIS_INTRO := "Humpf... Boris aqui... Vou ficar ali..."
+const DAY3_GODOFREDO_INTRO := [
+	"Esse segurança novo que Marta contratou é esquisito...",
+	"Não fala nada, é grande e me intimida. Certeza que contratou por minha causa...",
+]
+const DAY3_BORIS_ORDER := "Godofredo... Subir de volta... AGORA...!"
+const DAY3_GODOFREDO_REPLY := "... Está bem... Boa sorte, novata..."
 
 ## Roteiro v4.1: o que a Marta diz antes e depois de cada regra, por dia e na ordem dos anúncios.
 ## A regra sorteada (e a lore de complemento, se sair) fica entre "antes" e "depois".
