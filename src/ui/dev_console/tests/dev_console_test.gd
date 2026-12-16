@@ -150,7 +150,9 @@ func _scenario() -> bool:
 	_event(KEY_ENTER, true, 0, true)
 	_event(KEY_ENTER, false)
 	_check(probe.seen.is_empty(), "Enter echo/release do not leak: %s" % [probe.seen])
-	_check(_last() == "em breve", "/fw answers em breve")
+	_check(_last() == "avanço rápido: ligado", "/fw answers its state")
+	_command("/fw")
+	console.commands.resize(1)
 
 	# Parser.
 	for case: Array in [["/help", "help"], ["  /FPS  ", "fps"], ["/jump now", "jump"],
@@ -261,6 +263,9 @@ func _scenario() -> bool:
 	_command("/fps")
 	_check(not console._fps.visible and _last().contains("desligado"), "/fps turns off")
 
+	_check(await _fast_forward(scene), "fast forward scenario completed")
+	_check(_caret_editing(), "caret scenario completed")
+
 	# Polled A/D camera look is suspended while typing.
 	var camera: Camera3D = load(CAMERA).new()
 	camera.keyboard_look = true
@@ -336,6 +341,139 @@ func _scenario() -> bool:
 	_check(not console.is_open(), "/ does not open while a LineEdit has focus")
 
 	orientation.movement.visitor = null
+	Engine.time_scale = 1.0
 	scene.queue_free()
 	await _frames(3)
+	return true
+
+
+func _fast_forward(scene: Node) -> bool:
+	var keys := [
+		[KEY_1, KEY_2, KEY_3, KEY_4, KEY_5], [KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5],
+	]
+	_check(not console.fast_forward and Engine.time_scale == 1.0, "/fw starts off at 1x")
+	for row: Array in keys:
+		for code: Key in row:
+			probe.seen.clear()
+			_key(code)
+			_check(Engine.time_scale == 1.0, "off: key %d changes nothing" % code)
+			_check(probe.seen.has("unhandled:%d:true" % code), "off: key %d reaches the game" % code)
+
+	_command("/fw")
+	_check(console.fast_forward and _last() == "avanço rápido: ligado", "/fw turns on")
+	_check(Engine.time_scale == 1.0, "turning on does not change the speed")
+	for row: Array in keys:
+		for index in [1, 2, 3, 4, 0]:
+			probe.seen.clear()
+			_key(row[index])
+			_check(Engine.time_scale == index + 1, "on: key %d => %dx" % [row[index], index + 1])
+			_check(_last() == "velocidade: %dx" % (index + 1), "on: speed is logged")
+			_check(probe.seen.is_empty(), "on: press and release of %d are consumed" % row[index])
+
+	_key(KEY_3)
+	_event(KEY_5, true, 0, true)
+	_check(Engine.time_scale == 3.0, "an echo does not change the speed")
+	var shifted := InputEventKey.new()
+	shifted.keycode = KEY_5
+	shifted.physical_keycode = KEY_5
+	shifted.shift_pressed = true
+	shifted.pressed = true
+	root.push_input(shifted, true)
+	_event(KEY_5, false)
+	_check(Engine.time_scale == 3.0, "Shift+5 does not change the speed")
+
+	_open()
+	for digit in range(1, 6):
+		_key((KEY_0 + digit) as Key, 48 + digit)
+		_check(Engine.time_scale == 3.0, "bar open: %d does not change the speed" % digit)
+	_key(KEY_KP_5, 53)
+	_check(console.text == "/123455" and Engine.time_scale == 3.0, "bar open: digits are text")
+	_key(KEY_ESCAPE)
+
+	var field := LineEdit.new()
+	scene.add_child(field)
+	field.grab_focus()
+	await _frames(2)
+	_key(KEY_5, 53)
+	_check(Engine.time_scale == 3.0, "a focused LineEdit keeps its digits")
+	field.free()
+
+	paused = true
+	_key(KEY_4)
+	_check(Engine.time_scale == 4.0 and paused, "keys work while paused, pause untouched")
+	paused = false
+
+	# /fps and the fade get real time: a scaled delta must be divided back.
+	_command("/fps")
+	Engine.time_scale = 5.0
+	for frame in 31:
+		console._process(5.0 / 60.0)
+	_check(console._fps.text == "60 FPS | 16.7 ms", "/fps at 5x: " + console._fps.text)
+	_check(is_equal_approx(console._log.modulate.a, 1.0), "log does not fade 5x sooner")
+	_command("/fps")
+
+	_command("/fw")
+	_check(not console.fast_forward and _last() == "avanço rápido: desligado", "/fw turns off")
+	_check(Engine.time_scale == 1.0, "turning off restores 1x")
+	_key(KEY_5)
+	_check(Engine.time_scale == 1.0, "off again: 5 does nothing")
+
+	# Reaching a main menu resets; any other scene does not. The real signal, stand-in scenes.
+	_command("/fw")
+	var cases := [["res://other.tscn", 5.0]]
+	for path: String in console.MENU_SCENES:
+		_check(ResourceLoader.exists(path), "menu scene exists: " + path)
+		cases.append([path, 1.0])
+	for case: Array in cases:
+		var stand_in := Node.new()
+		stand_in.scene_file_path = case[0]
+		root.add_child(stand_in)
+		current_scene = stand_in
+		Engine.time_scale = 5.0
+		scene_changed.emit()
+		_check(Engine.time_scale == case[1], "scene_changed to %s => %.0fx" % case)
+		current_scene = scene
+		stand_in.free()
+	_check(console.MENU_SCENES.has(ProjectSettings.get_setting("application/run/main_scene")),
+			"the main scene is a reset target")
+	_command("/fw")
+	await _frames(2)
+	return true
+
+
+func _caret_editing() -> bool:
+	_open()
+	_type("fps")
+	_check(console.text == "/fps" and console.caret == 4, "caret follows typing")
+	_key(KEY_LEFT)
+	_key(KEY_LEFT)
+	_check(console.caret == 2 and console._bar.text == "/f_ps", "left moves the drawn caret")
+	_type("x")
+	_check(console.text == "/fxps" and console.caret == 3, "insert in the middle")
+	_key(KEY_BACKSPACE)
+	_check(console.text == "/fps" and console.caret == 2, "backspace removes before the caret")
+	_key(KEY_DELETE)
+	_check(console.text == "/fs" and console.caret == 2, "Delete removes at the caret")
+	_key(KEY_HOME)
+	_check(console.caret == 0 and console._bar.text == "_/fs", "Home")
+	_key(KEY_LEFT)
+	_key(KEY_BACKSPACE)
+	_check(console.text == "/fs" and console.caret == 0, "left and backspace clamp at the start")
+	_key(KEY_END)
+	_check(console.caret == 3 and console._bar.text == "/fs_", "End")
+	_key(KEY_RIGHT)
+	_key(KEY_DELETE)
+	_check(console.text == "/fs" and console.caret == 3, "right and Delete clamp at the end")
+	_key(KEY_LEFT)
+	_key(KEY_RIGHT)
+	_check(console.caret == 3, "right moves forward")
+	_key(KEY_HOME)
+	_key(KEY_UP)
+	_check(console.caret == console.text.length(), "recall puts the caret at the end")
+	_key(KEY_DOWN)
+	_check(console.text == "/fs" and console.caret == 3, "the draft returns with the caret at the end")
+	_key(KEY_ESCAPE)
+	_open()
+	_check(console.text == "/" and console.caret == 1, "reopening resets the caret")
+	_key(KEY_ESCAPE)
 	return true
