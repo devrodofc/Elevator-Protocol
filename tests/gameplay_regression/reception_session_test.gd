@@ -103,7 +103,10 @@ func _real_day(number: int, fixture: Dictionary) -> void:
 		if index == ids.size() - 1:
 			_check(code == (3 if number == 1 else -1), "Lucas/entregador/Tiao literal destination")
 		var result: Dictionary = session.submit_decision(visit_id, code)
-		_check(result == {"visit_id": visit_id, "floor_code": code, "correct": true}, "Original validator resolves the visit")
+		var expected_result := {"visit_id": visit_id, "floor_code": code, "correct": true}
+		if number == 3 and index == ids.size() - 1:
+			expected_result["escolha"] = code
+		_check(result == expected_result, "Original validator resolves the visit")
 		_check(session.is_processing_decision and session.state == Session.State.RESOLVED, "Resolution closes decisions")
 		_check(session.submit_decision(visit_id, code).is_empty(), "Duplicate decision rejected")
 		_check(session.served_count == index, "No count before completion milestone")

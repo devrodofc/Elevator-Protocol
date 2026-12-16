@@ -86,7 +86,7 @@ var ambient: AmbientScript
 var _rear_passenger: Node3D
 var _last_floor: int = 0
 var _boarding_operation: int = 0
-var _rodolfo_operation: int = 0
+var _escort_operation: int = 0
 var _refused_visit := false
 var _day_total: int = 0
 var _tutorial_done: bool = false
@@ -214,6 +214,7 @@ func _can_turn_desk_camera(camera: Camera3D) -> bool:
 		and not SceneTransition.is_busy() and not desk.picker.blocked
 		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
 		and not _is_desk_camera_narrative_locked() and not hud._report.visible
+		and not _is_tiao_interference_locked()
 	)
 
 
@@ -225,7 +226,7 @@ func _should_recenter_desk_camera() -> bool:
 	return (
 		not SceneTransition.is_busy()
 		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
-		and _is_desk_camera_narrative_locked()
+		and (_is_desk_camera_narrative_locked() or _is_tiao_interference_locked())
 	)
 
 
@@ -279,13 +280,20 @@ func _alarm_dialogue_active() -> bool:
 	return story != null and story.godofredo.paper.visible
 
 
+func _is_tiao_interference_locked() -> bool:
+	return session.day_number == 3 and visit_entry.get("evento") == "tiao_d3" \
+		and not (watch and watch.active_ride.get("event") == "boris_d3")
+
+
 func _has_elevator_occupant() -> bool:
 	if not is_inside_tree() or stage in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]:
+		return false
+	if _is_tiao_interference_locked():
 		return false
 	if story and story.is_lucas_day_two_alarm_locked():
 		return false
 	if watch and watch.has_passenger():
-		return not watch.alarm_locked or watch.active_ride.get("event") not in ["lucas_d1", "rodolfo_d3"]
+		return not watch.alarm_locked or watch.active_ride.get("event") not in ["lucas_d1", "rodolfo_d3", "tiao_d3", "boris_d3"]
 	# Only the session's visitor boards through I4; named actors use separate MartaActor instances.
 	return stage == Stage.ENTERING_CABIN and visit_entry.get("evento") != "lucas_d1" \
 		and _route_finished(cabin.cabin_stop_point)
@@ -442,8 +450,14 @@ func _announce_rule(rule: MartaRule) -> void:
 	await director.marta_incoming()
 	if not _still(generation):
 		return
-	if not await marta.arrive_from_cabin():
+	var target: Marker3D
+	if session.day_number == 3 and session.served_count == 5:
+		var positions := $RoomViewport/Room/VisitorPositions
+		target = story._marker(positions, "TiaoInstructionSide", Vector3(1.35, 0.0, -1.9))
+	if not await marta.arrive_from_cabin(null, null, target):
 		return
+	if target:
+		marta.orientation.face_when_idle(service_point)
 	for line in story.take_marta_comments():
 		if not await marta.speak("Marta", line):
 			return
@@ -608,6 +622,9 @@ func _on_rule_announced(rule: MartaRule) -> void:
 func _on_decision_processed(result: Dictionary) -> void:
 	if stage != Stage.AT_SERVICE or result.get("visit_id") != visit_id:
 		return
+	if visit_entry.get("evento") == "tiao_d3":
+		_resolve_tiao(result)
+		return
 	if session.day_number == 3 and session.served_count == 3 \
 			and story._character_id(visit_entry.get("visitor")) == "rodolfo":
 		_resolve_rodolfo(result)
@@ -640,6 +657,76 @@ func _on_decision_processed(result: Dictionary) -> void:
 	if result.get("visit_id") == visit_id and result.get("correct", false):
 		_last_floor = result.get("floor_code", 0)
 	super(result)
+
+
+func _resolve_tiao(result: Dictionary) -> void:
+	if not result.correct or not session.complete_visit(visit_id):
+		return
+	story.on_choice(visit_entry, result.floor_code)
+	stage = Stage.MARTA
+	desk.set_marta_present(true)
+	returns.start_final_returns()
+	var generation: int = session.generation
+	if not await _run_tiao_sequence(result.floor_code, generation):
+		if _still(generation) and stage == Stage.MARTA:
+			_cancel_boarding()
+			_cancel_story_walks()
+			push_error("Não foi possível concluir a viagem acompanhada de Seu Tião.")
+			_restart_shift()
+		return
+	if _still(generation):
+		desk.set_marta_present(false)
+		_release()
+
+
+func _run_tiao_sequence(choice: int, generation: int) -> bool:
+	var escort: MartaActor = story.boris
+	var e3 := escort.cabin
+	while _still(generation) and (not watch.is_cabin_ready() or not e3.is_available(false) \
+			or not returns.is_idle() or _exit_door.has_passage() or story.call_active or devices.ringing):
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	if e3.floor != 0 and not await director.travel(e3.name, 0, false, 0, true):
+		return false
+	if not _still(generation):
+		return false
+	if choice == RuleValidator.DENY_ACTION and not await _intercept_tiao(generation):
+		return false
+	if not await _board_escorted_visit(generation):
+		return false
+	if not await story.finish_tiao_trip(visit_id, visual.source_texture, _escort_operation, generation):
+		return false
+	_escort_operation = 0
+	return true
+
+
+func _intercept_tiao(generation: int) -> bool:
+	desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
+	desk.paper.dialogue.display_dialogue(visit_entry["nome"], StoryScript.Lines.DAY3_TIAO_REFUSED, true)
+	await desk.paper.dialogue.wait_for_advance()
+	if not _still(generation):
+		return false
+	desk.paper.clear()
+	var positions := $RoomViewport/Room/VisitorPositions
+	var stop := positions.get_node("ExitFromDesk") as Marker3D
+	var guard_stop := story._marker(positions, "TiaoExitBlock", Vector3(2.45, 0.0, -9.0))
+	var escort: MartaActor = story.boris
+	while _still(generation) and not begin_rear_passage(escort.ground):
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	_follow([positions.get_node("ExitFromDeskTurn"), stop])
+	escort.walk_to(guard_stop)
+	while _still(generation) and (not _route_finished(stop) or escort.busy):
+		await get_tree().process_frame
+	end_rear_passage(escort.ground)
+	if not _still(generation):
+		return false
+	orientation.face_when_idle(escort.ground)
+	escort.orientation.face_when_idle(actor)
+	await get_tree().create_timer(1.6, false).timeout
+	return _still(generation)
 
 
 func _resolve_rodolfo(result: Dictionary) -> void:
@@ -679,8 +766,23 @@ func _run_rodolfo_sequence(generation: int) -> bool:
 		await get_tree().process_frame
 	if not _still(generation):
 		return false
-	_rodolfo_operation = e3.reserve([visit_id, escort.passenger_id])
-	if _rodolfo_operation == 0:
+	if not await _board_escorted_visit(generation):
+		return false
+	if not await story.descend_with_rodolfo(visit_id, visual.source_texture, _escort_operation, generation):
+		return false
+	if not await director.travel(e3.name, 0, false, _escort_operation) or not _still(generation):
+		return false
+	if not await escort.arrive_from_cabin(null, null, desk_retreat_point(), true, _escort_operation) or not _still(generation):
+		return false
+	_escort_operation = 0
+	return await story.run_rodolfo_confrontation(generation)
+
+
+func _board_escorted_visit(generation: int) -> bool:
+	var escort: MartaActor = story.boris
+	var e3 := escort.cabin
+	_escort_operation = e3.reserve([visit_id, escort.passenger_id])
+	if _escort_operation == 0:
 		return false
 	while _still(generation) and not begin_rear_passage(escort.ground):
 		await get_tree().process_frame
@@ -689,25 +791,18 @@ func _run_rodolfo_sequence(generation: int) -> bool:
 	var positions := $RoomViewport/Room/VisitorPositions
 	var escort_approach := story._marker(positions, "BorisEscortApproach", Vector3(-1.25, 0.0, -3.0))
 	escort.walk_to(escort_approach)
-	var boarded := await _board_rodolfo(e3, generation)
+	var boarded := await _board_escorted_passenger(e3, generation)
 	while boarded and _still(generation) and escort.busy:
 		await get_tree().process_frame
 	end_rear_passage(escort.ground)
 	if not boarded or not _still(generation):
 		return false
-	if not await escort.leave_into_cabin(_rodolfo_operation) or not _still(generation):
+	if not await escort.leave_into_cabin(_escort_operation) or not _still(generation):
 		return false
-	if not await story.descend_with_rodolfo(visit_id, visual.source_texture, _rodolfo_operation, generation):
-		return false
-	if not await director.travel(e3.name, 0, false, _rodolfo_operation) or not _still(generation):
-		return false
-	if not await escort.arrive_from_cabin(null, null, desk_retreat_point(), true, _rodolfo_operation) or not _still(generation):
-		return false
-	_rodolfo_operation = 0
-	return await story.run_rodolfo_confrontation(generation)
+	return true
 
 
-func _board_rodolfo(e3: Cabin, generation: int) -> bool:
+func _board_escorted_passenger(e3: Cabin, generation: int) -> bool:
 	while _still(generation) and not begin_corridor_passage(actor):
 		await get_tree().process_frame
 	if not _still(generation):
@@ -715,11 +810,14 @@ func _board_rodolfo(e3: Cabin, generation: int) -> bool:
 	var routes := $RoomViewport/Room/ElevatorRoutes
 	var approach := e3.get_node("ApproachPoint") as Marker3D
 	orientation.face_when_idle(null)
-	_follow([desk_retreat_point(), routes.get_node("CorridorEntry"),
-		routes.get_node("Elevator03TurnPoint"), approach])
+	var route: Array[Marker3D] = []
+	if not (visit_entry.get("evento") == "tiao_d3" and actor.position.z < -6.0):
+		route.append(desk_retreat_point())
+	route.append_array([routes.get_node("CorridorEntry"), routes.get_node("Elevator03TurnPoint"), approach])
+	_follow(route)
 	while _still(generation) and not _route_finished(approach):
 		await get_tree().process_frame
-	if not _still(generation) or not e3.begin_passage(_rodolfo_operation, visit_id):
+	if not _still(generation) or not e3.begin_passage(_escort_operation, visit_id):
 		return false
 	e3.open()
 	while _still(generation) and e3.state != Cabin.State.OPEN:
@@ -729,7 +827,7 @@ func _board_rodolfo(e3: Cabin, generation: int) -> bool:
 	_follow([e3.entry_point, e3.cabin_stop_point])
 	while _still(generation) and not _route_finished(e3.cabin_stop_point):
 		await get_tree().process_frame
-	if not _still(generation) or not e3.board(_rodolfo_operation, visit_id):
+	if not _still(generation) or not e3.board(_escort_operation, visit_id):
 		return false
 	actor.hide()
 	end_corridor_passage(actor)
@@ -782,10 +880,10 @@ func _cancel_boarding() -> void:
 	if is_instance_valid(cabin):
 		cabin.release(_boarding_operation)
 	_boarding_operation = 0
-	if _rodolfo_operation != 0 and is_instance_valid(story) and is_instance_valid(story.boris):
-		story.boris.cabin.release(_rodolfo_operation)
+	if _escort_operation != 0 and is_instance_valid(story) and is_instance_valid(story.boris):
+		story.boris.cabin.release(_escort_operation)
 		end_corridor_passage(actor)
-	_rodolfo_operation = 0
+	_escort_operation = 0
 
 
 ## Third confirmed wrong destination: a dedicated, player-completed complaint.
@@ -961,6 +1059,9 @@ func _run_conclusion() -> void:
 	ambient.finish_shift()
 	actor.hide()
 	desk.set_marta_present(true)
+	if session.day_number == 3 and story._outcomes.has("boris"):
+		await _close_day(generation, schedule)
+		return
 	if story and story.has_custom_ending():
 		# Day 1: Lucas went down; Marta fetches him and the day ends with her warning about the basement.
 		if not await story.run_custom_ending(generation):
@@ -1026,7 +1127,7 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	await hud.show_report(story.report_text())
 	if not _still(generation):
 		return
-	if proximo == null:
+	if proximo == null and not (session.day_number == 3 and story._outcomes.has("boris")):
 		await _finale(generation)
 		if not _still(generation):
 			return

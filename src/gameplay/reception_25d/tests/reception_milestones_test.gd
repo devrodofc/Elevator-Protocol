@@ -60,6 +60,7 @@ func _run() -> void:
 		while transition.is_busy():
 			await process_frame
 	_finished(await _day_three(false), "DAY3_MILESTONES")
+	_finished(await _day_three(false, "", Validator.DENY_ACTION), "DAY3_TIAO_X")
 	_finished(await _day_three(false, "wrong_floor"), "DAY3_RODOLFO_WRONG_FLOOR")
 	_finished(await _day_three(false, "refusal"), "DAY3_RODOLFO_REFUSAL")
 	_finished(await _day_three(false, "third_error"), "DAY3_RODOLFO_THIRD_ERROR")
@@ -165,7 +166,7 @@ func _scenario() -> bool:
 	return true
 
 
-func _day_three(retry: bool, rodolfo_choice := "") -> bool:
+func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 	var previous := current_scene
 	current_scene = null
 	if is_instance_valid(previous):
@@ -173,11 +174,13 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 		await process_frame
 	var presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
 	seed(4203)
-	if retry:
-		var save_dir := DirAccess.create_temp("elevator-day3-boris")
+	var save_dir: DirAccess
+	var store: CampaignSaveStore
+	if retry or tiao_choice == Validator.DENY_ACTION:
+		save_dir = DirAccess.create_temp("elevator-day3-ending")
 		if save_dir == null:
 			return false
-		var store := CampaignSaveStore.new(save_dir.get_current_dir())
+		store = CampaignSaveStore.new(save_dir.get_current_dir())
 		if store.create_campaign(1, true).error != OK \
 				or store.register_checkpoint(1, "day_1").error != OK \
 				or store.register_checkpoint(1, "day_2", {"day": 1}).error != OK \
@@ -198,9 +201,26 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 	var saw_boris_speak := false
 	var saw_boris_walk_back := false
 	var rodolfo_results: Array[Dictionary] = []
+	var tiao_results: Array[Dictionary] = []
+	var boris_results: Array[Dictionary] = []
+	var tiao_rings := 0
+	var tiao_warnings := -1
+	var tiao_basement_before := -1
+	var tiao_refusals_before := -1
+	var tiao_taken_before := -1
+	var tiao_rescues_before := -1
+	var saw_final_return := false
+	var saw_tiao_e3 := false
+	var saw_boris_ascent := false
+	var saw_interception := false
+	var saw_boris_exit := false
 	scene.watch.ride_resolved.connect(func(result):
 		if result.get("event") == "rodolfo_d3":
 			rodolfo_results.append(result)
+		elif result.get("event") == "tiao_d3":
+			tiao_results.append(result)
+		elif result.get("event") == "boris_d3":
+			boris_results.append(result)
 	)
 	var forced_seen := false
 	var solo_return_seen := false
@@ -281,7 +301,12 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 				"Neither story actor counts as a visit and the queue waits until Boris reaches his post")
 		if saw_boris_speak and boris.movement.is_processing() and boris.sprite._back:
 			saw_boris_walk_back = true
-		if scene.stage == scene.Stage.CONCLUDING:
+		if served >= 11 and not scene.returns.is_idle():
+			saw_final_return = true
+		if scene.hud._report.visible:
+			check(boris_results.size() == 1 and saw_boris_exit and boris_results[0].effective_floor == 6
+				and scene.returns.is_idle() and scene.returns.pending.is_empty(),
+				"The report waits for Boris to exit on six and for all pending returns")
 			break
 		if scene.watch.riding and scene.watch.active_ride.get("passenger") in ["Rodolfo", "Seu Tião"] \
 				and scene.watch._ride_outcome == "taken" and scene.watch.active_ride.get("event") != "rodolfo_d3":
@@ -340,9 +365,48 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 					and boris_facing.x > 0.2 and godofredo_facing.x < -0.2
 					and boris_facing.z > 0.2 and godofredo_facing.z > 0.2,
 					"Boris and Godofredo face diagonally from the correct sides")
+		if served == 12:
+			var watch = scene.watch
+			var e3 = boris.cabin
+			if not saw_interception and scene.actor.visible and boris.ground.visible \
+					and scene.actor.position.z < -8.4 and boris.ground.position.x > 2.0:
+				saw_interception = true
+				check(scene._exit_door.state == scene._exit_door.State.CLOSED and not scene._exit_door.has_passage()
+					and scene.returns.is_idle() and scene.returns.pending.is_empty() and not boris.paper.visible,
+					"Silent interception happens inside after all right-door returns")
+			if not saw_tiao_e3 and watch.active_ride.get("event") == "tiao_d3":
+				saw_tiao_e3 = true
+				tiao_basement_before = story.basement
+				tiao_refusals_before = story._refusals
+				tiao_taken_before = story.taken
+				tiao_rescues_before = story.saved
+				check(e3.occupants.size() == 2 and boris.passenger_id in e3.occupants
+					and e3.state == e3.State.CLOSED and watch.alarm_locked and not watch.press_alarm(),
+					"Both board E3 and its descent has no rescue window")
+				check(watch._rider_holder.visible and watch._lurker_holder.visible
+					and watch.feed.size == Vector2i(336, 200), "The existing V-B feed shows both occupants")
+			if not saw_boris_ascent and watch.active_ride.get("event") == "boris_d3":
+				saw_boris_ascent = true
+				check(tiao_results.size() == 1 and tiao_rings == (2 if tiao_choice == 999 else 1)
+					and e3.floor == -1 and e3.occupants == [boris.passenger_id] and watch.alarm_locked
+					and not root.get_node("Audio")._music.playing,
+					"Boris leaves S alone after the full reaction, with music stopped")
+			if not saw_boris_exit and watch.active_ride.get("event") == "boris_d3" and e3.floor == 6 and watch._exit_tween:
+				saw_boris_exit = true
+				check(not scene.hud._report.visible, "The floor indicator alone cannot open the report")
 		if scene.devices.ringing:
 			var kind: String = story.call.get("kind", "")
-			if kind == "guest":
+			if kind == "tiao_reaction":
+				tiao_rings += 1
+				check(tiao_results.size() == 1 and story.call["lines"] == [
+					"Boris me contou o que você fez. Amanhã vamos conversar." if tiao_choice == 999
+					else "Como você é obediente, meu amor! Você até merece um aumento."
+				], "Marta reacts by phone only after Tião reaches S")
+				if tiao_choice == 999 and tiao_rings == 1:
+					story._ring_time = story.RING_TIMEOUT
+				else:
+					scene.devices.phone_clicked.emit()
+			elif kind == "guest":
 				guest_calls.append(served)
 				check(served in [1, 7] and not scene.desk._can_choose(),
 					"Named call rings before the next visitor can be served")
@@ -409,6 +473,16 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 				if rodolfo_choice == "wrong_floor":
 					presenter.dia_em_andamento = null
 					return true
+			if served == 11:
+				tiao_warnings = story.warnings
+				check(scene._is_tiao_interference_locked() and not scene._has_elevator_occupant()
+					and session.is_choice_allowed(-1) and session.is_choice_allowed(999),
+					"Tião locks interference and leaves S/X available")
+				for floor_code in range(1, 7):
+					check(not session.is_choice_allowed(floor_code)
+						and session.submit_decision(scene.visit_id, floor_code).is_empty(),
+						"Common floor is rejected by confirmation for Tião")
+				code = tiao_choice
 			scene.desk.select_floor(code)
 			scene.desk.confirm_selection()
 	if not rodolfo_choice.is_empty():
@@ -417,6 +491,16 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 	if retry:
 		check(false, "Third expiration did not restart the shift")
 		return true
+	var result: Dictionary = scene.story.day_result()
+	check(scene.hud._report.visible and saw_tiao_e3 and saw_boris_ascent and saw_boris_exit
+		and saw_interception == (tiao_choice == 999), "Both endings reach the report through their designated path")
+	check(saw_final_return, "The final sequence drains at least one queued safe return")
+	check(result.report.served == 12 and result.report.basement_dispatches == tiao_basement_before + 1
+		and result.report.refusals == tiao_refusals_before and result.report.errors == 0
+		and result.report.disappearances == tiao_taken_before and result.report.rescues == tiao_rescues_before
+		and result.report.warnings == tiao_warnings and result.story.choices.tiao_d3 == tiao_choice
+		and result.story.tiao.destination == -1 and result.story.tiao.outcome == "arrived"
+		and result.story.boris.outcome == "left_cabin", "Result keeps the choice, actual destination and confirmed totals: %s" % result.report)
 	check(visits.size() == 12 and visits[3] == "Rodolfo" and visits[11] == "Seu Tião",
 		"Reception serves all twelve visits in agenda order")
 	check(guest_calls == [1, 7] and scene.story.guard.convidados.size() == 2,
@@ -433,6 +517,25 @@ func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 		"Second Marta call carries the approved introduction and lore around the rule")
 	check(fixed_sabotages == 0, "Rodolfo and Tião are outside the common sabotage draw")
 	check(scene.story._takeovers_left in [0, 1, 2], "Common sabotages occurred within the three-sabotage budget")
+	if store and scene.hud._report.visible:
+		check(store.load_slot(1).data.checkpoint == "day_3", "The report waits for confirmation before committing")
+		key(KEY_SPACE)
+		for i in 600:
+			await process_frame
+			if current_scene and current_scene.scene_file_path == "res://src/ui/menus/scenes/end_screen.tscn":
+				break
+		check(current_scene != null and current_scene.scene_file_path == "res://src/ui/menus/scenes/end_screen.tscn",
+			"The current campaign ending destination is preserved")
+		var saved: Dictionary = store.load_slot(1)
+		check(saved.error == OK and saved.data.checkpoint == "day_4",
+			"The existing day_4 checkpoint is committed")
+		if saved.error == OK and saved.data.day_results.size() == 3:
+			# Story values retain JSON numeric types when a campaign is loaded.
+			var expected_story: Dictionary = JSON.parse_string(JSON.stringify(result.story))
+			check(saved.data.day_results[2].story == expected_story,
+				"The saved final story retains the choices and actual outcomes")
+		else:
+			check(false, "The slot contains the three consolidated day results")
 	presenter.dia_em_andamento = null
 	return true
 

@@ -423,13 +423,13 @@
             "visitor_id": "002"
           },
           {
-            "andar": 6,
+            "andar": 0,
             "caso_regra": false,
             "dialogue": "res://src/gameplay/schedules/day3.tres::Fala_tiao",
             "fixo": true,
             "nome": "Seu Tião",
             "sprite": "res://src/npcs/assets/tiao/tiao_jardineiro.png",
-            "texto": "Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?",
+            "texto": "Ô, minha filha, bom dia! Dona Marta pediu pra eu vir... Pra onde devo ir?",
             "visitor": "res://src/npcs/resources/Day3/tiao.tres",
             "visitor_id": "003ESPECIAL"
           }
