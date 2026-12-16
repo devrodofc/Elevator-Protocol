@@ -83,14 +83,14 @@ func _manager_contracts() -> void:
 	scene = await _wait_new_scene(old_scene_id, RECEPTION_3D)
 	if scene == null:
 		return
-	_check(scene.session.day_number == 3 and scene.session.queue_data.size() == 7, "Cheat opens the 3D reception with fresh day-three session")
+	_check(scene.session.day_number == 3 and scene.session.queue_data.size() == 12, "Cheat opens the 3D reception with fresh day-three session")
 	if not await _wait_until(func(): return not root.get_node("SceneTransition").is_busy(), "I8 cheat fade done"):
 		return
 	# A recepção 2D continua funcionando sozinha: abre o dia 3 nela para seguir conferindo os contratos.
 	scene = await _new_scene(3, 4203)
 	if scene == null:
 		return
-	_check(scene.session.day_number == 3 and scene.queue_data.size() == 7, "Original 2D still opens a fresh day-three session")
+	_check(scene.session.day_number == 3 and scene.queue_data.size() == 12, "Original 2D still opens a fresh day-three session")
 	entries = _check_day_start(scene, 3)
 	if not await _finish_marta(scene, scene.schedule_config.mensagem_inicio, "intro"):
 		return

@@ -106,6 +106,8 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	# Exactly one generation for this test session; queue and rules come together.
 	var generated: Dictionary = day.montar_dia()
 	sessions += 1
+	if day.dia_numero == 3:
+		return _day_three(day, generated)
 	var queue: Array = generated.fila
 	var rules: Array = generated.regras
 	_check(queue.size() == 7, "Day %d seed %d: seven visits" % [day.dia_numero, random_seed])
@@ -165,6 +167,49 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	queue.push_front(consumed)
 	_check(_snapshot(day, generated) == snapshot, "Queue consumption preserves sampled association")
 	return snapshot
+
+
+func _day_three(day: DayScheduleConfig, generated: Dictionary) -> Dictionary:
+	var queue: Array = generated.fila
+	var rules: Array = generated.regras
+	_check(generated.agenda_error.is_empty(), "Day 3 has a valid agenda")
+	_check(queue.size() == 12, "Day 3 has twelve visits")
+	_check(generated.marcos == [2, 5, 6] and rules.size() == 3, "Day 3 rule milestones")
+	if queue.size() != 12 or rules.size() != 3:
+		return _snapshot(day, generated)
+	_check(rules[0].tem_efeito() and rules[2].tem_efeito()
+		and rules[0].andar_pedido != rules[2].andar_pedido, "Distinct effective rules")
+	_check(rules[1] == day.regras_obrigatorias[0] and not rules[1].tem_efeito(),
+		"Tião's instruction has its own fixed milestone")
+	_check(day.marcos_telefone == PackedInt32Array([2, 6]), "Only the random rules come by phone")
+	_check(queue[3].nome == "Rodolfo" and queue[11].nome == "Seu Tião", "Fixed identities in slots 4 and 12")
+	_check(queue[3].sprite.resource_path.ends_with("/rodolfo/front/idle.png"), "Rodolfo uses his own front sprite")
+	var guard := preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
+	var rodolfo: Dictionary = queue[3]
+	var destination := Validator.andar_esperado(rodolfo.visitor, rodolfo.dialogue, 3, [guard, rules[0]], rodolfo)
+	_check(destination in [1, 2, 3, 4, 5], "Rodolfo can board with the first rule already active")
+	var names: Dictionary = {}
+	var eligible: Array[int] = []
+	var cases: Array[int] = []
+	for index in queue.size():
+		var entry: Dictionary = queue[index]
+		_check(not names.has(entry.nome), "Each name identifies one visit")
+		names[entry.nome] = true
+		_check(entry.fixo == (index in [3, 11]), "Only Rodolfo and Tião are fixed")
+		if entry.get("caso_regra", false):
+			cases.append(index)
+		elif not entry.fixo:
+			eligible.append(index)
+	_check(cases.size() == 2, "Each random rule has a reserved case")
+	for k in [0, 2]:
+		var found := false
+		for index in cases:
+			if index >= generated.marcos[k] and queue[index].dialogue.andar_desejado == rules[k].andar_pedido:
+				found = true
+		_check(found, "Each reserved case uses the original floor after its rule")
+	_check(eligible.filter(func(index): return index >= 7).size() >= 2,
+		"Second Godofredo call has a candidate even if its first guest is still waiting")
+	return _snapshot(day, generated)
 
 
 func _interaction_cases() -> void:

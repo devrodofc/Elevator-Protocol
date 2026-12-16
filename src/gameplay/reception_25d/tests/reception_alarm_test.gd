@@ -247,18 +247,23 @@ func ride_alarm(scene: Node) -> void:
 	scene.story.day = 3
 	await frames(2)
 	devices.alarm.activate()
-	var day3_alarms: int = scene.story._day3_alarms
 	for i in 20:
 		devices.alarm.activate()
 		devices.alarm.activated.emit()
 	check(
-		scene.story.warnings == warnings_before + 1 and day3_alarms == 1,
-		"Day 3 consequence still runs once"
+		scene.story.warnings == warnings_before + 1,
+		"Repeated clicks during cooldown count just one false alarm on day 3"
 	)
-	check(
-		scene.story._day3_alarms == day3_alarms,
-		"Repeated clicks cannot duplicate day 3 consequences"
-	)
+	await create_timer(5.4).timeout
+	scene.watch.start_ride(6, texture, "Comum do Dia 3", true)
+	for i in 600:
+		if scene.watch.alarm_open:
+			break
+		await process_frame
+	check(scene.watch.alarm_open and devices.alarm.available, "Day 3 common ride exposes a rescue window")
+	devices.alarm.activate()
+	check(scene.watch._alarm_hit and not scene.watch.alarm_open, "Day 3 alarm stops the sabotage")
+	check(scene.story.warnings == warnings_before + 1, "Day 3 valid rescue adds no warning")
 	devices.alarm_clicked.disconnect(scene.story._on_alarm_clicked)
 	await create_timer(5.4).timeout
 

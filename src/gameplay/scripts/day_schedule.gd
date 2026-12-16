@@ -31,6 +31,8 @@ extends Resource
 ## Regras ditas todo dia, além do sorteio (contam em regras_por_dia). Ex.: dia 2, entrega para a Marta.
 ## Com marcos_regras preenchido elas NÃO entram no sorteio: a história do dia as comunica.
 @export var regras_obrigatorias: Array[MartaRule]
+## Marcos dos anúncios fixos, alinhados com regras_obrigatorias.
+@export var marcos_regras_obrigatorias: PackedInt32Array = PackedInt32Array()
 ## Roteiro v4.1: quantos atendimentos já concluídos quando cada regra é anunciada, em ordem.
 ## Ex.: dia 1 = [1, 3]; dia 2 = [0, 0, 6] (duas na abertura, uma depois do 6º). Vazio = usa
 ## intervalo_regras/regras_por_dia (modo antigo). Cada marco viável recebe uma regra COM efeito, sem
@@ -140,13 +142,55 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 	var erro := _diagnosticar_marcos(marcos, fila.size(), livres, opcoes)
 	if erro.is_empty() and garantir_sabotagem_inicial and not _reservar_viagens_iniciais(fila, regras, marcos):
 		erro = "A abertura precisa de três viagens comuns elegíveis para sabotagem."
+	if dia_numero == 3 and not regras.is_empty() and erro.is_empty():
+		_preparar_visitantes_dia_3(fila, livres, regras[0])
+	var complementos := _sortear_complementos(regras.size())
+	for k in mini(marcos_regras_obrigatorias.size(), regras_obrigatorias.size()):
+		var marco := marcos_regras_obrigatorias[k]
+		var posicao := marcos.bsearch(marco, false)
+		marcos.insert(posicao, marco)
+		regras.insert(posicao, regras_obrigatorias[k])
+		complementos.insert(posicao, null)
 	return {
 		"fila": fila,
 		"regras": regras,
 		"marcos": marcos,
-		"complementos": _sortear_complementos(regras.size()),
+		"complementos": complementos,
 		"agenda_error": erro,
 	}
+
+
+func _preparar_visitantes_dia_3(
+	fila: Array[Dictionary], livres: Array[int], primeira_regra: MartaRule
+) -> void:
+	# Nomes únicos permitem autorizar uma visita real mesmo com casos reservados no fim da fila.
+	var nomes := {"Rodolfo": true, fila.back()["nome"]: true}
+	var textos: Dictionary = {}
+	for i in livres:
+		var entry := fila[i]
+		var visitante: VisitorData = entry["visitor"]
+		var nome: String = entry["nome"]
+		if nomes.has(nome):
+			var lista: NameList = visitante.lista_nomes
+			if lista == null:
+				lista = load(VisitorData.NOMES_PADRAO_PATH)
+			var disponiveis := Array(lista.names)
+			for usado in nomes:
+				disponiveis.erase(usado)
+			entry["nome"] = disponiveis.pick_random()
+		nomes[entry["nome"]] = true
+		textos[entry["dialogue"].texto] = true
+
+	var rodolfo := fila[3]
+	var guarda := preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
+	var falas: Array[NPCDialogue] = []
+	for fala in falas_comuns:
+		var destino := RuleValidator.andar_esperado(
+			rodolfo["visitor"], fala, dia_numero, [guarda, primeira_regra], rodolfo
+		)
+		if destino in [1, 2, 3, 4, 5] and not textos.has(fala.texto):
+			falas.append(fala)
+	rodolfo["dialogue"] = falas.pick_random()
 
 
 func _reservar_viagens_iniciais(

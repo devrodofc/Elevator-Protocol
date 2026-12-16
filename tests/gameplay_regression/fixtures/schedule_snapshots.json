@@ -279,65 +279,123 @@
         "day": 3,
         "rules": [
           {
+            "destino": -1,
+            "fala": "O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário.",
+            "path": "res://src/gameplay/schedules/day3.tres::Regra_marketing",
+            "pedido": 4,
+            "texto_prancheta": "Pediu o 4º andar? Mande para o subsolo."
+          },
+          {
+            "destino": 999,
+            "fala": "Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo.",
+            "path": "res://src/gameplay/schedules/day3.tres::Regra_tiao",
+            "pedido": 0,
+            "texto_prancheta": "Seu Tião (zelador): autorizado a ir ao Subsolo."
+          },
+          {
             "destino": 999,
             "fala": "O refeitório está interditado hoje. Negue quem pedir o 1º andar. E não pergunte qual é o cardápio.",
             "path": "res://src/gameplay/schedules/day3.tres::Regra_refeitorio",
             "pedido": 1,
             "texto_prancheta": "1º andar: negar acesso."
-          },
-          {
-            "destino": 999,
-            "fala": "Ah, o Seu Tião, nosso faxineiro, vai passar aqui hoje. Não importa o andar que ele pedir: mande para o subsolo. Tem uma sujeira enorme lá embaixo, e ele é o único que limpa sem fazer perguntas.",
-            "path": "res://src/gameplay/schedules/day3.tres::Regra_tiao",
-            "pedido": 0,
-            "texto_prancheta": "Seu Tião (faxineiro)? Sempre para o subsolo."
           }
         ],
         "visits": [
           {
-            "andar": 6,
+            "andar": 3,
             "caso_regra": false,
-            "cracha": {
-              "idade": 22,
-              "ocupacao": "Contador",
-              "sexo": "Feminino"
-            },
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6c.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/3 andar/dia3_3b.tres",
             "fixo": false,
             "nome": "Panqueca",
             "sprite": "res://src/npcs/assets/npc_woman_2/npc_woman_2.png",
-            "texto": "Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.",
+            "texto": "TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_female1.tres",
             "visitor_id": "002"
           },
           {
-            "andar": 4,
+            "andar": 6,
             "caso_regra": false,
-            "cracha": {
-              "idade": 23,
-              "ocupacao": "Analista",
-              "sexo": "Masculino"
-            },
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/4 andar/dia3_4c.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6c.tres",
             "fixo": false,
             "nome": "Pedro",
             "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
-            "texto": "Quarto andar. Reunião de brainstorm. Eu sou o 'storm', pelo visto.",
+            "texto": "Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
+            "visitor_id": "001"
+          },
+          {
+            "andar": 2,
+            "caso_regra": false,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres",
+            "fixo": false,
+            "nome": "José",
+            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "texto": "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
+            "visitor_id": "001"
+          },
+          {
+            "andar": 2,
+            "caso_regra": false,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2a.tres",
+            "fixo": true,
+            "nome": "Rodolfo",
+            "sprite": "res://src/npcs/assets/rodolfo/front/idle.png",
+            "texto": "Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.",
+            "visitor": "res://src/gameplay/schedules/day3.tres::Visitor_rodolfo",
+            "visitor_id": "rodolfo"
+          },
+          {
+            "andar": 1,
+            "caso_regra": false,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/1 andar/dia3_1b.tres",
+            "fixo": false,
+            "nome": "Gustavo",
+            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "texto": "Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
+            "visitor_id": "001"
+          },
+          {
+            "andar": 4,
+            "caso_regra": true,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/4 andar/dia3_4b.tres",
+            "fixo": false,
+            "nome": "Marianne",
+            "sprite": "res://src/npcs/assets/npc_woman_2/npc_woman_2.png",
+            "texto": "Marketing, por favor. Trouxe as camisetas do evento. Vieram todas tamanho GG.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_female1.tres",
+            "visitor_id": "002"
+          },
+          {
+            "andar": 5,
+            "caso_regra": false,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5a.tres",
+            "fixo": false,
+            "nome": "João",
+            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "texto": "Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
+            "visitor_id": "001"
+          },
+          {
+            "andar": 1,
+            "caso_regra": true,
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/1 andar/dia3_1a.tres",
+            "fixo": false,
+            "nome": "Fernando",
+            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "texto": "Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
           },
           {
             "andar": 5,
             "caso_regra": false,
-            "cracha": {
-              "idade": 39,
-              "ocupacao": "Contador",
-              "sexo": "Masculino"
-            },
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5c.tres",
             "fixo": false,
-            "nome": "José",
-            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "nome": "Vinícius",
+            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
             "texto": "Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -345,59 +403,28 @@
           {
             "andar": 2,
             "caso_regra": false,
-            "cracha": {
-              "idade": 48,
-              "ocupacao": "Contador",
-              "sexo": "Masculino"
-            },
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2c.tres",
             "fixo": false,
-            "nome": "Gustavo",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-            "texto": "Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.",
-            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
-            "visitor_id": "001"
-          },
-          {
-            "andar": 1,
-            "caso_regra": true,
-            "cracha": {
-              "idade": 26,
-              "ocupacao": "Analista",
-              "sexo": "Feminino"
-            },
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/1 andar/dia3_1a.tres",
-            "fixo": false,
-            "nome": "Marianne",
+            "nome": "Lara",
             "sprite": "res://src/npcs/assets/npc_woman_2/npc_woman_2.png",
-            "texto": "Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.",
+            "texto": "Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_female1.tres",
             "visitor_id": "002"
           },
           {
-            "andar": 3,
+            "andar": 4,
             "caso_regra": false,
-            "cracha": {
-              "idade": 41,
-              "ocupacao": "Analista",
-              "sexo": "Masculino"
-            },
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/3 andar/dia3_3b.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/4 andar/dia3_4a.tres",
             "fixo": false,
-            "nome": "João",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
-            "texto": "TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto.",
-            "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
-            "visitor_id": "001"
+            "nome": "Cristina",
+            "sprite": "res://src/npcs/assets/npc_woman_2/npc_woman_2.png",
+            "texto": "Quarto andar. Vim gravar o vídeo institucional. Me pediram para 'sorrir com os olhos'.",
+            "visitor": "res://src/npcs/resources/Day1/common_npc_female1.tres",
+            "visitor_id": "002"
           },
           {
             "andar": 6,
             "caso_regra": false,
-            "cracha": {
-              "idade": 67,
-              "ocupacao": "Faxineiro",
-              "sexo": "Masculino"
-            },
             "dialogue": "res://src/gameplay/schedules/day3.tres::Fala_tiao",
             "fixo": true,
             "nome": "Seu Tião",

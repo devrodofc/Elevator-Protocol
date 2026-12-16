@@ -80,6 +80,7 @@ func _run() -> void:
 	await _session_contract()
 	for day in [1, 2, 3]:
 		seed(4200 + day)
+		var remaining_visits := 11 if day == 3 else 6
 		var scene = load(SCENE).instantiate()
 		scene.enable_departure = false
 		scene.test_day = day
@@ -111,7 +112,7 @@ func _run() -> void:
 		check(not desk.result.is_empty() and desk.result.floor_code == code, "Result available for I4")
 		check(desk.result.correct == Validator.validar_decisao(entry.visitor, entry.dialogue, code, day, []), "Correct/incorrect outcome from shared validator")
 		check(not desk.paper.visible and not desk._can_choose(), "Confirmation closes speech and disables the panel")
-		check(scene.session.served_count == 0 and scene.session.queue_data.size() == 6 and scene.session.current_entry == snapshot_before, "No count, clear, next visitor, or artificial completion")
+		check(scene.session.served_count == 0 and scene.session.queue_data.size() == remaining_visits and scene.session.current_entry == snapshot_before, "No count, clear, next visitor, or artificial completion")
 		check(scene.actor.global_position == position_before and not scene.movement.is_processing(), "No physical departure after result")
 		for elevator in scene.get_node("RoomViewport/Room/Elevators").get_children():
 			check(elevator.state == 0, "No cabin opens after decision")
