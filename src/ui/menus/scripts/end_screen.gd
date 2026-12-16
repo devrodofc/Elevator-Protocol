@@ -35,6 +35,13 @@ const CREDITOS := [
 	["nome", "Gustavo"],
 	["nome", "Rodrigo"],
 	["espaco", ""],
+	["secao", "Texturas"],
+	# CC0 1.0 (https://docs.ambientcg.com/license/), arquivos em assets/external/ambientcg/:
+	# floor_*   https://ambientcg.com/a/Terrazzo003
+	# wall_*    https://ambientcg.com/a/PaintedPlaster017
+	# ceiling_* https://ambientcg.com/a/OfficeCeiling001
+	["nome", "ambientCG (CC0 1.0)"],
+	["espaco", ""],
 	["secao", "Feito para a"],
 	["nome", "GameJamPlus 2026/27"],
 	["nome", "Tema: Something's Off"],

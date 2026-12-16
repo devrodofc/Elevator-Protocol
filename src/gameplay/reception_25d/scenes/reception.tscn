@@ -13,6 +13,15 @@
 [ext_resource type="Script" uid="uid://bplmrbmketnx8" path="res://src/gameplay/reception_25d/scripts/elevator_selection_ui.gd" id="11_selection_ui"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/elevator_01_visual.tscn" id="12_elevator_visual"]
 [ext_resource type="Script" uid="uid://cb1eplgcyy0rn" path="res://src/gameplay/reception_25d/scripts/debug_free_camera.gd" id="13_free_camera"]
+[ext_resource type="Texture2D" uid="uid://g7c1hboa1cf8" path="res://assets/external/ambientcg/floor_albedo.jpg" id="tex_floor_albedo"]
+[ext_resource type="Texture2D" uid="uid://dvcb8spyfswje" path="res://assets/external/ambientcg/floor_normal.jpg" id="tex_floor_normal"]
+[ext_resource type="Texture2D" uid="uid://bpvrw5ponpr4c" path="res://assets/external/ambientcg/floor_roughness.jpg" id="tex_floor_roughness"]
+[ext_resource type="Texture2D" uid="uid://c8mnc1keigr1d" path="res://assets/external/ambientcg/wall_albedo.jpg" id="tex_wall_albedo"]
+[ext_resource type="Texture2D" uid="uid://0eq056k3grc8" path="res://assets/external/ambientcg/wall_normal.jpg" id="tex_wall_normal"]
+[ext_resource type="Texture2D" uid="uid://bepxw6xkuf4u6" path="res://assets/external/ambientcg/wall_roughness.jpg" id="tex_wall_roughness"]
+[ext_resource type="Texture2D" uid="uid://dh5lisfggxhjt" path="res://assets/external/ambientcg/ceiling_albedo.jpg" id="tex_ceiling_albedo"]
+[ext_resource type="Texture2D" uid="uid://b37fv4d6in06" path="res://assets/external/ambientcg/ceiling_normal.jpg" id="tex_ceiling_normal"]
+[ext_resource type="Texture2D" uid="uid://dg0hpsg12etwh" path="res://assets/external/ambientcg/ceiling_roughness.jpg" id="tex_ceiling_roughness"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_room"]
 viewport_path = NodePath("RoomViewport")
@@ -26,14 +35,34 @@ ambient_light_energy = 0.65
 reflected_light_source = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.16, 0.19, 0.22, 1)
+albedo_color = Color(0.4727, 0.5463, 0.6199, 1)
+albedo_texture = ExtResource("tex_floor_albedo")
+roughness = 0.8
+roughness_texture = ExtResource("tex_floor_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = ExtResource("tex_floor_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
 material = SubResource("Material_floor")
 size = Vector3(15, 0.2, 17)
 
 [sub_resource type="StandardMaterial3D" id="Material_wall"]
-albedo_color = Color(0.33, 0.4, 0.37, 1)
+albedo_color = Color(0.4526, 0.5449, 0.5054, 1)
+albedo_texture = ExtResource("tex_wall_albedo")
+roughness = 1.0
+roughness_texture = ExtResource("tex_wall_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("tex_wall_normal")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_back_header"]
 material = SubResource("Material_wall")
@@ -72,7 +101,18 @@ material = SubResource("Material_wall")
 size = Vector3(0.2, 2.8, 6.5)
 
 [sub_resource type="StandardMaterial3D" id="Material_ceiling"]
-albedo_color = Color(0.29, 0.33, 0.33, 1)
+albedo_color = Color(0.3041, 0.3457, 0.3457, 1)
+albedo_texture = ExtResource("tex_ceiling_albedo")
+metallic_specular = 0.05
+roughness = 1.0
+roughness_texture = ExtResource("tex_ceiling_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.2
+normal_texture = ExtResource("tex_ceiling_normal")
+uv1_scale = Vector3(0.27778, 0.27778, 0.27778)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_5"]
 material = SubResource("Material_ceiling")

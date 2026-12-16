@@ -9,12 +9,14 @@ const DESK_TOP: float = 0.93
 
 var presentation: Node2D
 var desk: Node
-var lamp: OmniLight3D
+var lamp: SpotLight3D
 var lamp_bulb: MeshInstance3D
 var monitor_label: Label3D
 var monitor_sub: Label3D
 var monitor_screen: MeshInstance3D
 var _textures: Dictionary = {}
+## [color, emission] -> material shared by every _box of that look.
+var _box_materials: Dictionary = {}
 ## Interactable -> {kind, mats: Array[StandardMaterial3D]}
 var _skins: Dictionary = {}
 var _highlight: String = ""
@@ -34,12 +36,28 @@ func dress(owner_scene: Node2D, service: Node) -> void:
 	_build_monitor(room)
 
 
-func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, emission: float = 0.0) -> MeshInstance3D:
+## `unique` keeps the material out of the shared cache, for surfaces recolored at runtime.
+func _box(
+	parent: Node3D, size: Vector3, at: Vector3, color: Color, emission: float = 0.0,
+	unique: bool = false
+) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	node.mesh = mesh
 	node.position = at
+	if unique:
+		node.material_override = _new_box_material(color, emission)
+	else:
+		var key: Array = [color, emission]
+		if not _box_materials.has(key):
+			_box_materials[key] = _new_box_material(color, emission)
+		node.material_override = _box_materials[key]
+	parent.add_child(node)
+	return node
+
+
+func _new_box_material(color: Color, emission: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = 0.8
@@ -47,9 +65,7 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, emission: fl
 		mat.emission_enabled = true
 		mat.emission = color
 		mat.emission_energy_multiplier = emission
-	node.material_override = mat
-	parent.add_child(node)
-	return node
+	return mat
 
 
 func _atlas(path: String, rect: Rect2) -> Texture2D:
@@ -134,14 +150,20 @@ func _build_lamp(room: Node3D) -> void:
 	_box(lamp_root, Vector3(0.025, 0.34, 0.025), Vector3(0, 0.2, 0), Color("b59a5a"))
 	_box(lamp_root, Vector3(0.42, 0.09, 0.15), Vector3(0.12, 0.4, 0.05), Color("1f4d34"))
 	lamp_bulb = _box(lamp_root, Vector3(0.36, 0.015, 0.1), Vector3(0.12, 0.35, 0.05), Color(1.0, 0.86, 0.6), 3.0)
-	lamp = OmniLight3D.new()
+	lamp = SpotLight3D.new()
 	lamp.name = "DeskLamp"
 	lamp.light_color = Color(1.0, 0.8, 0.55)
 	lamp.light_energy = 0.75
-	lamp.omni_range = 3.6
-	lamp.omni_attenuation = 1.3
+	lamp.spot_range = 3.6
+	lamp.spot_attenuation = 1.3
+	lamp.spot_angle = 76.0
+	lamp.spot_angle_attenuation = 0.6
 	lamp.shadow_enabled = true
+	lamp.shadow_bias = 0.06
+	lamp.shadow_normal_bias = 1.0
+	# Tilted from straight down towards the papers on the player's right.
 	lamp.position = Vector3(-1.45, DESK_TOP + 0.85, 0.7)
+	lamp.rotation = Vector3(deg_to_rad(-72), deg_to_rad(-70), 0)
 	desk_node.add_child(lamp)
 	# Soft fill from behind the player so the visitor's face reads.
 	var fill := OmniLight3D.new()
@@ -160,7 +182,7 @@ func _build_monitor(room: Node3D) -> void:
 	anchor.add_child(holder)
 	_box(holder, Vector3(0.12, 0.08, 0.12), Vector3(0, 0.04, 0), Color("22282b"))
 	_box(holder, Vector3(0.6, 0.38, 0.32), Vector3(0, 0.3, -0.04), Color("30383c"))
-	monitor_screen = _box(holder, Vector3(0.504, 0.3, 0.01), Vector3(0, 0.31, 0.125), Color(0.05, 0.16, 0.1), 0.8)
+	monitor_screen = _box(holder, Vector3(0.504, 0.3, 0.01), Vector3(0, 0.31, 0.125), Color(0.05, 0.16, 0.1), 0.8, true)
 	monitor_label = _screen_label(holder, Vector3(0, 0.37, 0.132), 30)
 	monitor_sub = _screen_label(holder, Vector3(0, 0.25, 0.132), 16)
 
