@@ -9,7 +9,8 @@ var activations: int = 0
 
 
 func _initialize() -> void:
-	create_timer(60.0).timeout.connect(
+	# Include the delayed cancellation check after the existing ride scenarios.
+	create_timer(65.0).timeout.connect(
 		func():
 			push_error("Alarm test timed out")
 			quit(1)
@@ -506,6 +507,32 @@ func teardown(scene: Node) -> void:
 	await frames(3)
 
 
+func accompanied_cancel() -> bool:
+	var scene = isolated_game()
+	var watch = scene.watch
+	var e3 = scene.get_node("RoomViewport/Room/Elevators/Elevator03")
+	var results: Array[Dictionary] = []
+	watch.ride_resolved.connect(results.append)
+	var passengers: Array[String] = ["rodolfo", "boris"]
+	var operation: int = e3.reserve(passengers, true, true)
+	watch.start_ride(-1, TEXTURE, "Rodolfo", false, false, true,
+		{"visit_id": "rodolfo", "event": "rodolfo_d3"}, operation, e3, TEXTURE)
+	check(watch.riding and e3.moving and e3.floor == 0, "Accompanied journey begins with the E3 manifest")
+	watch.finish_now()
+	check(watch.riding and results.is_empty(), "Skipping cannot confirm an accompanied disappearance")
+	scene.cancel_preview()
+	await frames(120)
+	var result: Dictionary = results.front() if not results.is_empty() else {}
+	check(results.size() == 1 and result.get("outcome") == "cancelled"
+		and result.get("effective_floor") == null and scene.story.taken == 0,
+		"Abandoning the descent emits only a cancellation")
+	check(e3.is_available() and e3.occupants.is_empty() and watch.cabin == scene.cabin,
+		"Cancellation frees E3 and restores the E1 monitor")
+	scene.queue_free()
+	await frames(3)
+	return true
+
+
 func _run() -> void:
 	var scene = isolated_game()
 	await boarding(scene)
@@ -515,5 +542,6 @@ func _run() -> void:
 	await dialogue_lock(scene)
 	await teardown(scene)
 	check(await ride_lifecycle(), "Ride lifecycle scenario ran to completion")
+	check(await accompanied_cancel(), "Accompanied cancellation scenario ran to completion")
 	print("ALARM_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

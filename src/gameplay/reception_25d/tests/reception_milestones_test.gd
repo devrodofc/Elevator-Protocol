@@ -60,6 +60,9 @@ func _run() -> void:
 		while transition.is_busy():
 			await process_frame
 	_finished(await _day_three(false), "DAY3_MILESTONES")
+	_finished(await _day_three(false, "wrong_floor"), "DAY3_RODOLFO_WRONG_FLOOR")
+	_finished(await _day_three(false, "refusal"), "DAY3_RODOLFO_REFUSAL")
+	_finished(await _day_three(false, "third_error"), "DAY3_RODOLFO_THIRD_ERROR")
 	_finished(await _day_three(true), "DAY3_PHONE_RETRY")
 	print("F0_MILESTONES_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -162,7 +165,7 @@ func _scenario() -> bool:
 	return true
 
 
-func _day_three(retry: bool) -> bool:
+func _day_three(retry: bool, rodolfo_choice := "") -> bool:
 	var previous := current_scene
 	current_scene = null
 	if is_instance_valid(previous):
@@ -194,6 +197,20 @@ func _day_three(retry: bool) -> bool:
 	var saw_boris_in_e3 := false
 	var saw_boris_speak := false
 	var saw_boris_walk_back := false
+	var rodolfo_results: Array[Dictionary] = []
+	scene.watch.ride_resolved.connect(func(result):
+		if result.get("event") == "rodolfo_d3":
+			rodolfo_results.append(result)
+	)
+	var forced_seen := false
+	var solo_return_seen := false
+	var godofredo_seen := false
+	var confrontation_seen := false
+	var warning_count := -1
+	var takeovers_before := -1
+	var taken_before := -1
+	var basement_before := -1
+	var saved_before := -1
 	var essential_expirations: Array[int] = []
 	scene.story.call_finished.connect(func(answered):
 		if not answered and scene.session.state == scene.session.State.RULE:
@@ -213,6 +230,16 @@ func _day_three(retry: bool) -> bool:
 	for frame in MAX_FRAMES:
 		await process_frame
 		if not is_instance_valid(scene):
+			if rodolfo_choice in ["refusal", "third_error"]:
+				if current_scene == null:
+					await scene_changed
+				check(visits.size() == 4 and rodolfo_results.is_empty(),
+					"Invalid choice restarts before any forced ride or fifth visit")
+				check(current_scene.session.day_number == 3 and current_scene.session.served_count == 0
+					and current_scene.story.taken == 0 and current_scene.story.warnings == 0,
+					"Existing failure restarts the turn with clean counters")
+				presenter.dia_em_andamento = null
+				return true
 			if not retry:
 				check(false, "Day 3 was unexpectedly interrupted")
 				return true
@@ -257,7 +284,7 @@ func _day_three(retry: bool) -> bool:
 		if scene.stage == scene.Stage.CONCLUDING:
 			break
 		if scene.watch.riding and scene.watch.active_ride.get("passenger") in ["Rodolfo", "Seu Tião"] \
-				and scene.watch._ride_outcome == "taken":
+				and scene.watch._ride_outcome == "taken" and scene.watch.active_ride.get("event") != "rodolfo_d3":
 			fixed_sabotages += 1
 		for queued in scene.waiting_line._actors:
 			var entry: Dictionary = queued.get_meta("visit_entry")
@@ -270,6 +297,49 @@ func _day_three(retry: bool) -> bool:
 				check(false, "A visitor entered before the appropriate block")
 				return true
 		var story = scene.story
+		if served == 4 and scene.stage == scene.Stage.MARTA:
+			if not scene.waiting_line._actors.is_empty() or scene.desk._can_choose():
+				check(false, "The second block must wait for the confrontation")
+				return true
+			var watch = scene.watch
+			var e3 = boris.cabin
+			if not forced_seen and watch.riding and watch.active_ride.get("event") == "rodolfo_d3" \
+					and watch.title.text.begins_with("!!"):
+				forced_seen = true
+				# The prior common ride may resolve while Rodolfo waits for the monitor.
+				taken_before = story.taken
+				basement_before = story.basement
+				saved_before = story.saved
+				check(e3.occupants.size() == 2 and boris.passenger_id in e3.occupants
+					and watch.active_ride.visit_id in e3.occupants and e3.state == e3.State.CLOSED,
+					"Rodolfo and Boris board the closed E3 under one operation")
+				check(watch.active_ride.cabin == "Elevator03" and watch._rider_holder.visible
+					and watch._lurker_holder.visible and watch.feed.size == Vector2i(336, 200),
+					"The E3 feed displays both occupants on the V-B viewport")
+				check(rodolfo_results.is_empty() and not story._outcomes.has("rodolfo") and e3.floor == 0,
+					"Rodolfo stays unrecorded before the cabin reaches S")
+				check(not scene.devices.alarm.available and watch.alarm_locked and not watch.alarm_open,
+					"Physical alarm is unavailable during the forced descent")
+				scene.devices.alarm.activate()
+				scene.devices.alarm_clicked.emit()
+				watch.finish_now()
+				check(watch.riding and not watch.press_alarm() and story.warnings == warning_count
+					and story.saved == saved_before and rodolfo_results.is_empty(),
+					"Alarm and skip cannot affect or complete the descent")
+			if forced_seen and not watch.riding and e3.moving and e3.occupants == [boris.passenger_id]:
+				solo_return_seen = true
+			if not godofredo_seen and story.godofredo.paper.visible:
+				godofredo_seen = true
+				check(solo_return_seen and boris.ground.global_position.is_equal_approx(story._boris_post.global_position),
+					"Godofredo speaks only after Boris returns alone to his post")
+			if not confrontation_seen and boris.paper.visible:
+				confrontation_seen = true
+				var boris_facing: Vector3 = boris.sprite.global_basis.z.normalized()
+				var godofredo_facing: Vector3 = story.godofredo.sprite.global_basis.z.normalized()
+				check(boris.ground.position.x < 0.0 and story.godofredo.ground.position.x > 0.0
+					and boris_facing.x > 0.2 and godofredo_facing.x < -0.2
+					and boris_facing.z > 0.2 and godofredo_facing.z > 0.2,
+					"Boris and Godofredo face diagonally from the correct sides")
 		if scene.devices.ringing:
 			var kind: String = story.call.get("kind", "")
 			if kind == "guest":
@@ -310,8 +380,40 @@ func _day_three(retry: bool) -> bool:
 			if story.guard_has(entry.nome):
 				check(entry.dialogue.andar_desejado == 6 and code == 6,
 					"The named guest requests and is authorized for the sixth floor")
+			if served == 3:
+				warning_count = story.warnings
+				takeovers_before = story._takeovers_left
+				if rodolfo_choice == "refusal":
+					code = Validator.DENY_ACTION
+				elif rodolfo_choice in ["wrong_floor", "third_error"]:
+					if rodolfo_choice == "third_error":
+						session.wrong_dispatches = 2
+					code = 2 if code == 1 else 1
+			if served == 4:
+				check(forced_seen and solo_return_seen and godofredo_seen and confrontation_seen,
+					"The scripted sequence finishes before the fifth service")
+				check(rodolfo_results.size() == 1 and rodolfo_results[0].effective_floor == -1
+					and rodolfo_results[0].outcome == "taken" and story.taken == taken_before + 1,
+					"Exactly one confirmed disappearance after the E3 reaches S")
+				if not rodolfo_results.is_empty():
+					story._on_ride_resolved(rodolfo_results[0])
+				check(story.taken == taken_before + 1 and story.warnings == warning_count
+					and story.saved == saved_before and story.basement == basement_before
+					and story._takeovers_left == takeovers_before,
+					"Duplicate delivery changes no counters; the scripted ride spends no common sabotage")
+				check(session.wrong_dispatches == (1 if rodolfo_choice == "wrong_floor" else 0),
+					"The normal judgment of the fourth dispatch is preserved")
+				check(not story.godofredo.ground.visible and boris.cabin.floor == 6,
+					"Service resumes after Godofredo goes back up")
+				_check_boris_post(scene)
+				if rodolfo_choice == "wrong_floor":
+					presenter.dia_em_andamento = null
+					return true
 			scene.desk.select_floor(code)
 			scene.desk.confirm_selection()
+	if not rodolfo_choice.is_empty():
+		check(false, "Rodolfo choice scenario did not finish")
+		return true
 	if retry:
 		check(false, "Third expiration did not restart the shift")
 		return true

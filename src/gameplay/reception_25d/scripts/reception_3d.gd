@@ -86,6 +86,7 @@ var ambient: AmbientScript
 var _rear_passenger: Node3D
 var _last_floor: int = 0
 var _boarding_operation: int = 0
+var _rodolfo_operation: int = 0
 var _refused_visit := false
 var _day_total: int = 0
 var _tutorial_done: bool = false
@@ -284,7 +285,7 @@ func _has_elevator_occupant() -> bool:
 	if story and story.is_lucas_day_two_alarm_locked():
 		return false
 	if watch and watch.has_passenger():
-		return not watch.alarm_locked or watch.active_ride.get("event") != "lucas_d1"
+		return not watch.alarm_locked or watch.active_ride.get("event") not in ["lucas_d1", "rodolfo_d3"]
 	# Only the session's visitor boards through I4; named actors use separate MartaActor instances.
 	return stage == Stage.ENTERING_CABIN and visit_entry.get("evento") != "lucas_d1" \
 		and _route_finished(cabin.cabin_stop_point)
@@ -607,6 +608,10 @@ func _on_rule_announced(rule: MartaRule) -> void:
 func _on_decision_processed(result: Dictionary) -> void:
 	if stage != Stage.AT_SERVICE or result.get("visit_id") != visit_id:
 		return
+	if session.day_number == 3 and session.served_count == 3 \
+			and story._character_id(visit_entry.get("visitor")) == "rodolfo":
+		_resolve_rodolfo(result)
+		return
 	_refused_visit = (
 		result.get("correct", false) and result.floor_code == RuleValidator.DENY_ACTION
 	)
@@ -635,6 +640,100 @@ func _on_decision_processed(result: Dictionary) -> void:
 	if result.get("visit_id") == visit_id and result.get("correct", false):
 		_last_floor = result.get("floor_code", 0)
 	super(result)
+
+
+func _resolve_rodolfo(result: Dictionary) -> void:
+	# The session already judged the answer. X keeps its existing failure path.
+	if result.floor_code == RuleValidator.DENY_ACTION:
+		super._on_decision_processed(result)
+		return
+	if not result.correct:
+		hud.set_wrong_dispatches(session.wrong_dispatches)
+		if session.wrong_dispatches >= 3:
+			_run_dispatch_failure()
+			return
+	if not session.complete_visit(visit_id):
+		return
+	Audio.play_sfx(Audio.SUCESSO if result.correct else Audio.ERRO)
+	stage = Stage.MARTA
+	desk.set_marta_present(true)
+	var generation: int = session.generation
+	if not await _run_rodolfo_sequence(generation):
+		if _still(generation) and stage == Stage.MARTA:
+			_cancel_boarding()
+			_cancel_story_walks()
+			push_error("Não foi possível concluir a viagem acompanhada de Rodolfo.")
+			_restart_shift()
+		return
+	if not _still(generation):
+		return
+	desk.set_marta_present(false)
+	_release()
+
+
+func _run_rodolfo_sequence(generation: int) -> bool:
+	var escort: MartaActor = story.boris
+	var e3 := escort.cabin
+	while _still(generation) and (not watch.is_cabin_ready() or not e3.is_available() \
+			or story.call_active or devices.ringing):
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	_rodolfo_operation = e3.reserve([visit_id, escort.passenger_id])
+	if _rodolfo_operation == 0:
+		return false
+	while _still(generation) and not begin_rear_passage(escort.ground):
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	var positions := $RoomViewport/Room/VisitorPositions
+	var escort_approach := story._marker(positions, "BorisEscortApproach", Vector3(-1.25, 0.0, -3.0))
+	escort.walk_to(escort_approach)
+	var boarded := await _board_rodolfo(e3, generation)
+	while boarded and _still(generation) and escort.busy:
+		await get_tree().process_frame
+	end_rear_passage(escort.ground)
+	if not boarded or not _still(generation):
+		return false
+	if not await escort.leave_into_cabin(_rodolfo_operation) or not _still(generation):
+		return false
+	if not await story.descend_with_rodolfo(visit_id, visual.source_texture, _rodolfo_operation, generation):
+		return false
+	if not await director.travel(e3.name, 0, false, _rodolfo_operation) or not _still(generation):
+		return false
+	if not await escort.arrive_from_cabin(null, null, desk_retreat_point(), true, _rodolfo_operation) or not _still(generation):
+		return false
+	_rodolfo_operation = 0
+	return await story.run_rodolfo_confrontation(generation)
+
+
+func _board_rodolfo(e3: Cabin, generation: int) -> bool:
+	while _still(generation) and not begin_corridor_passage(actor):
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	var routes := $RoomViewport/Room/ElevatorRoutes
+	var approach := e3.get_node("ApproachPoint") as Marker3D
+	orientation.face_when_idle(null)
+	_follow([desk_retreat_point(), routes.get_node("CorridorEntry"),
+		routes.get_node("Elevator03TurnPoint"), approach])
+	while _still(generation) and not _route_finished(approach):
+		await get_tree().process_frame
+	if not _still(generation) or not e3.begin_passage(_rodolfo_operation, visit_id):
+		return false
+	e3.open()
+	while _still(generation) and e3.state != Cabin.State.OPEN:
+		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	_follow([e3.entry_point, e3.cabin_stop_point])
+	while _still(generation) and not _route_finished(e3.cabin_stop_point):
+		await get_tree().process_frame
+	if not _still(generation) or not e3.board(_rodolfo_operation, visit_id):
+		return false
+	actor.hide()
+	end_corridor_passage(actor)
+	return true
 
 
 ## The parting line is read at the desk: departure waits until it ends, so the balloon never follows the
@@ -683,6 +782,10 @@ func _cancel_boarding() -> void:
 	if is_instance_valid(cabin):
 		cabin.release(_boarding_operation)
 	_boarding_operation = 0
+	if _rodolfo_operation != 0 and is_instance_valid(story) and is_instance_valid(story.boris):
+		story.boris.cabin.release(_rodolfo_operation)
+		end_corridor_passage(actor)
+	_rodolfo_operation = 0
 
 
 ## Third confirmed wrong destination: a dedicated, player-completed complaint.

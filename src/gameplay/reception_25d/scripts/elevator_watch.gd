@@ -114,11 +114,7 @@ func setup(owner_scene: Node2D, horror: Node, monitor_holder: Node3D) -> void:
 	presentation = owner_scene
 	director = horror
 	room = presentation.get_node("RoomViewport/Room")
-	cabin = room.get_node("Elevators/" + CABIN_NAME)
-	_cabin_light = cabin.get_node_or_null("Cabin/Light") as OmniLight3D
-	if _cabin_light:
-		_light_color = _cabin_light.light_color
-		_light_energy = _cabin_light.light_energy
+	_select_cabin(room.get_node("Elevators/" + CABIN_NAME))
 	feed = SubViewport.new()
 	feed.name = "ElevatorFeed"
 	feed.size = FEED_SIZE
@@ -170,6 +166,14 @@ func setup(owner_scene: Node2D, horror: Node, monitor_holder: Node3D) -> void:
 	_lurker_holder.name = "Lurker"
 	room.add_child(_lurker_holder)
 	_show_feed(false)
+
+
+func _select_cabin(target: Cabin) -> void:
+	cabin = target
+	_cabin_light = cabin.get_node_or_null("Cabin/Light") as OmniLight3D
+	if _cabin_light:
+		_light_color = _cabin_light.light_color
+		_light_energy = _cabin_light.light_energy
 
 
 func _label(parent: Node3D, at: Vector3, size: int, text: String) -> Label3D:
@@ -244,20 +248,32 @@ func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = C
 	return sprite
 
 
-## Starts the ride of the visitor who just boarded (the cabin door is closed behind him).
+## Starts a closed-cabin ride. Rodolfo's scripted descent uses a reserved E3 with two occupants.
 func start_ride(
 	floor_code: int, texture: Texture2D, passenger: String, takeover: bool,
-	cleaner: bool = false, locked: bool = false, visit: Dictionary = {}, operation: int = 0
+	cleaner: bool = false, locked: bool = false, visit: Dictionary = {}, operation: int = 0,
+	accompanied_cabin: Cabin = null, companion_texture: Texture2D = null
 ) -> void:
 	var visit_id: String = visit.get("visit_id", "")
 	if riding or has_started_visit(visit_id):
 		return
 	var occupant_id := visit_id if not visit_id.is_empty() else "monitor"
+	var accompanied: bool = visit.get("event") == "rodolfo_d3"
+	if accompanied != is_instance_valid(accompanied_cabin):
+		return
+	if accompanied:
+		if floor_code != -1 or not locked or not accompanied_cabin.all_aboard(operation) \
+				or accompanied_cabin.occupants.size() != 2 \
+				or occupant_id not in accompanied_cabin.occupants or not companion_texture:
+			return
+		_select_cabin(accompanied_cabin)
 	if operation == 0:
 		operation = cabin.reserve([occupant_id])
 	var aboard := occupant_id in cabin.occupants or cabin.board(operation, occupant_id)
 	if not aboard or not cabin.begin_travel(operation):
 		cabin.release(operation)
+		if accompanied:
+			_select_cabin(room.get_node("Elevators/" + CABIN_NAME))
 		return
 	_cabin_operation = operation
 	_occupant_id = occupant_id
@@ -275,7 +291,9 @@ func start_ride(
 		"passenger": passenger, "texture": texture, "cabin": cabin.name,
 		"dispatched_floor": floor_code,
 	}, true)
-	if floor_code == -1:
+	if accompanied:
+		_ride_outcome = "taken"
+	elif floor_code == -1:
 		_ride_outcome = "cleaner" if cleaner else "basement"
 	else:
 		_ride_outcome = "taken" if takeover else "arrived"
@@ -283,11 +301,15 @@ func start_ride(
 	_cleaner = cleaner
 	_static_time = 0.0
 	_place_camera()
-	_figure(_rider_holder, texture, Vector3(0.0, 0.0, -2.1))
-	_lurker_holder.hide()
+	if accompanied:
+		_figure(_rider_holder, texture, Vector3(0.5, 0.0, -2.2))
+		_figure(_lurker_holder, companion_texture, Vector3(-0.55, 0.0, -2.0))
+	else:
+		_figure(_rider_holder, texture, Vector3(0.0, 0.0, -2.1))
+		_lurker_holder.hide()
 	_show_feed(true)
 	_set_floor(0)
-	title.text = "CAM ELEV 01  ● REC"
+	title.text = "CAM ELEV %s  ● REC" % str(cabin.name).right(2)
 	await _wait(0.6)
 	if version != _version:
 		return
@@ -338,7 +360,7 @@ func _descend(version: int, sabotage: bool) -> void:
 		director.ambience.crackle(0.8)
 		director.event_heart = 0.8
 	else:
-		title.text = "▼ SUBSOLO"
+		title.text = "!! DESCENDO SOZINHO !!" if _ride.get("event") == "rodolfo_d3" else "▼ SUBSOLO"
 	var floors: Array[int] = [_shown_floor()]
 	while floors.back() > -1:
 		floors.append(floors.back() - 1)
@@ -441,13 +463,16 @@ func _red_light(on: bool) -> void:
 func _set_floor(floor_code: int) -> void:
 	floor_label.text = director._indicator_text(floor_code)
 	floor_label.modulate = Color(1.0, 0.25, 0.2) if floor_code == -1 else Color(0.85, 1.0, 0.85)
-	director._set_indicator(CABIN_NAME, floor_code)
+	director._set_indicator(cabin.name, floor_code)
 
 
 func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	if not riding:
 		return
 	var result := _ride
+	var accompanied: bool = result.get("event") == "rodolfo_d3"
+	if accompanied and (cabin.floor != -1 or not cabin.owns(_cabin_operation)):
+		cancelled = true
 	var outcome := "cancelled" if cancelled else _ride_outcome
 	result["ride_outcome"] = outcome
 	var uncertain: bool = outcome == "basement" and result.get("event") == "lucas_d2"
@@ -478,7 +503,15 @@ func _end(immediate: bool = false, cancelled: bool = false) -> void:
 	var floor_code := _floor
 	cabin.disembark(_cabin_operation, _occupant_id)
 	_occupant_id = ""
-	if outcome == "basement" and result.get("event") == "lucas_d1":
+	if accompanied:
+		if cancelled:
+			_release_cabin()
+		else:
+			# Hand the E3 operation back with only Boris aboard.
+			cabin.end_travel(_cabin_operation)
+			_cabin_operation = 0
+		_select_cabin(room.get_node("Elevators/" + CABIN_NAME))
+	elif outcome == "basement" and result.get("event") == "lucas_d1":
 		# Keep E1 at S so Marta can read its actual destination from the lobby.
 		cabin.release(_cabin_operation)
 		_cabin_operation = 0
@@ -517,7 +550,7 @@ func has_started_visit(visit_id: String) -> bool:
 
 ## Explicitly skip the remaining presentation, retaining the outcome of the ride and its alarm.
 func finish_now() -> void:
-	if not riding:
+	if not riding or _ride.get("event") == "rodolfo_d3":
 		return
 	_version += 1
 	_end(true)
