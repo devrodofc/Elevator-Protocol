@@ -16,6 +16,58 @@ const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const CABIN_NAME := "Elevator01"
 const Cabin = preload("res://src/gameplay/reception_25d/scripts/elevator_door.gd")
 const Director = preload("res://src/gameplay/reception_25d/scripts/horror_director.gd")
+const Dressing = preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
+const Exterior = preload("res://src/gameplay/reception_25d/scripts/reception_exterior.gd")
+## Refresh rate of the cabin feed; between refreshes the monitor keeps the last frame.
+const FEED_HZ := 18.0
+## Same proportion as the monitor glass (1.68), so the image fills it without stretching.
+const FEED_SIZE := Vector2i(336, 200)
+const TEXT_PIXEL_SIZE := 0.0016
+## Distance from the text to the glass edges; also absorbs the parallax of the text layer.
+const TEXT_MARGIN := Vector2(0.022, 0.018)
+const FEED_TINT := Color(0.78, 1.0, 0.85)
+const ALARM_TINT := Color(1.0, 0.55, 0.5)
+const CRT_SHADER := """
+shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D feed_tex : source_color, filter_linear, repeat_disable;
+uniform vec3 tint : source_color;
+uniform vec3 red_tint : source_color;
+uniform float red_amount : hint_range(0.0, 1.0);
+uniform float static_amount : hint_range(0.0, 1.0);
+uniform float curvature = 0.05;
+uniform float scanlines = 90.0;
+uniform float scanline_depth = 0.22;
+uniform float noise_amount = 0.12;
+
+float hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	// Normalized so the corners land on the image's corners: the bulge never samples outside it.
+	p *= (1.0 + curvature * p.yx * p.yx) / (1.0 + curvature);
+	vec2 uv = p * 0.5 + 0.5;
+
+	float frame = mod(floor(TIME * 30.0), 256.0);
+	vec2 seed = vec2(frame * 17.0, frame * 31.0);
+
+	vec3 color = textureLod(feed_tex, uv, 0.0).rgb * mix(tint, red_tint, red_amount);
+	color *= 1.0 + (hash(floor(uv * vec2(336.0, 200.0)) + seed) - 0.5) * 2.0 * noise_amount;
+	float grain = hash(floor(uv * vec2(121.0, 72.0)) + seed);
+	color = mix(color, vec3(pow(grain, 2.2) * 0.787), static_amount);
+
+	// Fades out when a line gets close to a screen pixel, to avoid moire from the desk.
+	float depth = scanline_depth * (1.0 - smoothstep(0.35, 0.7, fwidth(uv.y * scanlines)));
+	color *= (1.0 - depth * (0.5 + 0.5 * cos(uv.y * scanlines * TAU))) / (1.0 - depth * 0.5);
+
+	ALBEDO = color;
+}
+"""
 
 var presentation: Node2D
 var director: Node
@@ -23,6 +75,8 @@ var room: Node3D
 var cabin: Cabin
 var feed: SubViewport
 var feed_camera: Camera3D
+var _feed_env: Environment
+var _feed_clock: float = 0.0
 var screen: MeshInstance3D
 var title: Label3D
 var floor_label: Label3D
@@ -36,8 +90,7 @@ var active_ride: Dictionary:
 		var snapshot := _ride.duplicate()
 		snapshot.make_read_only()
 		return snapshot
-var _mat: StandardMaterial3D
-var _static_tex: ImageTexture
+var _crt: ShaderMaterial
 var _rider_holder: Node3D
 var _lurker_holder: Node3D
 var _cabin_light: OmniLight3D
@@ -68,7 +121,7 @@ func setup(owner_scene: Node2D, horror: Node, monitor_holder: Node3D) -> void:
 		_light_energy = _cabin_light.light_energy
 	feed = SubViewport.new()
 	feed.name = "ElevatorFeed"
-	feed.size = Vector2i(320, 240)
+	feed.size = FEED_SIZE
 	feed.world_3d = (presentation.get_node("RoomViewport") as SubViewport).find_world_3d()
 	feed.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	feed.msaa_3d = Viewport.MSAA_DISABLED
@@ -76,25 +129,40 @@ func setup(owner_scene: Node2D, horror: Node, monitor_holder: Node3D) -> void:
 	feed_camera = Camera3D.new()
 	feed_camera.fov = 78.0
 	feed_camera.far = 12.0
+	feed_camera.cull_mask &= ~Exterior.STREET_LIGHT_LAYER
+	# The room's look without the passes a low-resolution cabin shot does not need.
+	_feed_env = director.env.duplicate()
+	_feed_env.glow_enabled = false
+	_feed_env.fog_enabled = false
+	_feed_env.volumetric_fog_enabled = false
+	feed_camera.environment = _feed_env
 	feed.add_child(feed_camera)
 	feed_camera.current = true
 	_place_camera()
-	_static_tex = _make_static()
 	# Screen quad in front of the monitor's glass.
 	screen = MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.44, 0.32)
+	quad.size = Dressing.MONITOR_GLASS_SIZE
 	screen.mesh = quad
-	screen.position = Vector3(0, 0.31, 0.131)
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.albedo_texture = feed.get_texture()
-	_mat.albedo_color = Color(0.78, 1.0, 0.85)
-	_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	screen.material_override = _mat
+	screen.position = Vector3(
+		Dressing.MONITOR_GLASS_CENTER.x, Dressing.MONITOR_GLASS_CENTER.y, Dressing.MONITOR_FEED_Z
+	)
+	_crt = _make_crt()
+	screen.material_override = _crt
 	monitor_holder.add_child(screen)
-	title = _label(monitor_holder, Vector3(-0.1, 0.44, 0.133), 18, "CAM ELEV 01  ● REC")
-	floor_label = _label(monitor_holder, Vector3(0.16, 0.19, 0.133), 34, "T")
+	var inset := Dressing.MONITOR_GLASS_SIZE * 0.5 - TEXT_MARGIN
+	var center := Dressing.MONITOR_GLASS_CENTER
+	title = _label(
+		monitor_holder, Vector3(center.x, center.y + inset.y, Dressing.MONITOR_TEXT_Z), 18, "CAM ELEV 01  ● REC"
+	)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	title.width = inset.x * 2.0 / TEXT_PIXEL_SIZE
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	floor_label = _label(
+		monitor_holder, Vector3(center.x + inset.x, center.y - inset.y, Dressing.MONITOR_TEXT_Z), 34, "T"
+	)
+	floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	floor_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_rider_holder = Node3D.new()
 	_rider_holder.name = "Rider"
 	room.add_child(_rider_holder)
@@ -108,7 +176,7 @@ func _label(parent: Node3D, at: Vector3, size: int, text: String) -> Label3D:
 	var label := Label3D.new()
 	label.font = FONT_BOLD
 	label.font_size = size
-	label.pixel_size = 0.0016
+	label.pixel_size = TEXT_PIXEL_SIZE
 	label.outline_size = 6
 	label.outline_modulate = Color(0, 0, 0, 0.8)
 	label.modulate = Color(0.85, 1.0, 0.85)
@@ -126,25 +194,42 @@ func _place_camera() -> void:
 	feed_camera.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(look, Vector3.UP)
 
 
-func _make_static() -> ImageTexture:
-	var image := Image.create(96, 72, false, Image.FORMAT_RGB8)
-	var rng := RandomNumberGenerator.new()
-	for y in 72:
-		for x in 96:
-			var v := rng.randf()
-			image.set_pixel(x, y, Color(v, v, v))
-	return ImageTexture.create_from_image(image)
+func _make_crt() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = CRT_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter(&"feed_tex", feed.get_texture())
+	material.set_shader_parameter(&"tint", FEED_TINT)
+	material.set_shader_parameter(&"red_tint", ALARM_TINT)
+	material.set_shader_parameter(&"red_amount", 0.0)
+	material.set_shader_parameter(&"static_amount", 0.0)
+	return material
+
+
+func _set_crt(param: StringName, value: float) -> void:
+	if _crt.get_shader_parameter(param) != value:
+		_crt.set_shader_parameter(param, value)
 
 
 func _show_feed(value: bool) -> void:
 	screen.visible = value
 	title.visible = value
 	floor_label.visible = value
-	feed.render_target_update_mode = SubViewport.UPDATE_ALWAYS if value else SubViewport.UPDATE_DISABLED
+	feed.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if value:
+		_feed_clock = 0.0
+		_refresh_feed()
 	var dressing = presentation.dressing
 	if dressing and dressing.monitor_label:
 		dressing.monitor_label.visible = not value
 		dressing.monitor_sub.visible = not value
+
+
+func _refresh_feed() -> void:
+	# The director dims the room's ambient light every frame; the feed follows it.
+	_feed_env.ambient_light_energy = director.env.ambient_light_energy
+	feed.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _figure(holder: Node3D, texture: Texture2D, local: Vector3, tint: Color = Color.WHITE) -> Sprite3D:
@@ -440,18 +525,18 @@ func finish_now() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not riding or _mat == null:
+	if not riding or _crt == null:
 		return
-	if _static_time > 0.0:
+	_feed_clock += delta
+	if _feed_clock >= 1.0 / FEED_HZ:
+		_feed_clock = fmod(_feed_clock, 1.0 / FEED_HZ)
+		_refresh_feed()
+	var snow := _static_time > 0.0
+	if snow:
 		_static_time -= delta
-		_mat.albedo_texture = _static_tex
-		_mat.uv1_offset = Vector3(randf(), randf(), 0)
-		_mat.albedo_color = Color(0.9, 0.9, 0.9)
-	else:
-		_mat.albedo_texture = feed.get_texture()
-		_mat.uv1_offset = Vector3.ZERO
-		var red := alarm_open and fmod(_t, 0.5) < 0.25 and title.text.begins_with("!!")
-		_mat.albedo_color = Color(1.0, 0.55, 0.5) if red else Color(0.78, 1.0, 0.85)
+	var red := not snow and alarm_open and fmod(_t, 0.5) < 0.25 and title.text.begins_with("!!")
+	_set_crt(&"static_amount", 1.0 if snow else 0.0)
+	_set_crt(&"red_amount", 1.0 if red else 0.0)
 	title.modulate = Color(1.0, 0.3, 0.25) if alarm_open else Color(0.85, 1.0, 0.85)
 
 

@@ -26,6 +26,8 @@ var _alarm_light: OmniLight3D
 var _alarm_flash: float = 0.0
 var _alarm_motion: Tween
 var _t: float = 0.0
+## [color, emission] -> material shared by every _box of that look.
+var _box_materials: Dictionary = {}
 
 
 func build(room: Node3D) -> void:
@@ -40,16 +42,39 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color, emission: fl
 	mesh.size = size
 	node.mesh = mesh
 	node.position = at
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.6
-	if emission > 0.0:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = emission
-	node.material_override = mat
+	var key: Array = [color, emission]
+	if not _box_materials.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 0.6
+		if emission > 0.0:
+			mat.emission_enabled = true
+			mat.emission = color
+			mat.emission_energy_multiplier = emission
+		_box_materials[key] = mat
+	node.material_override = _box_materials[key]
 	parent.add_child(node)
 	return node
+
+
+## configure() gives every mesh its own copy of its material. Meshes that started from the same
+## material go back to a single copy, still private to this object so hover lights only it.
+func _share_materials(body: Interactable) -> void:
+	var shared: Dictionary = {}
+	var materials: Array[StandardMaterial3D] = []
+	var originals: Array[StandardMaterial3D] = []
+	for i in body._originals.size():
+		var original := body._originals[i]
+		if not shared.has(original):
+			shared[original] = body._materials[i]
+			materials.append(body._materials[i])
+			originals.append(original)
+	for mesh: MeshInstance3D in body.visual_root.find_children("*", "MeshInstance3D", true, false):
+		var index := body._materials.find(mesh.material_override as StandardMaterial3D)
+		if index >= 0:
+			mesh.material_override = shared[body._originals[index]]
+	body._materials = materials
+	body._originals = originals
 
 
 func _build_phone(anchor: Node3D) -> void:
@@ -75,6 +100,7 @@ func _build_phone(anchor: Node3D) -> void:
 	_box(_handset, Vector3(0.07, 0.05, 0.08), Vector3(-0.15, 0.0, 0), Color("4a1a1a"))
 	_box(_handset, Vector3(0.07, 0.05, 0.08), Vector3(0.15, 0.0, 0), Color("4a1a1a"))
 	phone.configure(visual, Vector3(0.36, 0.2, 0.28))
+	_share_materials(phone)
 	phone.activated.connect(func(): phone_clicked.emit())
 
 
@@ -122,6 +148,7 @@ func _build_alarm(anchor: Node3D) -> void:
 	_alarm_light.position = Vector3(0, 0.25, 0)
 	visual.add_child(_alarm_light)
 	alarm.configure(visual, Vector3(0.24, 0.16, 0.24))
+	_share_materials(alarm)
 	alarm.set_available(false)
 	alarm.activated.connect(_on_alarm_activated)
 
@@ -194,14 +221,18 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_dome):
 		_refresh_alarm_available()
 		var mat := _dome.material_override as StandardMaterial3D
+		var emission := 0.4 + (0.8 if alarm.hovered else 0.0)
+		var light := 0.0
 		if _alarm_flash > 0.0:
 			_alarm_flash -= delta
 			var on := fmod(_t, 0.4) < 0.2
-			mat.emission_energy_multiplier = 3.5 if on else 0.6
-			_alarm_light.light_energy = 1.6 if on else 0.2
-		else:
-			mat.emission_energy_multiplier = 0.4 + (0.8 if alarm.hovered else 0.0)
-			_alarm_light.light_energy = 0.0
+			emission = 3.5 if on else 0.6
+			light = 1.6 if on else 0.2
+		# Both are stored as 32-bit floats, hence is_equal_approx.
+		if not is_equal_approx(mat.emission_energy_multiplier, emission):
+			mat.emission_energy_multiplier = emission
+		if not is_equal_approx(_alarm_light.light_energy, light):
+			_alarm_light.light_energy = light
 
 
 func _exit_tree() -> void:
