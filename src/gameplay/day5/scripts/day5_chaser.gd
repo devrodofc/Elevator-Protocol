@@ -1,0 +1,220 @@
+extends Node
+## Perseguição do Dia 5 (roteiro v4.1, D5-07): Boris persegue a jogadora de volta ao E3.
+## Começa em `start`, ligado ao `chase_ready` da sala. Depois da vantagem, Boris anda a `speed`
+## direto até a jogadora quando a passagem está livre; sem passagem, segue o rastro dela, que só
+## tem pontos por onde a cápsula da jogadora passou. Paredes e obstáculos valem para os dois.
+## Termina em exatamente um de `escaped` (E na janela do E3) ou `captured` (Boris a alcança).
+
+signal escaped
+signal captured
+signal state_changed(state: State)
+
+enum State { IDLE, HEAD_START, CHASING, ESCAPED, CAPTURED }
+
+const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
+## Interior da cabine do E3 e ponto da porta, em XZ local ao Subsolo.
+const CABIN := Rect2(-1.1, -2.4, 2.2, 2.3)
+const E3_DOOR := Vector2(0.0, -0.1)
+## Altura das varreduras: acima do chão, na faixa de paredes, cadeira e corpos.
+const SWEEP_HEIGHT := 0.9
+const MAX_TRAIL_CHECKS := 32
+
+@export_group("Perseguição")
+@export_range(0.5, 10.0, 0.1, "suffix:m/s") var speed: float = 4.0
+@export_range(0.0, 10.0, 0.1, "suffix:s") var head_start: float = 2.0
+## Distância entre os centros de Boris e da jogadora em que ele a alcança.
+@export_range(0.5, 3.0, 0.05, "suffix:m") var capture_range: float = 1.2
+## Janela do E: até esta distância da porta do E3, ou dentro da cabine.
+@export_range(0.5, 4.0, 0.1, "suffix:m") var escape_range: float = 1.2
+@export_range(0.5, 5.0, 0.1, "suffix:s") var thought_time: float = 2.5
+@export_group("Rota")
+@export_range(0.1, 1.0, 0.05, "suffix:m") var trail_spacing: float = 0.3
+## Raio da varredura de passagem livre de Boris.
+@export_range(0.1, 0.5, 0.01, "suffix:m") var clearance: float = 0.25
+@export_group("Som")
+## Slots vazios: passos, impacto da captura e tensão estão pendentes de produção.
+@export var footsteps_sound: AudioStream
+@export var capture_sound: AudioStream
+@export var tension_music: AudioStream
+
+var state: State = State.IDLE
+## Segundos desde `start`, vantagem incluída.
+var elapsed: float = 0.0
+
+var _player: CharacterBody3D
+var _room: Node3D
+var _hud: CanvasLayer
+var _boris: Node3D
+## Posições globais por onde a jogadora passou e que Boris ainda não alcançou.
+var _trail: Array[Vector3] = []
+var _query := PhysicsShapeQueryParameters3D.new()
+
+
+func setup(player: CharacterBody3D, room: Node3D, hud: CanvasLayer) -> void:
+	_player = player
+	_room = room
+	_hud = hud
+	_boris = room.boris
+	var sphere := SphereShape3D.new()
+	sphere.radius = clearance
+	_query.shape = sphere
+	_query.exclude = [player.get_rid(), _boris.get_node("Body").get_rid()]
+
+
+func is_active() -> bool:
+	return state == State.HEAD_START or state == State.CHASING
+
+
+func start() -> void:
+	if state != State.IDLE:
+		return
+	elapsed = 0.0
+	_trail = [_player.global_position]
+	_set_state(State.HEAD_START)
+	_hud.set_thought(Lines.CHASE_THOUGHT)
+	if tension_music:
+		Audio.play_music(tension_music)
+
+
+func can_escape() -> bool:
+	if not is_active():
+		return false
+	var local: Vector3 = _area().to_local(_player.global_position)
+	var flat := Vector2(local.x, local.z)
+	return (
+		absf(local.y) < 2.0 and (flat.distance_to(E3_DOOR) <= escape_range or CABIN.has_point(flat))
+	)
+
+
+## Devolve true se a jogadora estava na janela e a fuga foi travada.
+func escape() -> bool:
+	if not can_escape():
+		return false
+	_finish(State.ESCAPED)
+	return true
+
+
+## Comprimento do caminho que Boris ainda faria até a jogadora: rastro visível e trecho final.
+func pursuit_distance() -> float:
+	var total: float = 0.0
+	var from: Vector3 = _boris.global_position
+	for point: Vector3 in _trail + [_player.global_position]:
+		total += _flat_distance(from, point)
+		from = point
+	return total
+
+
+func _physics_process(delta: float) -> void:
+	if not is_active():
+		return
+	elapsed += delta
+	_record_trail()
+	if elapsed >= thought_time:
+		_hud.set_thought("")
+	if state == State.HEAD_START:
+		# Durante a vantagem Boris não anda nem alcança.
+		if elapsed < head_start:
+			return
+		_set_state(State.CHASING)
+		if footsteps_sound:
+			Audio.start_loop(footsteps_sound)
+		# Só a parte do quadro depois da vantagem conta como corrida.
+		_advance(elapsed - head_start)
+	else:
+		_advance(delta)
+
+
+func _advance(time: float) -> void:
+	var budget: float = speed * time
+	var moved: float = 0.0
+	for attempt in 8:
+		if budget <= 0.000001:
+			break
+		var here: Vector3 = _boris.global_position
+		var target: Vector3 = _next_target()
+		var offset := Vector3(target.x - here.x, 0.0, target.z - here.z)
+		var distance: float = offset.length()
+		if distance <= 0.000001:
+			if _trail.size() > 1:
+				_trail.pop_front()
+				continue
+			break
+		var step: float = minf(budget, distance)
+		_boris.global_position = here + offset / distance * step
+		_boris.global_rotation.y = atan2(offset.x, offset.z)
+		budget -= step
+		moved += step
+		if _check_capture():
+			return
+	_room.boris_speed = moved / time if time > 0.0 else 0.0
+
+
+## Jogadora à vista: vai direto e o rastro recomeça nela. Senão, o ponto mais adiantado do
+## rastro com passagem livre; os anteriores ficam para trás.
+func _next_target() -> Vector3:
+	var here: Vector3 = _boris.global_position
+	var player_at: Vector3 = _player.global_position
+	if _clear(here, player_at):
+		_trail = [player_at]
+		return player_at
+	var farthest: int = 0
+	for index in range(1, mini(_trail.size(), MAX_TRAIL_CHECKS)):
+		if not _clear(here, _trail[index]):
+			break
+		farthest = index
+	_trail = _trail.slice(farthest)
+	return _trail[0]
+
+
+func _record_trail() -> void:
+	var at: Vector3 = _player.global_position
+	if _trail.is_empty() or _flat_distance(_trail.back(), at) >= trail_spacing:
+		_trail.append(at)
+
+
+func _check_capture() -> bool:
+	var offset: Vector3 = _player.global_position - _boris.global_position
+	if absf(offset.y) > 1.0 or Vector2(offset.x, offset.z).length() > capture_range:
+		return false
+	if not _clear(_boris.global_position, _player.global_position):
+		return false
+	_finish(State.CAPTURED)
+	return true
+
+
+## Uma esfera de raio `clearance` vai de `from` a `to` sem tocar parede nem obstáculo.
+func _clear(from: Vector3, to: Vector3) -> bool:
+	_query.transform = Transform3D(Basis.IDENTITY, from + Vector3.UP * SWEEP_HEIGHT)
+	_query.motion = Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var space: PhysicsDirectSpaceState3D = _boris.get_world_3d().direct_space_state
+	return space.cast_motion(_query)[0] >= 1.0
+
+
+func _finish(outcome: State) -> void:
+	_set_state(outcome)
+	_player.locked = true
+	_room.boris_speed = 0.0
+	_hud.set_thought("")
+	if footsteps_sound:
+		Audio.stop_loop()
+	if tension_music:
+		Audio.stop_music()
+	if outcome == State.CAPTURED:
+		if capture_sound:
+			Audio.play_sfx(capture_sound)
+		captured.emit()
+	else:
+		escaped.emit()
+
+
+func _set_state(next: State) -> void:
+	state = next
+	state_changed.emit(next)
+
+
+func _area() -> Node3D:
+	return _room.get_parent() as Node3D
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
