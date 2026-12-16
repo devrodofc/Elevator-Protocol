@@ -39,6 +39,8 @@ func key(code: Key) -> void:
 func _run() -> void:
 	_finished(await _play("A", -1, false), "A")
 	_finished(await _play("B", 999, true), "B")
+	seed(56)
+	_finished(await _play("BUG-D2-001", 999, false, true), "BUG-D2-001")
 	print("F3_DAY2_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -51,7 +53,7 @@ func _effective(session) -> Array:
 	return rules
 
 
-func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
+func _play(label: String, lucas_code: int, press_alarm: bool, miss_guest := false) -> bool:
 	var Presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
 	load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")._retry_day = 0
 	var campaign: Node = root.get_node("CampaignState")
@@ -65,6 +67,7 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 	check(scene.session.day_number == 2 and scene.session.queue_data.size() == 10, "%s: day 2 with 10 visits" % label)
 
 	var rules_before_first := -1
+	var opening_call_before_visit := false
 	var rules_after_phone := -1
 	var phone_rang_at := -1
 	var beat_at := -1
@@ -73,12 +76,16 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 	var lucas_only_sx := false
 	var lucas_confirmed_after_line := false
 	var alarm_pressed := false
+	var lucas_alarm_blocked := false
+	var confrontation_positions := false
 	for frame in MAX_FRAMES:
 		await process_frame
 		if not is_instance_valid(scene) or campaign.snapshots.has(2):
 			break
 		var session = scene.session
 		var story = scene.story
+		if story.call_active and story.call.get("at", -1) == 0:
+			opening_call_before_visit = session.state == session.State.INTRO
 		if rules_before_first == -1 and session.state == session.State.ARRIVING and session.served_count == 0:
 			rules_before_first = _effective(session).size()
 		if scene.devices.ringing and story.call.get("kind") == "essential" and phone_rang_at == -1:
@@ -88,13 +95,27 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 		if story.godofredo.paper.visible and beat_at == -1 and session.served_count >= 1 and story._beat_done:
 			beat_at = session.served_count
 			sabotage_before_beat = sabotages >= 1
+		if story.godofredo.ground.visible and scene.marta.paper.visible and session.served_count == 4:
+			var desk_x: float = scene.service_point.global_position.x
+			confrontation_positions = (
+				story.godofredo.ground.global_position.x < desk_x
+				and scene.marta.ground.global_position.x > desk_x
+				and scene.marta.cabin.name == "Elevator03"
+				and not story.godofredo.paper.visible
+			)
+		if scene.watch.active_ride.get("event") == "lucas_d2" and not lucas_alarm_blocked:
+			var warnings: int = story.warnings
+			scene.devices.alarm_clicked.emit()
+			lucas_alarm_blocked = scene.watch.alarm_locked and not scene.watch.alarm_open \
+				and not scene._has_elevator_occupant() and story.warnings == warnings
 		for rule in session.active_rules:
 			if rule.texto_prancheta == "Entrega para Marta? Encaminhar ao Subsolo.":
 				note_on_board = true
 		if press_alarm and scene.watch.alarm_open and not alarm_pressed and scene.watch.title.text.begins_with("!!"):
 			alarm_pressed = true
 			scene.devices.alarm_clicked.emit()
-		if scene.devices.ringing and frame % 30 == 0:
+		if scene.devices.ringing and frame % 30 == 0 \
+				and not (miss_guest and story.call.get("kind") == "guest"):
 			story._on_phone_clicked()
 		if frame % 8 == 0:
 			key(KEY_SPACE)
@@ -118,15 +139,22 @@ func _play(label: String, lucas_code: int, press_alarm: bool) -> bool:
 				desk.confirm_selection()
 
 	check(rules_before_first == 2, "%s: two rules active before the first visitor (got %d)" % [label, rules_before_first])
+	check(opening_call_before_visit, "%s: Godofredo's first call precedes the first visit" % label)
 	check(phone_rang_at == 6, "%s: Marta's essential call after the 6th visit (got %d)" % [label, phone_rang_at])
 	check(rules_after_phone == 6, "%s: third rule active after the call (got %d)" % [label, rules_after_phone])
-	check(beat_at >= 4, "%s: confrontation after the 4th visit (got %d)" % [label, beat_at])
+	check(beat_at == 4, "%s: confrontation after the 4th visit (got %d)" % [label, beat_at])
 	check(sabotage_before_beat, "%s: a sabotage happened before the confrontation" % label)
+	check(confrontation_positions, "%s: Godofredo left, Marta right from E3, one balloon" % label)
 	check(sabotages <= 2, "%s: at most 2 sabotages (%d)" % [label, sabotages])
 	check(note_on_board, "%s: Lucas instruction on the clipboard" % label)
 	check(lucas_only_sx, "%s: Lucas only S or X" % label)
+	if lucas_code == -1:
+		check(lucas_alarm_blocked, "%s: Lucas's ride cannot be interrupted or penalized" % label)
 	check(lucas_confirmed_after_line, "%s: Lucas can confirm the chosen destination after his last page" % label)
 	if is_instance_valid(scene):
+		if miss_guest:
+			check(scene.story.missed == 1 and scene.story.guard.convidados.is_empty(),
+				"%s: the missed authorization grants no access" % label)
 		var origins: Dictionary = {}
 		for rule in _effective(scene.session):
 			check(not origins.has(rule.andar_pedido), "%s: distinct rule origins" % label)
