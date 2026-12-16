@@ -16,6 +16,7 @@ const Phone = preload("res://src/gameplay/prologue/prologue_phone.gd")
 const Lobby = preload("res://src/gameplay/prologue/prologue_lobby.gd")
 const AudioHooks = preload("res://src/gameplay/prologue/prologue_audio.gd")
 const MartaScript = preload("res://src/gameplay/prologue/prologue_marta.gd")
+const Look = preload("res://src/gameplay/prologue/prologue_look.gd")
 const POST_SHADER = preload("res://src/gameplay/reception_25d/shaders/room_post.gdshader")
 ## Pós-processamento do Dia 1 (horror_director.gd: DAY_LOOK[0]).
 const POST_VIGNETTE := 0.32
@@ -45,6 +46,7 @@ var world: Dictionary
 var lobby: Dictionary
 var marta: MartaScript
 var audio: AudioHooks
+var look: Look
 var finished: bool = false
 var walk_time: float = 0.0
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 	post.set_shader_parameter("vignette", POST_VIGNETTE)
 	post.set_shader_parameter("grain", POST_GRAIN)
 	_view.material = post
+	look = Look.new(room, world["city"], world["exterior"], _view, post)
 	rig = Node3D.new()
 	rig.name = "WalkRig"
 	room.add_child(rig)
@@ -243,6 +246,7 @@ func _show_city(outside: bool) -> void:
 
 ## Do clima da rua para o do saguão (o mesmo ambiente do jogo, ao final).
 func _apply_environment(amount: float) -> void:
+	look.apply(amount)
 	var street: Environment = world["environment"]
 	var room_environment: Environment = lobby["room_environment"]
 	var node: WorldEnvironment = world["environment_node"]
@@ -259,11 +263,65 @@ func _apply_environment(amount: float) -> void:
 	clouds.set_shader_parameter(&"zenith_color", sky_color)
 	clouds.set_shader_parameter(&"horizon_color", sky_color)
 	clouds.set_shader_parameter(&"cloud_intensity", World.CLOUD_INTENSITY * (1.0 - amount))
-	street.ambient_light_color = Color(0.85, 0.88, 0.93).lerp(
-		room_environment.ambient_light_color, amount
+	# O saguão usa luz ambiente do sky, sem sky: a luz ambiente efetiva dele é a cor de fundo.
+	street.ambient_light_color = Look.AMBIENT_COLOR.lerp(
+		room_environment.background_color, amount
 	)
-	street.ambient_light_energy = lerpf(0.8, room_environment.ambient_light_energy, amount)
-	street.fog_density = lerpf(1.0, 0.0, amount)
+	street.ambient_light_energy = lerpf(Look.AMBIENT_ENERGY, 1.0, amount)
+	_blend_fog(street, room_environment, amount)
+	_blend_tonemap(street, room_environment, amount)
+
+
+## A névoa por profundidade da rua some até a metade da entrada; daí em diante cresce a
+## exponencial do saguão. O modo é atribuído antes da densidade: trocá-lo redefine a densidade.
+func _blend_fog(street: Environment, room_environment: Environment, amount: float) -> void:
+	if amount < 0.5:
+		street.fog_mode = Environment.FOG_MODE_DEPTH
+		street.fog_light_color = World.SKY
+		street.fog_density = 1.0 - amount * 2.0
+	else:
+		street.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+		street.fog_light_color = room_environment.fog_light_color
+		street.fog_density = room_environment.fog_density * (amount * 2.0 - 1.0)
+
+
+## O saguão usa tonemap filmic com contraste; a rua, linear. O modo não se interpola, então a
+## curva do saguão entra aos poucos por uma LUT, e em amount = 1 a troca de ambiente não muda a cor.
+func _blend_tonemap(street: Environment, room_environment: Environment, amount: float) -> void:
+	street.adjustment_enabled = amount > 0.0
+	if amount <= 0.0:
+		street.adjustment_color_correction = null
+		return
+	if street.adjustment_color_correction == null:
+		var texture := GradientTexture1D.new()
+		texture.gradient = Gradient.new()
+		street.adjustment_color_correction = texture
+	var offsets := PackedFloat32Array()
+	var colors := PackedColorArray()
+	var white := _filmic(room_environment.tonemap_white)
+	for i in 33:
+		var value := i / 32.0
+		var linear := Color(value, value, value).srgb_to_linear().r
+		var mapped := _filmic(linear * room_environment.tonemap_exposure) / white
+		var target := Color(mapped, mapped, mapped).linear_to_srgb().r
+		target = clampf(lerpf(0.5, target, room_environment.adjustment_contrast), 0.0, 1.0)
+		var out := lerpf(value, target, amount)
+		offsets.append(value)
+		colors.append(Color(out, out, out))
+	var gradient := (street.adjustment_color_correction as GradientTexture1D).gradient
+	gradient.offsets = offsets
+	gradient.colors = colors
+
+
+## Curva filmic do Godot (tonemap.glsl), sem a divisão pelo branco.
+static func _filmic(x: float) -> float:
+	const A := 0.88
+	const B := 0.6
+	const C := 0.1
+	const D := 0.2
+	const E := 0.01
+	const F := 0.3
+	return (x * (A * x + C * B) + D * E) / (x * (A * x + B) + D * F) - E / F
 
 
 ## Ações da cena: o celular sobe e desce; entrar e sentar duram o que a trajetória pede.

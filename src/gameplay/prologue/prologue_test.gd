@@ -36,12 +36,15 @@ func _initialize() -> void:
 	await _obstacles()
 	await _door_geometry()
 	await _facade_support()
+	await _lobby_ground()
+	await _lobby_side_doors()
 	await _desk_and_marta()
 	await _audio_hooks()
 	_pace()
 	await _head_turn()
 	await _phone_framing()
 	await _single_music()
+	await _menu_look()
 	print("PROLOGUE_E5_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -1097,7 +1100,7 @@ func _facade_support() -> void:
 	var floors: Array[MeshInstance3D] = []
 	for child in city.get_children() + facade.get_children():
 		var label := String(child.name)
-		if label.contains("Paving") or label == "CompanyApron" or label == "Ground":
+		if label.contains("Paving") or label.begins_with("CompanyApron") or label.begins_with("Ground"):
 			floors.append(child as MeshInstance3D)
 	for child in node.lobby["room"].get_node("EntryStairs").get_children():
 		floors.append(child as MeshInstance3D)
@@ -1181,3 +1184,309 @@ func _facade_support() -> void:
 		check(open == 0, "piso contínuo da calçada à fachada em z=%.2f (%d cm abertos)" % [z, open])
 	node.queue_free()
 	await process_frame
+
+
+## Diferença máxima por canal (0 a 255) na cor média do piso do saguão entre os dois quadros.
+const FLOOR_COLOR_LIMIT := 8.0
+## Pontos do piso, fora da mesa. Só entram os que caem dentro do quadro.
+const FLOOR_SAMPLES: Array[Vector3] = [
+	Vector3(-3.5, 0, -2), Vector3(-2.5, 0, -4), Vector3(-1.5, 0, -6), Vector3(3.5, 0, -2),
+	Vector3(4, 0, -4), Vector3(-4.5, 0, -5), Vector3(-4, 0, 0), Vector3(-3, 0, 0.5),
+	Vector3(3, 0, 0), Vector3(3.5, 0, 3.5), Vector3(0, 0, -3), Vector3(5, 0, 1),
+]
+
+
+func _floor_color(node: Node) -> Vector3:
+	return await _floor_color_in(node.get_node("StreetViewport"), node.camera)
+
+
+## `room`: transform do nó Room no mundo da câmera (no prólogo, a identidade).
+func _floor_color_in(
+	viewport: SubViewport, camera: Camera3D, room := Transform3D.IDENTITY
+) -> Vector3:
+	for k in 30:
+		await process_frame
+	var image: Image = viewport.get_texture().get_image()
+	var sum := Vector3.ZERO
+	var count := 0
+	for sample in FLOOR_SAMPLES:
+		var point: Vector3 = room * sample
+		if camera.is_position_behind(point):
+			continue
+		var at := Vector2i(camera.unproject_position(point))
+		if not Rect2i(Vector2i.ZERO, image.get_size()).has_point(at):
+			continue
+		var color := image.get_pixelv(at)
+		sum += Vector3(color.r, color.g, color.b) * 255.0
+		count += 1
+	check(count >= 4, "pontos do piso dentro do quadro (%d)" % count)
+	return sum / maxi(count, 1)
+
+
+func _max_channel(a: Vector3, b: Vector3) -> float:
+	var d := (a - b).abs()
+	return maxf(d.x, maxf(d.y, d.z))
+
+
+func _lobby_ground() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var walk = node.walk
+	node._apply_walk(walk.t_b)
+	var city: Node3D = node.world["city"]
+	var room: Node3D = node.lobby["room"]
+	var exterior: Node = node.world["exterior"]
+	var floor_part := room.get_node("Structure/Floor") as MeshInstance3D
+	var floor_box: AABB = (floor_part.global_transform * floor_part.mesh.get_aabb()).abs()
+	# Volume do saguão: tudo o que a sala desenha, cabines dos elevadores inclusive.
+	var lobby_box := floor_box
+	for part: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		if exterior.is_ancestor_of(part) or part.mesh == null or not part.is_visible_in_tree():
+			continue
+		lobby_box = lobby_box.merge((part.global_transform * part.mesh.get_aabb()).abs())
+	var pieces := 0
+	var inside: Array[String] = []
+	for child in city.get_children():
+		if not String(child.name).begins_with("Ground"):
+			continue
+		pieces += 1
+		var part := child as MeshInstance3D
+		var box: AABB = (part.global_transform * part.mesh.get_aabb()).abs()
+		if box.intersects(lobby_box) or box.intersects(floor_box.grow(0.01)):
+			inside.append("%s y %.3f..%.3f" % [part.name, box.position.y, box.end.y])
+	check(pieces > 0, "terreno da cidade encontrado (%d peças)" % pieces)
+	check(inside.is_empty(), "o Ground não intersecta o volume do saguão: %s" % [inside])
+
+	if DisplayServer.get_name() == "headless":
+		print("PULADO (sem renderer): cor do piso do saguão. Rode sem --headless para medir.")
+	else:
+		node.get_node("Overlay/Black").color.a = 0.0
+		root.get_node("MusicMenu").stop_music()
+		node.phone.process_mode = Node.PROCESS_MODE_DISABLED
+		for item: CanvasItem in node.get_node("StreetViewport").find_children("*", "CanvasItem", true, false):
+			item.visible = false
+		for kind in ["pedestrians", "traffic"]:
+			node.world[kind].visible = false
+		node._apply_walk(walk.t_c - 0.15)
+		node.phone.visible = false
+		var shown: Vector3 = await _floor_color(node)
+		city.visible = false
+		var hidden: Vector3 = await _floor_color(node)
+		var same_frame := _max_channel(shown, hidden)
+		check(same_frame <= FLOOR_COLOR_LIMIT, "piso igual com a cidade visível e oculta (diferença %.1f/255)" % same_frame)
+		node._apply_walk(walk.t_c - 1.0 / 60.0)
+		node.phone.visible = false
+		check(city.visible, "um quadro antes do pé da escada a cidade está visível")
+		var before: Vector3 = await _floor_color(node)
+		node._apply_walk(walk.t_c)
+		node.phone.visible = false
+		check(not city.visible, "no pé da escada a cidade é ocultada")
+		var after: Vector3 = await _floor_color(node)
+		var jump := _max_channel(before, after)
+		check(jump <= FLOOR_COLOR_LIMIT, "sem salto de cor no pé da escada (diferença %.1f/255)" % jump)
+	node.queue_free()
+	await process_frame
+
+
+## Portas laterais do saguão (visitantes): nada do que o prólogo desenha do lado de fora pode
+## atravessar a moldura, as folhas ou o nicho, nem ficar no mesmo plano de uma face deles.
+func _lobby_side_doors() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var walk = node.walk
+	node._apply_walk(walk.t_b + (walk.t_c - walk.t_b) * 0.78)
+	var city: Node3D = node.world["city"]
+	check(city.visible, "cidade visível ao olhar o saguão pela entrada")
+	var door_boxes: Array[AABB] = []
+	for door: Node in node.lobby["room"].get_node("Entrances").get_children():
+		var before := door_boxes.size()
+		for part: MeshInstance3D in door.find_children("*", "MeshInstance3D", true, false):
+			if part.mesh != null and part.is_visible_in_tree():
+				door_boxes.append((part.global_transform * part.mesh.get_aabb()).abs().grow(0.003))
+		check(door_boxes.size() - before >= 10, "peças da porta lateral encontradas: " + door.name)
+	var reach := door_boxes[0]
+	for box in door_boxes:
+		reach = reach.merge(box)
+	var offenders := {}
+	var candidates: Array[Node] = city.find_children("*", "MeshInstance3D", true, false)
+	candidates.append_array(node.world["facade"].find_children("*", "MeshInstance3D", true, false))
+	var tested := 0
+	for part: MeshInstance3D in candidates:
+		if part.mesh == null or not part.is_visible_in_tree():
+			continue
+		if not (part.global_transform * part.mesh.get_aabb()).abs().intersects(reach):
+			continue
+		tested += 1
+		var faces: PackedVector3Array = part.mesh.get_faces()
+		for f in range(0, faces.size(), 3):
+			var a: Vector3 = part.global_transform * faces[f]
+			var b: Vector3 = part.global_transform * faces[f + 1]
+			var c: Vector3 = part.global_transform * faces[f + 2]
+			var low := a.min(b).min(c)
+			var high := a.max(b).max(c)
+			for box in door_boxes:
+				var inside := true
+				for axis in 3:
+					var overlap: float = minf(high[axis], box.end[axis]) - maxf(low[axis], box.position[axis])
+					var flat: bool = high[axis] - low[axis] < 0.001
+					if overlap < (0.0 if flat else 0.005):
+						inside = false
+						break
+				if inside:
+					offenders[String(part.name)] = int(offenders.get(String(part.name), 0)) + 1
+					break
+	check(tested >= 1, "há geometria do prólogo ao redor das portas laterais (%d malhas)" % tested)
+	check(offenders.is_empty(), "nenhuma interseção ou face coplanar com as portas laterais (triângulos por malha: %s)" % [offenders])
+	node.queue_free()
+	await process_frame
+
+
+const Look = preload("res://src/gameplay/prologue/prologue_look.gd")
+const MENU_SCENE := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
+const EXTERIOR_SCENE := "res://src/gameplay/reception_25d/scenes/reception_exterior.tscn"
+const ROOM_POST := "res://src/gameplay/reception_25d/shaders/room_post.gdshader"
+## Maior variação aceita entre dois quadros seguidos (60 fps), em energia, cor ou peso.
+const MAX_LOOK_STEP := 0.02
+
+
+func _scene_property(state: SceneState, node_name: String, property: String) -> Variant:
+	for i in state.get_node_count():
+		if state.get_node_name(i) != node_name:
+			continue
+		for j in state.get_node_property_count(i):
+			if state.get_node_property_name(i, j) == property:
+				return state.get_node_property_value(i, j)
+	return null
+
+
+func _energy(light: Light3D) -> float:
+	return light.light_energy if light.visible else 0.0
+
+
+## [luz-chave, luz do exterior, ambiente r, g, b, peso do pós da rua], como valem no quadro.
+func _look_sample(node: Node) -> Array[float]:
+	var env: Environment = node.world["environment_node"].environment
+	var ambient: Color
+	if env == node.lobby["room_environment"]:
+		ambient = env.background_color  # ambiente por sky, sem sky: vale a cor de fundo
+	else:
+		ambient = env.ambient_light_color * env.ambient_light_energy
+	var material: ShaderMaterial = node._view.material
+	var street := 0.0
+	if material == node.look.post:
+		street = material.get_shader_parameter(&"street")
+	var street_light: Light3D = node.world["exterior"].get_node("Street/StreetLight")
+	return [_energy(node.look.key), _energy(street_light), ambient.r, ambient.g, ambient.b, street]
+
+
+## Look da tela inicial no exterior, convergência quadro a quadro e último quadro igual ao tutorial.
+func _menu_look() -> void:
+	var state: SceneState = (load(MENU_SCENE) as PackedScene).get_state()
+	var menu: Environment = _scene_property(state, "Environment", "environment")
+	check(Look.AMBIENT_COLOR.is_equal_approx(menu.ambient_light_color), "cor ambiente = menu")
+	check(is_equal_approx(Look.AMBIENT_ENERGY, menu.ambient_light_energy), "energia ambiente = menu")
+	check(
+		Look.KEY_COLOR.is_equal_approx(_scene_property(state, "OvercastKey", "light_color")),
+		"cor da luz-chave = menu"
+	)
+	check(
+		is_equal_approx(Look.KEY_ENERGY, _scene_property(state, "OvercastKey", "light_energy")),
+		"energia da luz-chave = menu"
+	)
+	var menu_key: Transform3D = _scene_property(state, "OvercastKey", "transform")
+	var turned := Basis(Vector3.UP, -PI * 0.5) * menu_key.basis
+
+	var node := _spawn_manual()
+	await process_frame
+	var walk = node.walk
+	var key: DirectionalLight3D = node.look.key
+	check(key.global_basis.z.dot(turned.z) > 0.9999, "direção da luz-chave = menu, girada com o prédio")
+	check(not key.shadow_enabled, "sombra da luz-chave desligada (orçamento)")
+	node._apply_walk(0.0)
+	var env: Environment = node.world["environment_node"].environment
+	check(env.ambient_light_color.is_equal_approx(Look.AMBIENT_COLOR), "rua: cor ambiente do menu")
+	check(is_equal_approx(env.ambient_light_energy, Look.AMBIENT_ENERGY), "rua: energia ambiente do menu")
+	check(is_equal_approx(_energy(key), Look.KEY_ENERGY), "rua: luz-chave do menu")
+	var street_light: DirectionalLight3D = node.world["exterior"].get_node("Street/StreetLight")
+	check(_energy(street_light) == 0.0, "rua: sem a luz do exterior da recepção somada")
+	check(node._view.material == node.look.post, "rua: pós-processamento do menu")
+	var warm := 0
+	for part: MeshInstance3D in node.world["city"].find_children("*", "MeshInstance3D", true, false):
+		if not part.mesh is ArrayMesh:
+			continue
+		for surface in part.mesh.get_surface_count():
+			var material := part.mesh.surface_get_material(surface) as StandardMaterial3D
+			if material and Look.WINDOW_EMISSION.has(material.resource_name):
+				warm += 1
+				if not is_equal_approx(
+					material.emission_energy_multiplier, Look.WINDOW_EMISSION[material.resource_name]
+				):
+					check(false, "janela acesa sem a emissão do menu: " + part.name)
+	check(warm > 0, "janelas acesas com a emissão do menu (%d superfícies)" % warm)
+
+	var names := ["luz-chave", "luz do exterior", "ambiente r", "ambiente g", "ambiente b", "pós"]
+	var worst: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var t: float = walk.t_b - 1.0
+	node._apply_walk(t)
+	var previous := _look_sample(node)
+	var frames := 0
+	while t < walk.t_c + 1.0:
+		t += 1.0 / 60.0
+		node._apply_walk(t)
+		var sample := _look_sample(node)
+		for i in sample.size():
+			worst[i] = maxf(worst[i], absf(sample[i] - previous[i]))
+		previous = sample
+		frames += 1
+	check(frames > 120, "entrada amostrada em quadros consecutivos (%d)" % frames)
+	for i in names.size():
+		check(worst[i] < MAX_LOOK_STEP, "sem salto de %s (maior passo %.4f)" % [names[i], worst[i]])
+
+	walk.t_marta = walk.t_f + 2.0
+	node.walk_time = walk.end_time()
+	node._apply_walk(node.walk_time)
+	check(
+		node.world["environment_node"].environment == node.lobby["room_environment"],
+		"último quadro: ambiente do jogo"
+	)
+	check(_energy(key) == 0.0, "último quadro: luz-chave desligada")
+	var exterior: Node = (load(EXTERIOR_SCENE) as PackedScene).instantiate()
+	var original: float = (exterior.get_node("Street/StreetLight") as Light3D).light_energy
+	exterior.free()
+	check(street_light.visible and street_light.light_energy == original, "último quadro: luz do exterior original")
+	var post: ShaderMaterial = node._view.material
+	check(post.shader.resource_path == ROOM_POST, "último quadro: pós-processamento do jogo")
+	check(
+		is_equal_approx(post.get_shader_parameter(&"vignette"), Pro.POST_VIGNETTE)
+		and is_equal_approx(post.get_shader_parameter(&"grain"), Pro.POST_GRAIN),
+		"último quadro: vinheta e grão do Dia 1"
+	)
+	if DisplayServer.get_name() == "headless":
+		print("PULADO (sem renderer): cor do último quadro contra o tutorial.")
+		node.queue_free()
+		await process_frame
+		return
+	node.get_node("Overlay/Black").color.a = 0.0
+	for kind in ["pedestrians", "traffic"]:
+		node.world[kind].visible = false
+	var last: Vector3 = await _floor_color(node)
+	node.queue_free()
+	await process_frame
+	var tutorial: Node = (load(TUTORIAL_3D) as PackedScene).instantiate()
+	root.add_child(tutorial)
+	for i in 30:
+		await process_frame
+	tutorial.director.lights_now(true)
+	for i in 90:
+		await process_frame
+	var reference: Vector3 = await _floor_color_in(
+		tutorial.get_node("RoomViewport"), tutorial.get_node("RoomViewport/Room/ReceptionCamera"),
+		(tutorial.get_node("RoomViewport/Room") as Node3D).global_transform
+	)
+	var difference := _max_channel(last, reference)
+	print("PISO último quadro %s | tutorial %s | diferença %.1f/255" % [last, reference, difference])
+	check(difference <= FLOOR_COLOR_LIMIT, "último quadro: cor do piso = tutorial (diferença %.1f/255)" % difference)
+	tutorial.queue_free()
+	for i in 4:
+		await process_frame
+	root.get_node("Audio").stop_music()

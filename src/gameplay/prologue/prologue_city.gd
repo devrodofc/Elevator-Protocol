@@ -60,9 +60,19 @@ const STRETCHED_TO_GROUND: Array[String] = [
 	"AccessSidePanel", "WestEntryPier", "EastEntryPier",
 ]
 const LOWERED_TO_GROUND: Array[String] = ["WestPlinth", "WestPierFoot", "EastPierFoot"]
+## Nichos das duas portas laterais do saguão (global), com 1 cm de folga. A lateral do prédio do
+## menu passa por eles: é recortada daqui, ou a parede aparece por dentro das portas.
+const SIDE_DOOR_VOLUMES: Array[AABB] = [
+	AABB(Vector3(-5.01, 0.0, -11.72), Vector3(2.82, 2.96, 1.32)),
+	AABB(Vector3(2.19, 0.0, -11.72), Vector3(2.82, 2.96, 1.32)),
+]
 ## Interior do saguão (global). Nenhuma malha do prédio pode encostar nele.
 const LOBBY_VOLUME := AABB(Vector3(-7.39, 0.0, -10.9), Vector3(14.89, 3.55, 16.8))
 const LOBBY_WALL_TOP := 3.6
+## Recorte do terreno, em planta: paredes do saguão e cabines dos elevadores (até x = 10,95), com
+## folga. O topo do terreno (0,512) está acima do piso do saguão (0): sem o recorte, cobre o piso.
+const GROUND_HOLE_MIN := Vector2(-7.6, -11.75)
+const GROUND_HOLE_MAX := Vector2(11.0, 6.15)
 ## A face inferior do teto do saguão está em 3,60 (laje de 3,60 a 3,80). O miolo do prédio começa
 ## dentro da laje: começando em 3,60 ficaria coplanar com o teto (z-fighting visto de dentro).
 const CORE_BOTTOM := 3.7
@@ -235,7 +245,8 @@ static func _mesh_node(
 ## Funde todas as malhas sob `root` numa ArrayMesh com uma superfície por material, no espaço local
 ## de `root`. `keep` recebe (caminho relativo, AABB local) e decide se a malha entra.
 static func _bake(
-	root: Node3D, keep := Callable(), shift := Callable(), fit := Callable()
+	root: Node3D, keep := Callable(), shift := Callable(), fit := Callable(),
+	holes: Array[AABB] = []
 ) -> ArrayMesh:
 	var tools: Dictionary = {}
 	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
@@ -254,19 +265,57 @@ static func _bake(
 			continue
 		if fit.is_valid():
 			pose = (fit.call(path, pose * part.mesh.get_aabb()) as Transform3D) * pose
-		for surface_index in part.mesh.get_surface_count():
-			var material := part.get_active_material(surface_index)
-			if not tools.has(material):
-				var tool := SurfaceTool.new()
-				tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-				tools[material] = tool
-			(tools[material] as SurfaceTool).append_from(part.mesh, surface_index, pose)
+		for piece: Array in _carve(part.mesh, pose, holes):
+			var mesh: Mesh = piece[0]
+			for surface_index in mesh.get_surface_count():
+				var material := part.get_active_material(surface_index)
+				if not tools.has(material):
+					var tool := SurfaceTool.new()
+					tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+					tools[material] = tool
+				(tools[material] as SurfaceTool).append_from(mesh, surface_index, piece[1])
 	var result := ArrayMesh.new()
 	for material: Material in tools:
 		var tool: SurfaceTool = tools[material]
 		tool.set_material(material)
 		tool.commit(result)
 	return result
+
+
+## [[malha, pose]] da peça sem os `holes` (no mesmo espaço de `pose`). Uma caixa que encosta num
+## recorte vira as caixas que sobram em volta dele; o resto passa como está.
+static func _carve(mesh: Mesh, pose: Transform3D, holes: Array[AABB]) -> Array:
+	var whole: AABB = pose * mesh.get_aabb()
+	if not mesh is BoxMesh or not holes.any(func(hole: AABB) -> bool: return whole.intersects(hole)):
+		return [[mesh, pose]]
+	var boxes: Array[AABB] = [whole]
+	for hole in holes:
+		var rest: Array[AABB] = []
+		for box in boxes:
+			if not box.intersects(hole):
+				rest.append(box)
+				continue
+			var core := box.intersection(hole)
+			var left := box
+			for axis in 3:
+				if core.position[axis] - left.position[axis] > 0.001:
+					var below := left
+					below.size[axis] = core.position[axis] - left.position[axis]
+					rest.append(below)
+				if left.end[axis] - core.end[axis] > 0.001:
+					var above := left
+					above.position[axis] = core.end[axis]
+					above.size[axis] = left.end[axis] - core.end[axis]
+					rest.append(above)
+				left.position[axis] = core.position[axis]
+				left.size[axis] = core.size[axis]
+		boxes = rest
+	var pieces: Array = []
+	for box in boxes:
+		var part := BoxMesh.new()
+		part.size = box.size
+		pieces.append([part, Transform3D(Basis.IDENTITY, box.get_center())])
+	return pieces
 
 
 static func _build_company(city: Node3D) -> void:
@@ -299,7 +348,10 @@ static func _build_company(city: Node3D) -> void:
 				Basis.from_scale(Vector3(1, factor, 1)), Vector3(0, box.end.y * (1.0 - factor), 0)
 			)
 		return Transform3D.IDENTITY
-	var mesh := _bake(root, keep, shift, fit)
+	var holes: Array[AABB] = []
+	for volume in SIDE_DOOR_VOLUMES:
+		holes.append(pose.affine_inverse() * volume)
+	var mesh := _bake(root, keep, shift, fit, holes)
 	var building := _mesh_node(city, "Company", mesh, pose)
 
 	# Miolo recriado só acima do saguão, e a faixa entre a parede dele e as primeiras janelas.
@@ -336,8 +388,19 @@ static func _build_ground(city: Node3D) -> void:
 	var earth := StandardMaterial3D.new()
 	earth.albedo_color = Color(0.40, 0.42, 0.38)
 	earth.roughness = 0.95
-	_box(city, "Ground", Vector3(160.0, 0.2, length),
-		Vector3(STREET_X, ROAD_TOP - 0.16, center_z), earth)
+	# Em quatro peças, em volta do saguão.
+	var west := STREET_X - 80.0
+	var east := STREET_X + 80.0
+	var hole_min := GROUND_HOLE_MIN
+	var hole_max := GROUND_HOLE_MAX
+	for part: Array in [
+		["GroundWest", west, hole_min.x, Z_MIN, Z_MAX],
+		["GroundEast", hole_max.x, east, Z_MIN, Z_MAX],
+		["GroundSouth", hole_min.x, hole_max.x, Z_MIN, hole_min.y],
+		["GroundNorth", hole_min.x, hole_max.x, hole_max.y, Z_MAX],
+	]:
+		_box(city, part[0], Vector3(part[2] - part[1], 0.2, part[4] - part[3]),
+			Vector3((part[1] + part[2]) * 0.5, ROAD_TOP - 0.16, (part[3] + part[4]) * 0.5), earth)
 	_box(city, "Asphalt", Vector3(ROAD_HALF_WIDTH * 2.0, 0.12, length),
 		Vector3(STREET_X, ROAD_TOP - 0.06, center_z), ASPHALT)
 	for side: float in [-1.0, 1.0]:
@@ -345,8 +408,13 @@ static func _build_ground(city: Node3D) -> void:
 			Vector3(STREET_X + side * SIDEWALK_OFFSET, GROUND_Y - 0.16, center_z), PAVING)
 	# Faixas entre as calçadas e as testadas.
 	# Piso sob a lateral do prédio, entre o "Paving" da fachada e o canto dos fundos.
-	_box(city, "CompanyApron", Vector3(12.0, 0.32, 1.0),
-		Vector3(-1.6, GROUND_Y - 0.16, -11.5), PAVING)
+	# Diante das portas laterais, o piso para atrás dos nichos (z = -11,72).
+	for part: Array in [
+		["CompanyApronWest", -7.6, -5.01, -11.0], ["CompanyApronDoorLeft", -5.01, -2.19, -11.72],
+		["CompanyApronMiddle", -2.19, 2.19, -11.0], ["CompanyApronDoorRight", 2.19, 4.4, -11.72],
+	]:
+		_box(city, part[0], Vector3(part[2] - part[1], 0.32, part[3] + 12.0),
+			Vector3((part[1] + part[2]) * 0.5, GROUND_Y - 0.16, (part[3] - 12.0) * 0.5), PAVING)
 	# Interrompidas diante da fachada, onde o piso é o "Paving" de prologue_world.gd.
 	for part: Array in [["NearPavingSouth", Z_MIN, -12.0], ["NearPavingNorth", 14.5, Z_MAX]]:
 		_box(city, part[0], Vector3(2.9, 0.32, part[2] - part[1]),

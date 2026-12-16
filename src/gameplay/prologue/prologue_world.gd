@@ -7,6 +7,7 @@ extends RefCounted
 
 const City = preload("res://src/gameplay/prologue/prologue_city.gd")
 const Cast = preload("res://src/gameplay/prologue/prologue_cast.gd")
+const Look = preload("res://src/gameplay/prologue/prologue_look.gd")
 const EXTERIOR = preload("res://src/gameplay/reception_25d/scenes/reception_exterior.tscn")
 const PAVING = preload("res://src/ui/menus/assets/urban_paving.tres")
 
@@ -123,8 +124,8 @@ static func _environment() -> Environment:
 	environment.ambient_light_sky_contribution = 0.0
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.85, 0.88, 0.93)
-	environment.ambient_light_energy = 0.8
+	environment.ambient_light_color = Look.AMBIENT_COLOR
+	environment.ambient_light_energy = Look.AMBIENT_ENERGY
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_light_color = SKY
