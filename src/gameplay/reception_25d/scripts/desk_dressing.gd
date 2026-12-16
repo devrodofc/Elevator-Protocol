@@ -6,6 +6,11 @@ const FONT = preload("res://assets/fonts/pixeloid_sans.ttf")
 ## Counter height in the game (the experimental room uses 1.15 m): lower, so the visitors' chibi
 ## bodies show above it and the player looks down at the work surface.
 const DESK_TOP: float = 0.93
+## Monitor layers along its local z, 3.5 mm apart: glass face at 0.130, then the camera image, then the text.
+const MONITOR_FEED_Z: float = 0.1335
+const MONITOR_TEXT_Z: float = 0.137
+const MONITOR_GLASS_SIZE := Vector2(0.504, 0.3)
+const MONITOR_GLASS_CENTER := Vector2(0.0, 0.31)
 
 var presentation: Node2D
 var desk: Node
@@ -100,12 +105,22 @@ func _process(delta: float) -> void:
 		var glow := 0.55 if body.hovered or body.selected else 0.0
 		if highlighted:
 			glow = maxf(glow, 0.25 + 0.6 * pulse)
+		var energy := 0.35 + glow * 0.25
+		if skin["kind"] == "clipboard" and highlighted:
+			energy = glow * 0.25
 		for mat: StandardMaterial3D in skin["mats"]:
-			mat.emission_enabled = true
-			mat.emission = Color(1.0, 0.25, 0.2) if highlighted else mat.albedo_color
-			mat.emission_energy_multiplier = 0.35 + glow * 0.25
-			if skin["kind"] == "clipboard" and highlighted:
-				mat.emission_energy_multiplier = glow * 0.25
+			_set_emission(mat, Color(1.0, 0.25, 0.2) if highlighted else mat.albedo_color, energy)
+
+
+## Writes only what differs. Compares against the material itself, because the interactable's hover
+## writes to these too; the energy is stored as a 32-bit float, hence is_equal_approx.
+func _set_emission(mat: StandardMaterial3D, color: Color, energy: float) -> void:
+	if not mat.emission_enabled:
+		mat.emission_enabled = true
+	if mat.emission != color:
+		mat.emission = color
+	if not is_equal_approx(mat.emission_energy_multiplier, energy):
+		mat.emission_energy_multiplier = energy
 
 
 func _dress_counter(room: Node3D) -> void:
@@ -182,9 +197,12 @@ func _build_monitor(room: Node3D) -> void:
 	anchor.add_child(holder)
 	_box(holder, Vector3(0.12, 0.08, 0.12), Vector3(0, 0.04, 0), Color("22282b"))
 	_box(holder, Vector3(0.6, 0.38, 0.32), Vector3(0, 0.3, -0.04), Color("30383c"))
-	monitor_screen = _box(holder, Vector3(0.504, 0.3, 0.01), Vector3(0, 0.31, 0.125), Color(0.05, 0.16, 0.1), 0.8, true)
-	monitor_label = _screen_label(holder, Vector3(0, 0.37, 0.132), 30)
-	monitor_sub = _screen_label(holder, Vector3(0, 0.25, 0.132), 16)
+	monitor_screen = _box(
+		holder, Vector3(MONITOR_GLASS_SIZE.x, MONITOR_GLASS_SIZE.y, 0.01),
+		Vector3(MONITOR_GLASS_CENTER.x, MONITOR_GLASS_CENTER.y, 0.125), Color(0.05, 0.16, 0.1), 0.8, true
+	)
+	monitor_label = _screen_label(holder, Vector3(0, 0.37, MONITOR_TEXT_Z), 30)
+	monitor_sub = _screen_label(holder, Vector3(0, 0.25, MONITOR_TEXT_Z), 16)
 
 
 func _screen_label(holder: Node3D, at: Vector3, size: int) -> Label3D:
@@ -212,8 +230,13 @@ func set_monitor(text: String, sub: String = "", color: Color = Color(0.45, 1.0,
 	monitor_label.modulate = color
 	monitor_sub.modulate = color
 	var screen := monitor_screen.material_override as StandardMaterial3D
-	screen.emission = color.darkened(0.82)
-	screen.albedo_color = color.darkened(0.85)
+	# Called every frame with the shift clock, almost always with the same color.
+	var emission := color.darkened(0.82)
+	if screen.emission != emission:
+		screen.emission = emission
+	var albedo := color.darkened(0.85)
+	if screen.albedo_color != albedo:
+		screen.albedo_color = albedo
 
 
 ## Fit complete lines, never split words or alter the source font resource.
