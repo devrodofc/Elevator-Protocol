@@ -151,25 +151,25 @@ Os IDs acima são índices de planejamento para a futura reorganização de card
 
 **PROTAGONISTA — pensamento:**
 
-> "Fazia um bom tempo que eu estava desempregada."
+> "Fazia um tempão que eu estava desempregada."
 >
-> "Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta."
+> "Mandei currículo pra tudo quanto é lugar e ninguém nunca respondia."
 >
 > "Até que apareceu aquela vaga de recepcionista."
 >
-> "Não exigiam experiência, o salário era bom e fui contratada rápido demais."
+> "Não pediam experiência, o salário era bom e me contrataram rápido demais."
 
 **Ação:** enquanto caminha, a protagonista consulta o endereço no celular.
 
 **PROTAGONISTA — pensamento:**
 
-> "Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada."
+> "Cheguei a pesquisar sobre a empresa, mas não achei quase nada."
 >
-> "Nem consegui descobrir direito com o que eles trabalhavam."
+> "Nem deu pra entender direito o que eles faziam."
 >
-> "O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista."
+> "O mais estranho é que, a cada dois ou três meses, abria vaga nova pra recepcionista."
 >
-> "Pelo visto, ninguém durava muito tempo lá."
+> "Pelo visto, ninguém ficava muito tempo lá."
 
 **Ação:** ela guarda o celular. O prédio aparece à frente.
 
@@ -225,15 +225,15 @@ Os IDs acima são índices de planejamento para a futura reorganização de card
 
 > "Ai, desculpa! Não queria te assustar!"
 >
-> "Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!"
+> "Você deve ser a nova recepcionista! Seja bem-vinda!"
 >
-> "Eu sou Marta, sua supervisora!"
+> "Eu sou a Marta, sua supervisora!"
 
 **Ação:** Marta sorri.
 
 **MARTA:**
 
-> "Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!"
+> "Vou te mostrar como funciona por aqui. É um trabalho bem simples, você vai ver!"
 
 ### CENA P-04 — Início do tutorial [A]
 
