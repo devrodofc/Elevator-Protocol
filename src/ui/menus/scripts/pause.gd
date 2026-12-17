@@ -1,12 +1,25 @@
 extends CanvasLayer
 
+## Esc: confirmação aberta → cancela; opções abertas → volta à pausa; pausa aberta → retoma.
+## "Menu principal" e "Sair do jogo" pedem confirmação. `main_menu_button` e `quit_button`
+## são os "Sim" dessa confirmação: emitir `pressed` neles executa a ação direto.
+
+var _confirm_origin: Control
+
 @onready var overlay: Control = $Overlay
 @onready var options_pause: Control = $OptionsPause
+@onready var confirm: Control = $Confirm
 
-@onready var continue_button: BaseButton = $Overlay/Continue
-@onready var options_button: BaseButton = $Overlay/Options
-@onready var main_menu_button: BaseButton = $Overlay/MainMenu
-@onready var quit_button: BaseButton = $Overlay/Quit
+@onready var continue_button: BaseButton = $Overlay/Center/Panel/Content/Actions/Continue
+@onready var options_button: BaseButton = $Overlay/Center/Panel/Content/Actions/Options
+@onready var main_menu_entry: BaseButton = $Overlay/Center/Panel/Content/Actions/MainMenu
+@onready var quit_entry: BaseButton = $Overlay/Center/Panel/Content/Actions/Quit
+
+@onready var confirm_title: Label = $Confirm/Center/Panel/Content/Title
+@onready var confirm_message: Label = $Confirm/Center/Panel/Content/Message
+@onready var main_menu_button: BaseButton = $Confirm/Center/Panel/Content/Buttons/ConfirmMenu
+@onready var quit_button: BaseButton = $Confirm/Center/Panel/Content/Buttons/ConfirmQuit
+@onready var cancel_button: BaseButton = $Confirm/Center/Panel/Content/Buttons/Cancel
 
 
 func _ready() -> void:
@@ -14,19 +27,35 @@ func _ready() -> void:
 
 	overlay.hide()
 	options_pause.hide()
+	confirm.hide()
 	options_pause.back_requested.connect(close_options)
 
 	continue_button.pressed.connect(resume_game)
 	options_button.pressed.connect(open_options)
+	main_menu_entry.pressed.connect(confirm_main_menu)
+	quit_entry.pressed.connect(confirm_quit)
 	main_menu_button.pressed.connect(go_to_main_menu)
 	quit_button.pressed.connect(quit_game)
+	cancel_button.pressed.connect(close_confirm)
+	for button: BaseButton in [
+		continue_button,
+		options_button,
+		main_menu_entry,
+		quit_entry,
+		main_menu_button,
+		quit_button,
+		cancel_button,
+	]:
+		button.mouse_entered.connect(_hover_focus.bind(button))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_ESCAPE:
-				if options_pause.visible:
+				if confirm.visible:
+					close_confirm()
+				elif options_pause.visible:
 					close_options()
 				elif overlay.visible:
 					resume_game()
@@ -39,10 +68,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func pause_game() -> void:
 	overlay.show()
 	get_tree().paused = true
+	continue_button.grab_focus()
 
 
 func resume_game() -> void:
+	confirm.hide()
+	options_pause.hide()
 	overlay.hide()
+	_release_focus()
 	get_tree().paused = false
 
 
@@ -50,6 +83,7 @@ func open_options() -> void:
 	overlay.hide()
 	options_pause.refresh()
 	options_pause.show()
+	options_pause.focus_first()
 	get_tree().paused = true
 
 
@@ -57,6 +91,33 @@ func close_options() -> void:
 	options_pause.hide()
 	overlay.show()
 	get_tree().paused = true
+	options_button.grab_focus()
+
+
+func confirm_main_menu() -> void:
+	_open_confirm(
+		main_menu_entry,
+		tr("Voltar ao menu principal?"),
+		tr("O andamento desde o último salvamento será perdido."),
+		main_menu_button,
+	)
+
+
+func confirm_quit() -> void:
+	_open_confirm(
+		quit_entry,
+		tr("Deseja sair do jogo?"),
+		tr("O andamento desde o último salvamento será perdido."),
+		quit_button,
+	)
+
+
+func close_confirm() -> void:
+	confirm.hide()
+	overlay.show()
+	get_tree().paused = true
+	if _confirm_origin:
+		_confirm_origin.grab_focus()
 
 
 func go_to_main_menu() -> void:
@@ -71,6 +132,31 @@ func go_to_main_menu() -> void:
 func quit_game() -> void:
 	get_tree().paused = false
 	get_tree().quit()
+
+
+## Mesmo painel para as duas saídas; só o "Sim" da ação pedida fica visível.
+func _open_confirm(origin: Control, title: String, message: String, accept: BaseButton) -> void:
+	_confirm_origin = origin
+	confirm_title.text = title
+	confirm_message.text = message
+	main_menu_button.visible = accept == main_menu_button
+	quit_button.visible = accept == quit_button
+	overlay.hide()
+	confirm.show()
+	get_tree().paused = true
+	# "Não" primeiro: Enter por engano não descarta o andamento.
+	cancel_button.grab_focus()
+
+
+func _hover_focus(button: BaseButton) -> void:
+	if button.is_visible_in_tree():
+		button.grab_focus()
+
+
+func _release_focus() -> void:
+	var owner_control := get_viewport().gui_get_focus_owner()
+	if owner_control and is_ancestor_of(owner_control):
+		owner_control.release_focus()
 
 
 func _hide_global_dialogue() -> void:

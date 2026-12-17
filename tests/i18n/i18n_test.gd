@@ -137,8 +137,8 @@ func _test_selectors() -> void:
 		var scene: Control = load(path).instantiate()
 		root.add_child(scene)
 		await process_frame
-		var option: OptionButton = scene.get_node("Language")
-		var label: Label = scene.get_node("LanguageText")
+		var option: OptionButton = scene.find_child("Language")
+		var label: Label = scene.find_child("LanguageText")
 		_check(option.item_count == 2 and option.get_selected_metadata() == _locale.current,
 			"%s: seletor mostra o idioma atual" % path.get_file())
 		_check(option.get_item_text(0) == "Português" and option.get_item_text(1) == "English"
