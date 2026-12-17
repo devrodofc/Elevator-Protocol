@@ -112,6 +112,12 @@ const MARTA_INTRO := {
 	],
 }
 
+const DAY3_TIAO_REFUSED := "Ir embora? Dona Marta não devia fazer os idosos virem à toa..."
+const DAY3_TIAO_CALL := {
+	-1: "Como você é obediente, meu amor! Você até merece um aumento.",
+	999: "Boris me contou o que você fez. Amanhã vamos conversar.",
+}
+
 const BORIS_INTRO := "Humpf... Boris aqui... Vou ficar ali..."
 const DAY3_GODOFREDO_INTRO := [
 	"Esse segurança novo que Marta contratou é esquisito...",
@@ -309,7 +315,6 @@ const FIRED := {
 const REPORT_NOTE := {
 	1: "Marta: \"Ótimo primeiro dia. Até amanhã!\"",
 	2: "Marta: \"Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo.\"",
-	3: "Marta: \"Você ficou até o fim. Quase ninguém fica.\"",
 }
 
 ## Visitas transformadas em convidados do 6º andar (humor de escritório, nada sinistro).

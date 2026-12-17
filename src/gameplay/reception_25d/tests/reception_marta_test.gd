@@ -97,6 +97,38 @@ func _actor_routes() -> void:
 	await frames(3)
 	sections_done += 1
 
+func _marta_paper_walk() -> void:
+	var scene = _plain_scene()
+	var marta = MartaActor.new()
+	scene.add_child(marta)
+	marta.setup(scene)
+	var sprite = marta.sprite
+	var paper = MartaActor.MARTA_PAPER
+	var away := scene.get_node("RoomViewport/Room/VisitorPositions/EntranceLeft") as Marker3D
+	marta.movement.reset_at(scene.service_point)
+	marta.ground.show()
+	check(sprite.has_paper_animation(), "Marta loads her own PAPER resource in the service fixture")
+	marta.walk_to(away)
+	await until(func(): return sprite._back and sprite._walking \
+		and sprite.texture == paper.frame(true, 1).texture, "Marta walks away with a rear walk frame")
+	await until(func(): return not marta.movement.is_processing(), "Marta reaches the far marker")
+	await frames(10)
+	check(not sprite._walking and sprite.texture == paper.frame(true, 0).texture, "Marta rests on her rear idle frame")
+	check(is_equal_approx(sprite.position.y, paper.frame(true, 0).bottom_offset * sprite.pixel_size * sprite.scale.y),
+		"Rear idle aligns the feet to the floor anchor")
+	marta.walk_to(scene.service_point)
+	await until(func(): return not sprite._back and sprite._walking \
+		and sprite.texture == paper.frame(false, 1).texture, "Marta returns with a front walk frame")
+	await until(func(): return not marta.movement.is_processing(), "Marta returns to the counter")
+	await frames(10)
+	check(not sprite._walking and sprite.texture == paper.frame(false, 0).texture, "Marta rests on her front idle frame")
+	check(paper.special_poses[&"anger"] == ANGER and paper.special_poses.has(&"bloody"),
+		"Marta preserves both authored expressions")
+	scene.queue_free()
+	await frames(3)
+	sections_done += 1
+
+
 func _effects() -> void:
 	var scene = _plain_scene()
 	var effects = load("res://src/gameplay/reception_25d/scripts/reception_effects.gd").new()
@@ -401,10 +433,11 @@ func _run() -> void:
 		quit(1)
 		return
 	await _actor_routes()
+	await _marta_paper_walk()
 	await _effects()
 	await _intro_and_rules()
 	await _failure()
 	await _conclusion()
-	check(sections_done == 5, "Every section ran to the end (%d/5)" % sections_done)
+	check(sections_done == 6, "Every section ran to the end (%d/6)" % sections_done)
 	print("I5_MARTA_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

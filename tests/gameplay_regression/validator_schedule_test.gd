@@ -183,6 +183,10 @@ func _day_three(day: DayScheduleConfig, generated: Dictionary) -> Dictionary:
 		"Tião's instruction has its own fixed milestone")
 	_check(day.marcos_telefone == PackedInt32Array([2, 6]), "Only the random rules come by phone")
 	_check(queue[3].nome == "Rodolfo" and queue[11].nome == "Seu Tião", "Fixed identities in slots 4 and 12")
+	var tiao: Dictionary = queue[11]
+	_check(tiao.botoes == PackedInt32Array([-1, 999]) and tiao.escolha_livre
+		and tiao.alarme_bloqueado and tiao.chave_escolha == "tiao_d3",
+		"Tião has the authored S/X decision and alarm lock")
 	_check(queue[3].sprite.resource_path.ends_with("/rodolfo/front/idle.png"), "Rodolfo uses his own front sprite")
 	var guard := preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
 	var rodolfo: Dictionary = queue[3]

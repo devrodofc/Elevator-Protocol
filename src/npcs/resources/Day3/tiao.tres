@@ -11,5 +11,5 @@ sprites = Array[Texture2D]([ExtResource("2_tiao")])
 tags = Array[String](["send_to_basement"])
 idade = 67
 sexo = "Masculino"
-ocupacao = "Faxineiro"
+ocupacao = "Zelador"
 metadata/_custom_type_script = "uid://c8k1xw7vuahns"
