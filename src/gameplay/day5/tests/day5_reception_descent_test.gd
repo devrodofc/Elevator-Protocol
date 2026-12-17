@@ -6,6 +6,7 @@ extends SceneTree
 
 const Day5Reception = preload("res://src/gameplay/day5/scripts/day5_reception.gd")
 const DAY5_SCENE := "res://src/gameplay/day5/scenes/day5.tscn"
+const MARTA_NORMAL := preload("res://src/npcs/assets/marta/marta_1_frame.png")
 
 var failures: int = 0
 var checks: int = 0
@@ -121,6 +122,12 @@ func _scenario() -> void:
 		day5.room.step == day5.room.Step.WAITING and day5.chaser.state == day5.chaser.State.IDLE,
 		"Sala e perseguição intactas, ainda não iniciadas"
 	)
+	var marta: Sprite3D = day5.room.marta.get_node(^"Sprite")
+	_check(
+		marta.source_texture == MARTA_NORMAL and marta.has_paper_animation(),
+		"Marta no Subsolo com a aparência normal"
+	)
+	_check(marta._special_frame == null, "Marta sem pose de raiva nem sangue")
 	await _frames(60)
 	_check(day5.player.is_on_floor(), "No piso do Subsolo")
 	_check(day5.subsolo_door.is_open(), "Porta do Subsolo abre")

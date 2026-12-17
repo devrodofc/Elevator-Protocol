@@ -17,7 +17,8 @@ const CASES: Array = [
 	["porta do E3", Vector3(5.0, 0.05, -8.6), Vector3.RIGHT, 0, 8.05, false],
 	["porta de entrada", Vector3(-3.6, 0.05, -8.0), Vector3.FORWARD, 2, -12.0, true],
 	["mesa pela frente", Vector3(0.0, 0.05, -1.5), Vector3.BACK, 2, 0.1, false],
-	["mesa por trás", Vector3(0.0, 0.05, 2.4), Vector3.FORWARD, 2, 1.1, true],
+	# Superfície de trabalho da mesa do jogo (desk_dressing): vai até z = 2,65.
+	["mesa por trás", Vector3(0.0, 0.05, 3.6), Vector3.FORWARD, 2, 2.85, true],
 	["cadeira 02", Vector3(-3.5, 0.05, -4.0), Vector3.LEFT, 0, -5.25, true],
 ]
 
@@ -70,7 +71,9 @@ func _scenario() -> void:
 	player = scene.player
 	await _frames(5)
 	_check(scene.colliders.get_child_count() > 40, "Colisores gerados das malhas da sala")
-	_check(scene.elevator_boxes.size() == 3, "Caixas dos três elevadores")
+	_check(
+		scene.phone != null and scene.phone_box.has_volume(), "Telefone da mesa com caixa de clique"
+	)
 	_check(player.process_mode == Node.PROCESS_MODE_DISABLED, "Sentada, sem corpo ativo")
 	var shape: CapsuleShape3D = player.get_node(^"CollisionShape3D").shape
 	_check(shape.radius <= 0.3 and shape.height <= 1.7, "Cápsula pequena")

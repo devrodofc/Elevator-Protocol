@@ -1,65 +1,64 @@
 extends Node2D
 ## Entrada do Dia 5 (roteiro v4.1, D5-00 a D5-02), herdando a recepção 2.5D sem editar a base.
-## Sentada no posto, câmera fixa: pensamentos → clique num elevador para ligar para Marta (sem
-## resposta) → Marta sai da cadeira e some no E3 → movimento livre em primeira pessoa → clique
-## no E3 → fade, descida e chegada ao Subsolo da cena day5.tscn.
+## Recepção vazia, sentada no posto com a câmera fixa: pensamentos → clique no telefone da mesa
+## para ligar para Marta (ninguém atende) → a protagonista se levanta → movimento livre em
+## primeira pessoa → clique no E3 → fade, descida e chegada ao Subsolo da cena day5.tscn.
 ## O RoomView é um Sprite2D sem SubViewportContainer: a entrada do jogador é repassada ao
 ## RoomViewport por push_input.
 
 signal stage_changed(stage: Stage)
 
-enum Stage { INTRO, CALL_READY, CALLING, CUTSCENE, FREE, DESCENDING }
-enum MartaLook { NORMAL, ANGER, BLOODY }
+enum Stage { INTRO, CALL_READY, CALLING, STANDING, FREE, DESCENDING }
 
 const DAY5_SCENE_PATH := "res://src/gameplay/day5/scenes/day5.tscn"
-const MARTA_PAPER := preload("res://src/npcs/assets/marta/paper_animation.tres")
-const MARTA_ANGER := preload("res://src/npcs/assets/marta/states/anger_paper_animation.tres")
-const MARTA_BLOODY := preload("res://src/npcs/assets/marta/states/bloody_paper_animation.tres")
+## Mesa do jogo 3D (balcão, superfície de trabalho, abajur, monitor) e telefone, como no Prólogo.
+const Dressing := preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
+const Devices := preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
+const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
+const PHONE_VOLUME_DB := -20.0
 ## Grupos da sala cujas malhas viram colisores (AABB de cada MeshInstance3D visível).
 const COLLIDER_ROOTS: Array[NodePath] = [
 	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances"
 ]
-const ELEVATORS: Array[NodePath] = [
-	^"Elevators/Elevator01", ^"Elevators/Elevator02", ^"Elevators/Elevator03"
-]
 const MIN_THICKNESS := 0.06
+## Folga em volta da caixa de clique do telefone.
+const PHONE_HITBOX_MARGIN := 0.05
 const SEATED_PITCH_DEG := -14.0
-## Posição da protagonista no posto, no espaço da sala (mesma câmera do balcão).
-const SEAT_POSITION := Vector3(0.0, 0.05, 2.4)
-## Diante da Chair02 (x = -5,6; z = -4), visível da câmera fixa.
-const MARTA_CHAIR := Vector3(-5.0, 0.0, -4.0)
-const MARTA_ROUTE: Array[Vector3] = [Vector3(4.6, 0.0, -8.6), Vector3(6.6, 0.0, -8.6)]
-const MARTA_RISE_DEPTH := 0.3
+const STANDING_PITCH_DEG := -4.0
+## Cabeça (base da câmera) acima dos pés: sentada e em pé.
+const SEATED_HEAD := 1.25
+const STANDING_HEAD := 1.6
+## Atrás da superfície de trabalho (z até 2,65), no espaço da sala.
+const SEAT_POSITION := Vector3(0.0, 0.05, 2.95)
+## Ao levantar, a cadeira é empurrada para trás e a protagonista recua junto.
+const STAND_BACKOFF := 0.3
 
 const INTRO_LINES: Array[String] = [
 	"O dia está tão calmo... Pra onde será que foi todo mundo?",
 	"Acho que vou ligar para Marta.",
 ]
-const CALL_PROMPT := "Clique em um elevador para ligar para Marta."
+const CALL_PROMPT := "Clique no telefone para ligar para Marta."
 const CALLING_TEXT := "Ligando para Marta..."
 const NO_ANSWER := "Ninguém atendeu. Acho que devo conferir eu mesma."
 const MOVE_LABEL := "Mover"
 const BOARD_PROMPT := "Clique para entrar no elevador"
 
-@export var marta_look: MartaLook = MartaLook.NORMAL
 @export_range(0.5, 10.0, 0.1, "suffix:s") var thought_time: float = 3.0
-@export_range(0.5, 10.0, 0.1, "suffix:s") var call_time: float = 3.0
-@export_range(0.1, 3.0, 0.1, "suffix:s") var marta_fade_time: float = 0.8
-@export_range(0.3, 5.0, 0.1, "suffix:m/s") var marta_speed: float = 1.6
+@export_range(0.5, 10.0, 0.1, "suffix:s") var call_time: float = 4.0
+@export_range(0.3, 5.0, 0.1, "suffix:s") var stand_time: float = 1.4
 @export_range(0.1, 3.0, 0.1, "suffix:s") var fade_time: float = 0.6
 @export_range(0.0, 10.0, 0.1, "suffix:s") var descent_time: float = 2.5
 @export_range(0.5, 4.0, 0.1, "suffix:m") var interact_range: float = 1.8
 
 var stage: Stage = Stage.INTRO
-var marta_ground: Node3D
-var marta_sprite: Sprite3D
-## AABBs dos elevadores no espaço da sala, para o clique da ligação.
-var elevator_boxes: Array[AABB] = []
+var devices: Node
+var phone: StaticBody3D
+## Caixa de clique do telefone no espaço da sala (a forma de colisão dele, com folga).
+var phone_box: AABB
 var colliders: StaticBody3D
 
 var _elapsed: float = 0.0
 var _line: int = 0
-var _marta_step: int = 0
 var _free_start: Vector3
 var _moved: bool = false
 
@@ -69,6 +68,7 @@ var _moved: bool = false
 @onready var seated_camera: Camera3D = $RoomViewport/Room/ReceptionCamera
 @onready var player: CharacterBody3D = $RoomViewport/Room/Player
 @onready var e3: Node3D = $RoomViewport/Room/Elevators/Elevator03
+@onready var phone_audio: AudioStreamPlayer = $PhoneAudio
 @onready var thought: Label = $Day5UI/Thought
 @onready var prompt: Label = $Day5UI/Prompt
 @onready var tutorial: Control = $Day5UI/Tutorial
@@ -77,19 +77,48 @@ var _moved: bool = false
 
 
 func _ready() -> void:
-	# day5_player captura o mouse no _ready; sentada, a jogadora clica nos elevadores.
+	# Depois do DeskDevices: o LED do telefone piscando aqui não é sobrescrito no mesmo quadro.
+	process_priority = 1
+	# day5_player captura o mouse no _ready; sentada, a jogadora clica no telefone.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	seated_camera.rotation_degrees.x = SEATED_PITCH_DEG
 	player.position = SEAT_POSITION
+	player.head.position.y = SEATED_HEAD
 	player.head.rotation_degrees.x = SEATED_PITCH_DEG
+	# A câmera do balcão fica exatamente onde está a cabeça sentada: levantar não dá salto.
+	seated_camera.global_transform = player.camera.global_transform
 	player.interact_pressed.connect(_try_board)
+	_furnish_desk()
 	colliders = build_colliders()
-	_build_marta()
+	phone_audio.stream = PHONE_SOUND
+	phone_audio.volume_db = PHONE_VOLUME_DB
 	move_label.text = tr(MOVE_LABEL)
 	tutorial.hide()
 	prompt.hide()
 	fade.color.a = 0.0
 	_show_thought(INTRO_LINES[0])
+
+
+## Mesma montagem da mesa do jogo usada no Prólogo (prologue_desk.gd), sem livro nem modal.
+func _furnish_desk() -> void:
+	var dressing := Dressing.new()
+	dressing._dress_counter(room)
+	dressing._build_lamp(room)
+	dressing._build_monitor(room)
+	dressing.free()
+	devices = Devices.new()
+	devices.name = "DeskDevices"
+	add_child(devices)
+	devices.build(room)
+	phone = devices.phone
+	var shape: CollisionShape3D
+	for child in phone.get_children():
+		if child is CollisionShape3D:
+			shape = child
+	var size: Vector3 = (shape.shape as BoxShape3D).size
+	var local := AABB(-size * 0.5, size)
+	phone_box = (room.global_transform.affine_inverse() * shape.global_transform * local).grow(
+		PHONE_HITBOX_MARGIN
+	)
 
 
 ## Um StaticBody3D com uma caixa por malha visível, no espaço da sala.
@@ -110,36 +139,7 @@ func build_colliders() -> StaticBody3D:
 			collision.shape = shape
 			collision.position = box.get_center()
 			body.add_child(collision)
-	for path in ELEVATORS:
-		var bounds := AABB()
-		var first := true
-		for node in room.get_node(path).find_children("*", "MeshInstance3D", true, false):
-			var mesh_instance := node as MeshInstance3D
-			var box: AABB = to_room * mesh_instance.global_transform * mesh_instance.get_aabb()
-			bounds = box if first else bounds.merge(box)
-			first = false
-		elevator_boxes.append(bounds)
 	return body
-
-
-func _build_marta() -> void:
-	# Mesmo sprite PAPER e sombra do visitante, como o MartaActor da recepção.
-	var visitor: Node3D = room.get_node(^"VisitorGround")
-	marta_ground = Node3D.new()
-	marta_ground.name = "MartaGround"
-	for part: NodePath in [^"TestVisitor", ^"ContactShadow"]:
-		marta_ground.add_child(visitor.get_node(part).duplicate())
-	marta_sprite = marta_ground.get_node(^"TestVisitor")
-	var look: Resource = [MARTA_PAPER, MARTA_ANGER, MARTA_BLOODY][marta_look]
-	# O duplicate() divide o array com o visitante: troca por uma cópia tipada.
-	var animations: Array = marta_sprite.paper_animations.duplicate()
-	animations.clear()
-	animations.append(look)
-	marta_sprite.paper_animations = animations
-	marta_sprite.source_texture = look.base_texture
-	marta_ground.position = MARTA_CHAIR
-	room.add_child(marta_ground)
-	marta_ground.hide()
 
 
 func _set_stage(next: Stage) -> void:
@@ -167,14 +167,19 @@ func _process(delta: float) -> void:
 					prompt.text = tr(CALL_PROMPT)
 					prompt.show()
 					_set_stage(Stage.CALL_READY)
+		Stage.CALL_READY:
+			# O telefone pisca para indicar a ação (D5-00).
+			devices._led.visible = fmod(_elapsed, 0.8) < 0.4
 		Stage.CALLING:
 			if _elapsed >= call_time + thought_time:
 				_show_thought("")
-				start_marta_cutscene()
-			elif _elapsed >= call_time and thought.text != tr(NO_ANSWER):
+				start_standing()
+			elif _elapsed >= call_time and devices.off_hook:
+				devices.set_off_hook(false)
+				phone_audio.stop()
 				_show_thought(NO_ANSWER)
-		Stage.CUTSCENE:
-			_update_marta(delta)
+		Stage.STANDING:
+			_update_standing()
 		Stage.FREE:
 			if not _moved and player.global_position.distance_to(_free_start) > 0.05:
 				_moved = true
@@ -189,10 +194,13 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var to_view: Transform2D = room_view.get_global_transform_with_canvas().affine_inverse()
+	var motion := event as InputEventMouseMotion
+	if motion and stage == Stage.CALL_READY:
+		phone.set_hover(phone_at(to_view * motion.position))
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		if stage == Stage.CALL_READY:
-			var to_view: Transform2D = room_view.get_global_transform_with_canvas().affine_inverse()
 			click_at(to_view * click.position)
 			return
 		if stage == Stage.FREE:
@@ -201,74 +209,48 @@ func _unhandled_input(event: InputEvent) -> void:
 		room_viewport.push_input(event)
 
 
-## Clique num ponto do RoomView (pixels do viewport 640x360). Liga se acertar um elevador.
+## Clique num ponto do RoomView (pixels do viewport 640x360). Liga se acertar o telefone.
 func click_at(view_point: Vector2) -> bool:
-	if stage != Stage.CALL_READY or elevator_at(view_point) < 0:
+	if stage != Stage.CALL_READY or not phone_at(view_point):
 		return false
+	phone.set_hover(false)
+	devices._led.visible = false
+	devices.set_off_hook(true)
+	phone_audio.play()
 	prompt.hide()
 	_show_thought(CALLING_TEXT)
 	_set_stage(Stage.CALLING)
 	return true
 
 
-## Índice do elevador sob o ponto do RoomView, ou -1.
-func elevator_at(view_point: Vector2) -> int:
+## O raio da câmera do balcão por este ponto do RoomView acerta a caixa do telefone?
+func phone_at(view_point: Vector2) -> bool:
 	var to_room: Transform3D = room.global_transform.affine_inverse()
 	var origin: Vector3 = to_room * seated_camera.project_ray_origin(view_point)
 	var direction: Vector3 = to_room.basis * seated_camera.project_ray_normal(view_point)
-	var nearest: int = -1
-	var nearest_distance: float = INF
-	for index in elevator_boxes.size():
-		var hit: Variant = elevator_boxes[index].intersects_ray(origin, direction)
-		if hit != null and origin.distance_to(hit) < nearest_distance:
-			nearest = index
-			nearest_distance = origin.distance_to(hit)
-	return nearest
+	return phone_box.intersects_ray(origin, direction) != null
 
 
-func start_marta_cutscene() -> void:
-	_marta_step = 0
-	marta_ground.position = MARTA_CHAIR + Vector3.DOWN * MARTA_RISE_DEPTH
-	marta_sprite.transparency = 1.0
-	marta_ground.show()
-	_set_stage(Stage.CUTSCENE)
+## Sem animação de corpo: a câmera passa à da protagonista na mesma pose, recua com a cadeira
+## e sobe da altura sentada à em pé.
+func start_standing() -> void:
+	player.camera.make_current()
+	_set_stage(Stage.STANDING)
 
 
-## Sem pose de levantar: sobe e aparece na cadeira, anda até o E3 e some.
-func _update_marta(delta: float) -> void:
-	var speed: float = 0.0
-	if _marta_step == 0:
-		var t: float = minf(_elapsed / marta_fade_time, 1.0)
-		marta_sprite.transparency = 1.0 - t
-		marta_ground.position = MARTA_CHAIR + Vector3.DOWN * MARTA_RISE_DEPTH * (1.0 - t)
-		if t >= 1.0:
-			_marta_step = 1
-	elif _marta_step <= MARTA_ROUTE.size():
-		var target: Vector3 = MARTA_ROUTE[_marta_step - 1]
-		var offset: Vector3 = target - marta_ground.position
-		var step: float = marta_speed * delta
-		if offset.length() > 0.001:
-			marta_ground.look_at(room.to_global(target), Vector3.UP, true)
-		if offset.length() <= step:
-			marta_ground.position = target
-			_marta_step += 1
-			_elapsed = 0.0
-		else:
-			marta_ground.position += offset.normalized() * step
-		speed = marta_speed
-	else:
-		var t: float = minf(_elapsed / marta_fade_time, 1.0)
-		marta_sprite.transparency = t
-		if t >= 1.0:
-			marta_ground.hide()
-			start_free_movement()
-			return
-	marta_sprite.update_paper_animation(delta, marta_sprite.facing_camera(seated_camera), speed)
+func _update_standing() -> void:
+	var t: float = minf(_elapsed / stand_time, 1.0)
+	var eased: float = smoothstep(0.0, 1.0, t)
+	player.position = SEAT_POSITION + Vector3.BACK * STAND_BACKOFF * eased
+	player.head.position.y = lerpf(SEATED_HEAD, STANDING_HEAD, eased)
+	player.head.rotation_degrees.x = lerpf(SEATED_PITCH_DEG, STANDING_PITCH_DEG, eased)
+	if t >= 1.0:
+		start_free_movement()
 
 
 ## Libera a protagonista em primeira pessoa a partir do posto (D5-01).
 func start_free_movement() -> void:
-	marta_ground.hide()
+	player.head.position.y = STANDING_HEAD
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	player.camera.make_current()
 	player.reset_physics_interpolation()

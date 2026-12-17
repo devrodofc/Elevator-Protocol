@@ -1,16 +1,11 @@
 extends SceneTree
 ## Run with --headless --fixed-fps 60 --path <project>
 ##   -s res://src/gameplay/day5/tests/day5_reception_cutscene_test.gd
-## Fase 3 da recepção do Dia 5: Marta sai da cadeira (subida + fade, sem pose de levantar),
-## anda de costas até o E3 com os frames PAPER do estado escolhido (normal, raiva, sangue) e
-## some; o movimento livre começa com o tutorial W A S D / "Mover", que some ao andar.
+## Fase 3 da recepção do Dia 5: a protagonista se levanta. A câmera passa à dela sem salto,
+## recua com a cadeira e sobe da altura sentada à em pé; então o movimento livre começa com o
+## tutorial W A S D / "Mover", que some quando ela anda. Nenhum personagem na recepção.
 
 const Day5Reception = preload("res://src/gameplay/day5/scripts/day5_reception.gd")
-const LOOKS: Array = [
-	[Day5Reception.MartaLook.NORMAL, "normal"],
-	[Day5Reception.MartaLook.ANGER, "raiva"],
-	[Day5Reception.MartaLook.BLOODY, "sangue"],
-]
 
 var failures: int = 0
 var checks: int = 0
@@ -43,85 +38,70 @@ func _frames(count: int) -> void:
 
 func _run() -> void:
 	TranslationServer.set_locale("pt_BR")
-	for entry: Array in LOOKS:
-		await _scenario(entry[0], entry[1], entry == LOOKS[0])
-	_check(_finished, "Os cenários chegaram ao fim")
+	await _scenario()
+	_check(_finished, "O cenário chegou ao fim")
+	if is_instance_valid(scene):
+		scene.queue_free()
 	for frame in 5:
 		await process_frame
 	print("DAY5_RECEPTION_CUTSCENE_RESULT checks=", checks, " failures=", failures)
 	quit(1 if failures else 0)
 
 
-func _scenario(look: int, label: String, with_tutorial: bool) -> void:
-	_finished = false
+func _scenario() -> void:
 	scene = load("res://src/gameplay/day5/scenes/day5_reception.tscn").instantiate()
-	scene.marta_look = look
 	root.add_child(scene)
 	current_scene = scene
 	await _frames(2)
-	var sprite: Sprite3D = scene.marta_sprite
-	var animation: Resource = sprite.paper_animations[0]
-	var back_textures: Array[Texture2D] = []
-	for step in 4:
-		back_textures.append(animation.frame(true, step).texture)
-	_check(sprite.has_paper_animation(), "%s: sprite PAPER da Marta" % label)
-	_check(not scene.marta_ground.visible, "%s: Marta oculta antes da cutscene" % label)
+	var player: CharacterBody3D = scene.player
+	var seated: Transform3D = scene.seated_camera.global_transform
+	var seat: Vector3 = player.position
 
-	scene.start_marta_cutscene()
-	await _frames(2)
-	_check(scene.stage == Day5Reception.Stage.CUTSCENE, "%s: cutscene" % label)
-	_check(scene.marta_ground.visible and sprite.transparency > 0.8, "%s: surge em fade" % label)
-	_check(scene.marta_ground.position.y < -0.2, "%s: começa abaixo, na cadeira" % label)
-	await _frames(ceili(scene.marta_fade_time * 60.0) + 4)
-	_check(sprite.transparency < 0.01, "%s: termina o fade" % label)
-	_check(absf(scene.marta_ground.position.y) < 0.01, "%s: de pé no piso" % label)
-	_check(scene.player.process_mode == Node.PROCESS_MODE_DISABLED, "%s: ainda sentada" % label)
-
-	await _frames(120)
-	var walking_from: Vector3 = scene.marta_ground.position
-	await _frames(60)
+	scene.start_standing()
+	await _frames(1)
+	_check(scene.stage == Day5Reception.Stage.STANDING, "Cutscene de levantar")
+	_check(player.camera.current, "Câmera da protagonista ativa")
 	_check(
-		scene.marta_ground.position.distance_to(walking_from) > 1.0, "%s: anda para o E3" % label
+		player.camera.global_position.distance_to(seated.origin) < 0.02,
+		"Troca de câmera sem salto (mesma pose sentada)"
 	)
-	_check(sprite.texture in back_textures, "%s: de costas indo para o E3" % label)
+	_check(player.process_mode == Node.PROCESS_MODE_DISABLED, "Sem controle durante a cutscene")
 
-	var guard: int = 0
-	while scene.stage == Day5Reception.Stage.CUTSCENE and guard < 1200:
-		guard += 1
-		await process_frame
-	_check(scene.stage == Day5Reception.Stage.FREE, "%s: movimento livre depois dela" % label)
-	_check(not scene.marta_ground.visible, "%s: Marta some no E3" % label)
-	var e3_local: Vector3 = scene.e3.position
+	await _frames(ceili(scene.stand_time * 30.0))
+	var head_mid: float = player.head.position.y
 	_check(
 		(
-			(
-				Vector2(
-					scene.marta_ground.position.x - e3_local.x,
-					scene.marta_ground.position.z - e3_local.z
-				)
-				. length()
-			)
-			< 1.2
+			head_mid > Day5Reception.SEATED_HEAD + 0.02
+			and head_mid < Day5Reception.STANDING_HEAD - 0.02
 		),
-		"%s: some junto ao E3" % label
+		"A meio caminho, a câmera está subindo"
 	)
-	_check(scene.player.process_mode != Node.PROCESS_MODE_DISABLED, "%s: corpo ativo" % label)
-	_check(scene.player.camera.current, "%s: câmera em primeira pessoa" % label)
-	_check(scene.tutorial.visible, "%s: tutorial visível" % label)
+	_check(player.position.z > seat.z + 0.01, "A cadeira é empurrada: recua")
 
-	if with_tutorial:
-		_check(scene.move_label.text == tr(Day5Reception.MOVE_LABEL), "Rótulo Mover via tr()")
-		var keys: Array[String] = []
-		for name: String in ["KeyW", "KeyA", "KeyS", "KeyD"]:
-			keys.append(scene.tutorial.get_node(name).text)
-		_check(keys == ["W", "A", "S", "D"], "Só as teclas W A S D")
-		await _frames(30)
-		_check(scene.tutorial.visible, "Parada, o tutorial continua")
-		_key(KEY_D)
-		await _frames(20)
-		_key(KEY_D, false)
-		await _frames(2)
-		_check(not scene.tutorial.visible, "Tutorial some quando a jogadora se mexe")
-	scene.queue_free()
-	await _frames(3)
+	var guard: int = 0
+	while scene.stage == Day5Reception.Stage.STANDING and guard < 600:
+		guard += 1
+		await process_frame
+	_check(scene.stage == Day5Reception.Stage.FREE, "Movimento livre depois de levantar")
+	_check(is_equal_approx(player.head.position.y, Day5Reception.STANDING_HEAD), "Altura em pé")
+	_check(player.camera.global_position.y > seated.origin.y + 0.3, "Câmera subiu da sentada")
+	_check(is_equal_approx(player.position.z, seat.z + Day5Reception.STAND_BACKOFF), "Recuo final")
+	_check(player.process_mode != Node.PROCESS_MODE_DISABLED, "Corpo ativo")
+	_check(scene.room.find_child("MartaGround", true, false) == null, "Nenhuma Marta na recepção")
+	await _frames(20)
+	_check(player.is_on_floor(), "Em pé no piso, fora da mesa")
+
+	_check(scene.tutorial.visible, "Tutorial visível")
+	_check(scene.move_label.text == tr(Day5Reception.MOVE_LABEL), "Rótulo Mover via tr()")
+	var keys: Array[String] = []
+	for name: String in ["KeyW", "KeyA", "KeyS", "KeyD"]:
+		keys.append(scene.tutorial.get_node(name).text)
+	_check(keys == ["W", "A", "S", "D"], "Só as teclas W A S D")
+	await _frames(30)
+	_check(scene.tutorial.visible, "Parada, o tutorial continua")
+	_key(KEY_D)
+	await _frames(20)
+	_key(KEY_D, false)
+	await _frames(2)
+	_check(not scene.tutorial.visible, "Tutorial some quando a jogadora se mexe")
 	_finished = true

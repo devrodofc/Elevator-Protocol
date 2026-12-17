@@ -49,6 +49,9 @@ enabled = false
 [node name="DebugFreeCamera" parent="." index="6"]
 enable_debug_exploration = false
 
+[node name="PhoneAudio" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
 [node name="Day5UI" type="CanvasLayer" parent="."]
 layer = 6
 
