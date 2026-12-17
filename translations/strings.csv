@@ -84,7 +84,7 @@ Elevador 1,Elevator 1,Elevador 1
 Elevador 2,Elevator 2,Elevador 2
 Elevador 3,Elevator 3,Elevador 3
 ALARME,ALARM,ALARME
-%s — Refeitório,%s — Cafeteria,%s — Refeitório
+%s — Refeitório,%s — Cafeteria / Common Area,%s — Refeitório
 %s — %s,%s — %s,%s — %s
 ANDARES,FLOORS,ANDARES
 [b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s,[b]Permanent rules[/b]\n%s\n\n[b]Temporary rules[/b]\n%s,[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s
@@ -368,9 +368,9 @@ Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.,Meeting on th
 "Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar.","Documents for the director, hand-delivered. He was very clear. Sixth floor.","Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar."
 Área Comum,Common Area,Área Comum
 "Refeitório, descanso, entregas e pedidos.","Cafeteria, lounge, deliveries and orders.","Refeitório, descanso, entregas e pedidos."
-Recursos Humanos & Contabilidade,Human Resources & Accounting,Recursos Humanos & Contabilidade
+Recursos Humanos & Contabilidade,Human Resources (HR) & Accounting,Recursos Humanos & Contabilidade
 "Admissões, papelada, rescisões e assinaturas de contratos.","Hiring, paperwork, terminations and contract signings.","Admissões, papelada, rescisões e assinaturas de contratos."
-Tecnologia & Desenvolvimento,Technology & Development,Tecnologia & Desenvolvimento
+Tecnologia & Desenvolvimento,Technology (IT) & Development,Tecnologia & Desenvolvimento
 "Servidores, suporte técnico, programação e infraestrutura.","Servers, tech support, programming and infrastructure.","Servidores, suporte técnico, programação e infraestrutura."
 Marketing & Relações Públicas,Marketing & Public Relations,Marketing & Relações Públicas
 "Comunicação visual, publicidade e recepção de imprensa.","Visual communication, advertising and press reception.","Comunicação visual, publicidade e recepção de imprensa."
