@@ -7,6 +7,7 @@ const Orientation = preload("res://src/gameplay/reception_25d/scripts/visitor_or
 const RECEPTION := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const PILOT := preload("res://src/npcs/assets/npc_male_2/paper_animation.tres")
 const VISITOR_TEXTURES := preload("res://src/npcs/resources/Day1/common_npc_male1.tres")
+const WOMAN_VISITORS := preload("res://src/npcs/resources/Day1/common_npc_female1.tres")
 const ROOT := "res://src/npcs/assets/"
 const ACTIVE := {
 	"npc_male_2": "npc_male_2 .png",
@@ -15,9 +16,10 @@ const ACTIVE := {
 	"tiao": "tiao_jardineiro.png",
 	"marta": "marta_1_frame.png",
 	"npc_male_1": "npc_male_1_frame_1.png",
+	"npc_woman_1": "npc mulher 1.png",
 }
 const PREPARED := ["boris", "rodolfo", "geraldo/civilian", "geraldo/police",
-	"marta/states/with_bag", "tiao/states/sweeping", "npc_male_1/directional"]
+	"marta/states/with_bag", "tiao/states/sweeping"]
 const SPECIAL := {
 	"marta": {&"anger": "marta_anger.png", &"bloody": "marta_bloody.png"},
 	"manfredo": {&"bloody_captured": "states/bloody_captured.png"},
@@ -209,8 +211,7 @@ func _test_profiles() -> void:
 	for character in ACTIVE.keys() + PREPARED:
 		var folder: String = ROOT.path_join(character)
 		var resource_file := "paper_animation.tres"
-		if character == "npc_male_1/directional":
-			folder = ROOT.path_join("npc_male_1")
+		if character == "npc_male_1":
 			resource_file = "directional_paper_animation.tres"
 		var profile := load(folder.path_join(resource_file)) as PaperAnimation
 		_check(profile != null, "%s has an animation profile" % character)
@@ -249,20 +250,14 @@ func _test_profile_side(
 ) -> void:
 	var direction := "back" if back else "front"
 	var facing := -1.0 if back else 1.0
-	var no_back_art := back and character == "npc_male_1"
 	var filenames := ["idle.png", "walk_01.png", "idle.png", "walk_02.png"]
-	if character == "npc_male_1" and not back:
-		filenames = ["npc_male_1_frame_1.png", "npc_male_1_frame_2.png",
-			"npc_male_1_frame_1.png", "npc_male_1_frame_3.png"]
-	elif not no_back_art:
-		if character == "tiao/states/sweeping":
-			filenames = ["idle.png", "sweep_01.png", "idle.png", "sweep_02.png"]
-		for index in filenames.size():
-			filenames[index] = direction.path_join(filenames[index])
+	if character == "tiao/states/sweeping":
+		filenames = ["idle.png", "sweep_01.png", "idle.png", "sweep_02.png"]
+	var static_front := character == "npc_woman_1" and not back
 	_paper.reset_paper_animation()
 	for index in filenames.size():
-		var art := profile.base_texture if no_back_art else load(
-			folder.path_join(filenames[index])) as Texture2D
+		var art := profile.base_texture if static_front else load(
+			folder.path_join(direction.path_join(filenames[index]))) as Texture2D
 		var elapsed := 0.0 if index == 0 else 1.0 / _paper.walk_animation_fps
 		_paper.update_paper_animation(elapsed, facing, 3.0)
 		_check_frame_art(art, back, "%s %s frame %d" % [character, direction, index])
@@ -276,9 +271,27 @@ func _test_reception() -> void:
 	await scene_changed
 	var game := current_scene
 	var configured: Array = []
+	var by_texture: Dictionary = {}
 	for profile in game.visual.paper_animations:
 		configured.append(profile.resource_path.get_base_dir().trim_prefix(ROOT))
-	_check(configured == ACTIVE.keys(), "production registers the six active PAPER profiles")
+		_check(not by_texture.has(profile.base_texture), "Each texture selects exactly one PAPER profile")
+		by_texture[profile.base_texture] = profile
+	_check(configured == ACTIVE.keys(), "Production registers both common PAPER profiles")
+	var ambient_draws: Dictionary = {}
+	for draw in 64:
+		ambient_draws[game.ambient._choose_texture()] = true
+	for data in [VISITOR_TEXTURES, WOMAN_VISITORS]:
+		var visitor_draws: Dictionary = {}
+		for draw in 64:
+			visitor_draws[data.pick_visit().sprite] = true
+		for texture in data.sprites:
+			_check(visitor_draws.has(texture) and ambient_draws.has(texture),
+				"Every existing common texture remains selectable for visits and extras")
+		var texture: Texture2D = data.sprites[0]
+		var common := by_texture.get(texture) as PaperAnimation
+		_check(common != null and game.visual.apply_visit_texture(texture)
+			and game.visual.texture == common.frame(false, 0).texture,
+			"The drawn legacy texture renders the registered PAPER profile")
 	_check(game.visual.walk_animation_fps == 6.0, "production starts at 6 fps")
 	var marta_animated: bool = game.marta.sprite.has_paper_animation()
 	var godofredo_animated: bool = game.story.godofredo.sprite.has_paper_animation()
