@@ -86,7 +86,10 @@ func _closing_visit(day: int) -> bool:
 		scene.returns.active_return.is_empty() and scene.returns.pending.size() == 1,
 		"Day %d keeps returns pending while the opening line is being presented" % day
 	)
-	var code := -1 if day in [1, 2] else 6
+	if day == 3:
+		desk.select_floor(6)
+		check(desk.selected_floor == 0, "Day 3 keeps Tião's selection limited to S and X")
+	var code := -1
 	desk.select_floor(code)
 	desk.confirm_selection()
 	check(
@@ -104,6 +107,9 @@ func _closing_visit(day: int) -> bool:
 		scene.returns.active_return.get("visit_id") == "waiting",
 		"Day %d releases the eligible visitor after the full line" % day
 	)
+	if day == 3:
+		desk.confirm_selection()
+		check(desk._confirming, "Day 3 accepts confirmation once the opening line is complete")
 	if day == 1:
 		scene.cancel_preview()
 		await create_timer(1.5).timeout
@@ -130,18 +136,15 @@ func _advance(paper: Node) -> void:
 
 
 func _closing_report() -> bool:
-	var scene := _scene(1)
+	var scene := _scene(4)
 	scene.set_process(false)
 	scene.director.set_process(true)
 	var session: Node = scene.session
-	# Exercise the common closing presentation with Day 4's milestone in memory.
-	var schedule: DayScheduleConfig = session.schedule_config.duplicate()
-	schedule.dia_numero = 4
-	session.start_dispatch_preview(schedule)
+	# Put the real Day 4 schedule at its closing milestone without replaying the shift.
+	scene.story.restore_boris_post()
 	session._queue.clear()
 	session._served = 12
 	session.request_next_visit(session.generation)
-	scene.story.day = 4
 	_ride(scene, "first", 1)
 	scene.watch.finish_now()
 	_ride(scene, "second", 2)

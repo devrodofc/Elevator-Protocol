@@ -123,8 +123,56 @@ func _run() -> void:
 		scene.queue_free()
 		await frames(2)
 	await _cancel_checks()
+	for language in ["pt_BR", "en"]:
+		TranslationServer.set_locale(language)
+		for day in [3, 4]:
+			await _book_scroll(day, language)
+	TranslationServer.set_locale("pt_BR")
 	print("I3_DESK_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _book_scroll(day: int, language: String) -> void:
+	var scene: Node = load(SCENE).instantiate()
+	scene.enable_departure = false
+	scene.test_day = day
+	root.add_child(scene)
+	var desk: Node = scene.get_node("DeskService")
+	for rule: MartaRule in scene.session.schedule_config.regras_marta:
+		scene.session.add_extra_rule(rule)
+	var guard := PhoneRule.guarda(
+		"6º andar: autorização nominal de Marta → Subsolo. Sem autorização: negar." if day == 4
+		else "6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar."
+	)
+	scene.session.add_extra_rule(guard)
+	var extra := MartaRule.new()
+	extra.texto_prancheta = (tr("Nenhuma instrução registrada.") + " ").repeat(36).strip_edges()
+	scene.session.add_extra_rule(extra)
+	desk._open("book")
+	await frames(35)
+	var page: RichTextLabel = desk.modal.left_page
+	var bar := page.get_v_scroll_bar()
+	var model: Node3D = desk.book.visual_root
+	var scroll := InputEventMouseButton.new()
+	scroll.position = screen_point(scene, model.to_global(Vector3(-0.2, 0.04, 0)))
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scroll.pressed = true
+	var title := "%s · Dia %d" % [language, day]
+	check(page.get_content_height() > page.size.y and tr(guard.texto_prancheta) in page.get_parsed_text(),
+		title + " includes the permanent rule and overflowing rule text")
+	for step in 40:
+		root.push_input(scroll, true)
+	await frames(2)
+	check(bar.value > 0 and is_equal_approx(bar.value, bar.max_value - bar.page)
+		and page.get_parsed_text().contains(extra.texto_prancheta), title + " can reach the last line")
+	check(desk.modal.right_page.get_v_scroll_bar().value == 0 and desk.selected_floor == 0,
+		title + " keeps scrolling local to the rules page")
+	desk.modal.close(true)
+	desk._open("book")
+	await frames(30)
+	check(bar.value == 0, title + " reopens at the start of the rules")
+	scene.queue_free()
+	await frames(2)
+
 
 func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	var clipboard_rest: Transform3D = desk.clipboard.visual_root.transform
@@ -229,15 +277,15 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	var floor_text: String = desk.modal.floors.get_parsed_text()
 	var floor_lines := PackedStringArray([
 		"ANDARES",
-		"1º andar — Refeitório",
-		"2º andar — Recursos Humanos & Contabilidade",
-		"3º andar — Tecnologia & Desenvolvimento",
-		"4º andar — Marketing & Relações Públicas",
-		"5º andar — Arquivo Morto & Pesquisa Avançada",
 		"6º andar — Presidência / Diretoria Executiva",
+		"5º andar — Arquivo Morto & Pesquisa Avançada",
+		"4º andar — Marketing & Relações Públicas",
+		"3º andar — Tecnologia & Desenvolvimento",
+		"2º andar — Recursos Humanos & Contabilidade",
+		"1º andar — Refeitório",
 		"Subsolo",
 	])
-	check(floor_text.split("\n", false) == floor_lines, "Clipboard shows only the fixed directory")
+	check(floor_text.split("\n", false) == floor_lines, "Clipboard shows only the fixed directory, in descending floor order")
 	check(desk.modal.floors.get_content_height() <= desk.modal.floors.size.y,
 		"All floors fit on the physical sheet (%s / %s)" % [
 			desk.modal.floors.get_content_height(), desk.modal.floors.size.y])

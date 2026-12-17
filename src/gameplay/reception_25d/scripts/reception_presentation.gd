@@ -41,7 +41,7 @@ static var dia_em_andamento: DayScheduleConfig = null
 ## World-space dialogue without camera-facing rotation (final game only).
 @export var fixed_paper: bool = false
 
-@export_range(1, 3, 1) var test_day: int = 1
+@export_range(1, 4, 1) var test_day: int = 1
 @export_enum("Esquerda", "Direita") var initial_entrance: int = 0
 ## Roteiro v4.1 (G04): visitors enter by the left door and always leave by the right one. Off = the entrance
 ## they used is also their exit (I4 fixtures).

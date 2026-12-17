@@ -123,7 +123,7 @@ func _ready() -> void:
 		return
 	if CampaignRun.is_active():
 		dia_em_andamento = CampaignRun.schedule_for_day(CampaignRun.get_checkpoint_day())
-		if CampaignRun.get_checkpoint_day() not in [1, 3]:
+		if CampaignRun.get_checkpoint_day() not in [1, 3, 4]:
 			_retry_day = 0
 		StoryScript.restore_continuity(CampaignRun.history())
 	super()
@@ -377,7 +377,8 @@ func _run_intro() -> void:
 		if not _still(generation) or not await marta.arrive_from_cabin():
 			return
 	var lines: Array = story.marta_intro_lines()
-	lines.append(session.schedule_config.mensagem_inicio)
+	if session.day_number != 4:
+		lines.append(session.schedule_config.mensagem_inicio)
 	lines.append_array(story.marta_intro_after())
 	for line in lines:
 		if not await marta.speak("Marta", line):
@@ -509,7 +510,10 @@ func _rule_lines(rule: MartaRule) -> Array:
 func _announce_rules_by_phone(rule: MartaRule, generation: int) -> void:
 	var current: MartaRule = rule
 	while current != null:
-		if not await story.deliver_essential_call("Marta", _rule_lines(current), generation):
+		if session.day_number == 4:
+			if not await story.deliver_day_four_call(generation, current):
+				return
+		elif not await story.deliver_essential_call("Marta", _rule_lines(current), generation):
 			return
 		if not _still(generation) or not session.activate_pending_rule(generation, current):
 			return
@@ -526,7 +530,9 @@ func _begin_visit() -> bool:
 	if story and stage not in [Stage.CANCELLED, Stage.LEAVING_SCENE]:
 		var guest_call_due: bool = session.day_number == 3 and not story._calls.is_empty() \
 			and story._calls.front()["at"] == session.served_count
-		if story.has_pending_beat() or guest_call_due:
+		var first_marta_call: bool = session.day_number == 4 and session.served_count == 1 \
+			and story.guard.convidados.is_empty() and stage != Stage.MARTA
+		if story.has_pending_beat() or guest_call_due or first_marta_call:
 			_run_beat_then_visit()
 			return true
 	return _begin_queued_visit()
@@ -596,7 +602,10 @@ func desk_retreat_point() -> Marker3D:
 func _run_beat_then_visit() -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
-	if session.day_number == 3:
+	if session.day_number == 4:
+		if not await story.deliver_day_four_call(generation):
+			return
+	elif session.day_number == 3:
 		var planned: Dictionary = story._calls.pop_front()
 		while (story.call_active or devices.ringing) and _still(generation):
 			await get_tree().process_frame
@@ -1087,7 +1096,17 @@ func _run_conclusion() -> void:
 	await director.marta_incoming()
 	if not _still(generation):
 		return
-	if not await marta.arrive_from_cabin(null, schedule.sprite_marta_fim):
+	if session.day_number == 4:
+		var side := story._marker(service_point.get_parent(), "BorisClosingSide", Vector3(-1.35, 0.0, -1.9))
+		story.boris.walk_to(side)
+		if not await marta.arrive_from_cabin(null, schedule.sprite_marta_fim):
+			return
+		while story.boris.busy and _still(generation):
+			await get_tree().process_frame
+		if not _still(generation):
+			return
+		story.boris.orientation.face_when_idle(story.boris.orientation.camera)
+	elif not await marta.arrive_from_cabin(null, schedule.sprite_marta_fim):
 		return
 	if escuro and schedule.som_no_escuro:
 		effects.stare_red(escuro)
@@ -1099,13 +1118,17 @@ func _run_conclusion() -> void:
 		effects.dim_partial(escuro)
 	var closing: Array = story.end_lines() if story else [schedule.mensagem_fim]
 	var first_line := _on_conclusion_closing_line.bind(generation)
-	if not session.has_next_day():
+	if not session.has_next_day() and session.day_number != 4:
 		marta.speak("Marta", closing.back(), 0.0, first_line)
 		return
 	for i in closing.size():
 		var on_finished := first_line if i == 0 else Callable()
 		if not await marta.speak("Marta", closing[i], 0.0, on_finished):
 			return
+	if session.day_number == 4:
+		if not await marta.leave_into_cabin():
+			return
+		Audio.fade_out_music(0.5)
 	await _close_day(generation, schedule)
 
 
@@ -1127,7 +1150,8 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	await hud.show_report(story.report_text())
 	if not _still(generation):
 		return
-	if proximo == null and not (session.day_number == 3 and story._outcomes.has("boris")):
+	if proximo == null and session.day_number != 4 \
+			and not (session.day_number == 3 and story._outcomes.has("boris")):
 		await _finale(generation)
 		if not _still(generation):
 			return
@@ -1393,6 +1417,8 @@ func _cancel_story_walks() -> void:
 		if is_instance_valid(story.boris):
 			end_rear_passage(story.boris.ground)
 			story.boris.cancel()
+		if is_instance_valid(story.tiao):
+			story.tiao.cancel()
 	var lucas := get_node_or_null("Lucas") as MartaActor
 	if lucas:
 		lucas.cancel()

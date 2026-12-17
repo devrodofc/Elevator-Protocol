@@ -146,7 +146,9 @@ func _arrived(id: String) -> void:
 		return
 	_visit_id = id
 	_generation = presentation.session.generation
-	_waiting_closing_line = presentation.is_closing_visit()
+	_waiting_closing_line = presentation.is_closing_visit() \
+		or presentation.visit_entry.get("questionamento", false) \
+		or presentation.visit_entry.get("evento") == "geraldo_d4"
 	paper.present(presentation.visit_entry, presentation.actor, presentation.visual, picker.camera)
 	status.text = "Escolha · X: recusar · OK"
 	_refresh_panel()
@@ -165,7 +167,7 @@ func _on_line_finished() -> void:
 	if not _waiting_closing_line:
 		return
 	_waiting_closing_line = false
-	if _matches_current_visit():
+	if _matches_current_visit() and presentation.is_closing_visit():
 		closing_line_finished.emit(_visit_id)
 	_refresh_panel()
 
@@ -286,7 +288,7 @@ func cue_book() -> void:
 
 func _refresh_book() -> void:
 	var visitor: String = presentation.visit_entry.get("nome", "") if is_instance_valid(paper) and paper.visible else ""
-	modal.update_book(presentation.session.active_rules, visitor)
+	modal.update_book(presentation.session.active_rules, visitor, presentation.session.day_number)
 
 
 func _modal_changed(opened: bool) -> void:

@@ -428,6 +428,9 @@ func _shown_floor() -> int:
 
 
 func _taken(version: int) -> void:
+	if _ride.get("event") == "geraldo_d4":
+		_end()
+		return
 	_red_light(true)
 	# She is there when the doors open downstairs.
 	var marta_texture: Texture2D = Director.MARTA_BLOODY if director.day >= 2 else Director.MARTA_SPRITE

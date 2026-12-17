@@ -8,6 +8,7 @@ enum Modo { GUARDA, CONVIDADO }
 
 var modo: Modo = Modo.GUARDA
 var andar: int = 6
+var destino_convidado: int = 6
 ## CONVIDADO: nome exato da visita (o mesmo do balão).
 var nome: String = ""
 ## GUARDA: nomes já anunciados (os CONVIDADO se registram aqui).
@@ -24,11 +25,14 @@ static func guarda(texto: String, numero_andar: int = 6) -> Resource:
 	return regra
 
 
-static func convidado(guarda_do_andar: Resource, nome_convidado: String, texto: String) -> Resource:
+static func convidado(
+	guarda_do_andar: Resource, nome_convidado: String, texto: String, destino: int = 6
+) -> Resource:
 	var regra = load("res://src/gameplay/scripts/phone_rule.gd").new()
 	regra.modo = Modo.CONVIDADO
 	regra.andar = guarda_do_andar.andar
 	regra.nome = nome_convidado
+	regra.destino_convidado = destino if destino == -1 else guarda_do_andar.andar
 	regra.final = true
 	regra.texto_prancheta = texto
 	if not guarda_do_andar.convidados.has(nome_convidado):
@@ -54,5 +58,5 @@ func aplicar_visita(visita: Dictionary, andar_solicitado: int, andar_atual: int)
 				return NEGAR
 		Modo.CONVIDADO:
 			if andar_solicitado == andar and quem == nome:
-				return andar
+				return destino_convidado
 	return andar_atual

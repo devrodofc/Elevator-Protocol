@@ -177,13 +177,10 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 		await process_frame
 	var presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
 	seed(4203)
-	var save_dir: DirAccess
 	var store: CampaignSaveStore
 	if retry or tiao_choice == Validator.DENY_ACTION:
-		save_dir = DirAccess.create_temp("elevator-day3-ending")
-		if save_dir == null:
-			return false
-		store = CampaignSaveStore.new(save_dir.get_current_dir())
+		var qa_path := ProjectSettings.globalize_path("user://elevator-day3-ending-%d" % Time.get_ticks_usec())
+		store = CampaignSaveStore.new(qa_path)
 		if store.create_campaign(1, true).error != OK \
 				or store.register_checkpoint(1, "day_1").error != OK \
 				or store.register_checkpoint(1, "day_2", {"day": 1}).error != OK \
@@ -522,13 +519,15 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 	check(scene.story._takeovers_left in [0, 1, 2], "Common sabotages occurred within the three-sabotage budget")
 	if store and scene.hud._report.visible:
 		check(store.load_slot(1).data.checkpoint == "day_3", "The report waits for confirmation before committing")
+		var starting_scene := scene.get_instance_id()
 		key(KEY_SPACE)
 		for i in 600:
 			await process_frame
-			if current_scene and current_scene.scene_file_path == "res://src/ui/menus/scenes/end_screen.tscn":
+			if current_scene and current_scene.get_instance_id() != starting_scene:
 				break
-		check(current_scene != null and current_scene.scene_file_path == "res://src/ui/menus/scenes/end_screen.tscn",
-			"The current campaign ending destination is preserved")
+		check(current_scene != null and current_scene.scene_file_path == SCENE
+			and current_scene.session.day_number == 4,
+			"The campaign continues in the real Day 4 reception")
 		var saved: Dictionary = store.load_slot(1)
 		check(saved.error == OK and saved.data.checkpoint == "day_4",
 			"The existing day_4 checkpoint is committed")
@@ -539,6 +538,11 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 				"The saved final story retains the choices and actual outcomes")
 		else:
 			check(false, "The slot contains the three consolidated day results")
+		var transition := root.get_node("SceneTransition")
+		while transition.is_busy():
+			await process_frame
+		change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
+		await scene_changed
 	presenter.dia_em_andamento = null
 	return true
 

@@ -7,6 +7,8 @@ const LUCAS := "res://src/npcs/resources/birdTest.tres"
 const DAY_ONE := "res://src/gameplay/schedules/campaign/campaign_day1.tres"
 const DAY_TWO := "res://src/gameplay/schedules/campaign/campaign_day2.tres"
 const DAY_THREE := "res://src/gameplay/schedules/day3.tres"
+const DAY_FOUR := "res://src/gameplay/schedules/day4.tres"
+const DAY_FIVE := "res://src/gameplay/day5/scenes/day5_reception.tscn"
 const SCRIPT := "res://tests/campaign_saves/campaign_flow_test.gd"
 
 var _checks := 0
@@ -202,28 +204,48 @@ func _test() -> void:
 	if not await _verify_day_three_save(block):
 		_finish()
 		return
-	var at_credits := func(): return current_scene.scene_file_path.ends_with("/end_screen.tscn")
-	_check(await _drive_until(at_credits), "encerramento provisório abre os créditos existentes")
-	var provisional: Dictionary = _store.load_slot(1).data
-	_check(provisional.checkpoint == "day_4" and not provisional.completed,
-		"Dia 3 prepara Dia 4 sem concluir campanha")
-	_check(provisional.snapshots.size() == 6 and provisional.day_results.size() == 3,
+	_check(await _drive_until(func(): return current_scene.get("session") and _is_agenda(DAY_FOUR)),
+		"Dia 3 abre a agenda real do Dia 4")
+	var saved: Dictionary = _store.load_slot(1).data
+	_check(saved.checkpoint == "day_4" and not saved.completed, "Dia 3 avança sem concluir campanha")
+	_check(saved.snapshots.size() == 6 and saved.day_results.size() == 3,
 		"snapshot e relatório do Dia 3 aparecem uma vez")
-	_check(provisional.day_results[2].story.has("tiao"), "registra atendimento real de Tião")
+	_check(saved.day_results[2].story.has("tiao"), "registra atendimento real de Tião")
 	before = _bytes(1)
-	_check(_run.continue_slot(1, _store).error == ERR_UNAVAILABLE and _bytes(1) == before,
-		"Dia 4 indisponível preserva save")
-	var transition := root.get_node("SceneTransition")
-	if transition.is_busy():
-		await transition.finished
-	_press_key(KEY_ESCAPE)
-	if await _drive_until(func(): return current_scene.get_node("%Voltar").visible):
-		_press_key(KEY_ESCAPE)
-		await scene_changed
-		_check(current_scene.scene_file_path == CampaignRun.URBAN_MENU_SCENE and _bytes(1) == before,
-			"créditos após relatório do Dia 3 retornam ao menu oficial e preservam o save")
-	else:
-		_check(false, "Esc permite voltar após os créditos")
+	await _abandon()
+	_check(await _resume(1, "day_4"), "retomar salva reabre o Dia 4 real")
+	_check(_is_agenda(DAY_FOUR) and _bytes(1) == before and _state.has_choice("tiao_d3"),
+		"retomada preserva o save do Dia 4 e a escolha de Tião")
+	_check(await _drive_until(func(): return current_scene.scene_file_path == DAY_FIVE),
+		"relatório do Dia 4 abre a cena oficial do Dia 5")
+	saved = _store.load_slot(1).data
+	_check(saved.checkpoint == "day_5" and not saved.completed and saved.day_results.size() == 4,
+		"Dia 4 grava o próximo checkpoint sem concluir a campanha")
+	_check(saved.day_results[3].report.served == 12 and saved.day_results[3].story.geraldo_d4 == "X"
+		and _state.get_choice("geraldo_d4") == 999, "o save e a cena do Dia 5 recebem a escolha X")
+	before = _bytes(1)
+	await _abandon()
+	_check(await _resume(1, "day_5"), "retoma a cena do Dia 5 a partir do save")
+	_check(current_scene.scene_file_path == DAY_FIVE and _state.get_choice("geraldo_d4") == 999
+		and _bytes(1) == before, "retomar preserva a escolha X e os bytes do save")
+	await _abandon()
+	var other := CampaignSaveStore.new(_dir.path_join("geraldo-s"))
+	_check(other.create_campaign(1, true).error == OK, "cria fixture separada para a rota S")
+	_check(other.register_checkpoint(1, "day_1").error == OK, "fixture S entra no Dia 1")
+	for i in range(1, 5):
+		var story := {"geraldo_d4": "S"} if i == 4 else {}
+		_check(other.register_checkpoint(1, "day_%d" % (i + 1), {"day": i, "story": story}).error == OK,
+			"fixture S avança o Dia %d" % i)
+	_check(_run.continue_slot(1, other).error == OK, "carrega o save com a rota S")
+	await scene_changed
+	_check(current_scene.scene_file_path == DAY_FIVE and _state.get_choice("geraldo_d4") == -1,
+		"a abertura do Dia 5 recupera S do save")
+	var day_five = load("res://src/gameplay/day5/scripts/day5_campaign.gd")
+	day_five.retry_day5(self)
+	await scene_changed
+	_check(current_scene.scene_file_path == DAY_FIVE and _run.history().size() == 4
+		and _state.get_choice("geraldo_d4") == -1, "retry do Dia 5 preserva o checkpoint e a escolha S")
+	await _abandon()
 	await _test_isolation()
 	_finish()
 
@@ -464,7 +486,7 @@ func _test_isolation() -> void:
 		and FileAccess.get_file_as_bytes(_dir.path_join("slot_1.json.bak")) == other_backup,
 		"recuperar e avançar o segundo slot preserva principal e backup do primeiro")
 	await _abandon(true)
-	_check(_store.register_checkpoint(1, "day_5", {"day": 4}).error == OK, "fixture do Dia 5")
+	_check(_store.load_slot(1).data.checkpoint == "day_5", "os dados reais estão no checkpoint do Dia 5")
 	prior = _bytes(1)
 	_check(_store.complete_campaign(1, {"day": 5, "story": {"pursuit": "captured"}}).error != OK
 		and _bytes(1) == prior, "captura sintética preserva o Dia 5 e resultados anteriores")
@@ -495,6 +517,8 @@ func _drive_until(done: Callable, wrong := false) -> bool:
 				)
 				if entry.get("evento") == "lucas_d2":
 					floor = _lucas_code
+				elif entry.get("evento") == "geraldo_d4":
+					floor = 999
 				game.desk.select_floor((1 if floor != 1 else 2) if wrong else floor)
 				game.desk.confirm_selection()
 		await process_frame

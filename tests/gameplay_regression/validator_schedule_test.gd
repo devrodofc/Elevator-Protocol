@@ -283,9 +283,11 @@ func _run() -> void:
 	for number in [1, 2, 3]:
 		var day = load("res://src/gameplay/schedules/day%d.tres" % number)
 		_check(day.dia_numero == number and day.intervalo_regras == 2, "Day identity and rule interval")
-		_check(day.proximo_dia.dia_numero == number + 1 if number < 3 else day.proximo_dia == null, "Day chain")
+		_check(day.proximo_dia != null and day.proximo_dia.dia_numero == number + 1, "Day chain")
 		if number == 3:
-			_check(day.cena_final == "res://src/ui/menus/scenes/end_screen.tscn" and ResourceLoader.exists(day.cena_final), "Final scene reference")
+			var day_four: DayScheduleConfig = day.proximo_dia
+			_check(day_four != null and day_four.cena_final == "res://src/gameplay/day5/scenes/day5_reception.tscn"
+				and ResourceLoader.exists(day_four.cena_final), "Day 4 finishes at the official Day 5 scene")
 		for random_seed in SEEDS:
 			_schedule_case(day, random_seed)
 		snapshots.append({"seed": 4200 + number, "snapshot": _schedule_case(day, 4200 + number)})
