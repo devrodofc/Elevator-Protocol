@@ -257,14 +257,36 @@ func _choose_next_movement() -> void:
 				_add_extra(spot)
 
 
+## Dev admission bypasses the spawn timer, while using the normal route and reservations.
+## Returns the admitted texture, or null if an immediate entry is unavailable.
+func force_entry(texture: Texture2D = null) -> Texture2D:
+	if not _started or _draining or _moving or get_tree().paused \
+			or _presentation._ambient_is_paused(false) or not _entry_is_clear() \
+			or is_instance_valid(_presentation._rear_passenger):
+		return null
+	_update_phase()
+	if _draining:
+		return null
+	var spot := _available_spot()
+	if spot < 0:
+		return null
+	var admitted := _add_extra(spot, texture)
+	if admitted:
+		_advance_route(0.0, false)
+	return admitted
+
+
+func _entry_is_clear() -> bool:
+	return not _presentation.waiting_line.is_admitting() \
+		and _left.state == Door.State.CLOSED and not _left.has_passage()
+
+
 func _advance_route(delta: float, paused: bool) -> void:
 	var ground := _moving.ground
 	var walker := _moving.movement
 	match _leg:
 		Leg.WAIT_ENTRY:
-			if not paused and not _presentation.waiting_line.is_admitting() \
-					and _left.state == Door.State.CLOSED and not _left.has_passage() \
-					and _presentation.begin_rear_passage(ground):
+			if not paused and _entry_is_clear() and _presentation.begin_rear_passage(ground):
 				if _left.begin_passage(ground):
 					ground.show()
 					_leg = Leg.OPENING_ENTRY
@@ -392,7 +414,7 @@ func _begin_dwell() -> void:
 	var earliest := maxf(0.1, _presentation.ambient_dwell_min_seconds)
 	var latest := maxf(earliest, _presentation.ambient_dwell_max_seconds)
 	extra.dwell_left = _rng.randf_range(earliest, latest)
-	if _phase == Phase.OPENING and _extras.size() == _population_limit:
+	if _phase == Phase.OPENING and _extras.size() >= _population_limit:
 		_opening_filled = true
 	var group := _spots[extra.spot].group
 	if group and _population_limit >= 2:
@@ -523,7 +545,8 @@ func _choose_texture() -> Texture2D:
 			usage[texture] = 0
 	for extra in _extras:
 		var texture: Texture2D = extra.facing.sprite.source_texture
-		usage[texture] += 1
+		if usage.has(texture):
+			usage[texture] += 1
 	var least: int = usage.values().min()
 	var choices: Array[Texture2D] = []
 	for texture in usage:
@@ -538,7 +561,7 @@ func _schedule_entry() -> void:
 	_entry_left = _rng.randf_range(earliest, latest)
 
 
-func _add_extra(spot: int) -> void:
+func _add_extra(spot: int, texture: Texture2D = null) -> Texture2D:
 	_schedule_entry()
 	var ground := Node3D.new()
 	ground.name = "AmbientNPC"
@@ -548,9 +571,10 @@ func _add_extra(spot: int) -> void:
 	_room.add_child(ground, true)
 	ground.global_position = _left.arrival_point().global_position
 	var sprite := ground.get_node("TestVisitor") as Paper
-	if not sprite.apply_visit_texture(_choose_texture()):
+	var appearance := texture if texture else _choose_texture()
+	if not sprite.apply_visit_texture(appearance):
 		ground.queue_free()
-		return
+		return null
 
 	var walker := Movement.new()
 	walker.visitor = ground
@@ -576,6 +600,7 @@ func _add_extra(spot: int) -> void:
 	_extras.append(extra)
 	_moving = extra
 	_leg = Leg.WAIT_ENTRY
+	return appearance
 
 
 func _remove_extra(extra: Extra) -> void:

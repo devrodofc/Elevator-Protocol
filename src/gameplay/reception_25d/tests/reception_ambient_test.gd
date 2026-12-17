@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_check(await _forced_admissions(), "Dev admissions scenario completed")
 	_check(await _shared_traffic(), "Shared traffic scenario completed")
 	_check(await _activities(), "Seat and conversation scenario completed")
 	_check(await _default_pair(), "Conversation and cancellation with default settings completed")
@@ -55,6 +56,73 @@ func _scene(population: int, fast_entries: bool = true) -> Node:
 	scene.ambient._rng.seed = 3504
 	scene.story.set_process(false)
 	return scene
+
+
+func _forced_admissions() -> bool:
+	var console: CanvasLayer = root.get_node("DevConsole")
+	var textures: Dictionary = console.EXTRA_TEXTURES
+	for variant: String in textures:
+		var scene := _scene(1, false)
+		scene.ambient_opening_min_population = 1
+		scene.ambient_seat_chance = 1.0
+		scene.ambient_entry_min_seconds = 100.0
+		scene.ambient_entry_max_seconds = 100.0
+		var ambient: Ambient = scene.ambient
+		var texture: Texture2D = textures[variant]
+		for frame in 600:
+			if ambient._started and not scene._ambient_is_paused(false) \
+					and ambient._entry_is_clear() and not is_instance_valid(scene._rear_passenger):
+				break
+			await process_frame
+		paused = true
+		_check(ambient.force_entry(texture) == null, "Forced admission respects pause")
+		paused = false
+		var was_entering: bool = scene.waiting_line._entering
+		scene.waiting_line._entering = true
+		_check(ambient.force_entry(texture) == null, "Forced admission yields to the visitor queue")
+		scene.waiting_line._entering = was_entering
+		console.execute("/extra unknown")
+		_check(console.log_lines[-1].begins_with("Uso:") and ambient._extras.is_empty(),
+			"Unknown variants leave the scene untouched")
+		console.execute("/extra " + variant)
+		var extra: Ambient.Extra = ambient._moving
+		_check(extra != null and console.log_lines[-1].ends_with(texture.resource_path),
+			"The console reports the exact admitted texture")
+		if extra == null:
+			scene.queue_free()
+			await process_frame
+			continue
+		var sprite := extra.facing.sprite as Ambient.Paper
+		var ground := extra.ground
+		_check(sprite.source_texture == texture and sprite.has_paper_animation() == (variant != "woman_2"),
+			"The admitted actor has the authored PAPER appearance")
+		_check(ambient._left.has_passage() and ambient.force_entry() == null,
+			"A second command cannot interrupt a pending passage")
+		var entered_hall := false
+		var seated := false
+		for frame in 1800:
+			if not is_instance_valid(ground):
+				break
+			var point := ground.global_position
+			entered_hall = entered_hall or (ground.is_visible_in_tree() \
+				and ambient._hall_bounds.has_point(Vector2(point.x, point.z)))
+			seated = seated or extra.seat_blend == 1.0
+			if seated:
+				break
+			await process_frame
+		_check(entered_hall and seated, "The forced actor walks into the hall and sits")
+		ambient.finish_shift()
+		var took_right_door := false
+		for frame in 1800:
+			if not is_instance_valid(ground):
+				break
+			took_right_door = took_right_door or ambient._right._passenger == ground
+			await process_frame
+		_check(took_right_door and not is_instance_valid(ground),
+			"The forced actor exits through the right before being freed")
+		scene.queue_free()
+		await process_frame
+	return true
 
 
 func _expanded_population(count: int) -> bool:
