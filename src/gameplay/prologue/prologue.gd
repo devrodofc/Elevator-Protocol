@@ -451,7 +451,11 @@ func _show_line(last_page: bool = false) -> void:
 	else:
 		_subtitles.hide_text(Lines.TEXT_FADE / time_scale)
 	if kind == Lines.MARTA:
-		marta.speak(line["text"], camera, _line < _seen, last_page)
+		# Só o primeiro balão da Marta ensina a avançar ("[Espaço/clique] continuar").
+		var first_marta := _lines.find_custom(
+			func(entry: Dictionary) -> bool: return entry["kind"] == Lines.MARTA
+		)
+		marta.speak(line["text"], camera, _line < _seen, last_page, _line == first_marta)
 	if not line.is_empty():
 		_seen = maxi(_seen, _line + 1)
 	_thought_left = Lines.beat_seconds(line) if kind == Lines.THOUGHT else -1.0

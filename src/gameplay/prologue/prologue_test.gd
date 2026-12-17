@@ -150,6 +150,20 @@ func _manual_dialogue() -> void:
 		"sem tecla, as legendas saem sozinhas até a 1ª fala da Marta, no balão do jogo"
 	)
 	check(is_zero_approx(label.modulate.a), "legenda apagada enquanto a Marta fala")
+	var hint: Label = node.marta.hint
+	check(
+		hint.visible and dialogue.is_open() and hint.text == "[Espaço/clique] continuar",
+		"dica \"[Espaço/clique] continuar\" no primeiro balão da Marta"
+	)
+	var board: Control = dialogue.get_node("Board")
+	var paper = node.marta.paper
+	check(
+		hint.get_parent() == board
+		and not hint.get_rect().intersects(board.get_node("TextLabel").get_rect())
+		and not hint.get_rect().intersects(paper._previous_page.get_rect())
+		and not hint.get_rect().intersects(paper._next_page.get_rect()),
+		"a dica fica no balão sem cobrir o texto nem as setas"
+	)
 	await _frames(300)
 	check(
 		node._line == first_marta and node.marta.speaking and dialogue.is_open(),
@@ -180,6 +194,7 @@ func _manual_dialogue() -> void:
 		and label.text == texts[first_marta + 1],
 		"pensamento seguinte fecha o balão da Marta"
 	)
+	check(not node.marta.hint.visible, "a dica some ao passar à fala seguinte")
 	_press(&"ui_left")
 	check(
 		node._line == first_marta and dialogue.is_open() and not dialogue._is_typing(),
@@ -197,6 +212,7 @@ func _manual_dialogue() -> void:
 		"as legendas seguintes saem sozinhas até a próxima fala da Marta"
 	)
 	check(dialogue._is_typing(), "fala nova da Marta é digitada")
+	check(not node.marta.hint.visible, "os balões seguintes da Marta não mostram a dica")
 	_press(&"ui_right")
 	check(
 		node._line == second_marta and not dialogue._is_typing(),

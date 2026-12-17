@@ -25,7 +25,11 @@ func _run_tutorial() -> void:
 	marta.ground.show()
 	marta.orientation.face_when_idle(marta.orientation.camera)
 	hud.set_status("Clique no livro ou na prancheta para consultar")
-	hud._hint_time = 14.0
+	# O Prólogo já ensinou a avançar a fala: sem a dica de controles do HUD nem a do primeiro
+	# balão da Marta ([Espaço/clique] continuar), que fica dada como vista.
+	hud._hint_time = 0.0
+	hud.hint.hide()
+	claim_speech_hint("marta")
 	await get_tree().process_frame
 	for step in Lines.TUTORIAL.slice(REPEATED_STEPS):
 		if not _still(generation):

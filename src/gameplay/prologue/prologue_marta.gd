@@ -9,8 +9,11 @@ const MARTA_PAPER := "res://src/npcs/assets/marta/paper_animation.tres"
 const MARTA_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const BALLOON_SCRIPT := "res://src/gameplay/reception_25d/scripts/paper_dialogue.gd"
 const TYPING_CPS := 40.0  # autoload/dialogue/dialogue.gd: chars_per_second
+const HINT := "[Espaço/clique] continuar"  # mesma chave da SkipHint (dialogue.gd)
 
 var ground: Node3D
+## Dica "[Espaço/clique] continuar" no balão; só o primeiro balão da Marta a mostra.
+var hint: Label
 var sprite: Sprite3D
 var paper: Node3D
 var speaking: bool = false
@@ -79,6 +82,17 @@ func attach_balloon() -> void:
 	paper = balloon_script.new()
 	paper.fixed_to_actor = true
 	ground.add_child(paper)
+	# Dica de avanço do primeiro balão: no lugar e no estilo da SkipHint do jogo (entre as setas,
+	# abaixo do texto). Label própria: a SkipHint é reescrita pela caixa de fala a cada página.
+	var board := paper.dialogue.get_node("Board") as Control
+	hint = (board.get_node("SkipHint") as Label).duplicate() as Label
+	hint.name = "PrologueHint"
+	hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	hint.text = tr(HINT)
+	# A 9 px (×3) o texto padrão passa da faixa entre as setas ‹ ›; 8 px cabe sem cobri-las.
+	hint.add_theme_font_size_override("font_size", 8 * 3)
+	hint.hide()
+	board.add_child(hint)
 
 
 ## Tempo para digitar `text`, em segundos.
@@ -87,13 +101,17 @@ static func typing_seconds(text: String) -> float:
 
 
 ## Mostra a fala no balão, até o jogador dispensá-la. Fala longa vira várias páginas. `seen`: fala
-## já vista, sem digitação; `last_page`: abre na última página (ao voltar da fala seguinte).
-func speak(text: String, camera: Camera3D, seen: bool, last_page: bool) -> void:
+## já vista, sem digitação; `last_page`: abre na última página (ao voltar da fala seguinte);
+## `show_hint`: mostra a dica de avanço no balão.
+func speak(
+	text: String, camera: Camera3D, seen: bool, last_page: bool, show_hint: bool = false
+) -> void:
 	speaking = true
 	paper.present({"nome": "Marta"}, ground, sprite, camera)
 	var dialogue: CanvasLayer = paper.dialogue
 	dialogue.chars_per_second = 0.0 if seen else TYPING_CPS
 	dialogue.display_dialogue("Marta", text, true)
+	hint.visible = show_hint
 	while last_page and dialogue.can_browse(1):
 		dialogue.browse(1)
 
@@ -144,5 +162,7 @@ func arrow_at(point: Vector2, view: Node2D, camera: Camera3D) -> int:
 
 func cancel() -> void:
 	speaking = false
+	if is_instance_valid(hint):
+		hint.hide()
 	if is_instance_valid(paper):
 		paper.clear()

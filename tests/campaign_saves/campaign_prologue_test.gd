@@ -131,6 +131,9 @@ func _skip_to_tutorial() -> bool:
 			break
 		await process_frame
 	var states: Array[String] = [_speech_state(paper)]
+	_check(paper.visible and not paper.dialogue._skip_hint.visible,
+		"tutorial pós-Prólogo: o balão da Marta não mostra dica de avanço")
+	_check(not game.hud.hint.visible, "tutorial pós-Prólogo: sem a dica de controles do HUD")
 	for frame in 400:
 		await process_frame
 	_check(paper.visible and _speech_state(paper) == states[0],
