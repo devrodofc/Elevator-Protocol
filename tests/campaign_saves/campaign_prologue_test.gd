@@ -94,7 +94,14 @@ func _skip_to_tutorial() -> bool:
 	prologue.prologue_finished.connect(func() -> void: alpha[0] = black.color.a)
 	var alpha_before := black.color.a
 	var transition := root.get_node("SceneTransition")
+	# PAUSA-2: Esc abre o menu de pausa; o pulo é o "Pular cena" do menu.
+	var pause := prologue.get_node("Pause") as CanvasLayer
 	_key(KEY_ESCAPE)
+	_check(paused and pause.overlay.visible and pause.skip_button.visible,
+		"Esc no Prólogo abre a pausa com \"Pular cena\"")
+	_check(not prologue._skipping, "Esc sozinho não pula o Prólogo")
+	pause.skip_button.pressed.emit()
+	_check(not paused, "\"Pular cena\" retoma antes de pular")
 	var frames := await _frames_until_tutorial()
 	_check(frames >= 0, "pular o Prólogo leva ao tutorial")
 	if frames < 0:
@@ -122,6 +129,7 @@ func _skip_to_tutorial() -> bool:
 	var sway := [0.0]
 	_key(KEY_ESCAPE)
 	_check(paused, "Esc abre a pausa no tutorial pós-Prólogo")
+	_check(not game.get_node("Pause").skip_button.visible, "tutorial sem \"Pular cena\"")
 	_key(KEY_ESCAPE)
 	_check(not paused, "Esc fecha a pausa no tutorial pós-Prólogo")
 
@@ -230,7 +238,7 @@ func _skip_during_marta() -> bool:
 			break
 		await process_frame
 	_check(marta.speaking, "Marta está falando quando o Esc chega")
-	_key(KEY_ESCAPE)
+	_skip_prologue(prologue)
 	_check(not marta.speaking, "o corte encerra a fala em curso")
 	_check(await _frames_until_tutorial() >= 0, "Esc durante a fala leva ao tutorial")
 	# Dá tempo de o timer da fala interrompida disparar, já sem o Prólogo.
@@ -251,7 +259,7 @@ func _save_failure() -> bool:
 	var before := _bytes(2)
 	var block := _dir.path_join("slot_2.json.tmp")
 	_check(DirAccess.make_dir_absolute(block) == OK, "bloqueia a escrita no fim do Prólogo")
-	_key(KEY_ESCAPE)
+	_skip_prologue(prologue)
 	var link := prologue.get_node("CampaignLink")
 	for frame in 600:
 		if link.has_node("CampaignSaveError"):
@@ -321,7 +329,7 @@ func _standalone() -> bool:
 		"sem campanha, o controlador fica inerte")
 	for frame in 30:
 		await process_frame
-	_key(KEY_ESCAPE)
+	_skip_prologue(prologue)
 	for frame in 180:
 		if prologue.finished:
 			break
@@ -374,6 +382,12 @@ func _leave() -> bool:
 	for frame in 10:
 		await process_frame
 	return left
+
+
+## PAUSA-2: o pulo do Prólogo é Esc (abre o menu de pausa) seguido de "Pular cena".
+func _skip_prologue(prologue: Node) -> void:
+	_key(KEY_ESCAPE)
+	prologue.get_node("Pause").skip_button.pressed.emit()
 
 
 func _key(code: Key) -> void:

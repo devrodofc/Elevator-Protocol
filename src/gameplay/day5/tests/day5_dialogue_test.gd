@@ -9,7 +9,7 @@ extends SceneTree
 const Lines = preload("res://src/gameplay/day5/scripts/day5_lines.gd")
 const HINT := "[Espaço/clique] continuar"
 const DOORSIDE := Vector2(15, 9.3)
-const AT_GODOFREDO := Vector2(19, 16.5)
+const AT_GODOFREDO := Vector2(19, 17.6)
 
 var failures: int = 0
 var checks: int = 0

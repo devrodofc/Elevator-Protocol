@@ -83,7 +83,7 @@ func _fade_to(volume_db: float, seconds: float) -> void:
 	_tween.tween_property(_audio()._music, "volume_db", volume_db, seconds)
 
 
-## Fim ou Esc: devolve a música ao volume normal. O tutorial chama play_music com o mesmo
+## Fim ou pulo: devolve a música ao volume normal. O tutorial chama play_music com o mesmo
 ## stream, que não reinicia nem corrige o volume.
 func release(seconds: float) -> void:
 	if _music_ours and _audio():

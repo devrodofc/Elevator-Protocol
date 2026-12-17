@@ -98,6 +98,12 @@ func _lights() -> void:
 			has_bulb = has_bulb or bulb.position.distance_to(light.position) < 0.05
 		lit = lit and has_bulb
 	_check(lit, "Cada luz do Subsolo tem uma lâmpada visível")
+	# D5-CENA-2: corredor da curva mais iluminado (era 0,3 de energia e 4,5 m de alcance).
+	var curve: OmniLight3D = scene.subsolo.get_node("CurveLight")
+	_check(
+		curve.light_energy >= 0.5 and curve.omni_range >= 5.0,
+		"Curva mais iluminada (%.2f, %.1f m)" % [curve.light_energy, curve.omni_range]
+	)
 
 
 func _dressing() -> void:
@@ -140,8 +146,9 @@ func _actors() -> void:
 func _slots() -> void:
 	var slots: Node3D = scene.subsolo.get_node("PedacosDeNPC")
 	var markers: Array = slots.slots()
-	_check(markers.size() == 8, "8 pontos para pedaços de NPC")
-	_check(slots.placed.is_empty(), "Sem arquivos: pontos vazios, sem erro")
+	# D5-CENA-2: os 8 pontos vazios viraram peças com arte (contagens em day5_body_parts_test).
+	_check(markers.size() >= 18, "Pontos para pedaços de NPC (%d)" % markers.size())
+	_check(slots.placed.size() == markers.size(), "Todos os pontos com peça carregada")
 	var inside := true
 	for marker: Marker3D in markers:
 		var at := Vector2(marker.position.x, marker.position.z)

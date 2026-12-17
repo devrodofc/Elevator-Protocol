@@ -59,6 +59,8 @@ var _retry: Button
 func _ready() -> void:
 	layer = 50
 	visible = false
+	# Visível, o menu de pausa (pause.gd) não abre por cima: o Game Over tem o próprio botão.
+	add_to_group(&"pause_blockers")
 	_background = ColorRect.new()
 	_background.name = "Background"
 	_background.color = Color.BLACK

@@ -34,6 +34,7 @@ func _frames(count: int) -> void:
 
 func _run() -> void:
 	TranslationServer.set_locale("pt_BR")
+	_scene_fonts()
 	await _sprint_hint()
 	for locale: String in ["pt_BR", "en"]:
 		TranslationServer.set_locale(locale)
@@ -118,6 +119,25 @@ func _ending_screen(locale: String, outcome: String, choice: String) -> void:
 	)
 	screen_node.queue_free()
 	await _frames(2)
+
+
+## D5-CENA-2: todo texto de interface do Dia 5 (HUD do Subsolo e da recepção, inclusive as teclas
+## W/A/S/D, "Mover" e o prompt) usa a fonte do jogo. Sem entrar na árvore: só as sobrescritas.
+func _scene_fonts() -> void:
+	for entry: Array in [
+		[DAY5, ^"HUD"], ["res://src/gameplay/day5/scenes/day5_reception.tscn", ^"Day5UI"]
+	]:
+		var scene: Node = load(entry[0]).instantiate()
+		var labels := scene.get_node(entry[1]).find_children("*", "Label", true, false)
+		var plain: Array[String] = []
+		for label: Label in labels:
+			if not _game_font(label):
+				plain.append(String(label.name))
+		_check(
+			labels.size() >= 3 and plain.is_empty(),
+			"Textos de %s na fonte do jogo (%d; sem fonte: %s)" % [entry[1], labels.size(), plain]
+		)
+		scene.free()
 
 
 func _game_font(label: Label) -> bool:

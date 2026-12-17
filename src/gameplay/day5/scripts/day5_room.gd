@@ -45,9 +45,9 @@ const ROOM_ENTRANCE := Vector3(14.2, 0, 12.75)
 ## Meia-abertura do cone atrás de Marta em que o golpe é válido.
 @export_range(15.0, 90.0, 1.0, "suffix:°") var strike_half_angle: float = 60.0
 @export_group("Poses fixas")
-## Não há quadros de perfil nem 3/4: Boris e Tião usam o quadro de frente parado, com o plano
-## girado por estes ângulos em relação à porta da sala (90° = de lado puro, invisível de lá).
-@export_range(0.0, 85.0, 1.0, "suffix:°") var boris_side_angle: float = 70.0
+## Não há quadros de perfil nem 3/4: Tião usa o quadro de frente parado, com o plano girado por
+## este ângulo em relação à porta da sala (90° = de lado puro, invisível de lá). Boris fica de
+## costas para a porta (quadros `back`), como Marta.
 @export_range(0.0, 85.0, 1.0, "suffix:°") var tiao_three_quarter_angle: float = 45.0
 
 var step: Step = Step.WAITING
@@ -197,11 +197,14 @@ func _process(delta: float) -> void:
 			sprite.update_paper_animation(delta, sprite.facing_camera(camera), _speed_of(actor))
 
 
-## Marta, Boris e Tião ficam parados, com quadro e orientação fixos, enquanto não se movem pela
-## cena: Marta até o golpe, Tião até sair, Boris até a perseguição (ou o alarme) começar.
+## Marta, Boris, Tião e Godofredo ficam parados, com quadro e orientação fixos, enquanto não se
+## movem pela cena: Marta até o golpe, Tião até sair, Boris até a perseguição (ou o alarme)
+## começar, Godofredo preso à parede até ser solto.
 func is_static(actor: Node3D) -> bool:
 	if actor == marta:
 		return true
+	if actor == godofredo:
+		return not _godofredo_fleeing
 	if actor == tiao:
 		return step < Step.TIAO_LEAVING
 	if actor == boris:
@@ -211,21 +214,21 @@ func is_static(actor: Node3D) -> bool:
 
 ## Guinada fixa do plano do sprite e se mostra o quadro de costas, no espaço do Subsolo.
 ## Marta: o plano olha para onde ela olha (para longe da porta), de costas para quem entra.
-## Boris e Tião: de frente para a porta, girados `boris_side_angle`/`tiao_three_quarter_angle`
-## para o lado de quem eles encaram na discussão (Marta e Rodolfo).
+## Godofredo: preso à parede do fundo, o plano olha para onde ele olha (para dentro da sala).
+## Boris: de costas para a porta (o plano olha para longe dela, quadro `back`).
+## Tião: de frente para a porta, girado `tiao_three_quarter_angle` para o lado de Rodolfo.
 func static_pose(actor: Node3D) -> Dictionary:
 	if actor == marta:
 		return {"yaw": marta.rotation.y, "back": true}
+	if actor == godofredo:
+		return {"yaw": godofredo.rotation.y, "back": false}
 	var to_door: Vector3 = ROOM_ENTRANCE - actor.position
 	var door_yaw: float = atan2(to_door.x, to_door.z)
-	var angle: float = boris_side_angle
-	var target: Vector3 = marta.position
-	if actor == tiao:
-		angle = tiao_three_quarter_angle
-		target = rodolfo.position
-	var to_target: Vector3 = target - actor.position
+	if actor == boris:
+		return {"yaw": door_yaw + PI, "back": true}
+	var to_target: Vector3 = rodolfo.position - actor.position
 	var turn: float = signf(wrapf(atan2(to_target.x, to_target.z) - door_yaw, -PI, PI))
-	return {"yaw": door_yaw + turn * deg_to_rad(angle), "back": false}
+	return {"yaw": door_yaw + turn * deg_to_rad(tiao_three_quarter_angle), "back": false}
 
 
 func _hold_pose(actor: Node3D, sprite: Sprite3D) -> void:

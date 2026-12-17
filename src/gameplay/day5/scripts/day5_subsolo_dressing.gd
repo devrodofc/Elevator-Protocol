@@ -54,6 +54,8 @@ const EXTRA_LIGHTS: Array[Dictionary] = [
 		"energy": 0.25,
 		"range": 3.0
 	},
+	# D5-CENA-2: lanterna tênue na parede do fundo, só para a pilha de peças ficar legível.
+	{"at": Vector3(25.35, 1.3, 17.0), "color": Color(0.9, 0.6, 0.45), "energy": 0.4, "range": 2.4},
 ]
 ## Manchas de umidade: centro (3D), tamanho, normal (para fora da superfície).
 const STAINS: Array[Dictionary] = [

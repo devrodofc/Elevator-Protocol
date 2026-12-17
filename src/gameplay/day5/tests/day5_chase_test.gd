@@ -9,7 +9,7 @@ const TICKS: Array[int] = [30, 60, 144]
 
 # Coordenadas locais ao Subsolo, no plano XZ.
 const DOORSIDE := Vector2(15, 9.3)
-const AT_GODOFREDO := Vector2(19, 16.5)
+const AT_GODOFREDO := Vector2(19, 17.6)
 const AT_SHOVEL := Vector2(15.4, 15.4)
 const BEHIND_MARTA := Vector2(17.8, 13.9)
 const ROOM_CORNER := Vector2(15, 8.6)

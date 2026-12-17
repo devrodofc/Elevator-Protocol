@@ -9,7 +9,7 @@ extends SceneTree
 const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
 const Selector := preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
 const DOORSIDE := Vector2(15, 9.3)
-const AT_GODOFREDO := Vector2(19, 16.5)
+const AT_GODOFREDO := Vector2(19, 17.6)
 const AT_SHOVEL := Vector2(15.4, 15.4)
 const BEHIND_MARTA := Vector2(17.8, 13.9)
 ## Rota furtiva pretendida, na ordem: entra, solta Godofredo, pega a pá, chega por trás de Marta.

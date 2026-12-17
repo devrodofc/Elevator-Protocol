@@ -3,14 +3,23 @@ extends CanvasLayer
 ## Esc: confirmação aberta → cancela; opções abertas → volta à pausa; pausa aberta → retoma.
 ## "Menu principal" e "Sair do jogo" pedem confirmação. `main_menu_button` e `quit_button`
 ## são os "Sim" dessa confirmação: emitir `pressed` neles executa a ação direto.
+## "Pular cena" só aparece onde a cena liga `set_skip_enabled` (Prólogo): retoma e emite
+## `skip_requested`. Telas com saída própria (final, Game Over) entram no grupo BLOCKERS e, enquanto
+## visíveis, o Esc não pausa sobre elas. O mouse fica livre no menu e volta ao modo anterior.
+
+signal skip_requested
+
+const BLOCKERS := &"pause_blockers"
 
 var _confirm_origin: Control
+var _mouse_before: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
 @onready var overlay: Control = $Overlay
 @onready var options_pause: Control = $OptionsPause
 @onready var confirm: Control = $Confirm
 
 @onready var continue_button: BaseButton = $Overlay/Center/Panel/Content/Actions/Continue
+@onready var skip_button: BaseButton = $Overlay/Center/Panel/Content/Actions/Skip
 @onready var options_button: BaseButton = $Overlay/Center/Panel/Content/Actions/Options
 @onready var main_menu_entry: BaseButton = $Overlay/Center/Panel/Content/Actions/MainMenu
 @onready var quit_entry: BaseButton = $Overlay/Center/Panel/Content/Actions/Quit
@@ -31,6 +40,7 @@ func _ready() -> void:
 	options_pause.back_requested.connect(close_options)
 
 	continue_button.pressed.connect(resume_game)
+	skip_button.pressed.connect(skip_scene)
 	options_button.pressed.connect(open_options)
 	main_menu_entry.pressed.connect(confirm_main_menu)
 	quit_entry.pressed.connect(confirm_quit)
@@ -39,6 +49,7 @@ func _ready() -> void:
 	cancel_button.pressed.connect(close_confirm)
 	for button: BaseButton in [
 		continue_button,
+		skip_button,
 		options_button,
 		main_menu_entry,
 		quit_entry,
@@ -59,6 +70,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					close_options()
 				elif overlay.visible:
 					resume_game()
+				elif is_blocked():
+					return
 				else:
 					pause_game()
 
@@ -66,17 +79,45 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func pause_game() -> void:
+	_mouse_before = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	overlay.show()
 	get_tree().paused = true
 	continue_button.grab_focus()
 
 
 func resume_game() -> void:
+	var was_open := overlay.visible or options_pause.visible or confirm.visible
 	confirm.hide()
 	options_pause.hide()
 	overlay.hide()
 	_release_focus()
 	get_tree().paused = false
+	if was_open and Input.mouse_mode != _mouse_before:
+		Input.mouse_mode = _mouse_before
+
+
+## Mostra (Prólogo) ou esconde o "Pular cena" do menu.
+func set_skip_enabled(enabled: bool) -> void:
+	skip_button.visible = enabled
+
+
+## Retoma e pede à cena que pule (o que o Esc fazia no Prólogo).
+func skip_scene() -> void:
+	resume_game()
+	skip_requested.emit()
+
+
+## Uma tela com saída própria (final, Game Over) está visível: Esc fica com ela.
+func is_blocked() -> bool:
+	for node in get_tree().get_nodes_in_group(BLOCKERS):
+		var layer := node as CanvasLayer
+		if layer and layer.visible and layer.is_inside_tree():
+			return true
+		var item := node as CanvasItem
+		if item and item.is_visible_in_tree():
+			return true
+	return false
 
 
 func open_options() -> void:

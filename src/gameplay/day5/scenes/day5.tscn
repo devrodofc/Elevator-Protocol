@@ -12,6 +12,7 @@
 [ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="9_thought_font"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_subsolo_dressing.gd" id="11_dressing"]
 [ext_resource type="PackedScene" path="res://src/gameplay/day5/props/body_parts_slots.tscn" id="12_body_parts"]
+[ext_resource type="PackedScene" uid="uid://btagpc2oh1ho6" path="res://src/ui/menus/scenes/pause.tscn" id="13_pause"]
 
 [sub_resource type="Environment" id="Environment_day5"]
 background_mode = 1
@@ -176,8 +177,8 @@ omni_range = 6.0
 [node name="CurveLight" type="OmniLight3D" parent="Subsolo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.4, 12.5)
 light_color = Color(0.7, 0.55, 0.45, 1)
-light_energy = 0.3
-omni_range = 4.5
+light_energy = 0.6
+omni_range = 5.5
 
 [node name="DarkCorridorLight" type="OmniLight3D" parent="Subsolo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 12.75)
@@ -264,6 +265,7 @@ offset_right = 140.0
 offset_bottom = -34.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_fonts/font = ExtResource("9_thought_font")
 theme_override_font_sizes/font_size = 12
 text = "Aperte E para interagir"
 horizontal_alignment = 1
@@ -335,3 +337,5 @@ horizontal_alignment = 1
 
 [node name="Finale" type="Node" parent="."]
 script = ExtResource("10_finale")
+
+[node name="Pause" parent="." instance=ExtResource("13_pause")]
