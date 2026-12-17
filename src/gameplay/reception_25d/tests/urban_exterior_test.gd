@@ -34,7 +34,7 @@ func _test_menu() -> void:
 	var names: Array[String] = []
 	for look in walkers.looks:
 		names.append(look.resource_path.get_file())
-	_check(names == ["male_1.tres", "male_2.tres", "woman_1.tres", "woman_2.tres"],
+	_check(names == ["male_1.tres", "male_2.tres", "male_3.tres", "woman_1.tres", "woman_2.tres"],
 		"the menu pool selects only common NPCs")
 	_check(walkers.get_child_count() == walkers.max_pedestrians
 		and walkers._sidewalks[0].z == 6.02 and walkers._sidewalks[1].z == -5.58,
@@ -68,13 +68,43 @@ func _test_menu() -> void:
 	actor.rotation.y = facing + PI
 	actor.animate(0.1, 0.0)
 	_check(actor._sprite.texture == profile.frame(true, 0).texture, "menu back idle")
-	style = walkers.looks[2]
-	actor.configure(style, 1.0, 0.0)
-	actor.animate(0.2, 1.0)
-	_check(actor._sprite.texture == style.animation_profile().frame(true, 0).texture,
-		"an NPC without walking or rear art keeps its own pose")
+	for look: Look in walkers.looks:
+		_check_menu_look(actor, look, facing)
 	actor.queue_free()
 	await process_frame
+
+
+## Every common look stands facing front and walks with its own front and rear frames.
+func _check_menu_look(actor: Person, style: Look, facing: float) -> void:
+	var look := style.resource_path.get_file().get_basename()
+	var profile := style.animation_profile()
+	_check(profile != null and profile == style.paper_animation and profile.front_idle
+		and profile.front_walk_01 and profile.front_walk_02 and profile.back_idle
+		and profile.back_walk_01 and profile.back_walk_02,
+		"menu %s has a directional PAPER profile" % look)
+	if not profile:
+		return
+	actor.rotation.y = facing
+	actor.configure(style, 1.0, 0.0)
+	actor.animate(0.0, 0.0)
+	_check(actor._sprite.texture == profile.frame(false, 0).texture, "menu %s front idle" % look)
+	for back in [false, true]:
+		var side := "back" if back else "front"
+		actor.rotation.y = facing + (PI if back else 0.0)
+		actor.animate(0.1, 0.0)
+		actor.animate(0.0, 1.0)
+		var seen: Array[Texture2D] = []
+		for step in 8:
+			actor.animate(1.0 / 6.0, 1.0)
+			if not seen.has(actor._sprite.texture):
+				seen.append(actor._sprite.texture)
+		var walk := [profile.frame(back, 0).texture, profile.frame(back, 1).texture,
+			profile.frame(back, 3).texture]
+		_check(seen.size() == 3 and walk[1] != walk[0] and walk[2] != walk[0]
+			and seen.has(walk[0]) and seen.has(walk[1]) and seen.has(walk[2]),
+			"menu %s walks with its own %s frames" % [look, side])
+		actor.animate(0.1, 0.0)
+		_check(actor._sprite.texture == profile.frame(back, 0).texture, "menu %s %s idle" % [look, side])
 
 
 func _test_reception() -> void:

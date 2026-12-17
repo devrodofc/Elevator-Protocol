@@ -468,7 +468,7 @@ func _street_and_facade() -> void:
 	check(w["exterior"] != null and w["facade"] != null, "exterior reaproveitado e fachada criados")
 	check(w["exterior"].scene_file_path.ends_with("reception_exterior.tscn"), "exterior = cena existente")
 	var ped: Node = w["pedestrians"]
-	check(ped.looks.size() == 4, "4 perfis genéricos (%d)" % ped.looks.size())
+	check(ped.looks.size() == 5, "5 perfis genéricos (%d)" % ped.looks.size())
 	check(ped.max_pedestrians == World.PEDESTRIAN_POOL and World.PEDESTRIAN_POOL == 22, "pool de 22 na rota longa")
 	var named := ["lucas", "manfredo", "godofredo", "boris", "rodolfo", "tiao", "geraldo", "marta"]
 	var anonymous := true
@@ -483,10 +483,11 @@ func _street_and_facade() -> void:
 		for name_part: String in named:
 			if paths.to_lower().contains(name_part):
 				anonymous = false
-		if anim and anim.front_idle and anim.back_idle:
+		if anim and anim.front_idle and anim.back_idle and anim.front_walk_01 and anim.front_walk_02 \
+				and anim.back_walk_01 and anim.back_walk_02:
 			directional += 1
 	check(anonymous, "pedestres anônimos: nenhum personagem nomeado da história")
-	check(directional == 1, "1 perfil com PAPER frente/costas (npc_male_2); os demais usam a pose única do menu (%d)" % directional)
+	check(directional == 5, "5 perfis com PAPER frente/costas, parado e andando (npc_male_1/2/3, npc_woman_1/2) (%d)" % directional)
 	check(ped.fixed_route == World.route_local_x(), "rota dos pedestres = pontas calculadas")
 	var traffic: Node = w["traffic"]
 	check(Vector2(traffic.west_end_x, traffic.east_end_x) == World.route_local_x(), "rota dos carros = pontas calculadas")

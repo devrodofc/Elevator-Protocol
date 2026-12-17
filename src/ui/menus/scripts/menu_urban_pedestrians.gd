@@ -51,6 +51,7 @@ class Sidewalk:
 @export var looks: Array[Look] = [
 	preload("res://src/ui/menus/assets/pedestrians/male_1.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/male_2.tres"),
+	preload("res://src/ui/menus/assets/pedestrians/male_3.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/woman_1.tres"),
 	preload("res://src/ui/menus/assets/pedestrians/woman_2.tres"),
 ]

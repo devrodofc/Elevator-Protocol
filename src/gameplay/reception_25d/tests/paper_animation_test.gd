@@ -18,7 +18,13 @@ const ACTIVE := {
 	"marta": "marta_1_frame.png",
 	"npc_male_1": "npc_male_1_frame_1.png",
 	"npc_woman_1": "npc mulher 1.png",
+	"npc_woman_2": "npc_woman_2.png",
+	"npc_male_3": "npc_male_3.png",
 }
+## The five random visitor looks: queue, extras, menu and Prologue.
+const COMMON := ["npc_male_1", "npc_male_2", "npc_male_3", "npc_woman_1", "npc_woman_2"]
+## Placeholder copies of front/idle.png awaiting the artist's frames (same file names).
+const PLACEHOLDER_WALKS := {"npc_woman_1": ["front"]}
 const PREPARED := ["boris", "rodolfo", "geraldo/civilian", "geraldo/police",
 	"marta/states/with_bag", "tiao/states/sweeping"]
 const SPECIAL := {
@@ -256,17 +262,25 @@ func _test_profile_side(
 	var filenames := ["idle.png", "walk_01.png", "idle.png", "walk_02.png"]
 	if character == "tiao/states/sweeping":
 		filenames = ["idle.png", "sweep_01.png", "idle.png", "sweep_02.png"]
-	var static_front := character == "npc_woman_1" and not back
 	_paper.reset_paper_animation()
 	for index in filenames.size():
-		var art := profile.base_texture if static_front else load(
-			folder.path_join(direction.path_join(filenames[index]))) as Texture2D
+		var art := load(folder.path_join(direction.path_join(filenames[index]))) as Texture2D
 		var elapsed := 0.0 if index == 0 else 1.0 / _paper.walk_animation_fps
 		_paper.update_paper_animation(elapsed, facing, 3.0)
 		_check_frame_art(art, back, "%s %s frame %d" % [character, direction, index])
 	_paper.update_paper_animation(0.1, facing, 0.0)
 	_check(_paper.texture == profile.frame(back, 0).texture,
 		"%s returns to %s idle" % [character, direction])
+	if character in COMMON:
+		var rest := profile.frame(back, 0)
+		var steps := [profile.frame(back, 1), profile.frame(back, 3)]
+		_check(steps[0] != rest and steps[1] != rest,
+			"%s walks %s with its own frames, not the idle fallback" % [character, direction])
+		if direction not in PLACEHOLDER_WALKS.get(character, []):
+			var still := rest.texture.get_image().get_data()
+			_check(steps[0].texture.get_image().get_data() != still
+				and steps[1].texture.get_image().get_data() != still,
+				"%s %s steps differ from the idle pose" % [character, direction])
 
 
 func _test_reception() -> void:
@@ -290,11 +304,16 @@ func _test_reception() -> void:
 		for texture in data.sprites:
 			_check(visitor_draws.has(texture) and ambient_draws.has(texture),
 				"Every existing common texture remains selectable for visits and extras")
-		var texture: Texture2D = data.sprites[0]
-		var common := by_texture.get(texture) as PaperAnimation
-		_check(common != null and game.visual.apply_visit_texture(texture)
-			and game.visual.texture == common.frame(false, 0).texture,
-			"The drawn legacy texture renders the registered PAPER profile")
+		for texture: Texture2D in data.sprites:
+			var common := by_texture.get(texture) as PaperAnimation
+			_check(common != null and game.visual.apply_visit_texture(texture)
+				and game.visual.texture == common.frame(false, 0).texture,
+				"%s stands at the counter with its registered front idle" % texture.resource_path)
+	var common_looks: Array[String] = []
+	for texture: Texture2D in VISITOR_TEXTURES.sprites + WOMAN_VISITORS.sprites:
+		common_looks.append(texture.resource_path.trim_prefix(ROOT).get_slice("/", 0))
+	common_looks.sort()
+	_check(common_looks == COMMON, "The queue draws the five random looks: %s" % [common_looks])
 	_check(game.visual.walk_animation_fps == 6.0, "production starts at 6 fps")
 	var marta_animated: bool = game.marta.sprite.has_paper_animation()
 	var godofredo_animated: bool = game.story.godofredo.sprite.has_paper_animation()
