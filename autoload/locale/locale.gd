@@ -3,6 +3,7 @@ extends Node
 ## em translations/strings.csv. O padrão é inglês, mesmo com o sistema em português: só o
 ## seletor "Idioma / Language" muda o idioma, e a escolha fica nas preferências do menu.
 ##   Locale.set_language(Locale.PORTUGUESE)
+##   Locale.apply_language("pt_BR")  # só nesta execução, sem gravar (testes)
 ##   Locale.bind_selector($Language)  # preenche um OptionButton com PT e EN
 
 signal changed(locale: String)
@@ -56,11 +57,17 @@ static func read_saved() -> String:
 
 ## Aplica e grava o idioma. Preserva as demais seções do arquivo de preferências.
 func set_language(locale: String) -> Error:
+	var result := apply_language(locale)
+	return result if result != OK else save(current)
+
+
+## Aplica sem gravar (testes e QA). Idioma sem tradução devolve ERR_INVALID_PARAMETER.
+func apply_language(locale: String) -> Error:
 	var chosen := normalize(locale)
 	if chosen.is_empty():
 		return ERR_INVALID_PARAMETER
 	_apply(chosen)
-	return save(chosen)
+	return OK
 
 
 static func save(locale: String) -> Error:

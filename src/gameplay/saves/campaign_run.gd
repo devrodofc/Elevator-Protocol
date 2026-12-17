@@ -279,7 +279,7 @@ func _launch(
 	var scene := _scene_for(entry)
 	if scene.is_empty() or data.completed:
 		var reason := (
-			"A etapa %s ainda não está disponível nesta versão." % entry
+			tr("A etapa %s ainda não está disponível nesta versão.") % entry
 			if not data.completed else "Selecione uma etapa da campanha concluída."
 		)
 		var unavailable := _failure(ERR_UNAVAILABLE, reason)
@@ -292,7 +292,7 @@ func _launch(
 		else get_tree().change_scene_to_file(scene)
 	)
 	if error != OK:
-		return _failure(error, "Falha ao abrir a etapa %s." % entry)
+		return _failure(error, tr("Falha ao abrir a etapa %s.") % entry)
 	_store = store
 	_launch_pending = true
 	_apply_confirmed(data)

@@ -53,7 +53,7 @@ func _offer_retry(message: String) -> void:
 	var dialog := ConfirmationDialog.new()
 	dialog.name = "CampaignSaveError"
 	dialog.title = "Falha ao salvar"
-	dialog.dialog_text = message + "\nA próxima etapa ainda não foi iniciada."
+	dialog.dialog_text = tr(message) + tr("\nA próxima etapa ainda não foi iniciada.")
 	dialog.ok_button_text = "Tentar novamente"
 	dialog.cancel_button_text = "Voltar ao menu"
 	add_child(dialog)

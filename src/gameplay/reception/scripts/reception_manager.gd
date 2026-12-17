@@ -390,7 +390,7 @@ func _ir_para_proximo_dia() -> void:
 	var titulo: String = ""
 	if proximo:
 		dia_em_andamento = proximo
-		titulo = "Dia %d" % proximo.dia_numero
+		titulo = tr("Dia %d") % proximo.dia_numero
 	else:
 		dia_em_andamento = null
 		destino = schedule_config.cena_final

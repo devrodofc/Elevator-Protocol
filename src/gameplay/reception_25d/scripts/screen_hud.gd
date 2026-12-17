@@ -165,16 +165,16 @@ func set_status(text: String, show_service_help: bool = true) -> void:
 		var what := text.trim_prefix("Confirmar ").trim_suffix(" em OK")
 		shown = tr("Aperte Confirmar para %s") % (tr("negar o acesso") if what == "recusa" else
 			(tr("mandar ao subsolo") if what == "-1" else tr("mandar ao %sº andar") % what))
-	status_label.text = shown
+	status_label.text = tr(shown)
 	_status_box.visible = not shown.is_empty()
 
 
 func set_day(text: String) -> void:
-	day_label.text = text
+	day_label.text = tr(text)
 
 
 func set_tooltip(text: String) -> void:
-	tooltip.text = text
+	tooltip.text = tr(text)
 	_tooltip_box.visible = not text.is_empty()
 
 
@@ -252,7 +252,7 @@ func set_warnings(count: int, maximum: int) -> void:
 
 ## Short message in the middle of the screen.
 func toast(text: String, seconds: float = 3.0) -> void:
-	_toast.text = text
+	_toast.text = tr(text)
 	_toast_time = seconds
 	_toast_box.show()
 

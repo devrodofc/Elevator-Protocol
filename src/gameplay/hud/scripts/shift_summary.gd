@@ -11,9 +11,9 @@ func _ready() -> void:
 
 func setup_summary(correct_decisions: int, mistakes: int) -> void:
 	if _correct_label:
-		_correct_label.text = "Acertos: %d" % correct_decisions
+		_correct_label.text = tr("Acertos: %d") % correct_decisions
 	if _mistakes_label:
-		_mistakes_label.text = "Erros: %d" % mistakes
+		_mistakes_label.text = tr("Erros: %d") % mistakes
 	if _result_label:
-		_result_label.text = "Status: %s" % ("Carga concluída" if mistakes == 0 else "Turno instável")
+		_result_label.text = tr("Status: %s") % tr("Carga concluída" if mistakes == 0 else "Turno instável")
 	visible = true

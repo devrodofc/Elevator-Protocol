@@ -61,6 +61,7 @@ func _run() -> void:
 func _show_narration(text: String) -> void:
 	_narration.visible = true
 	_narration.modulate.a = 1.0
+	text = tr(text)
 	_narration_label.text = text
 	_narration_hint.text = "[Espaço] acelerar"
 	_narration_active = true

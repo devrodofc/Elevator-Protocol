@@ -68,8 +68,9 @@ func _test_default() -> void:
 func _test_translation() -> void:
 	_check(tr("Opções") == "Options", "tr() de chave conhecida em inglês: " + tr("Opções"))
 	var untranslated := _first_untranslated()
-	_check(not untranslated.is_empty() and tr(untranslated) == untranslated,
-		"chave sem 'en' cai no português: " + untranslated.left(40))
+	# Com o CSV todo traduzido não há chave vazia; o fallback segue coberto pelo texto fora do CSV.
+	_check(untranslated.is_empty() or tr(untranslated) == untranslated,
+		"chave sem 'en' cai no português: " + (untranslated.left(40) if untranslated else "(nenhuma)"))
 	_check(tr("Texto que não está no CSV") == "Texto que não está no CSV",
 		"texto fora do CSV continua em português")
 	_check(tr("Advertências: %d/%d") % [1, 3] == "Warnings: 1/3",

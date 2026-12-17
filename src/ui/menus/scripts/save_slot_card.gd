@@ -73,11 +73,11 @@ func show_slot(
 	primary.mouse_default_cursor_shape = (
 		Control.CURSOR_POINTING_HAND if available else Control.CURSOR_ARROW
 	)
-	primary.accessibility_name = "%s · %s" % [_number.text, caption]
+	primary.accessibility_name = "%s · %s" % [_number.text, tr(caption)]
 	if not action.is_empty() and available:
-		primary.accessibility_name += " · %s" % action
-	primary.accessibility_description = detail
-	trash.accessibility_name = "Excluir save do slot %d" % id
+		primary.accessibility_name += " · %s" % tr(action)
+	primary.accessibility_description = tr(detail)
+	trash.accessibility_name = tr("Excluir save do slot %d") % id
 	trash.visible = occupied
 	_indicator.text = indicator
 	_indicator.modulate = _condition_color

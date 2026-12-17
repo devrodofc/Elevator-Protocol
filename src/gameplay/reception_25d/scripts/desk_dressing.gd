@@ -225,8 +225,8 @@ func _screen_label(holder: Node3D, at: Vector3, size: int) -> Label3D:
 func set_monitor(text: String, sub: String = "", color: Color = Color(0.45, 1.0, 0.6)) -> void:
 	if monitor_label == null:
 		return
-	_fit_monitor_text(monitor_label, text, 30)
-	_fit_monitor_text(monitor_sub, sub.replace(" · ", "\n"), 16)
+	_fit_monitor_text(monitor_label, tr(text), 30)
+	_fit_monitor_text(monitor_sub, tr(sub).replace(" · ", "\n"), 16)
 	monitor_label.modulate = color
 	monitor_sub.modulate = color
 	var screen := monitor_screen.material_override as StandardMaterial3D
