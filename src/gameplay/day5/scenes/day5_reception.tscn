@@ -33,11 +33,8 @@ visible = false
 [node name="ReceptionCamera" parent="RoomViewport/Room"]
 process_mode = 4
 
-[node name="Chairs" parent="RoomViewport/Room/WaitingArea"]
-visible = true
-
 [node name="Decor" parent="RoomViewport/Room"]
-visible = false
+panels_enabled = false
 
 [node name="Player" type="CharacterBody3D" parent="RoomViewport/Room"]
 process_mode = 4

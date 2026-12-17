@@ -28,7 +28,8 @@ const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
 const PHONE_VOLUME_DB := -20.0
 ## Grupos da sala cujas malhas viram colisores (AABB de cada MeshInstance3D visível).
 const COLLIDER_ROOTS: Array[NodePath] = [
-	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances"
+	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances",
+	^"Decor/Seating", ^"Decor/Plants",
 ]
 const MIN_THICKNESS := 0.06
 ## Folga em volta da caixa de clique do telefone.

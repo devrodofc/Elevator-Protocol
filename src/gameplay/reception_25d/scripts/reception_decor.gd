@@ -73,11 +73,15 @@ const INK := Color("1d1b22")
 const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 const RED_INK := Color("b3202a")
 
+## Ceiling LED panels and their lights. The Day 5 reception turns them off to keep its dark mood.
+@export var panels_enabled: bool = true
+
 var _materials: Dictionary = {}
 
 
 func _ready() -> void:
-	_build_lights(get_node("Lights"))
+	if panels_enabled:
+		_build_lights(get_node("Lights"))
 	_build_seating(get_node("Seating"))
 	_build_plants(get_node("Plants"))
 	_build_posters(get_node("Posters"))
