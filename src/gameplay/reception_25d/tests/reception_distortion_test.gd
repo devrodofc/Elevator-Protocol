@@ -1,0 +1,61 @@
+extends SceneTree
+## Run with --headless --fixed-fps 60 in an isolated QA environment.
+
+const SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
+const SCHEDULE := "res://src/gameplay/schedules/day%d.tres"
+const IDLE_DISTORTION := [0.0, 0.0, 0.0, 0.12]
+const GLITCH_DISTORTION := [0.45, 0.45, 0.0, 0.57]
+
+var checks := 0
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for day in range(1, 5):
+		_check(await _check_day(day), "Day %d distortion scenario completed" % day)
+	print("RECEPTION_DISTORTION_RESULT checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures else 0)
+
+
+func _check_day(day: int) -> bool:
+	seed(4203)
+	var scene: Node = load(SCENE).instantiate()
+	scene.dia_em_andamento = load(SCHEDULE % day)
+	root.add_child(scene)
+	current_scene = scene
+	var material := scene.get_node("RoomView").material as ShaderMaterial
+	var correct_scene: bool = scene.session.day_number == day and material != null
+	if correct_scene:
+		_check_parameter(material, "distortion", IDLE_DISTORTION[day - 1], day)
+		scene.director.glitch(0.5)
+		scene.director._update_post(0.0)
+		_check_parameter(material, "distortion", GLITCH_DISTORTION[day - 1], day)
+		if day == 3:
+			_check_parameter(material, "vignette", 0.6, day)
+			_check_parameter(material, "grain", 0.085, day)
+			_check_parameter(material, "aberration", 3.1, day)
+	scene.dia_em_andamento = null
+	scene.queue_free()
+	await process_frame
+	return correct_scene
+
+
+func _check_parameter(
+	material: ShaderMaterial, parameter: String, expected: float, day: int
+) -> void:
+	var actual: Variant = material.get_shader_parameter(parameter)
+	_check(
+		actual is float and is_equal_approx(actual, expected),
+		"Day %d %s: expected %s, got %s" % [day, parameter, expected, actual]
+	)
+
+
+func _check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
