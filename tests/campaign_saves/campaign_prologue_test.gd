@@ -117,6 +117,9 @@ func _skip_to_tutorial() -> bool:
 	var camera: Camera3D = game.get_node("RoomViewport/Room/ReceptionCamera")
 	_check(camera.position.is_equal_approx(Vector3(0.0, 1.62, 2.4)),
 		"câmera do tutorial na posição final do Prólogo")
+	_check(not game.director.breathing and camera.effect_rotation == Vector3.ZERO,
+		"tutorial pós-Prólogo começa sem o balanço da câmera")
+	var sway := [0.0]
 	_key(KEY_ESCAPE)
 	_check(paused, "Esc abre a pausa no tutorial pós-Prólogo")
 	_key(KEY_ESCAPE)
@@ -135,6 +138,7 @@ func _skip_to_tutorial() -> bool:
 		"tutorial pós-Prólogo: o balão da Marta não mostra dica de avanço")
 	_check(not game.hud.hint.visible, "tutorial pós-Prólogo: sem a dica de controles do HUD")
 	for frame in 400:
+		sway[0] = maxf(sway[0], camera.effect_rotation.length())
 		await process_frame
 	_check(paper.visible and _speech_state(paper) == states[0],
 		"tutorial: a fala da Marta não avança por tempo")
@@ -164,6 +168,8 @@ func _skip_to_tutorial() -> bool:
 		if not game.tutorial_mode:
 			break
 		narrated = narrated or game.hud.narration.visible
+		if game.tutorial_mode:
+			sway[0] = maxf(sway[0], camera.effect_rotation.length())
 		if game.marta.paper.visible:
 			var line: String = "".join(game.marta.paper.dialogue._pages)
 			if not line.is_empty() and (speeches.is_empty() or speeches.back() != line):
@@ -177,6 +183,9 @@ func _skip_to_tutorial() -> bool:
 	_check(speeches == expected, "Marta continua da 3ª fala até a despedida: %s" % [speeches])
 	_check(not game.tutorial_mode and current_scene == game and _run.checkpoint == "day_1",
 		"o tutorial pós-Prólogo grava o Dia 1 e continua na mesma cena")
+	_check(sway[0] == 0.0, "sem balanço da câmera durante todo o tutorial pós-Prólogo: %f" % sway[0])
+	_check(game.director.breathing, "o Dia 1 religa o balanço da câmera")
+	_check(await _max_sway(camera, 240, 60) > 0.001, "o Dia 1 mantém o balanço da câmera")
 	return await _leave()
 
 
@@ -189,11 +198,12 @@ func _natural_end() -> bool:
 	var black := prologue.get_node("Overlay/Black") as ColorRect
 	var alpha := [-1.0]
 	prologue.prologue_finished.connect(func() -> void: alpha[0] = black.color.a)
-	# Legendas saem sozinhas; o jogador só dispensa os balões da Marta (Espaço).
+	# Legendas saem sozinhas até a Marta falar; o jogador dispensa os balões dela e os
+	# pensamentos que vêm depois (Espaço).
 	for frame in 12000:
 		if alpha[0] >= 0.0:
 			break
-		if prologue.marta.speaking and frame % 8 == 0:
+		if prologue._waits_for_player(prologue._line) and frame % 8 == 0:
 			_key(KEY_SPACE)
 		await process_frame
 	_check(alpha[0] >= 0.0 and alpha[0] < 0.01, "o fim natural emite o sinal sem tela preta")
@@ -273,6 +283,9 @@ func _old_tutorial_save() -> bool:
 		await process_frame
 	_check(game.hud.narration.visible and game.hud.narration_label.text == Lines.INTRO_NARRATION[0],
 		"save antigo mantém a introdução completa")
+	var camera: Camera3D = game.get_node("RoomViewport/Room/ReceptionCamera")
+	_check(game.director.breathing and await _max_sway(camera, 0, 60) > 0.001,
+		"o tutorial comum mantém o balanço da câmera")
 	_check(_bytes(3) == before, "abrir o save antigo não o altera")
 	return await _leave()
 
@@ -328,6 +341,17 @@ func _wait_scene(path: String) -> bool:
 			return true
 		await process_frame
 	return false
+
+
+## Maior balanço (effect_rotation) da câmera em `frames` quadros, depois de esperar `skip`.
+func _max_sway(camera: Camera3D, skip: int, frames: int) -> float:
+	for frame in skip:
+		await process_frame
+	var sway := 0.0
+	for frame in frames:
+		await process_frame
+		sway = maxf(sway, camera.effect_rotation.length())
+	return sway
 
 
 ## Quadros até o tutorial ser a cena atual, ou -1.

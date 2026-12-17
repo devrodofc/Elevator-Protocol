@@ -168,9 +168,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_left"):
 		_previous_line()
 		get_viewport().set_input_as_handled()
-	elif _is_left_click(event) and _line < _lines.size() and _lines[_line]["kind"] == Lines.MARTA:
+	elif _is_left_click(event) and _waits_for_player(_line):
 		# Clique na fala da Marta: as setas do balão voltam/avançam a página; fora delas, avança.
-		if marta.arrow_at(event.position, _view, camera) < 0:
+		# Num pensamento que espera o jogador, o clique só avança.
+		if _lines[_line]["kind"] == Lines.MARTA and marta.arrow_at(event.position, _view, camera) < 0:
 			_previous_line()
 		else:
 			_next_line()
@@ -458,7 +459,22 @@ func _show_line(last_page: bool = false) -> void:
 		marta.speak(line["text"], camera, _line < _seen, last_page, _line == first_marta)
 	if not line.is_empty():
 		_seen = maxi(_seen, _line + 1)
-	_thought_left = Lines.beat_seconds(line) if kind == Lines.THOUGHT else -1.0
+	_thought_left = (
+		Lines.beat_seconds(line) if kind == Lines.THOUGHT and not _waits_for_player(_line) else -1.0
+	)
+
+
+## A fala `index` só sai com o jogador (clique/Espaço/→): o balão da Marta e, depois que ela já
+## falou, também os pensamentos ("QUE SUSTO!", "De onde ela saiu?!").
+func _waits_for_player(index: int) -> bool:
+	if index < 0 or index >= _lines.size():
+		return false
+	var kind: String = _lines[index]["kind"]
+	if kind == Lines.MARTA:
+		return true
+	return kind == Lines.THOUGHT and _lines.slice(0, index).any(
+		func(entry: Dictionary) -> bool: return entry["kind"] == Lines.MARTA
+	)
 
 
 ## Legenda de pensamento no ritmo de antes dos balões manuais: entra, fica e sai no tempo dela

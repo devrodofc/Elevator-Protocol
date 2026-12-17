@@ -121,7 +121,8 @@ func _frames(count: int) -> void:
 
 
 ## Legendas por tempo, balões da Marta manuais: a cena não espera a leitura, as legendas de
-## pensamento saem sozinhas, a fala da Marta espera o jogador e o fim espera o último balão.
+## pensamento saem sozinhas até a Marta falar, a fala dela e os pensamentos seguintes esperam o
+## jogador e o fim espera o último balão.
 func _manual_dialogue() -> void:
 	var node: Node = _spawn(false)
 	var count := [0]
@@ -201,15 +202,39 @@ func _manual_dialogue() -> void:
 		"voltar à Marta: balão reaberto, sem redigitar"
 	)
 	_press(&"ui_right")
-	frames = 0
+	# Depois da Marta, "QUE SUSTO!" e "De onde ela saiu?!" esperam clique/Espaço, como ela.
 	var second_marta := first_marta + 3
-	while node._line < second_marta and frames < 60:
-		await process_frame
-		frames += 1
+	check(
+		texts[first_marta + 1] == "QUE SUSTO!" and texts[first_marta + 2] == "De onde ela saiu?!",
+		"os dois pensamentos depois da 1ª fala da Marta"
+	)
+	await _frames(300)
+	check(
+		node._line == first_marta + 1 and label.text == texts[first_marta + 1]
+		and is_equal_approx(label.modulate.a, 1.0) and node._thought_left < 0.0,
+		"\"QUE SUSTO!\" não avança por tempo"
+	)
+	_key(KEY_SPACE)
+	check(
+		node._line == first_marta + 2 and label.text == texts[first_marta + 2],
+		"Espaço avança \"QUE SUSTO!\""
+	)
+	await _frames(300)
+	check(
+		node._line == first_marta + 2 and is_equal_approx(label.modulate.a, 1.0)
+		and node._thought_left < 0.0,
+		"\"De onde ela saiu?!\" não avança por tempo"
+	)
+	_press(&"ui_left")
+	await _frames(300)
+	check(node._line == first_marta + 1, "\"QUE SUSTO!\" revisto também espera o jogador")
+	_click(Vector2(4.0, 4.0))
+	check(node._line == first_marta + 2, "clique avança \"QUE SUSTO!\"")
+	_click(Vector2(4.0, 4.0))
 	check(
 		node._line == second_marta and node._lines[second_marta]["kind"] == Lines.MARTA
 		and node.marta.speaking,
-		"as legendas seguintes saem sozinhas até a próxima fala da Marta"
+		"clique avança \"De onde ela saiu?!\" até a próxima fala da Marta"
 	)
 	check(dialogue._is_typing(), "fala nova da Marta é digitada")
 	check(not node.marta.hint.visible, "os balões seguintes da Marta não mostram a dica")

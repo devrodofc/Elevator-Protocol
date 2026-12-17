@@ -19,6 +19,8 @@ func _run_tutorial() -> void:
 	$Pause.set_process_unhandled_key_input(true)
 	# Antes do primeiro quadro desenhado: luz, pós-processamento, monitor e Marta já no estado final.
 	director.lights_now()
+	# A câmera chega parada, como no último quadro do Prólogo: sem a respiração da recepção.
+	director.stop_breathing()
 	director._update_lights()
 	director._update_post(0.0)
 	director._update_monitor(0.0)
@@ -45,6 +47,14 @@ func _run_tutorial() -> void:
 		return
 	director.marta_gone()
 	_finish_tutorial()
+
+
+## O Dia 1 segue nesta cena: com o tutorial encerrado, a respiração da câmera volta (suave),
+## como no Dia 1 de sempre.
+func _enter_first_day() -> void:
+	super()
+	if not tutorial_mode:
+		director.breathing = true
 
 
 ## Mantém o último quadro apresentado (o do Prólogo) por cima enquanto a sala termina de desenhar.
