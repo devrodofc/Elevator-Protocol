@@ -192,8 +192,8 @@ func _skip_to_tutorial() -> bool:
 	_check(not game.tutorial_mode and current_scene == game and _run.checkpoint == "day_1",
 		"o tutorial pós-Prólogo grava o Dia 1 e continua na mesma cena")
 	_check(sway[0] == 0.0, "sem balanço da câmera durante todo o tutorial pós-Prólogo: %f" % sway[0])
-	_check(game.director.breathing, "o Dia 1 religa o balanço da câmera")
-	_check(await _max_sway(camera, 240, 60) > 0.001, "o Dia 1 mantém o balanço da câmera")
+	_check(not game.director.breathing, "o Dia 1 não religa o balanço da câmera (BREATHING_ENABLED)")
+	_check(await _max_sway(camera, 240, 60) == 0.0, "o Dia 1 segue sem o balanço da câmera")
 	return await _leave()
 
 
@@ -292,8 +292,8 @@ func _old_tutorial_save() -> bool:
 	_check(game.hud.narration.visible and game.hud.narration_label.text == Lines.INTRO_NARRATION[0],
 		"save antigo mantém a introdução completa")
 	var camera: Camera3D = game.get_node("RoomViewport/Room/ReceptionCamera")
-	_check(game.director.breathing and await _max_sway(camera, 0, 60) > 0.001,
-		"o tutorial comum mantém o balanço da câmera")
+	_check(not game.director.breathing and await _max_sway(camera, 0, 60) == 0.0,
+		"o tutorial comum também fica sem o balanço da câmera")
 	_check(_bytes(3) == before, "abrir o save antigo não o altera")
 	return await _leave()
 
