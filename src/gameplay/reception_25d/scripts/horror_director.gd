@@ -19,6 +19,8 @@ const DAY_LOOK := [
 	{"light": 0.86, "fog": 0.02, "ambient": 0.38, "vignette": 0.45, "grain": 0.04, "aberration": 0.5, "events": 0.7, "hum": 0.75},
 	{"light": 0.72, "fog": 0.032, "ambient": 0.28, "vignette": 0.6, "grain": 0.06, "aberration": 1.1, "events": 1.0, "hum": 0.9},
 ]
+## Seconds for the camera breathing to come back after stop_breathing().
+const BREATHING_FADE := 2.0
 
 ## Sprites of everyone sent to the basement (kept across days and reloads; cleared by a new game).
 static var victims: Array[Texture2D] = []
@@ -34,6 +36,8 @@ var post: ShaderMaterial
 var day: int = 1
 var look: Dictionary
 var lights: Array[Light3D] = []
+## Slow camera breathing (yaw/pitch/roll sway). Turning it back on eases it in over BREATHING_FADE.
+var breathing: bool = true
 var _base_energy: Dictionary = {}
 var _flick: Dictionary = {}
 ## Global light multiplier: 0 = blackout. Lights start off and are turned on by lights_on().
@@ -57,6 +61,7 @@ var _checked_ghost_visit: String = ""
 var _subliminal_visit: String = ""
 var _runtime_textures: Dictionary = {}
 var _walk_phase: Dictionary = {}
+var _breathing_gain: float = 1.0
 var _shake: float = 0.0
 var _shake_time: float = 0.0
 var _post_pulse: float = 0.0
@@ -702,9 +707,17 @@ func _update_cctv(delta: float) -> void:
 	_cctv_led.visible = fmod(_t, 1.2) < 0.6
 
 
+## Stops the camera breathing at once (no sway from this frame on).
+func stop_breathing() -> void:
+	breathing = false
+	_breathing_gain = 0.0
+	camera.effect_rotation = Vector3.ZERO
+
+
 func _update_camera(delta: float) -> void:
-	var breathing := Vector3(sin(_t * 0.8) * 0.006, sin(_t * 0.53) * 0.004, sin(_t * 0.37) * 0.002)
-	camera.effect_rotation = breathing
+	_breathing_gain = move_toward(_breathing_gain, 1.0 if breathing else 0.0, delta / BREATHING_FADE)
+	var sway := Vector3(sin(_t * 0.8) * 0.006, sin(_t * 0.53) * 0.004, sin(_t * 0.37) * 0.002)
+	camera.effect_rotation = sway * _breathing_gain
 	if _shake_time > 0.0:
 		_shake_time -= delta
 		var f := _shake * clampf(_shake_time, 0.0, 1.0)
