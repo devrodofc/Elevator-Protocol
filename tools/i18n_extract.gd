@@ -10,7 +10,8 @@ extends SceneTree
 ## Percorre src/ e autoload/ (*.gd, *.tres, *.tscn), sem testes, console de desenvolvimento,
 ## menu de cheats e ferramentas de arte. Em .gd, fica só o literal que parece texto de tela
 ## (com espaço, acento ou palavra capitalizada) e não é caminho, chamada de depuração ou
-## argumento de get_node/connect/etc. Em .tscn, entram text/tooltip_text/title/itens de menu e
+## argumento de get_node/connect/etc. Um literal """...""" é uma chave só, com as quebras de
+## linha dele. Em .tscn, entram text/tooltip_text/title/itens de menu e
 ## os nomes das abas de TabContainer; nós com auto_translate_mode = 2 ficam de fora.
 ## As chaves com quebra de linha são gravadas com \n (o .import usa unescape_keys=true).
 
@@ -242,9 +243,29 @@ func _skipped(path: String) -> bool:
 
 func _from_gdscript(text: String) -> Array:
 	var entries: Array = []
-	var number := 0
-	for raw in text.split("\n"):
-		number += 1
+	var lines := text.split("\n")
+	var index := 0
+	while index < lines.size():
+		var raw := lines[index]
+		index += 1
+		var number := index
+		# Literais """...""" saem inteiros daqui; o resto da linha segue o caminho normal.
+		var open := raw.find('"""')
+		while open >= 0 and _strip_comment(raw.substr(0, open)) == raw.substr(0, open):
+			var before := raw.substr(0, open)
+			var body := raw.substr(open + 3)
+			while not body.contains('"""') and index < lines.size():
+				body += "\n" + lines[index]
+				index += 1
+			var close := body.find('"""')
+			if close < 0:
+				raw = before
+				break
+			var value := body.substr(0, close).replace("\r\n", "\n").c_unescape()
+			if _is_multiline_text(before, value):
+				entries.append([value, number])
+			raw = before + body.substr(close + 3)
+			open = raw.find('"""')
 		var line := _strip_comment(raw)
 		var stripped := line.strip_edges()
 		# Anotações sem atribuição (@export_enum, @warning_ignore...) só aparecem no editor.
@@ -265,6 +286,17 @@ func _from_gdscript(text: String) -> Array:
 			if looks_like_text(value):
 				entries.append([value, number])
 	return entries
+
+
+func _is_multiline_text(before: String, value: String) -> bool:
+	if value.strip_edges().begins_with("shader_type"):
+		return false # código de shader embutido
+	var call := _call_re.search(before)
+	if call and SKIP_CALLS.has(call.get_string(1)):
+		return false
+	if _inside_skipped_call(before) or _name_re.search(before):
+		return false
+	return looks_like_text(value)
 
 
 ## Argumentos seguintes de print("...", "...") também ficam de fora.
