@@ -63,6 +63,12 @@ var _generation: int = 0
 var _phone_tween: Tween
 var _room_environment_active: bool = false
 var _city_applied: bool = false
+## Falas que a linha do tempo já soltou. `_line` é a que está na tela; igual a `_lines.size()`,
+## não há balão aberto. As anteriores a `_seen` já foram mostradas.
+var _lines: Array[Dictionary] = []
+var _line: int = 0
+var _seen: int = 0
+var _closing: bool = false
 
 
 func _ready() -> void:
@@ -151,6 +157,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		skip()
 		get_viewport().set_input_as_handled()
+	elif finished or _skipping or _closing or _lines.is_empty():
+		return
+	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept"):
+		_next_line()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_left"):
+		_previous_line()
+		get_viewport().set_input_as_handled()
 
 
 func play() -> void:
@@ -158,6 +172,10 @@ func play() -> void:
 	var generation := _generation
 	finished = false
 	_skipping = false
+	_closing = false
+	_lines.clear()
+	_line = 0
+	_seen = 0
 	walk_time = 0.0
 	walk.t_marta = INF
 	walk.t_look = INF
@@ -180,8 +198,12 @@ func play() -> void:
 				await _perform(beat["text"])
 			else:
 				await _say(beat["text"], beat["kind"])
+	# O fim espera o jogador dispensar a última fala.
+	while _alive(generation) and _line < _lines.size():
+		await get_tree().process_frame
 	if not _alive(generation):
 		return
+	_closing = true
 	if not cut_on_finish:
 		audio.release(FADE_OUT / time_scale)
 		await _fade_black(1.0, FADE_OUT)
@@ -373,15 +395,48 @@ func _set_phone(amount: float) -> void:
 	_apply_walk(walk_time)
 
 
-## Marta fala no balão da recepção; as demais falas (pensamento) são legendas.
+## Solta a fala no instante dela e segue a linha do tempo (caminhada e câmera não esperam a
+## leitura). Se ainda há fala aberta, a nova espera na fila; só o jogador troca o balão.
 func _say(text: String, speaker: String = "thought") -> void:
-	if speaker == "marta":
-		await marta.speak(text, Lines.beat_seconds({"kind": "marta", "text": text}) / time_scale, camera, get_tree())
+	_lines.append({"kind": speaker, "text": text})
+	if _line == _lines.size() - 1:
+		_show_line()
+	await _wait(Lines.beat_seconds({"kind": speaker, "text": text}))
+
+
+func _next_line() -> void:
+	if _line >= _lines.size():
 		return
-	var pace := Lines.pace(speaker)
-	await _subtitles.show_text(text, Lines.TEXT_FADE * pace / time_scale)
-	await _wait((Lines.BASE_HOLD + Lines.HOLD_PER_CHAR * text.length()) * pace)
-	await _subtitles.hide_text(Lines.TEXT_FADE * pace / time_scale)
+	if _lines[_line]["kind"] == Lines.MARTA and marta.next_page():
+		return
+	_line += 1
+	_show_line()
+
+
+## Volta uma página ou uma fala, inclusive à última dispensada. Antes da primeira, nada acontece.
+func _previous_line() -> void:
+	if _line < _lines.size() and _lines[_line]["kind"] == Lines.MARTA and marta.previous_page():
+		return
+	if _line == 0:
+		return
+	_line -= 1
+	_show_line(true)
+
+
+## Põe na tela a fala `_line` (Marta: balão; pensamento: legenda), ou nada se não houver.
+func _show_line(last_page: bool = false) -> void:
+	var line: Dictionary = _lines[_line] if _line < _lines.size() else {}
+	var kind: String = line.get("kind", "")
+	if kind != Lines.MARTA:
+		marta.cancel()
+	if kind == Lines.THOUGHT:
+		_subtitles.show_text(line["text"], Lines.TEXT_FADE * Lines.pace(kind) / time_scale)
+	else:
+		_subtitles.hide_text(Lines.TEXT_FADE / time_scale)
+	if kind == Lines.MARTA:
+		marta.speak(line["text"], camera, _line < _seen, last_page)
+	if not line.is_empty():
+		_seen = maxi(_seen, _line + 1)
 
 
 func _fade_black(target: float, duration: float) -> void:
