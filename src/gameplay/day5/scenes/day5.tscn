@@ -176,8 +176,8 @@ omni_range = 6.0
 [node name="CurveLight" type="OmniLight3D" parent="Subsolo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.4, 12.5)
 light_color = Color(0.7, 0.55, 0.45, 1)
-light_energy = 0.3
-omni_range = 4.5
+light_energy = 0.6
+omni_range = 5.5
 
 [node name="DarkCorridorLight" type="OmniLight3D" parent="Subsolo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 12.75)
@@ -264,6 +264,7 @@ offset_right = 140.0
 offset_bottom = -34.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_fonts/font = ExtResource("9_thought_font")
 theme_override_font_sizes/font_size = 12
 text = "Aperte E para interagir"
 horizontal_alignment = 1

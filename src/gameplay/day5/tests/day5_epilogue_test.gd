@@ -104,6 +104,11 @@ func _godofredo_on_screen() -> Vector2:
 	return scene.room_view.get_global_transform_with_canvas() * view
 
 
+## Quadro (textura) que o sprite de Godofredo mostra agora.
+func _godofredo_texture() -> Texture2D:
+	return (scene.godofredo.get_node("Sprite") as Sprite3D).texture
+
+
 func _epilogue(ending: int, lines: Array[String], message: String) -> void:
 	await _open(ending)
 	var expected: int = ending
@@ -146,6 +151,17 @@ func _epilogue(ending: int, lines: Array[String], message: String) -> void:
 		tip.distance_to(head) < 24.0,
 		"Ponta na cabeça de Godofredo (%.1f px)" % tip.distance_to(head)
 	)
+	# D5-CENA-2: de frente e bem iluminado na conversa (luz à frente dele, do lado da jogadora).
+	var frames: Resource = scene.godofredo.get_node("Sprite").paper_animations[0]
+	_check(
+		_godofredo_texture() == frames.frame(false, 0).texture, "Godofredo de frente na conversa"
+	)
+	var fill := scene.godofredo.get_node_or_null("Luz") as OmniLight3D
+	var lit := fill != null and fill.visible and fill.light_energy >= 1.0
+	if lit:
+		var to_light: Vector3 = fill.global_position - scene.godofredo.global_position
+		lit = to_light.dot(-to_him) > 0.0 and fill.omni_range > to_light.length()
+	_check(lit, "Godofredo iluminado pela frente, do lado da jogadora")
 
 	# Sem controle: WASD, Shift e o mouse não movem a jogadora durante a fala.
 	var before: Transform3D = player.global_transform
@@ -175,6 +191,13 @@ func _epilogue(ending: int, lines: Array[String], message: String) -> void:
 	var door: Node3D = scene.room.get_node("Entrances/EntranceRight")
 	_check(await _until(func() -> bool: return scene.beat == scene.Beat.WALKING_OUT), "Saem juntos")
 	_check(door.state == DOOR_OPEN or door.state == DOOR_OPENING, "A porta da frente abre")
+	var back_frames: Array = []
+	for step in 4:
+		back_frames.append(frames.frame(true, step).texture)
+	_check(
+		await _until(func() -> bool: return _godofredo_texture() in back_frames),
+		"Godofredo de costas só ao sair"
+	)
 	_check(
 		await _until(func() -> bool: return scene.beat == scene.Beat.OUTSIDE), "Passam pela porta"
 	)

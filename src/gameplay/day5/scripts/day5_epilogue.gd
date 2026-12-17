@@ -38,6 +38,8 @@ const EXIT_MARKERS: Array[NodePath] = [^"ExitTurn", ^"ExitBend", ^"ExitHidden"]
 const GODOFREDO_HEAD := 1.45
 ## Na saída Godofredo anda ao lado da linha da jogadora, para a câmera não atravessá-lo.
 const GODOFREDO_SIDE := Vector3(-0.5, 0.0, 0.0)
+## Luz de preenchimento, local a Godofredo: à frente dele, na altura do rosto.
+const GODOFREDO_LIGHT := Vector3(0.0, 1.5, 0.9)
 
 @export_range(0.5, 5.0, 0.1, "suffix:m/s") var walk_speed: float = 1.5
 @export_range(0.1, 3.0, 0.05, "suffix:s") var turn_time: float = 0.6
@@ -235,6 +237,15 @@ func _make_godofredo() -> Node3D:
 	sprite.source_texture = animation.base_texture
 	sprite.paper_animations = [animation]
 	actor.add_child(sprite)
+	# D5-CENA-2: luz de preenchimento à frente dele (+Z, para onde olha): de frente para a jogadora
+	# fica bem iluminado (sem ela o plano sai preto no saguão); de costas, ao sair, fica na sombra.
+	var light := OmniLight3D.new()
+	light.name = "Luz"
+	light.position = GODOFREDO_LIGHT
+	light.light_color = Color(1.0, 0.92, 0.82)
+	light.light_energy = 1.2
+	light.omni_range = 3.0
+	actor.add_child(light)
 	room.add_child(actor)
 	return actor
 

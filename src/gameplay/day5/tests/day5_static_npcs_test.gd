@@ -2,7 +2,8 @@ extends SceneTree
 ## Run with --headless --fixed-fps 60 --path <project>
 ##   -s res://src/gameplay/day5/tests/day5_static_npcs_test.gd
 ## D5-CENA item 1: Marta, Boris e Tião ficam parados no Subsolo, com quadro e orientação fixos
-## (Marta de costas, Boris de lado, Tião em 3/4) por mais que a jogadora ande e gire a câmera.
+## (Marta de costas, Tião em 3/4) por mais que a jogadora ande e gire a câmera.
+## D5-CENA-2: Boris de costas (quadros back/) e Godofredo preso à parede do fundo, sem virar.
 
 # Pontos locais ao Subsolo (XZ): corredor, porta da sala e em volta dos três NPCs.
 const VIEW_POINTS: Array[Vector2] = [
@@ -91,7 +92,7 @@ func _scenario() -> void:
 	scene._arrive()
 	await _frames(10)
 
-	var actors: Array[Node3D] = [room.marta, room.boris, room.tiao]
+	var actors: Array[Node3D] = [room.marta, room.boris, room.tiao, room.godofredo]
 	for actor in actors:
 		_check(room.is_static(actor), "%s parado antes da discussão" % actor.name)
 
@@ -107,19 +108,24 @@ func _scenario() -> void:
 	var marta_back: Texture2D = (
 		room.marta.get_node("Sprite").paper_animations[0].frame(true, 0).texture
 	)
-	var boris_front: Texture2D = (
-		room.boris.get_node("Sprite").paper_animations[0].frame(false, 0).texture
+	var boris_back: Texture2D = (
+		room.boris.get_node("Sprite").paper_animations[0].frame(true, 0).texture
 	)
 	var tiao_front: Texture2D = (
 		room.tiao.get_node("Sprite").paper_animations[0].frame(false, 0).texture
 	)
 	_check(first[room.marta]["texture"] == marta_back, "Marta mostra o quadro de costas")
-	_check(first[room.boris]["texture"] == boris_front, "Boris mostra o quadro parado de frente")
+	_check(first[room.boris]["texture"] == boris_back, "Boris mostra o quadro de costas (back/)")
 	_check(first[room.tiao]["texture"] == tiao_front, "Tião mostra o quadro parado de frente")
 	var marta_angle := _angle_to_door(room.marta)
 	_check(marta_angle > 120.0, "Plano de Marta de costas para a porta (%.1f°)" % marta_angle)
 	var boris_angle := _angle_to_door(room.boris)
-	_check(absf(boris_angle - room.boris_side_angle) < 1.0, "Boris de lado (%.1f°)" % boris_angle)
+	_check(boris_angle > 120.0, "Plano de Boris de costas para a porta (%.1f°)" % boris_angle)
+	# Godofredo: preso à parede do fundo (z 19,25), voltado para dentro da sala.
+	var wall_gap: float = 19.25 - room.godofredo.position.z
+	_check(wall_gap > 0.0 and wall_gap <= 0.22, "Godofredo junto à parede nova (%.2f m)" % wall_gap)
+	var inward: float = room.godofredo.get_node("Sprite").global_basis.z.dot(Vector3.FORWARD)
+	_check(inward > 0.999, "Plano de Godofredo voltado para dentro da sala")
 	var tiao_angle := _angle_to_door(room.tiao)
 	_check(
 		absf(tiao_angle - room.tiao_three_quarter_angle) < 1.0, "Tião em 3/4 (%.1f°)" % tiao_angle

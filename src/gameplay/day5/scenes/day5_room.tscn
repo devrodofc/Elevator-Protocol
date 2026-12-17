@@ -188,7 +188,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.47, 1.1, 10)
 mesh = SubResource("Mesh_service_door")
 
 [node name="Godofredo" type="Node3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19, 0, 17.55)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19, 0, 19.04)
 
 [node name="Sprite" type="Sprite3D" parent="Godofredo"]
 pixel_size = 0.0075

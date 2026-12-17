@@ -5,10 +5,23 @@ extends Node3D
 ## instanciada com a origem no chão) ou imagem (.png/.webp, sprite PAPER parado, base no chão).
 ## Sem arquivo, o ponto fica vazio, sem erro. Metadados opcionais no marcador: "pixel_size" (float)
 ## e "flat" (true: a imagem deitada no chão, como uma mancha).
+## D5-CENA-2: com o metadado "piece" (head, arm ou leg), o marcador usa a arte de `pieces_directory`
+## recortada ao conteúdo (PIECES), em escala própria. Sem billboard nem colisão: rotação fixa do
+## marcador. Deitada: -90° em X a 0,02 m do chão ("lift" soma desnível na pilha). Em pé: base no
+## chão (mais "lift"), plano voltado para +Z do marcador (o interior da sala).
 
 const EXTENSIONS: Array[String] = ["tscn", "scn", "png", "webp"]
+## Recorte (px) do conteúdo opaco de cada imagem 256 × 256 e tamanho do pixel (m): cabeça ~0,4 m
+## de largura com a poça, braço ~0,68 m e perna ~0,97 m.
+const PIECES: Dictionary = {
+	"head": {"region": Rect2(48, 120, 160, 120), "pixel_size": 0.0025},
+	"arm": {"region": Rect2(72, 192, 152, 40), "pixel_size": 0.0045},
+	"leg": {"region": Rect2(56, 200, 176, 48), "pixel_size": 0.0055},
+}
+const FLAT_HEIGHT := 0.02
 
 @export_dir var directory: String = "res://src/gameplay/day5/props/body_parts"
+@export_dir var pieces_directory: String = "res://src/gameplay/day5/assets/props/body_parts"
 @export_range(0.001, 0.05, 0.0005) var pixel_size: float = 0.0075
 
 ## Marcador → nó colocado (só os pontos com arquivo).
@@ -37,6 +50,9 @@ func slots() -> Array[Marker3D]:
 
 ## O primeiro arquivo existente para o marcador, ou "" (ResourceLoader.exists não acusa erro).
 func file_for(marker: Marker3D) -> String:
+	if marker.has_meta("piece"):
+		var piece_path := "%s/%s.png" % [pieces_directory, marker.get_meta("piece")]
+		return piece_path if ResourceLoader.exists(piece_path) else ""
 	for extension in EXTENSIONS:
 		var path := "%s/%s.%s" % [directory, String(marker.name).to_lower(), extension]
 		if ResourceLoader.exists(path):
@@ -58,6 +74,20 @@ func _make(path: String, marker: Marker3D) -> Node3D:
 	sprite.shaded = true
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	if marker.has_meta("piece"):
+		var spec: Dictionary = PIECES[marker.get_meta("piece")]
+		var region: Rect2 = spec["region"]
+		sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		sprite.region_enabled = true
+		sprite.region_rect = region
+		sprite.pixel_size = spec["pixel_size"]
+		var lift: float = marker.get_meta("lift", 0.0)
+		if marker.get_meta("flat", false):
+			sprite.rotation.x = -PI * 0.5
+			sprite.position.y = FLAT_HEIGHT + lift
+		else:
+			sprite.position.y = region.size.y * sprite.pixel_size * 0.5 + lift
+		return sprite
 	var half: float = texture.get_height() * sprite.pixel_size * 0.5
 	if marker.get_meta("flat", false):
 		sprite.rotation.x = -PI * 0.5
