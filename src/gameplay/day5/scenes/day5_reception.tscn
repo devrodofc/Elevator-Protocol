@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://g33k8dvq7w1h" path="res://src/gameplay/reception_25d/scenes/reception.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_reception.gd" id="2_script"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_player.gd" id="3_player"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_player"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="StyleBoxFlat" id="Style_key"]
+bg_color = Color(0.92, 0.89, 0.8, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.15, 0.13, 0.12, 1)
+
+[node name="Day5Reception" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="VisitorGround" parent="RoomViewport/Room"]
+visible = false
+
+[node name="ReceptionCamera" parent="RoomViewport/Room"]
+process_mode = 4
+
+[node name="Player" type="CharacterBody3D" parent="RoomViewport/Room"]
+process_mode = 4
+script = ExtResource("3_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomViewport/Room/Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_player")
+
+[node name="Head" type="Node3D" parent="RoomViewport/Room/Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="RoomViewport/Room/Player/Head"]
+fov = 70.0
+near = 0.03
+
+[node name="VisitorMovementTest" parent="." index="3"]
+enabled = false
+
+[node name="ElevatorSelection" parent="." index="5"]
+enabled = false
+
+[node name="DebugFreeCamera" parent="." index="6"]
+enable_debug_exploration = false
+
+[node name="Day5UI" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="Thought" type="Label" parent="Day5UI"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 70.0
+offset_right = 230.0
+offset_bottom = 120.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Prompt" type="Label" parent="Day5UI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -54.0
+offset_right = 160.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="Tutorial" type="Control" parent="Day5UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -92.0
+offset_right = 116.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="KeyW" type="Label" parent="Day5UI/Tutorial"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 26.0
+offset_right = 48.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "W"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyA" type="Label" parent="Day5UI/Tutorial"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_top = 26.0
+offset_right = 22.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyS" type="Label" parent="Day5UI/Tutorial"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 26.0
+offset_top = 26.0
+offset_right = 48.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyD" type="Label" parent="Day5UI/Tutorial"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 52.0
+offset_top = 26.0
+offset_right = 74.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoveLabel" type="Label" parent="Day5UI/Tutorial"]
+layout_mode = 0
+offset_top = 54.0
+offset_right = 100.0
+offset_bottom = 74.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 12
+
+[node name="Fade" type="ColorRect" parent="Day5UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

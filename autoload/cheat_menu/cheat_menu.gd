@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")
 const FONTE_BOLD := preload("res://assets/fonts/pixeloid_sans_bold.ttf")
+const DAY5_RECEPTION_SCENE := "res://src/gameplay/day5/scenes/day5_reception.tscn"
 
 var _root: Control
 var _first_button: Button
@@ -108,6 +109,14 @@ func go_to_menu() -> void:
 	SceneTransition.transition_to(CampaignRun.URBAN_MENU_SCENE)
 
 
+## Entrada isolada do Dia 5 (day5_reception), sem campanha: a ligação é da sprint 44.
+func go_to_day5_scene() -> void:
+	if not _can_use():
+		return
+	_finish_departure()
+	SceneTransition.transition_to(DAY5_RECEPTION_SCENE)
+
+
 func _finish_departure() -> void:
 	_switching = true
 	_root.hide()
@@ -167,6 +176,7 @@ func _build_ui() -> void:
 	for day in range(1, CampaignSaveStore.Format.FINAL_DAY + 1):
 		var button := _add_button(lista, "Dia %d" % day, go_to_day.bind(day))
 		button.disabled = CampaignRun.schedule_for_day(day) == null
+	_add_button(lista, "Dia 5 (cena)", go_to_day5_scene)
 	_add_button(lista, "Menu inicial", go_to_menu)
 
 	var dica := Label.new()

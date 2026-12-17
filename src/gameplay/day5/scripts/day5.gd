@@ -92,6 +92,17 @@ func _physics_process(delta: float) -> void:
 				_shake()
 
 
+## Entrada pela recepção do Dia 5 (day5_reception): a viagem já aconteceu lá, no escuro.
+## Põe a jogadora na cabine do Subsolo, de frente para a saída, e chega.
+func start_in_subsolo() -> void:
+	if stage != Stage.WAITING:
+		return
+	player.global_position = subsolo.to_global(Vector3(0.0, player.position.y, -1.5))
+	player.rotation.y = PI
+	player.reset_physics_interpolation()
+	_arrive()
+
+
 func _shake() -> void:
 	var envelope: float = sin(PI * travel_elapsed / travel_time)
 	var amount: float = shake_strength * envelope
