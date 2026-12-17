@@ -13,9 +13,9 @@
 [ext_resource type="Script" uid="uid://bplmrbmketnx8" path="res://src/gameplay/reception_25d/scripts/elevator_selection_ui.gd" id="11_selection_ui"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/elevator_01_visual.tscn" id="12_elevator_visual"]
 [ext_resource type="Script" uid="uid://cb1eplgcyy0rn" path="res://src/gameplay/reception_25d/scripts/debug_free_camera.gd" id="13_free_camera"]
-[ext_resource type="Texture2D" uid="uid://g7c1hboa1cf8" path="res://assets/external/ambientcg/floor_albedo.jpg" id="tex_floor_albedo"]
-[ext_resource type="Texture2D" uid="uid://dvcb8spyfswje" path="res://assets/external/ambientcg/floor_normal.jpg" id="tex_floor_normal"]
-[ext_resource type="Texture2D" uid="uid://bpvrw5ponpr4c" path="res://assets/external/ambientcg/floor_roughness.jpg" id="tex_floor_roughness"]
+[ext_resource type="Texture2D" uid="uid://brsv16r4toi2k" path="res://assets/external/polyhaven/laminate_floor_02_diff_1k_rot90.jpg" id="tex_floor_albedo"]
+[ext_resource type="Texture2D" uid="uid://doneqdm6hyyq5" path="res://assets/external/polyhaven/laminate_floor_02_nor_gl_1k_rot90.jpg" id="tex_floor_normal"]
+[ext_resource type="Texture2D" uid="uid://cddj08ge2kqw2" path="res://assets/external/polyhaven/laminate_floor_02_rough_1k_rot90.jpg" id="tex_floor_roughness"]
 [ext_resource type="Texture2D" uid="uid://c8mnc1keigr1d" path="res://assets/external/ambientcg/wall_albedo.jpg" id="tex_wall_albedo"]
 [ext_resource type="Texture2D" uid="uid://0eq056k3grc8" path="res://assets/external/ambientcg/wall_normal.jpg" id="tex_wall_normal"]
 [ext_resource type="Texture2D" uid="uid://bepxw6xkuf4u6" path="res://assets/external/ambientcg/wall_roughness.jpg" id="tex_wall_roughness"]
@@ -35,15 +35,15 @@ ambient_light_energy = 0.65
 reflected_light_source = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.4727, 0.5463, 0.6199, 1)
+albedo_color = Color(0.55, 0.4, 0.39, 1)
 albedo_texture = ExtResource("tex_floor_albedo")
-roughness = 0.8
+roughness = 1.0
 roughness_texture = ExtResource("tex_floor_roughness")
 roughness_texture_channel = 0
 normal_enabled = true
-normal_scale = 0.5
+normal_scale = 0.6
 normal_texture = ExtResource("tex_floor_normal")
-uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_scale = Vector3(0.59, 0.59, 0.59)
 uv1_triplanar = true
 uv1_world_triplanar = true
 
