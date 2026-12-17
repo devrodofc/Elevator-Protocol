@@ -36,7 +36,7 @@ func _run() -> void:
 ## Caixa de fala (balões, Marta do Prólogo): traduz antes de paginar.
 func _speech() -> void:
 	var dialogue: CanvasLayer = root.get_node("Dialogue")
-	var line := "Eu sou Marta, sua supervisora!"
+	var line := "Eu sou a Marta, sua supervisora!"
 	dialogue.display_dialogue("Marta", line)
 	await process_frame
 	var shown: String = dialogue._text_label.text
