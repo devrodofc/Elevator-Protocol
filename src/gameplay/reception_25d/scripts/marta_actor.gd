@@ -8,6 +8,8 @@ const Paper = preload("res://src/gameplay/reception_25d/scripts/paper_dialogue.g
 const Cabin = preload("res://src/gameplay/reception_25d/scripts/elevator_door.gd")
 const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd")
 const CABIN: String = "Elevator02"
+const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
+const MARTA_PAPER = preload("res://src/npcs/assets/marta/paper_animation.tres")
 const DEFAULT_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const ANGER_SPRITE = preload("res://src/npcs/assets/marta/marta_anger.png")
 
@@ -47,7 +49,12 @@ func setup(owner_scene: Node2D) -> void:
 	_room.add_child(ground)
 	ground.hide()
 	sprite = ground.get_node("TestVisitor")
-	sprite.apply_visit_texture(default_sprite)
+	var paper_sprite := sprite as PaperSprite
+	if default_sprite == DEFAULT_SPRITE and MARTA_PAPER not in paper_sprite.paper_animations:
+		# Standalone reception fixtures do not inherit the 3D scene's animation list.
+		paper_sprite.paper_animations = paper_sprite.paper_animations.duplicate()
+		paper_sprite.paper_animations.append(MARTA_PAPER)
+	paper_sprite.apply_visit_texture(default_sprite)
 	movement = Movement.new()
 	movement.visitor = ground
 	movement.floor_reference = _service_point
