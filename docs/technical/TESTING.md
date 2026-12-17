@@ -47,6 +47,8 @@ Caminho histórico do executável na máquina do Gustavo:
 | Clique avança falas (balão 3D, narração, ligação) | `src/gameplay/reception_25d/tests/reception_click_advance_test.gd` | `CLICK_ADVANCE_RESULT ... failures=0` |
 | Seletor e replay | `tests/campaign_saves/campaign_replay_test.gd` com o ambiente abaixo | `CAMPAIGN_REPLAY_RESULT ... failures=0` |
 | Preferências do menu urbano | `tests/campaign_saves/menu_preferences_test.gd` com o ambiente abaixo | `MENU_PREFERENCES_RESULT ... failures=0` |
+| Idioma, `tr()`, seletores e paridade do CSV | `tests/i18n/i18n_test.gd` com `ELEVATOR_QA_DIR` e `XDG_*` isolados; `tools/i18n_parity.gd` valida só o CSV | `I18N_RESULT ... failures=0` |
+| Texto em inglês nos pontos de exibição (fala, HUD, relatório, Prólogo, Dia 5) | `tests/i18n/i18n_display_test.gd` com `XDG_*` isolados; usa `Locale.apply_language`, que não grava preferências | `I18N_DISPLAY_RESULT ... failures=0` |
 
 Use `--fixed-fps 60` nas suítes de `reception_25d/tests/`. Para executar o teste do balcão, use
 `"$G" --headless --fixed-fps 60 --path . -s res://src/gameplay/reception_25d/tests/reception_desk_test.gd`.

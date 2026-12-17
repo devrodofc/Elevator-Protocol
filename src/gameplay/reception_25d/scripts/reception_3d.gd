@@ -171,7 +171,7 @@ func _create_desk() -> void:
 	_names = {desk.book: "Livro de Regras", desk.clipboard: "Prancheta de Andares",
 		desk.confirm: "Confirmar", devices.phone: "Telefone", devices.alarm: "ALARME do elevador"}
 	for code in desk.buttons:
-		_names[desk.buttons[code]] = "Negar acesso" if code == 999 else ("Subsolo" if code == -1 else "%dº andar" % code)
+		_names[desk.buttons[code]] = "Negar acesso" if code == 999 else ("Subsolo" if code == -1 else tr("%dº andar") % code)
 
 
 func _finish_setup() -> void:
@@ -341,7 +341,7 @@ func _process(delta: float) -> void:
 	hud.set_status(status, not _service_help_done)
 	hud.set_warnings(story.warnings, story.MAX_WARNINGS)
 	hud.set_wrong_dispatches(session.wrong_dispatches)
-	hud.set_day("DIA %d   ·   Atendidos %d/%d" % [session.day_number, session.served_count, _day_total])
+	hud.set_day(tr("DIA %d   ·   Atendidos %d/%d") % [session.day_number, session.served_count, _day_total])
 
 
 # --- day flow (horror versions of the presentation's beats) ------------------------------------
@@ -431,7 +431,7 @@ func _skip_intro(generation: int) -> void:
 		return
 	director.marta_gone()
 	desk.set_marta_present(false)
-	hud.toast("Dia %d · de novo" % session.day_number, 2.0)
+	hud.toast(tr("Dia %d · de novo") % session.day_number, 2.0)
 	_begin_visit()
 
 
@@ -1151,7 +1151,7 @@ func _commit_shift(generation: int, proximo: DayScheduleConfig, result: Dictiona
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
-		"Dia %d" % proximo.dia_numero if proximo else "")
+		tr("Dia %d") % proximo.dia_numero if proximo else "")
 
 
 ## Last day: the lights go out and Marta's cabin descends with you watching; the ones you sent down wait.
@@ -1299,7 +1299,7 @@ func _offer_save_retry(message: String, retry: Callable) -> void:
 	var dialog := ConfirmationDialog.new()
 	dialog.name = "CampaignSaveError"
 	dialog.title = "Falha ao salvar"
-	dialog.dialog_text = message + "\nA próxima etapa ainda não foi iniciada."
+	dialog.dialog_text = tr(message) + tr("\nA próxima etapa ainda não foi iniciada.")
 	dialog.ok_button_text = "Tentar novamente"
 	dialog.cancel_button_text = "Voltar ao menu"
 	add_child(dialog)
@@ -1348,7 +1348,7 @@ func _skip_day() -> void:
 	session.begin_transition()
 	Dialogue.clear_dialogue()
 	SceneTransition.transition_to(_shift_scene_path() if proximo else schedule.cena_final,
-		"Dia %d" % proximo.dia_numero if proximo else "")
+		tr("Dia %d") % proximo.dia_numero if proximo else "")
 
 
 func claim_speech_hint(character: String) -> bool:

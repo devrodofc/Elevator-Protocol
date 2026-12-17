@@ -217,7 +217,7 @@ func _refresh_subtitle() -> void:
 	elif step == Step.DISCUSSION and player_inside():
 		entry = Lines.DISCUSSION[_line]
 	if entry.has("text"):
-		_hud.set_subtitle("%s: %s" % [entry["speaker"], entry["text"]])
+		_hud.set_subtitle("%s: %s" % [tr(entry["speaker"]), tr(entry["text"])])
 	else:
 		_hud.set_subtitle("")
 

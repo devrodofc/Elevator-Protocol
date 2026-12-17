@@ -13,6 +13,9 @@ var failures: int = 0
 var sections_done: int = 0
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	create_timer(1500).timeout.connect(func(): quit(1))
 	call_deferred("_run")
 

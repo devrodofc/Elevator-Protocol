@@ -500,7 +500,7 @@ func _missed_call() -> void:
 	var caller: String = call.get("caller", "")
 	call = {}
 	if kind == "essential":
-		_warn("Chamada da %s perdida · advertência" % caller)
+		_warn(tr("Chamada da %s perdida · advertência") % caller)
 	elif from_boss and kind == "guest":
 		_warn("Chamada do Godofredo perdida · advertência")
 	else:
@@ -540,7 +540,7 @@ func _answer() -> void:
 		lines = []
 		presentation.hud.toast("Sem candidato disponível para o 6º andar.")
 	for line in lines:
-		if not await presentation.hud.show_call(caller, str(line).replace("{nome}", nome)):
+		if not await presentation.hud.show_call(caller, tr(str(line)).replace("{nome}", nome)):
 			completed = false
 			break
 	if completed and not nome.is_empty() and not _fired and presentation._still(generation):
@@ -569,7 +569,7 @@ func _publish_guest(guest: Dictionary) -> void:
 	_add_guard()
 	session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
 	presentation.desk.cue_book()
-	presentation.hud.toast("Autorização anotada no Livro de Regras: %s" % nome)
+	presentation.hud.toast(tr("Autorização anotada no Livro de Regras: %s") % nome)
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -745,16 +745,16 @@ func _on_ride_resolved(result: Dictionary) -> void:
 	match outcome:
 		"saved":
 			saved += 1
-			presentation.hud.toast("Você salvou %s" % passenger)
+			presentation.hud.toast(tr("Você salvou %s") % passenger)
 			_queue_reaction(Lines.ALARM_SAVED)
 		"saved_basement":
 			saved += 1
-			presentation.hud.toast("Você impediu %s de descer" % passenger)
+			presentation.hud.toast(tr("Você impediu %s de descer") % passenger)
 			_queue_reaction(Lines.ALARM_SAVED_BASEMENT)
 		"taken", "basement":
 			if outcome == "taken":
 				taken += 1
-				presentation.hud.toast("%s sumiu no elevador" % passenger)
+				presentation.hud.toast(tr("%s sumiu no elevador") % passenger)
 			else:
 				basement += 1
 			var texture: Texture2D = result["texture"]
@@ -1032,14 +1032,14 @@ func _uncertain() -> bool:
 func report_text() -> String:
 	var session = presentation.session
 	var lines := [
-		"RELATÓRIO DO TURNO · DIA %d" % day,
+		tr("RELATÓRIO DO TURNO · DIA %d") % day,
 		"",
-		"Atendidos: %d" % session.served_count,
-		"Salvos pelo alarme: %d" % saved,
-		"Mandados ao subsolo: %d" % basement,
-		"Desaparecidos no elevador: %d%s" % [taken, " ?" if _uncertain() else ""],
-		"Erros de encaminhamento: %d" % session.wrong_dispatches,
-		"Advertências: %d/%d" % [warnings, MAX_WARNINGS],
+		tr("Atendidos: %d") % session.served_count,
+		tr("Salvos pelo alarme: %d") % saved,
+		tr("Mandados ao subsolo: %d") % basement,
+		tr("Desaparecidos no elevador: %d%s") % [taken, " ?" if _uncertain() else ""],
+		tr("Erros de encaminhamento: %d") % session.wrong_dispatches,
+		tr("Advertências: %d/%d") % [warnings, MAX_WARNINGS],
 		"",
 		Lines.REPORT_NOTE.get(day, ""),
 	]

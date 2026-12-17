@@ -163,18 +163,18 @@ func set_status(text: String, show_service_help: bool = true) -> void:
 		shown = ""
 	elif confirming:
 		var what := text.trim_prefix("Confirmar ").trim_suffix(" em OK")
-		shown = "Aperte Confirmar para %s" % ("negar o acesso" if what == "recusa" else
-			("mandar ao subsolo" if what == "-1" else "mandar ao %sº andar" % what))
-	status_label.text = shown
+		shown = tr("Aperte Confirmar para %s") % (tr("negar o acesso") if what == "recusa" else
+			(tr("mandar ao subsolo") if what == "-1" else tr("mandar ao %sº andar") % what))
+	status_label.text = tr(shown)
 	_status_box.visible = not shown.is_empty()
 
 
 func set_day(text: String) -> void:
-	day_label.text = text
+	day_label.text = tr(text)
 
 
 func set_tooltip(text: String) -> void:
-	tooltip.text = text
+	tooltip.text = tr(text)
 	_tooltip_box.visible = not text.is_empty()
 
 
@@ -203,6 +203,7 @@ func _process(delta: float) -> void:
 
 ## Dark screen with typed text (tutorial). Space completes, then continues.
 func show_narration(text: String, chars_per_second: float = 40.0) -> void:
+	text = tr(text)
 	narration.show()
 	narration.modulate.a = 1.0
 	narration_label.text = text
@@ -246,12 +247,12 @@ func clear_narration_text() -> void:
 
 
 func set_warnings(count: int, maximum: int) -> void:
-	warnings_label.text = "Advertências: %d/%d" % [count, maximum] if count > 0 else ""
+	warnings_label.text = tr("Advertências: %d/%d") % [count, maximum] if count > 0 else ""
 
 
 ## Short message in the middle of the screen.
 func toast(text: String, seconds: float = 3.0) -> void:
-	_toast.text = text
+	_toast.text = tr(text)
 	_toast_time = seconds
 	_toast_box.show()
 
@@ -259,8 +260,9 @@ func toast(text: String, seconds: float = 3.0) -> void:
 ## Phone call box (top left, under the day). Types the line, then waits for Space or its reading time.
 ## Returns false if the box was closed from outside.
 func show_call(caller: String, text: String, spooky: bool = false) -> bool:
+	text = tr(text)
 	_call_box.show()
-	_call_title.text = "TELEFONE · " + caller
+	_call_title.text = tr("TELEFONE · %s") % tr(caller)
 	_call_title.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2) if spooky else Color(1.0, 0.6, 0.45))
 	_call_text.text = text
 	_call_text.visible_ratio = 0.0
@@ -286,7 +288,11 @@ func hide_call() -> void:
 
 ## Full-screen shift report; Space (or 9 s) continues.
 func show_report(text: String) -> void:
-	_report_text.text = text
+	# Linha a linha: as linhas fixas e a nota da Marta têm chave própria no CSV.
+	var lines := PackedStringArray()
+	for line in text.split("\n"):
+		lines.append(tr(line) if not line.is_empty() else line)
+	_report_text.text = "\n".join(lines)
 	_report.modulate.a = 0.0
 	_report.show()
 	_report_done = false
@@ -352,4 +358,4 @@ func _advance_narration() -> void:
 
 
 func set_wrong_dispatches(count: int) -> void:
-	wrong_dispatches_label.text = "Encaminhamentos incorretos: %d/3" % count if count > 0 else ""
+	wrong_dispatches_label.text = tr("Encaminhamentos incorretos: %d/3") % count if count > 0 else ""

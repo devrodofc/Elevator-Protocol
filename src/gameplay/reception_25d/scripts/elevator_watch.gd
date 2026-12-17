@@ -326,7 +326,7 @@ func start_ride(
 		_lurker_holder.hide()
 	_show_feed(true)
 	_set_floor(-1 if final_ascent else 0)
-	title.text = "CAM ELEV %s  ● REC" % str(cabin.name).right(2)
+	title.text = tr("CAM ELEV %s  ● REC") % str(cabin.name).right(2)
 	await _wait(0.6)
 	if version != _version:
 		return

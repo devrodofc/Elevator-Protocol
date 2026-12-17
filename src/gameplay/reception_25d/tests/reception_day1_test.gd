@@ -16,6 +16,9 @@ var outcomes: Array[String] = []
 
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	call_deferred("_run")
 
 
@@ -41,6 +44,14 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 
+func _wait_scene(path: String) -> bool:
+	for frame in 1200:
+		if is_instance_valid(current_scene) and current_scene.scene_file_path == path:
+			return true
+		await process_frame
+	return false
+
+
 func _scenario() -> bool:
 	var Presenter = load("res://src/gameplay/reception_25d/scripts/reception_presentation.gd")
 	load("res://src/gameplay/reception_25d/scripts/reception_3d.gd")._retry_day = 0
@@ -50,7 +61,16 @@ func _scenario() -> bool:
 	Presenter.dia_em_andamento = null
 	var store := CampaignSaveStore.new("user://qa_day1_%d" % Time.get_ticks_usec())
 	var started: Dictionary = run.start_new_campaign(1, store)
-	check(started.error == OK, "A new campaign opens the tutorial")
+	check(started.error == OK, "A new campaign starts")
+	check(await _wait_scene(run.PROLOGUE_SCENE) and run.checkpoint == "prologue",
+		"A new campaign opens the prologue")
+	if run.checkpoint != "prologue":
+		return false
+	key(KEY_ESCAPE)
+	check(await _wait_scene(run.TUTORIAL_SCENE) and run.checkpoint == "tutorial",
+		"Skipping the prologue opens the tutorial")
+	if run.checkpoint != "tutorial":
+		return false
 	var scene: Node = null
 	var tutorial_instance := 0
 	var tutorial_at_desk := false

@@ -1,0 +1,825 @@
+keys,en,pt_BR
+[Espaço/clique] continuar,[Space/click] continue,[Espaço/clique] continuar
+[Espaço/clique] acelerar,[Space/click] speed up,[Espaço/clique] acelerar
+Nome Do NPC,NPC Name,Nome Do NPC
+Texto informando sobre o que o npc está fazendo aqui e para onde ele pretende ir,Text describing what the NPC is doing here and where they plan to go,Texto informando sobre o que o npc está fazendo aqui e para onde ele pretende ir
+[Espaço] acelerar,[Space] speed up,[Espaço] acelerar
+Dia 1,Day 1,Dia 1
+já existe um final iniciado nesta instância,a final has already been started in this instance,já existe um final iniciado nesta instância
+desfecho da perseguição inválido: %s (esperado escaped ou captured),invalid chase outcome: %s (expected escaped or captured),desfecho da perseguição inválido: %s (esperado escaped ou captured)
+escolha do Geraldo ausente (esperado S ou X): erro de continuidade,Geraldo's choice missing (expected S or X): continuity error,escolha do Geraldo ausente (esperado S ou X): erro de continuidade
+escolha do Geraldo inválida: %s (esperado S ou X),invalid Geraldo choice: %s (expected S or X),escolha do Geraldo inválida: %s (esperado S ou X)
+GERALDO,GERALDO,GERALDO
+GODOFREDO,GODOFREDO,GODOFREDO
+Game Over,Game Over,Game Over
+Tentar novamente,Try again,Tentar novamente
+Parados aí! Vocês estão presos por atividade suspeita!,Freeze! You're under arrest for suspicious activity!,Parados aí! Vocês estão presos por atividade suspeita!
+Viemos procurar nosso chefe delegado.,We came looking for our police chief.,Viemos procurar nosso chefe delegado.
+"Parabéns, garota, você me salvou. Ainda bem que aqueles policiais apareceram para te salvar. Não sei o que aconteceria se aquele brutamontes te pegasse.","Congratulations, girl, you saved me. Thank goodness those cops showed up to save you. I don't know what would have happened if that big brute had caught you.","Parabéns, garota, você me salvou. Ainda bem que aqueles policiais apareceram para te salvar. Não sei o que aconteceria se aquele brutamontes te pegasse."
+"Expliquei para os policiais que você me salvou. Meus parabéns, você é uma heroína.","I explained to the officers that you saved me. Congratulations, you're a hero.","Expliquei para os policiais que você me salvou. Meus parabéns, você é uma heroína."
+Vamos fugir daqui antes que ele nos alcance!,Let's get out of here before he catches up with us!,Vamos fugir daqui antes que ele nos alcance!
+Aperte E para interagir,Press E to interact,Aperte E para interagir
+MARTA,MARTA,MARTA
+"Esses dois já nos deram problemas demais. Desde que o delegado apareceu, as coisas começaram a sair do controle.","Those two have given us too much trouble already. Ever since the chief showed up, things started spinning out of control.","Esses dois já nos deram problemas demais. Desde que o delegado apareceu, as coisas começaram a sair do controle."
+TIÃO,TIÃO,TIÃO
+Eu contratei vocês justamente para evitar esse tipo de problema.,I hired you precisely to avoid this kind of problem.,Eu contratei vocês justamente para evitar esse tipo de problema.
+Fiz tudo o que o senhor pediu! Não é culpa minha se começaram a procurar pelos desaparecidos.,I did everything you asked! It's not my fault they started looking for the missing people.,Fiz tudo o que o senhor pediu! Não é culpa minha se começaram a procurar pelos desaparecidos.
+BORIS,BORIS,BORIS
+Posso resolver.,I can handle it.,Posso resolver.
+"Ainda não, Boris. Temos compromissos a cumprir.","Not yet, Boris. We have commitments to keep.","Ainda não, Boris. Temos compromissos a cumprir."
+E as encomendas desta semana?,And this week's orders?,E as encomendas desta semana?
+Os compradores estão esperando. E não gostam de esperar.,The buyers are waiting. And they don't like to wait.,Os compradores estão esperando. E não gostam de esperar.
+Algumas dessas pessoas ainda estão vivas...,Some of these people are still alive...,Algumas dessas pessoas ainda estão vivas...
+Desde quando isso é um problema para você?,Since when is that a problem for you?,Desde quando isso é um problema para você?
+"Ninguém paga pelo nome, pela profissão ou pela história dessas pessoas. Pagam pelo que elas têm de valor.","Nobody pays for these people's names, professions or stories. They pay for what they have of value.","Ninguém paga pelo nome, pela profissão ou pela história dessas pessoas. Pagam pelo que elas têm de valor."
+Agora terminem o serviço. Amanhã teremos mais trabalho.,Now finish the job. Tomorrow we'll have more work.,Agora terminem o serviço. Amanhã teremos mais trabalho.
+Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.,I'm going to take care of a few things. I hope everything is settled when I get back.,Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.
+"Pode deixar, senhor.","You can count on it, sir.","Pode deixar, senhor."
+PRECISO CORRER!,I HAVE TO RUN!,PRECISO CORRER!
+"Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!","You shouldn't have come here, rookie. She's crazy! She'll kill us all!","Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!"
+%s: %s,%s: %s,%s: %s
+1º andar,1st floor,1º andar
+Nome da Empresa,Company Name,Nome da Empresa
+Breve descrição para que o jogador saiba que é a empresa,Short description so the player knows this is the company,Breve descrição para que o jogador saiba que é a empresa
+Regras do dia,Today's rules,Regras do dia
+Nenhuma regra extra.,No extra rules.,Nenhuma regra extra.
+Acertos: %d,Correct: %d,Acertos: %d
+Erros: %d,Mistakes: %d,Erros: %d
+Status: %s,Status: %s,Status: %s
+Carga concluída,Workload complete,Carga concluída
+Turno instável,Shift unstable,Turno instável
+Falha ao salvar,Save failed,Falha ao salvar
+\nA próxima etapa ainda não foi iniciada.,\nThe next stage hasn't started yet.,\nA próxima etapa ainda não foi iniciada.
+Voltar ao menu,Back to menu,Voltar ao menu
+Fazia um bom tempo que eu estava desempregada.,I'd been unemployed for quite a while.,Fazia um bom tempo que eu estava desempregada.
+"Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta.","I'd sent my résumé everywhere, but never got an answer.","Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta."
+Até que apareceu aquela vaga de recepcionista.,Until that receptionist opening came up.,Até que apareceu aquela vaga de recepcionista.
+"Não exigiam experiência, o salário era bom e fui contratada rápido demais.","They didn't require experience, the pay was good, and I was hired way too fast.","Não exigiam experiência, o salário era bom e fui contratada rápido demais."
+"Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada.","I even tried researching the company, but I found almost nothing.","Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada."
+Nem consegui descobrir direito com o que eles trabalhavam.,I couldn't even figure out exactly what they did.,Nem consegui descobrir direito com o que eles trabalhavam.
+"O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista.","The strangest part was that every month or two, a new receptionist opening would appear.","O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista."
+"Pelo visto, ninguém durava muito tempo lá.","Apparently, nobody lasted long there.","Pelo visto, ninguém durava muito tempo lá."
+"Não era muito animador, mas...","It wasn't very encouraging, but...","Não era muito animador, mas..."
+Eu precisava daquele emprego.,I needed that job.,Eu precisava daquele emprego.
+Bom... pelo menos o lugar parece decente.,Well... at least the place looks decent.,Bom... pelo menos o lugar parece decente.
+Ué... cadê todo mundo?,Huh... where is everybody?,Ué... cadê todo mundo?
+Disseram pra eu vir direto pra recepção.,They told me to come straight to the reception.,Disseram pra eu vir direto pra recepção.
+"Bom, acho que é só esperar alguém aparecer.","Well, I guess I just wait for someone to show up.","Bom, acho que é só esperar alguém aparecer."
+VOCÊ CHEGOU!,YOU'RE HERE!,VOCÊ CHEGOU!
+QUE SUSTO!,WHAT A SCARE!,QUE SUSTO!
+De onde ela saiu?!,Where did she come from?!,De onde ela saiu?!
+"Ai, desculpa! Não queria te assustar!","Oh, sorry! I didn't mean to scare you!","Ai, desculpa! Não queria te assustar!"
+Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!,"You must be our new receptionist! Welcome, welcome!",Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!
+"Eu sou Marta, sua supervisora!","I'm Marta, your supervisor!","Eu sou Marta, sua supervisora!"
+"Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!","I'll show you how everything works around here. It's a very simple job, you'll see!","Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!"
+"Bom, vamos começar?","Well, shall we get started?","Bom, vamos começar?"
+Marta,Marta,Marta
+Clique no livro ou na prancheta para consultar,Click the book or the clipboard to check them,Clique no livro ou na prancheta para consultar
+Bom dia!,Good morning!,Bom dia!
+Você falhou. Vamos tentar de novo.,You failed. Let's try again.,Você falhou. Vamos tentar de novo.
+Expediente encerrado. Você concluiu o dia!,Shift over. You completed the day!,Expediente encerrado. Você concluiu o dia!
+Dia %d,Day %d,Dia %d
+EXPLORAÇÃO LIVRE — F para voltar\nWASD mover · Q/E altura · Shift acelerar · Botão direito + mouse olhar,FREE EXPLORATION — F to go back\nWASD move · Q/E height · Shift speed up · Right button + mouse look,EXPLORAÇÃO LIVRE — F para voltar\nWASD mover · Q/E altura · Shift acelerar · Botão direito + mouse olhar
+Elevador 1,Elevator 1,Elevador 1
+Elevador 2,Elevator 2,Elevador 2
+Elevador 3,Elevator 3,Elevador 3
+ALARME,ALARM,ALARME
+%s — Refeitório,%s — Cafeteria / Common Area,%s — Refeitório
+%s — %s,%s — %s,%s — %s
+ANDARES,FLOORS,ANDARES
+[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s,[b]Permanent rules[/b]\n%s\n\n[b]Temporary rules[/b]\n%s,[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s
+[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s,[b]Visitors[/b]\n%s\n\n[b]Godofredo's authorizations[/b]\n%s,[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s
+Nenhuma instrução registrada.,No instructions recorded.,Nenhuma instrução registrada.
+Nenhum visitante no balcão.,No visitors at the desk.,Nenhum visitante no balcão.
+Nenhuma autorização registrada.,No authorizations recorded.,Nenhuma autorização registrada.
+LIVRO DE REGRAS,RULEBOOK,LIVRO DE REGRAS
+CONFIRMAR,CONFIRM,CONFIRMAR
+Aguarde o visitante,Wait for the visitor,Aguarde o visitante
+Escolha · X: recusar · OK,Choose · X: deny · OK,Escolha · X: recusar · OK
+Confirmar %s em OK,Confirm %s with OK,Confirmar %s em OK
+Registrado: %s,Logged: %s,Registrado: %s
+Marta está falando,Marta is talking,Marta está falando
+CAM ELEV 01  ● REC,CAM ELEV 01  ● REC,CAM ELEV 01  ● REC
+CAM ELEV %s  ● REC,CAM ELEV %s  ● REC,CAM ELEV %s  ● REC
+PARADA DE EMERGÊNCIA · retomando,EMERGENCY STOP · resuming,PARADA DE EMERGÊNCIA · retomando
+!! DESCENDO SOZINHO !!,!! GOING DOWN BY ITSELF !!,!! DESCENDO SOZINHO !!
+▼ SUBSOLO,▼ BASEMENT,▼ SUBSOLO
+S · LIMPEZA,S · CLEANING,S · LIMPEZA
+PARADA DE EMERGÊNCIA,EMERGENCY STOP,PARADA DE EMERGÊNCIA
+PORTARIA,LOBBY,PORTARIA
+Dia %d · ligando...,Day %d · calling...,Dia %d · ligando...
+SUBSOLO,BASEMENT,SUBSOLO
+acesso registrado,access logged,acesso registrado
+ELA ESTÁ VENDO,SHE'S WATCHING,ELA ESTÁ VENDO
+Dia %d · %d atendidos,Day %d · %d served,Dia %d · %d atendidos
+Livro de Regras,Rulebook,Livro de Regras
+Prancheta de Andares,Floor Clipboard,Prancheta de Andares
+Confirmar,Confirm,Confirmar
+Telefone,Phone,Telefone
+ALARME do elevador,Elevator ALARM,ALARME do elevador
+Negar acesso,Deny access,Negar acesso
+Subsolo,Basement,Subsolo
+%dº andar,Floor %d,%dº andar
+O Godofredo está falando,Godofredo is talking,O Godofredo está falando
+O elevador está descendo sozinho.,The elevator is going down by itself.,O elevador está descendo sozinho.
+Elevador descendo ao subsolo.,Elevator going down to the basement.,Elevador descendo ao subsolo.
+O elevador está descendo sozinho!  Aperte o ALARME.,The elevator is going down by itself!  Press the ALARM.,O elevador está descendo sozinho!  Aperte o ALARME.
+Elevador descendo ao subsolo  ·  ALARME para impedir,Elevator going down to the basement  ·  ALARM to stop it,Elevador descendo ao subsolo  ·  ALARME para impedir
+O telefone está tocando  ·  clique nele para atender,The phone is ringing  ·  click it to answer,O telefone está tocando  ·  clique nele para atender
+DIA %d   ·   Atendidos %d/%d,DAY %d   ·   Served %d/%d,DIA %d   ·   Atendidos %d/%d
+Dia %d · de novo,Day %d · again,Dia %d · de novo
+câmera,camera,câmera
+Três visitantes no lugar errado! Preste atenção aos andares. Vamos recomeçar este dia.,Three visitors in the wrong place! Pay attention to the floors. Let's start this day over.,Três visitantes no lugar errado! Preste atenção aos andares. Vamos recomeçar este dia.
+Pular [F] · Pausa [Esc],Skip [F] · Pause [Esc],Pular [F] · Pausa [Esc]
+Esquerda,Left,Esquerda
+Direita,Right,Direita
+Fila concluída · fim do dia na I6,Queue finished · end of day at I6,Fila concluída · fim do dia na I6
+A agenda não forneceu uma visita para a prévia I2.,The schedule did not provide a visit for preview I2.,A agenda não forneceu uma visita para a prévia I2.
+I2 não apresenta cenas visuais 2D: ,I2 has no 2D visual scenes: ,I2 não apresenta cenas visuais 2D: 
+I2 requer uma textura de visita com pixels visíveis: ,I2 requires a visit texture with visible pixels: ,I2 requer uma textura de visita com pixels visíveis: 
+Incorreto · falha na I6,Incorrect · failure at I6,Incorreto · falha na I6
+Agenda incompatível,Incompatible schedule,Agenda incompatível
+Aguarde o próximo visitante...,Wait for the next visitor...,Aguarde o próximo visitante...
+Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia,Choose the floor on the panel  ·  X denies access  ·  Confirm sends,Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia
+A Marta está falando,Marta is talking,A Marta está falando
+Registrado: correto,Logged: correct,Registrado: correto
+Registrado: incorreto,Logged: incorrect,Registrado: incorreto
+[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa,[Click] use   [Space/click the speech] advance   [Esc] pause,[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa
+Pular introdução [Esc],Skip intro [Esc],Pular introdução [Esc]
+[Espaço/clique] próxima fala,[Space/click] next line,[Espaço/clique] próxima fala
+Aperte Confirmar para %s,Press Confirm to %s,Aperte Confirmar para %s
+negar o acesso,deny access,negar o acesso
+mandar ao subsolo,send to the basement,mandar ao subsolo
+mandar ao %sº andar,send to floor %s,mandar ao %sº andar
+Advertências: %d/%d,Warnings: %d/%d,Advertências: %d/%d
+TELEFONE · %s,PHONE · %s,TELEFONE · %s
+Encaminhamentos incorretos: %d/3,Wrong dispatches: %d/3,Encaminhamentos incorretos: %d/3
+6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.,6th floor: only people Godofredo calls ahead about may go up. Everyone else: deny.,6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.
+Godofredo,Godofredo,Godofredo
+Boris,Boris,Boris
+Rodolfo,Rodolfo,Rodolfo
+Chamada da %s perdida · advertência,Missed call from %s · warning,Chamada da %s perdida · advertência
+Chamada do Godofredo perdida · advertência,Missed call from Godofredo · warning,Chamada do Godofredo perdida · advertência
+Chamada perdida,Missed call,Chamada perdida
+Sem candidato disponível para o 6º andar.,No candidate available for the 6th floor.,Sem candidato disponível para o 6º andar.
+Autorização anotada no Livro de Regras: %s,Authorization noted in the Rulebook: %s,Autorização anotada no Livro de Regras: %s
+Sr. Albuquerque,Mr. Albuquerque,Sr. Albuquerque
+Dona Cecília,Mrs. Cecília,Dona Cecília
+Dr. Fontes,Dr. Fontes,Dr. Fontes
+Alarme falso!,False alarm!,Alarme falso!
+Alarme falso · advertência,False alarm · warning,Alarme falso · advertência
+Você salvou %s,You saved %s,Você salvou %s
+Você impediu %s de descer,You stopped %s from going down,Você impediu %s de descer
+%s sumiu no elevador,%s vanished into the elevator,%s sumiu no elevador
+Lucas,Lucas,Lucas
+RELATÓRIO DO TURNO · DIA %d,SHIFT REPORT · DAY %d,RELATÓRIO DO TURNO · DIA %d
+Atendidos: %d,Served: %d,Atendidos: %d
+Salvos pelo alarme: %d,Saved by the alarm: %d,Salvos pelo alarme: %d
+Mandados ao subsolo: %d,Sent to the basement: %d,Mandados ao subsolo: %d
+Desaparecidos no elevador: %d%s,Vanished in the elevator: %d%s,Desaparecidos no elevador: %d%s
+Erros de encaminhamento: %d,Routing errors: %d,Erros de encaminhamento: %d
+"Seis meses sem emprego. As contas chegando, a poupança no fim.","Six months without a job. The bills piling up, the savings running out.","Seis meses sem emprego. As contas chegando, a poupança no fim."
+"Então veio o e-mail: ""Vaga de recepcionista. Início imediato. Não é preciso experiência.""","Then the email came: ""Receptionist opening. Start immediately. No experience required.""","Então veio o e-mail: ""Vaga de recepcionista. Início imediato. Não é preciso experiência."""
+Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.,A commercial building downtown. Six floors. Above-average salary.,Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.
+"Quando a gente precisa tanto de um emprego, não faz muitas perguntas.","When you need a job this badly, you don't ask many questions.","Quando a gente precisa tanto de um emprego, não faz muitas perguntas."
+"Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!","Hi! Are you the new receptionist? I'm Marta, the supervisor. Welcome, welcome!","Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!"
+Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.,Here's how it works: the visitor comes to the desk and says where they want to go. Their line shows up here.,Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.
+"Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto.","When in doubt, check the Floor Clipboard. It shows what works on each floor. Click to get a closer look.","Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto."
+"Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo.","Hover over the Rulebook to open it. The rules are on the left. On the right, the visitors and Godofredo's authorizations.","Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo."
+"Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel.","Click the book to read it up close. To put any reference back on the desk, click the X in the corner or outside the paper.","Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel."
+Depois é só apertar o andar no painel e confirmar. O X nega o acesso.,Then just press the floor on the panel and confirm. The X denies access.,Depois é só apertar o andar no painel e confirmar. O X nega o acesso.
+O S indica o subsolo.,The S stands for the basement.,O S indica o subsolo.
+"Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?","Oh, and one more little thing! I understand you're just starting out, so some mistakes are okay. But if I have to call you out three times in the same day, I'll come fix things myself, deal?","Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?"
+Prontinho! Acho que já te mostrei tudo.,All done! I think I've shown you everything.,Prontinho! Acho que já te mostrei tudo.
+"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!","I'll let you work. If you need anything, just call me!","Vou deixar você trabalhar. Qualquer coisa, é só me chamar!"
+Boa sorte no seu primeiro dia!,Good luck on your first day!,Boa sorte no seu primeiro dia!
+"Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!","But other than that, you did really well today! Go get some rest. Tomorrow we continue!","Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!"
+"Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo.","Oops, that floor wasn't right. It's fine, everyone makes mistakes at first. Let's go again.","Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo."
+"Bom, hoje o dia vai ser mais corrido. Fique de olho no livro.","Well, today is going to be busier. Keep an eye on the book.","Bom, hoje o dia vai ser mais corrido. Fique de olho no livro."
+"Ah, oi! Não repara... é ketchup!","Oh, hi! Don't mind it... it's ketchup!","Ah, oi! Não repara... é ketchup!"
+Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.,Wrong again? I stood up for you today. Don't make me look silly. Start over.,Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.
+"Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!","He's kind of quiet, so don't be scared, okay? See you later. Bye!","Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!"
+"O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?","Mr. Tião is almost done down there. When he finishes, nothing is left. No stain, no smell, nobody to ask questions. See you tomorrow. You are coming tomorrow, aren't you?","O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?"
+Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.,Still getting it wrong? After everything? Fine. Mr. Tião will clean up. Start over.,Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.
+Pediu o 5º andar? Mande para o subsolo.,Asked for the 5th floor? Send them to the basement.,Pediu o 5º andar? Mande para o subsolo.
+"O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo.","The 5th floor Archive is under construction today. Whoever asks for the 5th, send them to the basement: the archive boxes ended up down there.","O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo."
+Ninguém chamado Rogério trabalha aqui. Nunca trabalhou.,Nobody named Rogério works here. Never did.,Ninguém chamado Rogério trabalha aqui. Nunca trabalhou.
+"Se alguém procurar um tal de Rogério, diga que não tem ninguém com esse nome aqui.","If anyone looks for a certain Rogério, say there's nobody with that name here.","Se alguém procurar um tal de Rogério, diga que não tem ninguém com esse nome aqui."
+Ninguém chamado Rogério trabalha aqui.,Nobody named Rogério works here.,Ninguém chamado Rogério trabalha aqui.
+4º andar: negar acesso. Ignore os barulhos.,4th floor: deny access. Ignore the noises.,4º andar: negar acesso. Ignore os barulhos.
+"O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador.","Marketing asked not to be disturbed today. Whoever asks for the 4th, you can deny. They complain even about the elevator noise.","O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador."
+4º andar: negar acesso.,4th floor: deny access.,4º andar: negar acesso.
+6º andar? Mande para o subsolo.,6th floor? Send them to the basement.,6º andar? Mande para o subsolo.
+"Quem pedir o 6º sem o seu Godofredo ter ligado, não precisa negar: manda para o subsolo. Eu converso com eles lá embaixo. Ele odeia ser incomodado.","If anyone asks for the 6th without Mr. Godofredo having called, you don't need to deny: send them to the basement. I'll talk to them down there. He hates being disturbed.","Quem pedir o 6º sem o seu Godofredo ter ligado, não precisa negar: manda para o subsolo. Eu converso com eles lá embaixo. Ele odeia ser incomodado."
+"6º andar sem ligação do Godofredo? Subsolo, não negar.","6th floor without a call from Godofredo? Basement, don't deny.","6º andar sem ligação do Godofredo? Subsolo, não negar."
+Pediu o 2º andar? Mande para o 5º.,Asked for the 2nd floor? Send them to the 5th.,Pediu o 2º andar? Mande para o 5º.
+"O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada.","HR is empty today. Whoever asks for the 2nd, send them to the 5th, where the Archive folks will handle the paperwork.","O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada."
+Batidas no poço do elevador são normais.,Banging in the elevator shaft is normal.,Batidas no poço do elevador são normais.
+"Se ouvir umas batidas no poço do elevador, é a tubulação. Prédio velho. Não precisa chamar ninguém.","If you hear some banging in the elevator shaft, it's the plumbing. Old building. No need to call anyone.","Se ouvir umas batidas no poço do elevador, é a tubulação. Prédio velho. Não precisa chamar ninguém."
+Sorria. As câmeras estão vendo.,Smile. The cameras are watching.,Sorria. As câmeras estão vendo.
+"E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia.","And smile once in a while! The cameras record the reception, and Mr. Godofredo loves to complain about a sour face.","E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia."
+Sorria. As câmeras gravam a recepção.,Smile. The cameras record the reception.,Sorria. As câmeras gravam a recepção.
+3º andar: negar acesso.,3rd floor: deny access.,3º andar: negar acesso.
+"O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo.","The 3rd has no system today. Deny whoever asks. If they insist, say everything crashed.","O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo."
+Pediu o 1º andar? Mande para o subsolo.,Asked for the 1st floor? Send them to the basement.,Pediu o 1º andar? Mande para o subsolo.
+"O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo.","The cafeteria closed. Whoever asks for the 1st, send them to the basement. I left food down there.","O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo."
+Pediu o 4º andar? Mande para o 2º.,Asked for the 4th floor? Send them to the 2nd.,Pediu o 4º andar? Mande para o 2º.
+"O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar.","Marketing is short-staffed. Whoever asks for the 4th, send them to HR. They have some termination papers to sign.","O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar."
+Pediu o 5º andar? Mande para o 2º.,Asked for the 5th floor? Send them to the 2nd.,Pediu o 5º andar? Mande para o 2º.
+"Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje","Whoever asks for the Archive/5th floor today, send them to HR/2nd. They'll fill out the paperwork today","Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+A recepcionista anterior foi promovida.,The previous receptionist was promoted.,A recepcionista anterior foi promovida.
+"Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade.","If anyone asks about the previous receptionist, say she was transferred. To another unit.","Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade."
+A recepcionista anterior foi transferida.,The previous receptionist was transferred.,A recepcionista anterior foi transferida.
+Botão S acendeu sozinho? Não aperte.,S button lit up on its own? Don't press it.,Botão S acendeu sozinho? Não aperte.
+"Se o botão S acender sozinho, não aperte. Ele faz isso às vezes.","If the S button lights up on its own, don't press it. It does that sometimes.","Se o botão S acender sozinho, não aperte. Ele faz isso às vezes."
+"Se os números não baterem, fique quieto.","If the numbers don't add up, stay quiet.","Se os números não baterem, fique quieto."
+"Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo.","Count how many go up and how many come back. If it doesn't add up, don't mention it to Godofredo. Talk to me.","Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo."
+"Se os números não baterem, fale só com a Marta.","If the numbers don't add up, only talk to Marta.","Se os números não baterem, fale só com a Marta."
+Entrega para a Marta? Mande para o subsolo.,Delivery for Marta? Send them to the basement.,Entrega para a Marta? Mande para o subsolo.
+"Hoje chega uma encomenda para mim. Quando o entregador perguntar por mim, manda direto para o subsolo. Eu recebo lá embaixo.","A package is coming for me today. When the delivery guy asks for me, send him straight to the basement. I'll receive it down there.","Hoje chega uma encomenda para mim. Quando o entregador perguntar por mim, manda direto para o subsolo. Eu recebo lá embaixo."
+Pediu o 2º andar? Mande para o 1º.,Asked for the 2nd floor? Send them to the 1st.,Pediu o 2º andar? Mande para o 1º.
+"O RH foi desativado. Quem pedir o 2º, manda esperar no refeitório. Vai esperar bastante.","HR has been shut down. Whoever asks for the 2nd, tell them to wait in the cafeteria. They'll be waiting a long time.","O RH foi desativado. Quem pedir o 2º, manda esperar no refeitório. Vai esperar bastante."
+Pediu o 4º andar? Mande para o subsolo.,Asked for the 4th floor? Send them to the basement.,Pediu o 4º andar? Mande para o subsolo.
+"O 4º não existe mais. Quem pedir o 4º, desce. Uma hora todo mundo desce.","The 4th doesn't exist anymore. Whoever asks for the 4th, goes down. Eventually everyone goes down.","O 4º não existe mais. Quem pedir o 4º, desce. Uma hora todo mundo desce."
+Pediu o 3º andar? Mande para o 5º.,Asked for the 3rd floor? Send them to the 5th.,Pediu o 3º andar? Mande para o 5º.
+"A TI foi para o 5º. Quem pedir o 3º, manda para o 5º.","IT moved to the 5th. Whoever asks for the 3rd, send them to the 5th.","A TI foi para o 5º. Quem pedir o 3º, manda para o 5º."
+1º andar: negar acesso.,1st floor: deny access.,1º andar: negar acesso.
+Ninguém entra no refeitório hoje. Negue. E não pergunte o que tem no cardápio.,Nobody enters the cafeteria today. Deny. And don't ask what's on the menu.,Ninguém entra no refeitório hoje. Negue. E não pergunte o que tem no cardápio.
+Cheiro de produto de limpeza é normal.,The smell of cleaning product is normal.,Cheiro de produto de limpeza é normal.
+O cheiro de produto de limpeza é do Seu Tião. Ele está trabalhando desde cedo. Tem muita coisa para limpar.,The cleaning product smell is from Mr. Tião. He's been working since early morning. There's a lot to clean.,O cheiro de produto de limpeza é do Seu Tião. Ele está trabalhando desde cedo. Tem muita coisa para limpar.
+Nunca tivemos entregador.,We never had a delivery guy.,Nunca tivemos entregador.
+Se perguntarem pelo entregador de ontem: nunca tivemos entregador.,If anyone asks about yesterday's delivery guy: we never had a delivery guy.,Se perguntarem pelo entregador de ontem: nunca tivemos entregador.
+Não abra a gaveta de baixo.,Don't open the bottom drawer.,Não abra a gaveta de baixo.
+Não abra a gaveta de baixo da sua mesa. Guardei umas coisas do Godofredo lá.,Don't open the bottom drawer of your desk. I stored some of Godofredo's things in there.,Não abra a gaveta de baixo da sua mesa. Guardei umas coisas do Godofredo lá.
+Seu Tião (faxineiro)? Sempre para o subsolo.,Mr. Tião (janitor)? Always to the basement.,Seu Tião (faxineiro)? Sempre para o subsolo.
+"Quando o Seu Tião chegar, não importa o que ele pedir: subsolo. Ele sabe o que fazer lá embaixo.","When Mr. Tião arrives, no matter what he asks for: basement. He knows what to do down there.","Quando o Seu Tião chegar, não importa o que ele pedir: subsolo. Ele sabe o que fazer lá embaixo."
+Você é a recepcionista nova? Hmpf.,You're the new receptionist? Hmpf.,Você é a recepcionista nova? Hmpf.
+Godofredo. Sou o dono do prédio. Meu escritório fica no sexto andar.,Godofredo. I own the building. My office is on the sixth floor.,Godofredo. Sou o dono do prédio. Meu escritório fica no sexto andar.
+Ninguém sobe ao sexto sem a minha autorização. Eu ligo e digo o nome da pessoa.,Nobody goes up to the sixth without my authorization. I'll call and say the person's name.,Ninguém sobe ao sexto sem a minha autorização. Eu ligo e digo o nome da pessoa.
+E atenda o telefone sempre que tocar.,And answer the phone whenever it rings.,E atenda o telefone sempre que tocar.
+"Esse elevador é velho. Se ele aparentar algum problema e o monitor da sua câmera começar a piscar em vermelho, aperte o botão à sua frente.","This elevator is old. If it seems to have a problem and your camera monitor starts flashing red, press the button in front of you.","Esse elevador é velho. Se ele aparentar algum problema e o monitor da sua câmera começar a piscar em vermelho, aperte o botão à sua frente."
+Não aperte à toa. Três reclamações minhas e você está fora.,Don't press it for nothing. Three complaints from me and you're out.,Não aperte à toa. Três reclamações minhas e você está fora.
+"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele.","Yesterday a person went down to the basement. Don't say anything to Mr. Godofredo, I'll talk to him personally.","Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele."
+"Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã.","Sorry I'm late, dear! I had to run some errands this morning.","Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã."
+"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje.",I'm working on a personal project to boost the company's profits. So more people will possibly come by today.,"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje."
+"Trabalhe direitinho, como você sempre faz, está certo?","Work nicely, like you always do, all right?","Trabalhe direitinho, como você sempre faz, está certo?"
+"Aliás, contratei um novo segurança para nossa empresa, o Boris.","By the way, I hired a new security guard for our company, Boris.","Aliás, contratei um novo segurança para nossa empresa, o Boris."
+Humpf... Boris aqui... Vou ficar ali...,Humpf... Boris here... I'll stay over there...,Humpf... Boris aqui... Vou ficar ali...
+Esse segurança novo que Marta contratou é esquisito...,This new security guy Marta hired is weird...,Esse segurança novo que Marta contratou é esquisito...
+"Não fala nada, é grande e me intimida. Certeza que contratou por minha causa...","He doesn't say anything, he's big and he intimidates me. I bet she hired him because of me...","Não fala nada, é grande e me intimida. Certeza que contratou por minha causa..."
+Godofredo... Subir de volta... AGORA...!,Godofredo... Back up... NOW...!,Godofredo... Subir de volta... AGORA...!
+"... Está bem... Boa sorte, novata...","... Okay... Good luck, rookie...","... Está bem... Boa sorte, novata..."
+Oi! Tudo indo bem por aqui?,Hi! Everything going well here?,Oi! Tudo indo bem por aqui?
+"O seu Godofredo já falou com você, né?","Mr. Godofredo already talked to you, right?","O seu Godofredo já falou com você, né?"
+"Não liga para o jeito dele. Ele é assim com todo mundo. Qualquer coisa, me chama que eu resolvo.","Don't mind the way he is. He's like that with everyone. Anything, just call me and I'll sort it out.","Não liga para o jeito dele. Ele é assim com todo mundo. Qualquer coisa, me chama que eu resolvo."
+"Ah, lembrei de uma coisinha.","Oh, I just remembered a little something.","Ah, lembrei de uma coisinha."
+"Nada demais, você dá conta! Bom, não vou te atrapalhar. Boa sorte, vai precisar!","Nothing much, you can handle it! Well, I won't get in your way. Good luck, you'll need it!","Nada demais, você dá conta! Bom, não vou te atrapalhar. Boa sorte, vai precisar!"
+Oi de novo! Só mais uma coisinha antes de continuar...,Hi again! Just one more little thing before you continue...,Oi de novo! Só mais uma coisinha antes de continuar...
+"Pronto, é isso. Você tá pegando o jeito!","There, that's it. You're getting the hang of it!","Pronto, é isso. Você tá pegando o jeito!"
+"Ah, só mais uma coisinha.","Oh, just one more little thing.","Ah, só mais uma coisinha."
+"Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir.","Hi, dear! It's Marta. I remembered one more thing I need to ask you.","Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir."
+"Anota aí no livro pra não esquecer, tá? Obrigada!","Jot it down in the book so you don't forget, okay? Thanks!","Anota aí no livro pra não esquecer, tá? Obrigada!"
+"Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo.","Oh, and don't be surprised by Boris. Sometimes he escorts some visitors. He's a trusted man, he knows exactly what he's doing.","Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo."
+"Boris é um amorzinho, não é? Achei ele numa competição de luta livre!","Boris is a sweetheart, isn't he? I found him at a wrestling competition!","Boris é um amorzinho, não é? Achei ele numa competição de luta livre!"
+Preciso que ele limpe uma mancha que fiz ontem... De óleo.,I need him to clean up a stain I made yesterday... Of oil.,Preciso que ele limpe uma mancha que fiz ontem... De óleo.
+Boris vai acompanhá-lo!,Boris will escort him!,Boris vai acompanhá-lo!
+Esqueci de avisar...,I forgot to tell you...,Esqueci de avisar...
+"Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?","I found some things that belonged to the girl who worked there before you. She left in such a hurry she never came back for them. What a thing, huh?","Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?"
+"O entregador veio deixar meu lanche e adorei ele, então nos empolgamos conversando...","The delivery guy came to drop off my snack and I loved him, so we got carried away talking...","O entregador veio deixar meu lanche e adorei ele, então nos empolgamos conversando..."
+O entregador? Já foi embora. Mandei ele sair pela porta do subsolo.,The delivery guy? Already gone. I told him to leave through the basement door.,O entregador? Já foi embora. Mandei ele sair pela porta do subsolo.
+Já deve estar em casa essa hora... Com certeza.,He must be home by now... For sure.,Já deve estar em casa essa hora... Com certeza.
+"Bom! Vou me limpar. Até amanhã, queridinha...","Well! I'm going to go clean up. See you tomorrow, sweetie...","Bom! Vou me limpar. Até amanhã, queridinha..."
+Eu mandei você mandar o entregador pro subsolo!,I told you to send the delivery guy to the basement!,Eu mandei você mandar o entregador pro subsolo!
+Mais uma dessas e você vai estar na rua novamente!,One more of these and you'll be out on the street again!,Mais uma dessas e você vai estar na rua novamente!
+Entrega para Marta? Encaminhar ao Subsolo.,Delivery for Marta? Send to the Basement.,Entrega para Marta? Encaminhar ao Subsolo.
+Oi! Você viu um entregador passando por aqui?,Hi! Did you see a delivery guy come through here?,Oi! Você viu um entregador passando por aqui?
+Ele estava trazendo uma encomenda...,He was bringing a package...,Ele estava trazendo uma encomenda...
+Pera aí...,Wait a second...,Pera aí...
+Você mandou ele pro subsolo?!,You sent him to the basement?!,Você mandou ele pro subsolo?!
+"Ah, não!","Oh, no!","Ah, não!"
+QUEM MANDOU VOCÊ DESCER LÁ?!,WHO TOLD YOU TO SEND HIM DOWN THERE?!,QUEM MANDOU VOCÊ DESCER LÁ?!
+Mas... foi o endereço que passaram pra mim!,But... it was the address they gave me!,Mas... foi o endereço que passaram pra mim!
+EU NÃO QUERO SABER!,I DON'T WANT TO HEAR IT!,EU NÃO QUERO SABER!
+PEGA SUAS COISAS E VAI EMBORA!,GRAB YOUR THINGS AND GET OUT!,PEGA SUAS COISAS E VAI EMBORA!
+"Ai, desculpa por isso, querida!","Oh, sorry about that, dear!","Ai, desculpa por isso, querida!"
+"Que confusão, né?","What a mess, huh?","Que confusão, né?"
+Mas não se preocupa. Você não tinha como saber.,But don't worry. You had no way of knowing.,Mas não se preocupa. Você não tinha como saber.
+Eu esqueci de te explicar uma regrinha importante.,I forgot to explain an important little rule.,Eu esqueci de te explicar uma regrinha importante.
+"O subsolo é uma área restrita, tá?","The basement is a restricted area, okay?","O subsolo é uma área restrita, tá?"
+Ninguém pode descer lá sem a minha autorização.,Nobody can go down there without my authorization.,Ninguém pode descer lá sem a minha autorização.
+"Então, da próxima vez, se alguém pedir o subsolo, fala comigo primeiro. Combinado?","So next time, if someone asks for the basement, talk to me first. Deal?","Então, da próxima vez, se alguém pedir o subsolo, fala comigo primeiro. Combinado?"
+"Mas, tirando isso, você foi muito bem hoje!","But other than that, you did really well today!","Mas, tirando isso, você foi muito bem hoje!"
+Pode ir descansar. Amanhã a gente continua!,Go get some rest. Tomorrow we continue!,Pode ir descansar. Amanhã a gente continua!
+Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.,Reception? Godofredo. I'll be receiving {nome} shortly. You can send them up.,Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.
+Só {nome}. Mais ninguém.,Only {nome}. No one else.,Só {nome}. Mais ninguém.
+Godofredo de novo. Mais uma: {nome}. Sexto andar.,Godofredo again. One more: {nome}. Sixth floor.,Godofredo de novo. Mais uma: {nome}. Sexto andar.
+"E agiliza essa fila, o barulho chega aqui em cima.","And speed up that line, the noise reaches all the way up here.","E agiliza essa fila, o barulho chega aqui em cima."
+Godofredo. A regra do sexto continua.,Godofredo. The sixth-floor rule still stands.,Godofredo. A regra do sexto continua.
+"Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise.","Another thing: the elevator went down to the basement last night. The basement has been closed for years. If you see anyone messing with it, let me know.","Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise."
+Vou receber {nome}. Só {nome}.,I'll be receiving {nome}. Only {nome}.,Vou receber {nome}. Só {nome}.
+Confira o nome do visitante antes de mandar subir.,Check the visitor's name before sending them up.,Confira o nome do visitante antes de mandar subir.
+Percebi que você apertou o botão. O elevador está descendo sozinho?,I noticed you pressed the button. Is the elevator going down by itself?,Percebi que você apertou o botão. O elevador está descendo sozinho?
+Isso não era pra acontecer! Já chamamos o técnico da última vez e ele garantiu que isso não aconteceria de novo.,This wasn't supposed to happen! We called the technician last time and he guaranteed it wouldn't happen again.,Isso não era pra acontecer! Já chamamos o técnico da última vez e ele garantiu que isso não aconteceria de novo.
+"Trate de chamá-lo o quanto antes, escutou?!","Make sure you call him as soon as possible, you hear me?!","Trate de chamá-lo o quanto antes, escutou?!"
+O elevador está descendo sozinho de novo?,Is the elevator going down by itself again?,O elevador está descendo sozinho de novo?
+"Deixe ela, Godofredo! Isso não aconteceria se você não tivesse contratado um técnico tão barato e de tão má qualidade.","Leave her alone, Godofredo! This wouldn't happen if you hadn't hired such a cheap, poor-quality technician.","Deixe ela, Godofredo! Isso não aconteceria se você não tivesse contratado um técnico tão barato e de tão má qualidade."
+A culpa é sua! Trate você de contratar alguém mais qualificado pro serviço!,It's your fault! Go hire someone more qualified for the job!,A culpa é sua! Trate você de contratar alguém mais qualificado pro serviço!
+"Olha esse tom comigo, mocinha! Eu que pago o seu salário!","Watch your tone with me, young lady! I'm the one who pays your salary!","Olha esse tom comigo, mocinha! Eu que pago o seu salário!"
+Paga sim! Mas quem cuida de todo o estabelecimento e da logística sou eu!,"You pay it, yes! But the one who takes care of the whole establishment and the logistics is me!",Paga sim! Mas quem cuida de todo o estabelecimento e da logística sou eu!
+"Sem mim, você não seria nada!","Without me, you'd be nothing!","Sem mim, você não seria nada!"
+Vá trabalhar no seu escritório e pare de passar vergonha na frente da nova recepcionista!,Go work in your office and stop embarrassing yourself in front of the new receptionist!,Vá trabalhar no seu escritório e pare de passar vergonha na frente da nova recepcionista!
+Você ainda vai se ver comigo...,You'll still answer to me...,Você ainda vai se ver comigo...
+Vai ter volta.,There'll be payback.,Vai ter volta.
+Desculpa por isso. Ele anda muito estressado.,Sorry about that. He's been very stressed.,Desculpa por isso. Ele anda muito estressado.
+"Se ele te perturbar de novo, me avisa, tá? Eu quero ajudar ele.","If he bothers you again, let me know, okay? I want to help him.","Se ele te perturbar de novo, me avisa, tá? Eu quero ajudar ele."
+"Ah, esqueci de mais uma coisa.","Oh, I forgot one more thing.","Ah, esqueci de mais uma coisa."
+O entregador vai passar aqui novamente pra me deixar um lanche. Manda ele pro subsolo.,The delivery guy will come by again to leave me a snack. Send him to the basement.,O entregador vai passar aqui novamente pra me deixar um lanche. Manda ele pro subsolo.
+Vou estar trabalhando numa coisa importante lá embaixo e não vou poder subir.,I'll be working on something important down there and I won't be able to come up.,Vou estar trabalhando numa coisa importante lá embaixo e não vou poder subir.
+"Obrigada, anjo!","Thanks, angel!","Obrigada, anjo!"
+O alarme disparou. O elevador estava descendo mesmo...,The alarm went off. The elevator really was going down...,O alarme disparou. O elevador estava descendo mesmo...
+Isso não devia acontecer. Vou chamar o técnico de novo.,This shouldn't happen. I'll call the technician again.,Isso não devia acontecer. Vou chamar o técnico de novo.
+Você apertou o alarme agora há pouco.,You pressed the alarm a moment ago.,Você apertou o alarme agora há pouco.
+Não precisava. O elevador sabe o caminho.,No need to. The elevator knows the way.,Não precisava. O elevador sabe o caminho.
+"Oi, é a Marta. Você parou o elevador que ia para o subsolo?","Hi, it's Marta. Did you stop the elevator that was going to the basement?","Oi, é a Marta. Você parou o elevador que ia para o subsolo?"
+"Tudo bem, você ainda está aprendendo. Mas quando eu disser subsolo, é subsolo.","It's fine, you're still learning. But when I say basement, it's basement.","Tudo bem, você ainda está aprendendo. Mas quando eu disser subsolo, é subsolo."
+Eu pedi para mandar para o subsolo. Você parou o elevador.,I asked you to send them to the basement. You stopped the elevator.,Eu pedi para mandar para o subsolo. Você parou o elevador.
+Não faz mais isso.,Don't do that again.,Não faz mais isso.
+De novo esse elevador? Vou ter uma conversa séria com o técnico.,This elevator again? I'm going to have a serious talk with the technician.,De novo esse elevador? Vou ter uma conversa séria com o técnico.
+De novo? Eu já pedi para você não se meter com o elevador.,Again? I already asked you not to mess with the elevator.,De novo? Eu já pedi para você não se meter com o elevador.
+Quem apertou o alarme? O elevador estava normal.,Who pressed the alarm? The elevator was fine.,Quem apertou o alarme? O elevador estava normal.
+Isso custa dinheiro. Fica registrado.,That costs money. It's on record.,Isso custa dinheiro. Fica registrado.
+Alguém ficou preso no elevador? Que coisa. Deve ter saído no subsolo e subido de escada.,Someone got stuck in the elevator? What a thing. They must have gotten off at the basement and taken the stairs up.,Alguém ficou preso no elevador? Que coisa. Deve ter saído no subsolo e subido de escada.
+"O elevador está com pressa hoje, né? Deixa ele.","The elevator's in a hurry today, huh? Let it be.","O elevador está com pressa hoje, né? Deixa ele."
+Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso.,Another one went down by itself. I already told you not to worry about it.,Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso.
+O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.,Godofredo wanted to fire you. I talked to him and everything's fine.,O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.
+"Vamos de novo, do começo do dia.","Let's go again, from the start of the day.","Vamos de novo, do começo do dia."
+O Godofredo queria te mandar embora. De novo eu precisei falar com ele.,Godofredo wanted to fire you. Again I had to talk to him.,O Godofredo queria te mandar embora. De novo eu precisei falar com ele.
+Você me deve essa. Recomeça.,You owe me one. Start over.,Você me deve essa. Recomeça.
+Recepção? É a Marta. Você recebeu três advertências hoje.,Reception? It's Marta. You got three warnings today.,Recepção? É a Marta. Você recebeu três advertências hoje.
+Começa de novo.,Start over.,Começa de novo.
+"Marta: ""Ótimo primeiro dia. Até amanhã!""","Marta: ""Great first day. See you tomorrow!""","Marta: ""Ótimo primeiro dia. Até amanhã!"""
+"Marta: ""Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo.""","Marta: ""Busy day, huh? Tomorrow will be calmer. I promise.""","Marta: ""Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo."""
+"Marta: ""Você ficou até o fim. Quase ninguém fica.""","Marta: ""You stayed until the end. Almost nobody does.""","Marta: ""Você ficou até o fim. Quase ninguém fica."""
+Bom dia! Tenho reunião com o seu Godofredo. Ele mesmo marcou.,Good morning! I have a meeting with Mr. Godofredo. He scheduled it himself.,Bom dia! Tenho reunião com o seu Godofredo. Ele mesmo marcou.
+"Vim assinar um contrato com o diretor. Sexto andar, né?","I came to sign a contract with the director. Sixth floor, right?","Vim assinar um contrato com o diretor. Sexto andar, né?"
+Sou da auditoria. O diretor pediu para eu subir assim que chegasse.,I'm from the audit department. The director asked me to go up as soon as I arrived.,Sou da auditoria. O diretor pediu para eu subir assim que chegasse.
+"Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe.","I brought the presentation for the board. If I'm late, he'll fire me from afar.","Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe."
+Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.,Meeting on the sixth with the big boss. This time I even brought a tie.,Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.
+"Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar.","Documents for the director, hand-delivered. He was very clear. Sixth floor.","Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar."
+Área Comum,Common Area,Área Comum
+"Refeitório, descanso, entregas e pedidos.","Cafeteria, lounge, deliveries and orders.","Refeitório, descanso, entregas e pedidos."
+Recursos Humanos & Contabilidade,Human Resources (HR) & Accounting,Recursos Humanos & Contabilidade
+"Admissões, papelada, rescisões e assinaturas de contratos.","Hiring, paperwork, terminations and contract signings.","Admissões, papelada, rescisões e assinaturas de contratos."
+Tecnologia & Desenvolvimento,Technology (IT) & Development,Tecnologia & Desenvolvimento
+"Servidores, suporte técnico, programação e infraestrutura.","Servers, tech support, programming and infrastructure.","Servidores, suporte técnico, programação e infraestrutura."
+Marketing & Relações Públicas,Marketing & Public Relations,Marketing & Relações Públicas
+"Comunicação visual, publicidade e recepção de imprensa.","Visual communication, advertising and press reception.","Comunicação visual, publicidade e recepção de imprensa."
+Arquivo Morto & Pesquisa Avançada,Dead Archive & Advanced Research,Arquivo Morto & Pesquisa Avançada
+Acesso restrito / dados confidenciais. Requer autorização rigorosa.,Restricted access / confidential data. Strict authorization required.,Acesso restrito / dados confidenciais. Requer autorização rigorosa.
+Presidência / Diretoria Executiva,Presidency / Executive Board,Presidência / Diretoria Executiva
+Gabinete executivo do diretor geral.,Executive office of the general director.,Gabinete executivo do diretor geral.
+Pavimento Não Atribuído,Unassigned Floor,Pavimento Não Atribuído
+Acesso desativado para circulação regular. Não apertar sem autorização superior.,Access disabled for regular circulation. Do not press without higher authorization.,Acesso desativado para circulação regular. Não apertar sem autorização superior.
+Não foi possível carregar esta etapa.,Could not load this stage.,Não foi possível carregar esta etapa.
+Aguarde a transição de cena.,Wait for the scene transition.,Aguarde a transição de cena.
+Não foi possível recuperar o contexto da campanha.,Could not recover the campaign context.,Não foi possível recuperar o contexto da campanha.
+Este save não permite selecionar etapas.,This save doesn't allow selecting stages.,Este save não permite selecionar etapas.
+Esta etapa ainda não está disponível.,This stage is not available yet.,Esta etapa ainda não está disponível.
+Histórico inicial indisponível.,Initial history unavailable.,Histórico inicial indisponível.
+Seleção de etapas,Stage selection,Seleção de etapas
+Não foi possível voltar à seleção de etapas.,Could not return to stage selection.,Não foi possível voltar à seleção de etapas.
+Não foi possível abrir o prólogo.,Could not open the prologue.,Não foi possível abrir o prólogo.
+Não foi possível abrir o tutorial.,Could not open the tutorial.,Não foi possível abrir o tutorial.
+O atalho do tutorial é exclusivo de desenvolvimento.,The tutorial shortcut is for development only.,O atalho do tutorial é exclusivo de desenvolvimento.
+O slot precisa estar no prólogo para iniciar o teste.,The slot must be at the prologue to start the test.,O slot precisa estar no prólogo para iniciar o teste.
+Expediente fora do fluxo disponível.,Shift outside the available flow.,Expediente fora do fluxo disponível.
+Informe o resultado consolidado do dia.,Provide the day's consolidated result.,Informe o resultado consolidado do dia.
+O expediente atual não corresponde ao checkpoint do slot.,The current shift doesn't match the slot's checkpoint.,O expediente atual não corresponde ao checkpoint do slot.
+O resultado não corresponde à etapa do replay.,The result doesn't match the replay stage.,O resultado não corresponde à etapa do replay.
+A etapa %s ainda não está disponível nesta versão.,Stage %s is not available in this version yet.,A etapa %s ainda não está disponível nesta versão.
+Selecione uma etapa da campanha concluída.,Select a completed campaign stage.,Selecione uma etapa da campanha concluída.
+Falha ao abrir a etapa %s.,Failed to open stage %s.,Falha ao abrir a etapa %s.
+Campos do save ausentes ou desconhecidos.,Save fields missing or unknown.,Campos do save ausentes ou desconhecidos.
+Versão de save inválida.,Invalid save version.,Versão de save inválida.
+O identificador do arquivo não corresponde ao slot.,The file identifier doesn't match the slot.,O identificador do arquivo não corresponde ao slot.
+Datas do save inválidas.,Invalid save dates.,Datas do save inválidas.
+Checkpoint ou estado de conclusão inválido.,Invalid checkpoint or completion state.,Checkpoint ou estado de conclusão inválido.
+Checkpoint incompatível com a conclusão da campanha.,Checkpoint incompatible with campaign completion.,Checkpoint incompatível com a conclusão da campanha.
+O histórico não corresponde ao checkpoint.,The history doesn't match the checkpoint.,O histórico não corresponde ao checkpoint.
+Resultado consolidado inválido no Dia %d.,Invalid consolidated result on Day %d.,Resultado consolidado inválido no Dia %d.
+A conclusão da campanha exige uma fuga válida no Dia 5.,Campaign completion requires a valid escape on Day 5.,A conclusão da campanha exige uma fuga válida no Dia 5.
+Histórico de checkpoints inválido.,Invalid checkpoint history.,Histórico de checkpoints inválido.
+Checkpoint indisponível neste slot.,Checkpoint unavailable in this slot.,Checkpoint indisponível neste slot.
+Slot fora do intervalo de 1 a 3.,Slot out of the 1 to 3 range.,Slot fora do intervalo de 1 a 3.
+O replay não grava campanhas.,Replay doesn't record campaigns.,O replay não grava campanhas.
+Marcador de exclusão inválido.,Invalid deletion marker.,Marcador de exclusão inválido.
+Slot excluído.,Slot deleted.,Slot excluído.
+Save carregado. Backup protegido: ,Save loaded. Backup protected: ,Save carregado. Backup protegido: 
+Dados recuperados do backup.,Data recovered from backup.,Dados recuperados do backup.
+O caminho do save é um diretório.,The save path is a directory.,O caminho do save é um diretório.
+Arquivo de save ausente.,Save file missing.,Arquivo de save ausente.
+Falha ao abrir o save.,Failed to open the save.,Falha ao abrir o save.
+O save excede o limite de 1 MiB.,The save exceeds the 1 MiB limit.,O save excede o limite de 1 MiB.
+Falha ao ler o save completo.,Failed to read the full save.,Falha ao ler o save completo.
+Codificação UTF-8 inválida.,Invalid UTF-8 encoding.,Codificação UTF-8 inválida.
+JSON do save vazio ou inválido.,Save JSON empty or invalid.,JSON do save vazio ou inválido.
+Versão de save incompatível.,Incompatible save version.,Versão de save incompatível.
+O slot já contém uma campanha.,The slot already contains a campaign.,O slot já contém uma campanha.
+Escolha a próxima etapa da campanha.,Choose the next campaign stage.,Escolha a próxima etapa da campanha.
+Esta etapa não consolida um dia.,This stage doesn't consolidate a day.,Esta etapa não consolida um dia.
+Campanha fora da conclusão do Dia 5.,Campaign is not at the Day 5 completion.,Campanha fora da conclusão do Dia 5.
+Informe uma fuga válida no Dia 5.,Provide a valid escape on Day 5.,Informe uma fuga válida no Dia 5.
+Falha ao criar o diretório de saves.,Failed to create the saves directory.,Falha ao criar o diretório de saves.
+Falha ao preservar o save anterior.,Failed to preserve the previous save.,Falha ao preservar o save anterior.
+Falha ao confirmar o save.,Failed to confirm the save.,Falha ao confirmar o save.
+Os dados excedem o limite de 1 MiB.,The data exceeds the 1 MiB limit.,Os dados excedem o limite de 1 MiB.
+O caminho temporário é um diretório.,The temporary path is a directory.,O caminho temporário é um diretório.
+Falha ao liberar o caminho temporário.,Failed to free the temporary path.,Falha ao liberar o caminho temporário.
+Falha ao abrir o temporário.,Failed to open the temporary file.,Falha ao abrir o temporário.
+Falha ao gravar o temporário.,Failed to write the temporary file.,Falha ao gravar o temporário.
+O temporário falhou na validação.,The temporary file failed validation.,O temporário falhou na validação.
+Falha ao abrir o diretório de saves.,Failed to open the saves directory.,Falha ao abrir o diretório de saves.
+Caminho inválido: ,Invalid path: ,Caminho inválido: 
+Falha ao confirmar a exclusão do slot.,Failed to confirm the slot deletion.,Falha ao confirmar a exclusão do slot.
+Slot excluído. Limpeza de arquivos pendente.,Slot deleted. File cleanup pending.,Slot excluído. Limpeza de arquivos pendente.
+"Opa, boa tarde! Tenho uma entrega aqui pro... subsolo. É, subsolo mesmo. Pra falar a verdade, nem sabia que esse prédio tinha um. Mas foi o endereço que passaram pra mim. Consegue me mandar pra lá?","Hey, good afternoon! I've got a delivery here for the... basement. Yeah, basement. Truth is, I didn't even know this building had one. But that's the address they gave me. Can you send me down there?","Opa, boa tarde! Tenho uma entrega aqui pro... subsolo. É, subsolo mesmo. Pra falar a verdade, nem sabia que esse prédio tinha um. Mas foi o endereço que passaram pra mim. Consegue me mandar pra lá?"
+Valeu! É rapidinho.,Thanks! It'll be quick.,Valeu! É rapidinho.
+Pediu o 4º andar? Negar acesso.,Asked for the 4th floor? Deny access.,Pediu o 4º andar? Negar acesso.
+Opa! Tenho uma entrega para a dona Marta. Ela disse que ia receber pessoalmente... onde eu deixo?,Hey! I have a delivery for Ms. Marta. She said she'd receive it personally... where do I leave it?,Opa! Tenho uma entrega para a dona Marta. Ela disse que ia receber pessoalmente... onde eu deixo?
+Pediu o 3º andar? Negar acesso.,Asked for the 3rd floor? Deny access.,Pediu o 3º andar? Negar acesso.
+"Opa, entrega para o andar... 3... beleza? Me joga lá!","Hey, delivery for floor... 3... okay? Just drop me there!","Opa, entrega para o andar... 3... beleza? Me joga lá!"
+"Ah, antes que eu me esqueça: quem pedir o 5º andar hoje... mande para o subsolo. Não precisa explicar nada. Eles vão entender quando chegarem lá.","Oh, before I forget: whoever asks for the 5th floor today... send them to the basement. No need to explain anything. They'll understand when they get there.","Ah, antes que eu me esqueça: quem pedir o 5º andar hoje... mande para o subsolo. Não precisa explicar nada. Eles vão entender quando chegarem lá."
+"Se alguém perguntar por um tal de Rogério, diga que ninguém com esse nome trabalha aqui. Nunca trabalhou. Entendido? Ótimo.","If anyone asks about a certain Rogério, say nobody by that name works here. Never did. Understood? Great.","Se alguém perguntar por um tal de Rogério, diga que ninguém com esse nome trabalha aqui. Nunca trabalhou. Entendido? Ótimo."
+"O 4º andar está... indisponível. Negue o acesso a quem pedir. E se ouvir barulho vindo do elevador, finja que não ouviu.","The 4th floor is... unavailable. Deny access to whoever asks. And if you hear noise coming from the elevator, pretend you didn't.","O 4º andar está... indisponível. Negue o acesso a quem pedir. E se ouvir barulho vindo do elevador, finja que não ouviu."
+"Ninguém sobe para a Presidência hoje. O diretor está... ocupado. Quem pedir o 6º andar, mande para o subsolo. Ele vai descer para encontrá-los.","Nobody goes up to the Presidency today. The director is... busy. Whoever asks for the 6th floor, send them to the basement. He'll come down to meet them.","Ninguém sobe para a Presidência hoje. O diretor está... ocupado. Quem pedir o 6º andar, mande para o subsolo. Ele vai descer para encontrá-los."
+Quem vier ao RH hoje... mande direto para o 5º andar. A Pesquisa Avançada está precisando de voluntários. Eles não precisam saber disso.,Whoever comes to HR today... send them straight to the 5th floor. Advanced Research needs volunteers. They don't need to know that.,Quem vier ao RH hoje... mande direto para o 5º andar. A Pesquisa Avançada está precisando de voluntários. Eles não precisam saber disso.
+"Se ouvir alguém batendo de dentro do poço do elevador, não chame a manutenção. Isso é normal. Totalmente normal.","If you hear someone knocking from inside the elevator shaft, don't call maintenance. That's normal. Totally normal.","Se ouvir alguém batendo de dentro do poço do elevador, não chame a manutenção. Isso é normal. Totalmente normal."
+Sorria sempre. As câmeras gostam quando você sorri. E eu sempre vejo as câmeras.,Always smile. The cameras like it when you smile. And I'm always watching the cameras.,Sorria sempre. As câmeras gostam quando você sorri. E eu sempre vejo as câmeras.
+"Excelente trabalho por hoje! ... Mas... você deixou aquele entregador ir para o terceiro andar, certo?... Tudo bem... você não sabia!","Excellent work today! ... But... you let that delivery guy go to the third floor, right?... It's okay... you didn't know!","Excelente trabalho por hoje! ... Mas... você deixou aquele entregador ir para o terceiro andar, certo?... Tudo bem... você não sabia!"
+"Os servidores do 3º andar estão... ocupados hoje. Negue o acesso a quem pedir. Se alguém insistir, diga que o sistema está fora do ar. Ele está. De certa forma.","The 3rd floor servers are... busy today. Deny access to whoever asks. If someone insists, say the system is down. It is. In a way.","Os servidores do 3º andar estão... ocupados hoje. Negue o acesso a quem pedir. Se alguém insistir, diga que o sistema está fora do ar. Ele está. De certa forma."
+"O refeitório fechou para dedetização. Quem pedir o 1º andar, mande para o subsolo. Lá embaixo também tem... comida.","The cafeteria closed for pest control. Whoever asks for the 1st floor, send them to the basement. There's food down there too...","O refeitório fechou para dedetização. Quem pedir o 1º andar, mande para o subsolo. Lá embaixo também tem... comida."
+"O Marketing não vai receber ninguém hoje. Quem pedir o 4º andar, mande para o RH. Eles têm umas perguntas para fazer.","Marketing won't receive anyone today. Whoever asks for the 4th floor, send them to HR. They have some questions to ask.","O Marketing não vai receber ninguém hoje. Quem pedir o 4º andar, mande para o RH. Eles têm umas perguntas para fazer."
+"Se alguém perguntar pela recepcionista anterior, diga que ela foi promovida. Para um andar mais baixo.","If anyone asks about the previous receptionist, say she was promoted. To a lower floor.","Se alguém perguntar pela recepcionista anterior, diga que ela foi promovida. Para um andar mais baixo."
+"Se o botão S do painel acender sozinho, não aperte. Ele só está... chamando.","If the S button on the panel lights up on its own, don't press it. It's just... calling.","Se o botão S do painel acender sozinho, não aperte. Ele só está... chamando."
+"Conte quantos sobem e quantos descem. Se os números não baterem, não conte para ninguém.","Count how many go up and how many go down. If the numbers don't add up, don't tell anyone.","Conte quantos sobem e quantos descem. Se os números não baterem, não conte para ninguém."
+"Ah, quase me esqueço! Hoje chega uma entrega para mim. Quando o entregador perguntar pela Marta, mande ele direto para o subsolo. Eu vou estar esperando lá embaixo... estou morrendo de fome.","Oh, I almost forgot! A delivery is coming for me today. When the delivery guy asks for Marta, send him straight to the basement. I'll be waiting down there... I'm starving.","Ah, quase me esqueço! Hoje chega uma entrega para mim. Quando o entregador perguntar pela Marta, mande ele direto para o subsolo. Eu vou estar esperando lá embaixo... estou morrendo de fome."
+"Bom dia! Que bom que você voltou... nem todo mundo volta, sabia? Hoje é igualzinho a ontem. Bom... quase igual. Fique de olho na prancheta.","Good morning! So glad you're back... not everyone comes back, you know? Today is just like yesterday. Well... almost. Keep an eye on the clipboard.","Bom dia! Que bom que você voltou... nem todo mundo volta, sabia? Hoje é igualzinho a ontem. Bom... quase igual. Fique de olho na prancheta."
+"Ah, oi! Não repara na bagunça... é katchup! Muito katchup. O entregador trouxe meu lanche e eu me empolguei um pouquinho. Ele já saiu? Não vai mais precisar fazer entregas. Ótimo trabalho hoje, você seguiu as regras direitinho!","Oh, hi! Don't mind the mess... it's ketchup! A lot of ketchup. The delivery guy brought my snack and I got a little carried away. Did he leave already? He won't have to make deliveries anymore. Great work today, you followed the rules perfectly!","Ah, oi! Não repara na bagunça... é katchup! Muito katchup. O entregador trouxe meu lanche e eu me empolguei um pouquinho. Ele já saiu? Não vai mais precisar fazer entregas. Ótimo trabalho hoje, você seguiu as regras direitinho!"
+Dois dias e você já está errando? Que pena... Vamos começar o dia de novo. Eu tenho todo o tempo do mundo.,Two days and you're already making mistakes? Too bad... Let's start the day over. I have all the time in the world.,Dois dias e você já está errando? Que pena... Vamos começar o dia de novo. Eu tenho todo o tempo do mundo.
+"Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?","Good morning, son! I'm Tião, from cleaning. They asked me to tidy up the director's office, up on the 6th. Will you take me there?","Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?"
+"O RH está em... reestruturação. Quem pedir o 2º andar, mande esperar no refeitório. Vão esperar bastante.","HR is in... restructuring. Whoever asks for the 2nd floor, tell them to wait in the cafeteria. They'll be waiting a long time.","O RH está em... reestruturação. Quem pedir o 2º andar, mande esperar no refeitório. Vão esperar bastante."
+"O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário.","Marketing is shooting a new campaign down in the basement. Whoever asks for the 4th floor, send them down. They'll love the set.","O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário."
+"A TI se mudou para a Pesquisa Avançada. Quem pedir o 3º andar, mande para o 5º. Eles... se adaptaram bem.","IT moved in with Advanced Research. Whoever asks for the 3rd floor, send them to the 5th. They... adapted well.","A TI se mudou para a Pesquisa Avançada. Quem pedir o 3º andar, mande para o 5º. Eles... se adaptaram bem."
+O refeitório está interditado hoje. Negue quem pedir o 1º andar. E não pergunte qual é o cardápio.,The cafeteria is closed off today. Deny whoever asks for the 1st floor. And don't ask what's on the menu.,O refeitório está interditado hoje. Negue quem pedir o 1º andar. E não pergunte qual é o cardápio.
+"Se sentir um cheiro forte de produto de limpeza, é normal. Muito normal. Respire pela boca.","If you smell a strong cleaning product, that's normal. Very normal. Breathe through your mouth.","Se sentir um cheiro forte de produto de limpeza, é normal. Muito normal. Respire pela boca."
+"Se alguém perguntar pelo entregador de ontem, a gente nunca teve entregador. Nunca.","If anyone asks about yesterday's delivery guy, we never had a delivery guy. Never.","Se alguém perguntar pelo entregador de ontem, a gente nunca teve entregador. Nunca."
+Não abra a gaveta de baixo da sua mesa. Ela é minha. O que tem dentro também.,Don't open the bottom drawer of your desk. It's mine. So is what's inside.,Não abra a gaveta de baixo da sua mesa. Ela é minha. O que tem dentro também.
+"Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo.","Anyway, Mr. Tião, the janitor, will come by today. Send him to the Basement.","Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo."
+Seu Tião (zelador): autorizado a ir ao Subsolo.,Mr. Tião (janitor): authorized to go to the Basement.,Seu Tião (zelador): autorizado a ir ao Subsolo.
+"Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele.","Good morning, dear! Today will be a light day, I promise. Oh, and Mr. Tião will be coming by. He's a sweetheart... I'll explain what to do with him in a bit.","Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele."
+"Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro.","See how efficient Mr. Tião is? Soon there won't be a single speck of ketchup down there. Not of the ketchup, nor of... well, of anything. See you tomorrow! If you come back, of course.","Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro."
+Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo.,Three days and still making mistakes? That's okay... Mr. Tião cleans up any mess. Let's go again.,Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo.
+Bom dia! Que alegria ter você aqui na nossa equipe! O trabalho é super tranquilo: tudo o que você precisa fazer é ouvir para onde o visitante quer ir e apertar o botão correto no painel.,Good morning! So glad to have you on our team! The job is super easy: all you have to do is listen to where the visitor wants to go and press the right button on the panel.,Bom dia! Que alegria ter você aqui na nossa equipe! O trabalho é super tranquilo: tudo o que você precisa fazer é ouvir para onde o visitante quer ir e apertar o botão correto no painel.
+Excelente trabalho por hoje! Você pegou o jeito muito rápido. Descanse um pouco e até amanhã!,Excellent work today! You got the hang of it really fast. Rest a little and see you tomorrow!,Excelente trabalho por hoje! Você pegou o jeito muito rápido. Descanse um pouco e até amanhã!
+"Você tinha um trabalho tão simples... mas falhou. Vamos tentar de novo, certo?","You had such a simple job... but you failed. Let's try again, okay?","Você tinha um trabalho tão simples... mas falhou. Vamos tentar de novo, certo?"
+A abertura precisa de três viagens comuns elegíveis para sabotagem.,The opening needs three ordinary trips eligible for sabotage.,A abertura precisa de três viagens comuns elegíveis para sabotagem.
+fora da fila de %d atendimentos,outside the queue of %d visits,fora da fila de %d atendimentos
+marcos devem estar em ordem crescente ou coincidir,milestones must be in ascending order or coincide,marcos devem estar em ordem crescente ou coincidir
+faltam vagas distintas ou regras de origens distintas para cobrir todos os marcos,not enough distinct slots or distinct origin rules to cover all the milestones,faltam vagas distintas ou regras de origens distintas para cobrir todos os marcos
+sem visita comum após o anúncio,no ordinary visit after the announcement,sem visita comum após o anúncio
+sem combinação de fala e regra com efeito após o anúncio,no line-and-rule combination with effect after the announcement,sem combinação de fala e regra com efeito após o anúncio
+Marco %d (%d atendimentos concluídos): %s.,Milestone %d (%d visits completed): %s.,Marco %d (%d atendimentos concluídos): %s.
+"Seis meses sem emprego. As contas não esperam, e o dinheiro guardado acabou na semana passada.","Six months without a job. The bills don't wait, and the savings ran out last week.","Seis meses sem emprego. As contas não esperam, e o dinheiro guardado acabou na semana passada."
+"Então chegou o e-mail: ""Vaga de recepcionista. Início imediato. Não é necessária experiência.""","Then the email arrived: ""Receptionist opening. Start immediately. No experience necessary.""","Então chegou o e-mail: ""Vaga de recepcionista. Início imediato. Não é necessária experiência."""
+Um prédio comercial comum no centro da cidade. Seis andares. Salário acima da média.,An ordinary commercial building downtown. Six floors. Above-average salary.,Um prédio comercial comum no centro da cidade. Seis andares. Salário acima da média.
+Bom demais para ser verdade. Mas você não estava em posição de fazer perguntas.,Too good to be true. But you weren't in a position to ask questions.,Bom demais para ser verdade. Mas você não estava em posição de fazer perguntas.
+"Bom dia! Você deve ser a nova recepcionista. Eu sou a Marta, supervisora do prédio. Que alegria ter você aqui!","Good morning! You must be the new receptionist. I'm Marta, the building supervisor. So glad to have you here!","Bom dia! Você deve ser a nova recepcionista. Eu sou a Marta, supervisora do prédio. Que alegria ter você aqui!"
+O trabalho é simples: cada visitante chega ao balcão e diz para onde quer ir. A fala dele aparece aqui.,The job is simple: each visitor comes to the desk and says where they want to go. Their line appears here.,O trabalho é simples: cada visitante chega ao balcão e diz para onde quer ir. A fala dele aparece aqui.
+"Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar. Use a seta para virar a página.","When in doubt, check the book. It shows what works on each floor. Use the arrow to turn the page.","Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar. Use a seta para virar a página."
+"As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então leia sempre.","The day's rules are on this clipboard. They change from one day to the next, so always read them.","As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então leia sempre."
+"Depois é só escolher o andar no painel do elevador, ou negar o acesso.","Then just choose the floor on the elevator panel, or deny access.","Depois é só escolher o andar no painel do elevador, ou negar o acesso."
+"Ah, e o subsolo... ninguém desce lá. A não ser que eu peça, é claro.","Oh, and the basement... nobody goes down there. Unless I ask, of course.","Ah, e o subsolo... ninguém desce lá. A não ser que eu peça, é claro."
+Vou estar sempre de olho em você. Bom trabalho!,I'll always be keeping an eye on you. Good work!,Vou estar sempre de olho em você. Bom trabalho!
+Narração,Narration,Narração
+[Espaço] continuar,[Space] continue,[Espaço] continuar
+Pular tutorial [Esc],Skip tutorial [Esc],Pular tutorial [Esc]
+"Me manda pro andar 1, esqueci minha garrafa d'água na sala de descanso.","Send me to floor 1, I left my water bottle in the break room.","Me manda pro andar 1, esqueci minha garrafa d'água na sala de descanso."
+"Primeiro andar, por gentileza! Combinei de almoçar com uma colega.","First floor, please! I'm meeting a coworker for lunch.","Primeiro andar, por gentileza! Combinei de almoçar com uma colega."
+"Vou lá no refeitório tomar um cafezinho rápido, por favor.","I'm heading to the cafeteria for a quick little coffee, please.","Vou lá no refeitório tomar um cafezinho rápido, por favor."
+"Aperta o primeiro andar? Se eu não tomar um café nos próximos 30 segundos, vou começar a responder os e-mails com honestidade.","Press the first floor? If I don't have a coffee in the next 30 seconds, I'll start answering emails honestly.","Aperta o primeiro andar? Se eu não tomar um café nos próximos 30 segundos, vou começar a responder os e-mails com honestidade."
+"Segundo andar, por favor. Vim assinar a papelada da minha contratação.","Second floor, please. I'm here to sign my hiring paperwork.","Segundo andar, por favor. Vim assinar a papelada da minha contratação."
+Olá! Tenho uma entrevista marcada lá no setor de RH agora.,Hello! I have an interview scheduled at the HR department right now.,Olá! Tenho uma entrevista marcada lá no setor de RH agora.
+Preciso falar com a Contabilidade sobre um reembolso de despesas.,I need to talk to Accounting about an expense reimbursement.,Preciso falar com a Contabilidade sobre um reembolso de despesas.
+"Meu gato comeu a chave do meu carro, preciso ir correndo no RH ver se aceitam foto do raio-x como justificativa de atraso.","My cat ate my car key, I have to rush to HR to see if they accept an X-ray photo as an excuse for being late.","Meu gato comeu a chave do meu carro, preciso ir correndo no RH ver se aceitam foto do raio-x como justificativa de atraso."
+Preciso ir nos desenvolvedores... A inteligência artificial que criaram começou a mandar figurinha de bom dia no grupo da gerência.,I need to go to the developers... The artificial intelligence they built started sending good-morning stickers in the management group chat.,Preciso ir nos desenvolvedores... A inteligência artificial que criaram começou a mandar figurinha de bom dia no grupo da gerência.
+"Me manda pro 3º andar... O suporte mandou eu 'reiniciar o modem', eu puxei o cabo geral da parede e acho que derrubei a internet de três bairros.","Send me to the 3rd floor... Support told me to 'restart the modem', I pulled the main cable out of the wall and I think I took down the internet in three neighborhoods.","Me manda pro 3º andar... O suporte mandou eu 'reiniciar o modem', eu puxei o cabo geral da parede e acho que derrubei a internet de três bairros."
+"Terceiro andar! O servidor caiu e, aparentemente, a culpa é minha porque fui o último a olhar pra ele.","Third floor! The server went down and, apparently, it's my fault because I was the last one to look at it.","Terceiro andar! O servidor caiu e, aparentemente, a culpa é minha porque fui o último a olhar pra ele."
+Preciso ir na TI. Meu computador atualizou sozinho durante a noite e agora está todo em alemão.,I need to go to IT. My computer updated itself overnight and now it's entirely in German.,Preciso ir na TI. Meu computador atualizou sozinho durante a noite e agora está todo em alemão.
+"Quarto andar, por favor! A reunião com a agência de publicidade já vai começar.","Fourth floor, please! The meeting with the advertising agency is about to start.","Quarto andar, por favor! A reunião com a agência de publicidade já vai começar."
+Aperta o quarto andar! Alguém da equipe postou um meme de 2012 na conta oficial da empresa e os comentários estão um campo de guerra.,Press the fourth floor! Someone on the team posted a 2012 meme on the company's official account and the comments are a war zone.,Aperta o quarto andar! Alguém da equipe postou um meme de 2012 na conta oficial da empresa e os comentários estão um campo de guerra.
+"Quarto andar, por favor. Trouxe a prova do panfleto novo... e alguém escreveu 'promossão' com dois S.","Fourth floor, please. I brought the proof of the new flyer... and someone wrote 'promoshun'.","Quarto andar, por favor. Trouxe a prova do panfleto novo... e alguém escreveu 'promossão' com dois S."
+"Marketing, por favor! Me chamaram para gravar um vídeo institucional... sorrindo por oito horas seguidas.","Marketing, please! They called me to record a corporate video... smiling for eight hours straight.","Marketing, por favor! Me chamaram para gravar um vídeo institucional... sorrindo por oito horas seguidas."
+"Quinto andar, por favor. Vou ajudar a organizar o Arquivo Morto. Trouxe máscara, luvas e uma playlist de três horas.","Fifth floor, please. I'm going to help organize the Dead Archive. I brought a mask, gloves and a three-hour playlist.","Quinto andar, por favor. Vou ajudar a organizar o Arquivo Morto. Trouxe máscara, luvas e uma playlist de três horas."
+Vou para a Pesquisa Avançada. O experimento de hoje é descobrir por que a impressora só funciona quando ninguém precisa dela.,I'm going to Advanced Research. Today's experiment is finding out why the printer only works when nobody needs it.,Vou para a Pesquisa Avançada. O experimento de hoje é descobrir por que a impressora só funciona quando ninguém precisa dela.
+"Quinto andar, no Arquivo Morto. Preciso achar uma nota fiscal de 2009 e só sei que a pasta é bege. Todas são bege.","Fifth floor, in the Dead Archive. I need to find an invoice from 2009 and all I know is that the folder is beige. They're all beige.","Quinto andar, no Arquivo Morto. Preciso achar uma nota fiscal de 2009 e só sei que a pasta é bege. Todas são bege."
+Vou devolver uns livros para o Arquivo... com só três anos de atraso. Acho que ninguém percebeu.,I'm returning some books to the Archive... only three years late. I don't think anyone noticed.,Vou devolver uns livros para o Arquivo... com só três anos de atraso. Acho que ninguém percebeu.
+"Sexto andar, por favor. Vou apresentar o orçamento para a diretoria e ensaiei o discurso no espelho a semana inteira.","Sixth floor, please. I'm presenting the budget to the board and I've rehearsed the speech in the mirror all week.","Sexto andar, por favor. Vou apresentar o orçamento para a diretoria e ensaiei o discurso no espelho a semana inteira."
+"Vou para a Presidência. Trouxe os relatórios trimestrais que ninguém leu, mas todo mundo assinou.","I'm going to the Presidency. I brought the quarterly reports nobody read, but everybody signed.","Vou para a Presidência. Trouxe os relatórios trimestrais que ninguém leu, mas todo mundo assinou."
+Me leva ao último andar? Tenho reunião com a diretoria e acabei de perceber que esqueci a gravata.,Can you take me to the top floor? I have a board meeting and I just realized I forgot my tie.,Me leva ao último andar? Tenho reunião com a diretoria e acabei de perceber que esqueci a gravata.
+Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.,Top floor! I'm here to install the board's new coffee machine. It has more buttons than this elevator's panel.,Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.
+"Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe.","First floor! They said there's birthday cake in the cafeteria. I don't know whose birthday it is, but that's a detail.","Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe."
+"Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo.","I came to pick up an order on the 1st floor. I asked for no onions. If it comes with onions, I'll be back down here.","Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo."
+"Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta.","Common area, please. I need five minutes of rest. Or fifty.","Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
+"RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?","HR, please. I came to turn in the doctor's note... from last week. Better late than never, right?","RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?"
+Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.,Second floor. Accounting says my taxi reimbursement 'doesn't add up'. I'm going to close that account in person.,Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.
+Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.,Human Resources. I want to know if 'pajama day' is official or if they fooled me again.,Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.
+Terceiro andar. Meu computador fez um barulho estranho e eu fiz o que qualquer um faria: tirei da tomada.,Third floor. My computer made a weird noise and I did what anyone would do: I unplugged it.,Terceiro andar. Meu computador fez um barulho estranho e eu fiz o que qualquer um faria: tirei da tomada.
+"TI, por favor. Esqueci a senha. De novo. Era a mesma da anterior com um ponto de exclamação.","IT, please. I forgot my password. Again. It was the same as the last one with an exclamation point.","TI, por favor. Esqueci a senha. De novo. Era a mesma da anterior com um ponto de exclamação."
+Terceiro andar. Trouxe café para o pessoal dos servidores. É o único jeito de eles atenderem rápido.,Third floor. I brought coffee for the server folks. It's the only way they respond fast.,Terceiro andar. Trouxe café para o pessoal dos servidores. É o único jeito de eles atenderem rápido.
+"Quarto andar. Tenho uma reunião de 'alinhamento estratégico'. Ninguém sabe o que é, mas tem pão de queijo.","Fourth floor. I have a 'strategic alignment' meeting. Nobody knows what that is, but there's cheese bread.","Quarto andar. Tenho uma reunião de 'alinhamento estratégico'. Ninguém sabe o que é, mas tem pão de queijo."
+"Marketing, por favor. Vim apresentar o logo novo. É o antigo, só que azul.","Marketing, please. I came to present the new logo. It's the old one, only blue.","Marketing, por favor. Vim apresentar o logo novo. É o antigo, só que azul."
+"Quarto andar. Sou da imprensa, vim cobrir o lançamento da campanha nova... ou era amanhã?","Fourth floor. I'm from the press, I came to cover the new campaign launch... or was that tomorrow?","Quarto andar. Sou da imprensa, vim cobrir o lançamento da campanha nova... ou era amanhã?"
+"Quinto andar. Preciso de uma pasta de 2009 do arquivo morto. Ninguém sabe o que tem nela, mas o chefe quer.","Fifth floor. I need a folder from 2009 from the dead archive. Nobody knows what's in it, but the boss wants it.","Quinto andar. Preciso de uma pasta de 2009 do arquivo morto. Ninguém sabe o que tem nela, mas o chefe quer."
+"Pesquisa Avançada, por favor. Sou o estagiário novo. Me disseram para trazer jaleco e coragem.","Advanced Research, please. I'm the new intern. They told me to bring a lab coat and courage.","Pesquisa Avançada, por favor. Sou o estagiário novo. Me disseram para trazer jaleco e coragem."
+Quinto andar. Vim devolver um processo que peguei emprestado... há três anos.,Fifth floor. I came to return a file I borrowed... three years ago.,Quinto andar. Vim devolver um processo que peguei emprestado... há três anos.
+Sexto andar. Fui chamado na sala do diretor. Deve ser elogio. Com certeza é elogio.,Sixth floor. I was called into the director's office. Must be a compliment. Definitely a compliment.,Sexto andar. Fui chamado na sala do diretor. Deve ser elogio. Com certeza é elogio.
+"Presidência, por favor. Ensaiei a apresentação para o diretor no espelho a manhã inteira.","Presidency, please. I rehearsed the presentation for the director in the mirror all morning.","Presidência, por favor. Ensaiei a apresentação para o diretor no espelho a manhã inteira."
+"Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números.","Board, please. I brought the quarterly report. Only the numbers part is missing.","Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números."
+Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.,First floor. Someone left a pot of feijoada in the fridge since Monday. I came to negotiate peace.,Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.
+"Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito.","Cafeteria, please. Today is pudding day and I came early on purpose.","Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito."
+Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.,Common area. I'm going to get my lunch before someone 'mistakes' it for theirs again.,Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.
+Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.,Second floor. I came to ask if the meal voucher lands today or if it's just a rumor.,Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.
+"RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.","HR, please. I want to update my record photo. In this one I look like a suspect.","RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito."
+Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.,Human Resources. I've been scheduled for the 'workplace well-being' talk. At seven in the morning.,Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.
+"Terceiro andar. A impressora diz 'erro desconhecido'. Eu também não conheço ela, então estamos quites.","Third floor. The printer says 'unknown error'. I don't know it either, so we're even.","Terceiro andar. A impressora diz 'erro desconhecido'. Eu também não conheço ela, então estamos quites."
+"TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto.","IT, please. My mouse is moving on its own. Either it's a virus or it's the intern via remote access.","TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto."
+Terceiro andar. Vim buscar meu notebook. Faz duas semanas que ele está 'quase pronto'.,Third floor. I came to pick up my laptop. It's been 'almost ready' for two weeks.,Terceiro andar. Vim buscar meu notebook. Faz duas semanas que ele está 'quase pronto'.
+Quarto andar. Vim gravar o vídeo institucional. Me pediram para 'sorrir com os olhos'.,Fourth floor. I came to record the corporate video. They asked me to 'smile with my eyes'.,Quarto andar. Vim gravar o vídeo institucional. Me pediram para 'sorrir com os olhos'.
+"Marketing, por favor. Trouxe as camisetas do evento. Vieram todas tamanho GG.","Marketing, please. I brought the event T-shirts. They all came in size XL.","Marketing, por favor. Trouxe as camisetas do evento. Vieram todas tamanho GG."
+"Quarto andar. Reunião de brainstorm. Eu sou o 'storm', pelo visto.","Fourth floor. Brainstorm meeting. I'm the 'storm', apparently.","Quarto andar. Reunião de brainstorm. Eu sou o 'storm', pelo visto."
+"Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes.","Fifth floor. I need to file these boxes. Nobody remembers what's inside, but they're important.","Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes."
+"Pesquisa Avançada, por favor. Vim buscar os resultados do teste. Espero que tenha dado positivo. Ou negativo. Sei lá.","Advanced Research, please. I came to get the test results. I hope it came out positive. Or negative. Whatever.","Pesquisa Avançada, por favor. Vim buscar os resultados do teste. Espero que tenha dado positivo. Ou negativo. Sei lá."
+Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.,Fifth floor. The dead archive asked for more folders. Apparently it's very much alive.,Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.
+Sexto andar. O diretor quer saber por que o cafezinho mudou de marca. Eu sou o culpado.,Sixth floor. The director wants to know why the coffee brand changed. I'm the culprit.,Sexto andar. O diretor quer saber por que o cafezinho mudou de marca. Eu sou o culpado.
+"Presidência, por favor. Vim entregar a agenda da semana. Tem reunião até no domingo.","Presidency, please. I came to deliver the week's schedule. There's a meeting even on Sunday.","Presidência, por favor. Vim entregar a agenda da semana. Tem reunião até no domingo."
+Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.,Board. They called me in for a 'quick chat'. No chat with the director is quick.,Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.
+"Bom dia! Por favor, libere o 1º Andar para mim.",Good morning! Please let me up to the 1st Floor.,"Bom dia! Por favor, libere o 1º Andar para mim."
+"Com licença, vim para o horário de almoço no refeitório.","Excuse me, I came for lunchtime at the cafeteria.","Com licença, vim para o horário de almoço no refeitório."
+"Tomei seis expressos duplos, comecei a tremer e mandei a demissão sem querer por e-mail. Preciso de subir ao RH para cancelar isso antes que vejam!","I had six double espressos, started shaking and accidentally sent my resignation by email. I need to go up to HR to cancel it before they see it!","Tomei seis expressos duplos, comecei a tremer e mandei a demissão sem querer por e-mail. Preciso de subir ao RH para cancelar isso antes que vejam!"
+Olá... vim para uma entrevista de emprego no Recursos Humanos.,Hello... I came for a job interview at Human Resources.,Olá... vim para uma entrevista de emprego no Recursos Humanos.
+Segundo andar... acho que vão me demitir...,Second floor... I think they're going to fire me...,Segundo andar... acho que vão me demitir...
+"Bom dia! Por favor, libere o 3º Andar.",Good morning! Please let me up to the 3rd Floor.,"Bom dia! Por favor, libere o 3º Andar."
+"Olá, preciso subir para o terceiro andar para atualizar os servidores","Hello, I need to go up to the third floor to update the servers","Olá, preciso subir para o terceiro andar para atualizar os servidores"
+Me falaram que o código só compila se a equipe de TI estiver a operar à base de cafeína pura. Mande-me para a Tecnologia antes que comecem a tremer!,I was told the code only compiles if the IT team is running on pure caffeine. Send me to Technology before they start shaking!,Me falaram que o código só compila se a equipe de TI estiver a operar à base de cafeína pura. Mande-me para a Tecnologia antes que comecem a tremer!
+Júlia,Júlia,Júlia
+Cleide,Cleide,Cleide
+Panqueca,Panqueca,Panqueca
+Mariana,Mariana,Mariana
+Cristina,Cristina,Cristina
+Raquel,Raquel,Raquel
+Socorro,Socorro,Socorro
+Paula,Paula,Paula
+Lara,Lara,Lara
+Joana,Joana,Joana
+Marianne,Marianne,Marianne
+Moranga,Moranga,Moranga
+Beatriz,Beatriz,Beatriz
+Juliette,Juliette,Juliette
+Márcia,Márcia,Márcia
+Feminino,Female,Feminino
+Masculino,Male,Masculino
+Analista,Analyst,Analista
+Contador,Accountant,Contador
+"Se eu não levar esta garrafa térmica cheia de café para os programadores do 3º andar, o sistema inteiro da empresa cai antes do meio-dia.","If I don't take this thermos full of coffee to the programmers on the 3rd floor, the company's entire system goes down before noon.","Se eu não levar esta garrafa térmica cheia de café para os programadores do 3º andar, o sistema inteiro da empresa cai antes do meio-dia."
+Oi. Uma entrega para o Andar 2...,Hi. A delivery for Floor 2...,Oi. Uma entrega para o Andar 2...
+Opa! Falaram que eu tinha que deixar a entrega no andar 1.,Hey! They told me to drop the delivery off on floor 1.,Opa! Falaram que eu tinha que deixar a entrega no andar 1.
+Andar 3.,Floor 3.,Andar 3.
+Uma entrega para a galera da TI...,A delivery for the IT crew...,Uma entrega para a galera da TI...
+Opa. Entrega... Pediram pra deixar na área de comidas.,Hey. Delivery... They told me to leave it in the food area.,Opa. Entrega... Pediram pra deixar na área de comidas.
+Uma entrega para o diretor Manfredo. ,A delivery for Director Manfredo. ,Uma entrega para o diretor Manfredo. 
+Entrega para o senhor Lucas do RH.,Delivery for Mr. Lucas from HR.,Entrega para o senhor Lucas do RH.
+"Entrega para o Maurício, dos Recursos Humanos.","Delivery for Maurício, from Human Resources.","Entrega para o Maurício, dos Recursos Humanos."
+Entregador Maurício,Courier Maurício,Entregador Maurício
+Entregador Alex,Courier Alex,Entregador Alex
+Entregador Lucas,Courier Lucas,Entregador Lucas
+Entregador Mário,Courier Mário,Entregador Mário
+Entregador Golias,Courier Golias,Entregador Golias
+Entregador Juca,Courier Juca,Entregador Juca
+Entregador Pontes,Courier Pontes,Entregador Pontes
+Entregador,Courier,Entregador
+Seu Tião,Mr. Tião,Seu Tião
+Faxineiro,Janitor,Faxineiro
+Entregador Lucas ,Courier Lucas ,Entregador Lucas 
+Visitante,Visitor,Visitante
+Carlos,Carlos,Carlos
+João,João,João
+Pedro,Pedro,Pedro
+Rafael,Rafael,Rafael
+Marcos,Marcos,Marcos
+Paulo,Paulo,Paulo
+André,André,André
+Bruno,Bruno,Bruno
+Felipe,Felipe,Felipe
+Gabriel,Gabriel,Gabriel
+Thiago,Thiago,Thiago
+Rodrigo,Rodrigo,Rodrigo
+Daniel,Daniel,Daniel
+Gustavo,Gustavo,Gustavo
+Eduardo,Eduardo,Eduardo
+Fernando,Fernando,Fernando
+Ricardo,Ricardo,Ricardo
+Roberto,Roberto,Roberto
+Sérgio,Sérgio,Sérgio
+Antônio,Antônio,Antônio
+José,José,José
+Luiz,Luiz,Luiz
+Márcio,Márcio,Márcio
+Renato,Renato,Renato
+Vinícius,Vinícius,Vinícius
+Leonardo,Leonardo,Leonardo
+Diego,Diego,Diego
+Fábio,Fábio,Fábio
+Henrique,Henrique,Henrique
+Créditos,Credits,Créditos
+Coffee & Games Studios,Coffee & Games Studios,Coffee & Games Studios
+Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n,Rodrigo - Game Designer\nDaniel - Programmer\nGustavo - Programmer\n,Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n
+Clara - Artista\nMari - UI/UX Designer,Clara - Artist\nMari - UI/UX Designer,Clara - Artista\nMari - UI/UX Designer
+Epílogo,Epilogue,Epílogo
+Fim.,The End.,Fim.
+ENTERPRISE PROTOCOL,ENTERPRISE PROTOCOL,ENTERPRISE PROTOCOL
+Elevator Protocol,Elevator Protocol,Elevator Protocol
+Coffe&Games,Coffe&Games,Coffe&Games
+ELEVATOR\nPROTOCOL,ELEVATOR\nPROTOCOL,ELEVATOR\nPROTOCOL
+Iniciar,Start,Iniciar
+Configurações,Settings,Configurações
+Sair,Quit,Sair
+Áudio,Audio,Áudio
+Volume geral,Master volume,Volume geral
+Volume da música,Music volume,Volume da música
+Volume dos efeitos,Effects volume,Volume dos efeitos
+Vídeo,Video,Vídeo
+Modo de exibição,Display mode,Modo de exibição
+Resolução da janela,Window resolution,Resolução da janela
+VSync,VSync,VSync
+Tela cheia usa a resolução da área de trabalho.,Fullscreen uses the desktop resolution.,Tela cheia usa a resolução da área de trabalho.
+Gráficos,Graphics,Gráficos
+Predefinição,Preset,Predefinição
+Qualidade das sombras,Shadow quality,Qualidade das sombras
+Ajusta o detalhe dos mapas de sombra.,Adjusts shadow map detail.,Ajusta o detalhe dos mapas de sombra.
+Antialiasing,Antialiasing,Antialiasing
+Suaviza bordas. Original da cena mantém o ajuste de cada ambiente.,Smooths edges. Scene default keeps each area's own setting.,Suaviza bordas. Original da cena mantém o ajuste de cada ambiente.
+Escala de renderização,Render scale,Escala de renderização
+Ajusta a resolução interna da cena 3D.,Adjusts the internal resolution of the 3D scene.,Ajusta a resolução interna da cena 3D.
+A escala 3D preserva a nitidez da interface.,The 3D scale keeps the interface sharp.,A escala 3D preserva a nitidez da interface.
+Efeitos visuais ›,Visual effects ›,Efeitos visuais ›
+Efeitos visuais,Visual effects,Efeitos visuais
+Granulação,Film grain,Granulação
+"Ajusta a granulação ambiente do menu, do tutorial e da recepção.","Adjusts the film grain of the menu, tutorial and reception.","Ajusta a granulação ambiente do menu, do tutorial e da recepção."
+100% mantém a intensidade original deste efeito.,100% keeps this effect's original strength.,100% mantém a intensidade original deste efeito.
+Dithering,Dithering,Dithering
+Ajusta o padrão retrô de pontos do menu urbano.,Adjusts the retro dot pattern of the city menu.,Ajusta o padrão retrô de pontos do menu urbano.
+Vinheta,Vignette,Vinheta
+"Ajusta o escurecimento ambiente das bordas no menu, no tutorial e na recepção.","Adjusts the edge darkening in the menu, tutorial and reception.","Ajusta o escurecimento ambiente das bordas no menu, no tutorial e na recepção."
+Correção de cores,Color grading,Correção de cores
+Ajusta a intensidade da paleta do menu urbano.,Adjusts the palette strength of the city menu.,Ajusta a intensidade da paleta do menu urbano.
+Dithering e correção de cores\nsó no menu urbano.,Dithering and color grading\nonly in the city menu.,Dithering e correção de cores\nsó no menu urbano.
+‹ Qualidade,‹ Quality,‹ Qualidade
+Teclado,Keyboard,Teclado
+Interagir no balcão,Use the desk,Interagir no balcão
+Olhar para os lados,Look around,Olhar para os lados
+Girar a câmera na recepção,Turn the camera in the reception,Girar a câmera na recepção
+A,A,A
+D,D,D
+ou,or,ou
+Avançar falas,Advance dialogue,Avançar falas
+Enter,Enter,Enter
+"Fechar, pausar ou pular a introdução","Close, pause or skip the intro","Fechar, pausar ou pular a introdução"
+Esc,Esc,Esc
+Navegar no menu,Navigate the menu,Navegar no menu
+Tab,Tab,Tab
+Controles,Controllers,Controles
+Em breve,Coming soon,Em breve
+Voltar,Back,Voltar
+Padrões,Defaults,Padrões
+Aplicar,Apply,Aplicar
+Game Designer\ne Programador,Game Designer\nand Programmer,Game Designer\ne Programador
+Programador,Programmer,Programador
+"Programador,\nMúsico e SFX","Programmer,\nMusic and SFX","Programador,\nMúsico e SFX"
+Clara,Clara,Clara
+Artista 2D,2D Artist,Artista 2D
+Mari,Mari,Mari
+UI/UX e\n3D Designer,UI/UX and\n3D Designer,UI/UX e\n3D Designer
+Redes da equipe,Team links,Redes da equipe
+Acompanhe nossos projetos,Follow our projects,Acompanhe nossos projetos
+Abrir Linktree,Open Linktree,Abrir Linktree
+Não foi possível abrir o navegador.,Could not open the browser.,Não foi possível abrir o navegador.
+Deseja sair do jogo?,Quit the game?,Deseja sair do jogo?
+Sim,Yes,Sim
+Não,No,Não
+Opções,Options,Opções
+TELA CHEIA,FULLSCREEN,TELA CHEIA
+Volume Geral,Master Volume,Volume Geral
+Volume Música,Music Volume,Volume Música
+Efeitos sonoros,Sound effects,Efeitos sonoros
+PAUSADO,PAUSED,PAUSADO
+VOLTAR,BACK,VOLTAR
+CONTINUAR,CONTINUE,CONTINUAR
+OPÇÕES,OPTIONS,OPÇÕES
+MENU PRINCIPAL,MAIN MENU,MENU PRINCIPAL
+SAIR DO JOGO,QUIT GAME,SAIR DO JOGO
+Selecionar save,Select save,Selecionar save
+‹  Voltar,‹  Back,‹  Voltar
+SLOT  01,SLOT  01,SLOT  01
+Excluir save,Delete save,Excluir save
+Excluir este save?,Delete this save?,Excluir este save?
+Cancelar,Cancel,Cancelar
+Excluir,Delete,Excluir
+SELECIONAR ETAPA,SELECT STAGE,SELECIONAR ETAPA
+MERCADO DO PÁTIO,COURTYARD MARKET,MERCADO DO PÁTIO
+PADARIA SANTA ROSA,SANTA ROSA BAKERY,PADARIA SANTA ROSA
+PARE,STOP,PARE
+PONTO DE ÔNIBUS,BUS STOP,PONTO DE ÔNIBUS
+JANELA,WINDOWED,JANELA
+"Três dias de trabalho. Três dias de visitantes, regras estranhas e um elevador que insistia em descer.","Three days of work. Three days of visitors, strange rules and an elevator that insisted on going down.","Três dias de trabalho. Três dias de visitantes, regras estranhas e um elevador que insistia em descer."
+"Na sexta-feira, um e-mail: ""Parabéns! Seu período de experiência foi concluído. Bem-vindo à família. — Marta""","On Friday, an email: ""Congratulations! Your probation period is complete. Welcome to the family. — Marta""","Na sexta-feira, um e-mail: ""Parabéns! Seu período de experiência foi concluído. Bem-vindo à família. — Marta"""
+O entregador nunca mais apareceu. O Seu Tião também não. Ninguém no prédio parecia se lembrar deles.,The delivery guy never showed up again. Neither did Mr. Tião. Nobody in the building seemed to remember them.,O entregador nunca mais apareceu. O Seu Tião também não. Ninguém no prédio parecia se lembrar deles.
+"Mas o salário caiu na conta, certinho. E, depois de seis meses sem emprego... quem é você para fazer perguntas?","But the salary landed in your account, right on time. And after six months without a job... who are you to ask questions?","Mas o salário caiu na conta, certinho. E, depois de seis meses sem emprego... quem é você para fazer perguntas?"
+"Segunda-feira, oito horas. A Marta está esperando.","Monday, eight o'clock. Marta is waiting.","Segunda-feira, oito horas. A Marta está esperando."
+Arte e Sprites,Art and Sprites,Arte e Sprites
+Interface (UI/UX),Interface (UI/UX),Interface (UI/UX)
+Música e efeitos sonoros,Music and sound effects,Música e efeitos sonoros
+Game Design,Game Design,Game Design
+Programação,Programming,Programação
+Texturas,Textures,Texturas
+ambientCG (CC0 1.0),ambientCG (CC0 1.0),ambientCG (CC0 1.0)
+Feito para a,Made for,Feito para a
+GameJamPlus 2026/27,GameJamPlus 2026/27,GameJamPlus 2026/27
+Tema: Something's Off,Theme: Something's Off,Tema: Something's Off
+Feito com,Made with,Feito com
+Godot Engine,Godot Engine,Godot Engine
+Nenhum entregador foi ferido na produção deste jogo.,No delivery guy was harmed in the making of this game.,Nenhum entregador foi ferido na produção deste jogo.
+(A Marta garante.),(Marta guarantees it.),(A Marta garante.)
+Obrigado por jogar!,Thanks for playing!,Obrigado por jogar!
+[Esc] pular,[Esc] skip,[Esc] pular
+O slot mudou. Selecione novamente.,The slot changed. Select it again.,O slot mudou. Selecione novamente.
+Não foi possível criar a campanha.,Could not create the campaign.,Não foi possível criar a campanha.
+Não foi possível carregar o save.,Could not load the save.,Não foi possível carregar o save.
+Este save está corrompido.,This save is corrupted.,Este save está corrompido.
+Esta versão do save não é compatível.,This save version is not compatible.,Esta versão do save não é compatível.
+Não foi possível excluir o save.,Could not delete the save.,Não foi possível excluir o save.
+Campanha excluída.,Campaign deleted.,Campanha excluída.
+Campanha excluída. Limpeza de arquivos pendente.,Campaign deleted. File cleanup pending.,Campanha excluída. Limpeza de arquivos pendente.
+Janela,Windowed,Janela
+Tela cheia,Fullscreen,Tela cheia
+Desativado,Off,Desativado
+Ativado,On,Ativado
+Personalizada,Custom,Personalizada
+%d × %d,%d × %d,%d × %d
+Áudio restaurado. Use Aplicar para confirmar as demais opções.,Audio restored. Use Apply to confirm the other options.,Áudio restaurado. Use Aplicar para confirmar as demais opções.
+Ligado,On,Ligado
+Desligado,Off,Desligado
+Use Aplicar para confirmar os efeitos.,Use Apply to confirm the effects.,Use Aplicar para confirmar os efeitos.
+Use Aplicar para confirmar os gráficos.,Use Apply to confirm the graphics.,Use Aplicar para confirmar os gráficos.
+Áudio aplicado nesta sessão. Falha ao salvar.,Audio applied for this session. Saving failed.,Áudio aplicado nesta sessão. Falha ao salvar.
+Use Aplicar para testar o vídeo.,Use Apply to test the video settings.,Use Aplicar para testar o vídeo.
+Vídeo recusado. A tela mostra os valores atuais.,Video settings refused. The screen shows the current values.,Vídeo recusado. A tela mostra os valores atuais.
+Preferências salvas.,Preferences saved.,Preferências salvas.
+Preferências aplicadas nesta sessão. Falha ao salvar.,Preferences applied for this session. Saving failed.,Preferências aplicadas nesta sessão. Falha ao salvar.
+Baixa,Low,Baixa
+Média,Medium,Média
+Alta,High,Alta
+Original da cena,Scene default,Original da cena
+FXAA,FXAA,FXAA
+MSAA 2x,MSAA 2x,MSAA 2x
+MSAA 4x,MSAA 4x,MSAA 4x
+Urban horizon atlas,Urban horizon atlas,Urban horizon atlas
+Prólogo,Prologue,Prólogo
+Tutorial,Tutorial,Tutorial
+Dia 2,Day 2,Dia 2
+Dia 3,Day 3,Dia 3
+Dia 4,Day 4,Dia 4
+Dia 5,Day 5,Dia 5
+Novo jogo,New game,Novo jogo
+Save corrompido,Corrupted save,Save corrompido
+Versão incompatível,Incompatible version,Versão incompatível
+Etapa desconhecida,Unknown stage,Etapa desconhecida
+Campanha concluída,Campaign completed,Campanha concluída
+Selecionar etapa,Select stage,Selecionar etapa
+Continuar,Continue,Continuar
+Etapa indisponível,Stage unavailable,Etapa indisponível
+%s · Backup recuperado,%s · Backup restored,%s · Backup recuperado
+Backup recuperado,Backup restored,Backup recuperado
+Etapa indisponível · backup,Stage unavailable · backup,Etapa indisponível · backup
+Save inacessível,Save unreadable,Save inacessível
+SLOT  %02d,SLOT  %02d,SLOT  %02d
+%s · %s,%s · %s,%s · %s
+ · %s, · %s, · %s
+Excluir save do slot %d,Delete save in slot %d,Excluir save do slot %d
+ELEVADOR %02d,ELEVATOR %02d,ELEVADOR %02d
+SORRIA.,SMILE.,SORRIA.
+Ir embora? Dona Marta não devia fazer os idosos virem à toa...,Leave? Ms. Marta shouldn't make elderly people come all this way for nothing...,Ir embora? Dona Marta não devia fazer os idosos virem à toa...
+"Como você é obediente, meu amor! Você até merece um aumento.","Aren't you obedient, my love! You even deserve a raise.","Como você é obediente, meu amor! Você até merece um aumento."
+Boris me contou o que você fez. Amanhã vamos conversar.,Boris told me what you did. Tomorrow we'll talk.,Boris me contou o que você fez. Amanhã vamos conversar.
+AGORA!,NOW!,AGORA!
+"Ô, minha filha, bom dia! Dona Marta pediu pra eu vir... Pra onde devo ir?","Hey there, dear, good morning! Ms. Marta asked me to come by... Where should I go?","Ô, minha filha, bom dia! Dona Marta pediu pra eu vir... Pra onde devo ir?"
+Zelador,Janitor,Zelador

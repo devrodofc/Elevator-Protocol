@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_texts_match_script()
 	_final_pose_matches_tutorial()
 	await _plays_to_end()
+	await _manual_dialogue()
 	await _skip_ends_smoothly()
 	await _street_and_facade()
 	await _walk_and_phone()
@@ -78,12 +79,142 @@ func _final_pose_matches_tutorial() -> void:
 	check(Pro.FINAL_CAMERA_POSITION == Vector3(0.0, 1.62, 2.4), "pose final do prólogo = jogo")
 
 
-func _spawn() -> Node:
+## `reader`: simula o jogador, que aperta a seta direita a cada 10 quadros com uma fala aberta.
+func _spawn(reader := true) -> Node:
 	var packed: PackedScene = load("res://src/gameplay/prologue/prologue.tscn")
 	var node = packed.instantiate()
 	node.time_scale = 100.0
 	root.add_child(node)
+	if reader:
+		var timer := Node.new()
+		var frames := [0]
+		var tick := func() -> void:
+			frames[0] += 1
+			if frames[0] % 10 == 0 and node._line < node._lines.size():
+				_press(&"ui_right")
+		process_frame.connect(tick)
+		timer.tree_exiting.connect(func() -> void: process_frame.disconnect(tick))
+		node.add_child(timer)
 	return node
+
+
+func _press(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		root.push_input(event)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+## Balões manuais: nada avança por tempo, a cena não espera a leitura e o fim espera o jogador.
+func _manual_dialogue() -> void:
+	var node: Node = _spawn(false)
+	var count := [0]
+	node.prologue_finished.connect(func() -> void: count[0] += 1)
+	var texts := Lines.spoken_texts()
+	var frames := 0
+	while node._lines.size() < texts.size() and frames < 6000:
+		await process_frame
+		frames += 1
+	var arrived: Array[String] = []
+	for line: Dictionary in node._lines:
+		arrived.append(line["text"])
+	check(arrived == texts, "sem leitura, as 22 falas entram na fila, na ordem")
+	check(node.walk_time > node.walk.t_f, "a caminhada seguiu até sentar com o balão aberto")
+	check(node.marta.ground.visible, "a virada da câmera e a Marta não esperam a leitura")
+	await _frames(300)
+	var label: Label = node._subtitles._label
+	check(node._line == 0 and label.text == texts[0], "sem avanço por tempo: 1ª fala ainda na tela")
+	check(is_equal_approx(label.modulate.a, 1.0), "1ª fala continua visível")
+	check(not node.finished and count[0] == 0, "não termina com falas por dispensar")
+	_press(&"ui_left")
+	check(node._line == 0 and label.text == texts[0], "esquerda na primeira fala não faz nada")
+	_press(&"ui_right")
+	check(node._line == 1 and label.text == texts[1], "direita: próxima fala")
+	_press(&"ui_left")
+	check(node._line == 0 and label.text == texts[0], "esquerda: fala anterior")
+	_press(&"ui_accept")
+	check(node._line == 1, "ui_accept (avanço do diálogo do jogo): próxima fala")
+
+	var first_marta := -1
+	for i in node._lines.size():
+		if node._lines[i]["kind"] == Lines.MARTA:
+			first_marta = i
+			break
+	frames = 0
+	while node._line < first_marta and frames < 100:
+		_press(&"ui_right")
+		frames += 1
+	var dialogue: CanvasLayer = node.marta.paper.dialogue
+	check(
+		node._line == first_marta and node.marta.speaking and dialogue.is_open(),
+		"fala da Marta no balão do jogo"
+	)
+	check(dialogue._is_typing(), "fala nova da Marta é digitada")
+	_press(&"ui_right")
+	check(
+		node._line == first_marta and not dialogue._is_typing(),
+		"direita durante a digitação só completa o texto"
+	)
+	_press(&"ui_right")
+	check(
+		node._line == first_marta + 1 and not node.marta.speaking and not dialogue.is_open(),
+		"pensamento seguinte fecha o balão da Marta"
+	)
+	_press(&"ui_left")
+	check(
+		node._line == first_marta and dialogue.is_open() and not dialogue._is_typing(),
+		"voltar à Marta: balão reaberto, sem redigitar"
+	)
+
+	var last: int = texts.size() - 1
+	frames = 0
+	while node._line < last and frames < 200:
+		_press(&"ui_right")
+		frames += 1
+	await _frames(300)
+	check(node._line == last and node.marta.speaking, "último balão permanece na tela")
+	check(not node.finished and count[0] == 0, "não termina antes de o último balão ser dispensado")
+	frames = 0
+	while node._line < texts.size() and frames < 20:
+		_press(&"ui_right")
+		frames += 1
+	check(not node.marta.speaking and not dialogue.is_open(), "último balão dispensado")
+	frames = 0
+	while not node.finished and frames < 600:
+		await process_frame
+		frames += 1
+	check(node.finished and count[0] == 1, "termina depois do último balão, com um só sinal")
+	node.queue_free()
+	await process_frame
+
+	# Leitor mais rápido que a cena: dispensa, fica sem balão, e a fala seguinte aparece ao chegar.
+	var fast := _spawn_manual()
+	await process_frame
+	fast.time_scale = 100.0
+	fast._say("a")
+	_press(&"ui_right")
+	check(fast._line == 1 and fast._lines.size() == 1, "dispensar sem próxima: nenhum balão aberto")
+	_press(&"ui_right")
+	check(fast._line == 1, "direita sem balão aberto não pula fala futura")
+	fast._say("b")
+	check(
+		fast._line == 1 and fast._subtitles._label.text == "b",
+		"fala nova aparece se não há balão aberto"
+	)
+	fast._say("c")
+	check(
+		fast._line == 1 and fast._subtitles._label.text == "b",
+		"fala nova com balão aberto espera na fila"
+	)
+	await _frames(30)
+	fast.queue_free()
+	await process_frame
 
 
 func _plays_to_end() -> void:

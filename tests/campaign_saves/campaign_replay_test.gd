@@ -19,6 +19,9 @@ var _failures := 0
 
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	call_deferred("_execute")
 
 
@@ -118,6 +121,8 @@ func _test() -> bool:
 	_check(await _select_slot(1), "duplo clique em Selecionar etapa abre um painel")
 	await _check_panel()
 	_check(_run.start_replay(1, "day_4", _store).error != OK, "API rejeita etapa indisponível")
+	_check(_run.start_replay(1, "prologue", _store).error == ERR_UNAVAILABLE and not _run.is_active(),
+		"API rejeita o replay do Prólogo")
 	_stages.stage_requested.emit("day_4")
 	_key(KEY_ESCAPE)
 	_check(_stages.visible, "falha e Esc simultâneo preservam o painel")

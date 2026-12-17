@@ -98,6 +98,24 @@ offset_top = 236.0
 offset_right = 463.0
 offset_bottom = 252.0
 
+[node name="LanguageText" type="Label" parent="."]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 150.0
+offset_top = 258.0
+offset_right = 310.0
+offset_bottom = 281.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Idioma / Language"
+horizontal_alignment = 2
+
+[node name="Language" type="OptionButton" parent="."]
+layout_mode = 0
+offset_left = 318.0
+offset_top = 259.0
+offset_right = 463.0
+offset_bottom = 281.0
+
 [node name="Back" type="LinkButton" parent="." unique_id=1357704994]
 layout_mode = 0
 offset_left = 285.0

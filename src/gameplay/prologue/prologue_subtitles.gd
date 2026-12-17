@@ -29,20 +29,19 @@ func _ready() -> void:
 	add_child(_label)
 
 
-## Mostra o texto (fade-in) e devolve quando ele deve sair da tela.
+## Mostra o texto (fade-in). Fica na tela até hide_text() ou clear().
 func show_text(text: String, fade: float) -> void:
-	_label.text = text
+	_label.text = tr(text)
 	_kill_tween()
+	_label.modulate.a = 0.0
 	_tween = create_tween()
 	_tween.tween_property(_label, "modulate:a", 1.0, fade)
-	await _tween.finished
 
 
 func hide_text(fade: float) -> void:
 	_kill_tween()
 	_tween = create_tween()
 	_tween.tween_property(_label, "modulate:a", 0.0, fade)
-	await _tween.finished
 
 
 func clear() -> void:

@@ -268,7 +268,7 @@ func _run_conclusion() -> void:
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	SceneTransition.transition_to(scene_file_path if proximo else schedule.cena_final,
-		"Dia %d" % proximo.dia_numero if proximo else "")
+		tr("Dia %d") % proximo.dia_numero if proximo else "")
 
 
 ## I5: the rule only becomes active after the last Space; the rule book opens by itself while she leaves.

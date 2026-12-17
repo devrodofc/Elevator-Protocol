@@ -111,6 +111,7 @@ func _rodar() -> void:
 
 ## Uma tela de narração: digita o texto; Espaço completa e depois avança.
 func _narrar(texto: String) -> void:
+	texto = tr(texto)
 	_na_narracao = true
 	_avancar = false
 	_narracao.text = texto

@@ -12,6 +12,7 @@ class Replay:
 		checkpoint = entry
 		initial_history = history_at_entry.duplicate(true)
 
+const PROLOGUE_SCENE := "res://src/gameplay/prologue/prologue.tscn"
 const TUTORIAL_SCENE := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const URBAN_MENU_SCENE := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
@@ -21,6 +22,7 @@ const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
 	preload("res://src/gameplay/schedules/campaign/campaign_day2.tres"),
 	preload("res://src/gameplay/schedules/day3.tres"),
 ]
+const PROLOGUE := CampaignSaveStore.CHECKPOINTS[0]
 const TUTORIAL := CampaignSaveStore.CHECKPOINTS[1]
 const FIRST_DAY := CampaignSaveStore.CHECKPOINTS[2]
 
@@ -145,7 +147,7 @@ func _load_replay_origin(id: int, store: CampaignSaveStore) -> Dictionary:
 
 
 func _replay_stage_problem(data: Dictionary, entry: String) -> String:
-	if not is_checkpoint_available(entry):
+	if entry == PROLOGUE or not is_checkpoint_available(entry):
 		return "Esta etapa ainda não está disponível."
 	if CampaignSaveStore.snapshot_from_validated_save(data, entry).is_empty():
 		return "Histórico inicial indisponível."
@@ -181,17 +183,37 @@ func continue_slot(id: int, store: CampaignSaveStore = null) -> Dictionary:
 	return _launch(store, store.load_slot(id))
 
 
-## Entrada provisória até existir uma cena para o prólogo.
 func start_new_campaign(id: int, store: CampaignSaveStore) -> Dictionary:
 	if _transition_pending():
 		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
-	var tutorial_scene := load(TUTORIAL_SCENE) as PackedScene
-	if tutorial_scene == null or not tutorial_scene.can_instantiate():
-		return _failure(ERR_UNAVAILABLE, "Não foi possível abrir o tutorial.")
-	return _launch(store, store.create_campaign(id, true), tutorial_scene)
+	var prologue_scene := load(PROLOGUE_SCENE) as PackedScene
+	if prologue_scene == null or not prologue_scene.can_instantiate():
+		return _failure(ERR_UNAVAILABLE, "Não foi possível abrir o prólogo.")
+	return _launch(store, store.create_campaign(id), prologue_scene)
 
 
-## Entrada explícita para desenvolvimento, enquanto não existe um prólogo jogável.
+## Fim do Prólogo: confirma o tutorial e troca a cena direto, sem SceneTransition. A cena recebida
+## pode ser uma variante do tutorial; ela assume o caminho oficial, usado pelo reinício do turno.
+func enter_tutorial(packed: PackedScene) -> Dictionary:
+	if not is_active() or is_replay() or _transition_pending():
+		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
+	if packed == null or not packed.can_instantiate():
+		return _failure(ERR_CANT_OPEN, "Não foi possível abrir o tutorial.")
+	if checkpoint != TUTORIAL:
+		var saved := _advance(PROLOGUE, TUTORIAL)
+		if saved.error != OK:
+			return saved
+	var scene := packed.instantiate()
+	scene.scene_file_path = TUTORIAL_SCENE
+	var error := get_tree().change_scene_to_node(scene)
+	if error != OK:
+		scene.free()
+		return _failure(error, "Não foi possível abrir o tutorial.")
+	_launch_pending = true
+	return {"error": OK}
+
+
+## Entrada explícita para desenvolvimento: promove um slot do prólogo sem exibi-lo.
 func start_development_tutorial(id: int, store: CampaignSaveStore) -> Dictionary:
 	if not OS.is_debug_build():
 		return _failure(ERR_UNAVAILABLE, "O atalho do tutorial é exclusivo de desenvolvimento.")
@@ -257,7 +279,7 @@ func _launch(
 	var scene := _scene_for(entry)
 	if scene.is_empty() or data.completed:
 		var reason := (
-			"A etapa %s ainda não está disponível nesta versão." % entry
+			tr("A etapa %s ainda não está disponível nesta versão.") % entry
 			if not data.completed else "Selecione uma etapa da campanha concluída."
 		)
 		var unavailable := _failure(ERR_UNAVAILABLE, reason)
@@ -270,7 +292,7 @@ func _launch(
 		else get_tree().change_scene_to_file(scene)
 	)
 	if error != OK:
-		return _failure(error, "Falha ao abrir a etapa %s." % entry)
+		return _failure(error, tr("Falha ao abrir a etapa %s.") % entry)
 	_store = store
 	_launch_pending = true
 	_apply_confirmed(data)
@@ -283,6 +305,8 @@ func _apply_confirmed(data: Dictionary) -> void:
 
 
 func _scene_for(entry: String) -> String:
+	if entry == PROLOGUE:
+		return PROLOGUE_SCENE
 	if entry == TUTORIAL:
 		return TUTORIAL_SCENE
 	var day := CampaignSaveStore.CHECKPOINTS.find(entry) - CampaignSaveStore.Format.FIRST_DAY_INDEX + 1
@@ -296,7 +320,7 @@ func _transition_pending() -> bool:
 func _on_scene_changed() -> void:
 	_launch_pending = false
 	var scene := get_tree().current_scene
-	if scene and scene.scene_file_path not in [TUTORIAL_SCENE, RECEPTION_SCENE]:
+	if scene and scene.scene_file_path not in [PROLOGUE_SCENE, TUTORIAL_SCENE, RECEPTION_SCENE]:
 		if is_replay():
 			_replay = null
 			CampaignSaveStore.set_replay_write_blocked(false)

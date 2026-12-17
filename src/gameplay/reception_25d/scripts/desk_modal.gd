@@ -50,10 +50,10 @@ func _ready() -> void:
 			-1:
 				entries.append(company.andar_texto())
 			1:
-				entries.append("%s — Refeitório" % company.andar_texto())
+				entries.append(tr("%s — Refeitório") % company.andar_texto())
 			_:
-				entries.append("%s — %s" % [company.andar_texto(), company.setor])
-	floors.text = "[center][font_size=48][b]ANDARES[/b][/font_size][/center]\n\n"
+				entries.append("%s — %s" % [company.andar_texto(), tr(company.setor)])
+	floors.text = "[center][font_size=48][b]%s[/b][/font_size][/center]\n\n" % tr("ANDARES")
 	floors.text += "[b]" + "\n[font_size=16]\n[/font_size]".join(entries) + "[/b]"
 	floors.scroll_active = false
 	clipboard_close = Label.new()
@@ -117,14 +117,14 @@ func update_book(active_rules: Array[MartaRule], visitor: String) -> void:
 				permanent.append(rule.texto_prancheta)
 		elif not rule.texto_prancheta.is_empty():
 			temporary.append(rule.texto_prancheta)
-	var rules := "[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s"
-	var guests := "[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s"
-	var permanent_text := _list(permanent, "Nenhuma instrução registrada.")
-	var temporary_text := _list(temporary, "Nenhuma regra extra.")
+	var rules := tr("[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s")
+	var guests := tr("[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s")
+	var permanent_text := _list(permanent, tr("Nenhuma instrução registrada."))
+	var temporary_text := _list(temporary, tr("Nenhuma regra extra."))
 	var visitor_text := (
-		_escape(visitor) if not visitor.is_empty() else "Nenhum visitante no balcão."
+		_escape(visitor) if not visitor.is_empty() else tr("Nenhum visitante no balcão.")
 	)
-	var names_text := _list(names, "Nenhuma autorização registrada.")
+	var names_text := _list(names, tr("Nenhuma autorização registrada."))
 	_write(left_page, rules % [permanent_text, temporary_text])
 	_write(right_page, guests % [visitor_text, names_text])
 
@@ -132,7 +132,7 @@ func update_book(active_rules: Array[MartaRule], visitor: String) -> void:
 func _list(lines: PackedStringArray, empty: String) -> String:
 	var bullets := PackedStringArray()
 	for line in lines:
-		bullets.append("• " + _escape(line))
+		bullets.append("• " + _escape(tr(line)))
 	return "\n\n".join(bullets) if not bullets.is_empty() else empty
 
 
