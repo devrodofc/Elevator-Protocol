@@ -19,6 +19,9 @@ const DAY_LOOK := [
 	{"light": 0.86, "fog": 0.02, "ambient": 0.38, "vignette": 0.45, "grain": 0.04, "aberration": 0.5, "events": 0.7, "hum": 0.75},
 	{"light": 0.72, "fog": 0.032, "ambient": 0.28, "vignette": 0.6, "grain": 0.06, "aberration": 1.1, "events": 1.0, "hum": 0.9},
 ]
+## With the Decor ceiling panels present (reception_decor.tscn), the old room lights are
+## dimmed by this factor so the total stays close to before.
+const LEGACY_LIGHT_SCALE_WITH_PANELS := 0.7
 ## Session days with no screen warp, at rest or during glitches: every gameplay day.
 const DISTORTION_OFF_DAYS: Array[int] = [1, 2, 3, 4]
 ## Continuous camera sway (breathing) in the reception and the tutorial. Off by design: only the
@@ -151,10 +154,17 @@ func _setup_lights() -> void:
 		var inner := cabin.get_node_or_null("Cabin/Light") as Light3D
 		if inner:
 			lights.append(inner)
+	var panels: Array[Light3D] = []
+	var decor := room.get_node_or_null("Decor")
+	if decor and decor.is_visible_in_tree() and decor.has_method("panel_lights"):
+		panels = decor.panel_lights()
+	lights.append_array(panels)
 	for light in lights:
 		var strength: float = light.light_energy
-		if light.name in ["CeilingLight", "RearLight"]:
+		if light.name in ["CeilingLight", "RearLight"] or light in panels:
 			strength *= look.light
+			if light.name in ["CeilingLight", "RearLight"] and not panels.is_empty():
+				strength *= LEGACY_LIGHT_SCALE_WITH_PANELS
 			light.shadow_enabled = false
 		_base_energy[light] = strength
 		_flick[light] = 1.0
@@ -693,6 +703,11 @@ func _update_lights() -> void:
 			# The desk lamp never goes fully dark: the player always sees the counter.
 			energy = maxf(energy, _base_energy[light] * 0.12)
 		light.light_energy = energy
+		if light.has_meta("diffuser"):
+			# Decor ceiling panel: the emissive lens follows its light (flicker, blackout).
+			var lens := light.get_meta("diffuser") as StandardMaterial3D
+			lens.emission_energy_multiplier = float(light.get_meta("diffuser_energy")) \
+				* _flick[light] * light_level
 	if is_instance_valid(env):
 		env.ambient_light_energy = look.ambient * lerpf(0.15, 1.0, room_brightness())
 
