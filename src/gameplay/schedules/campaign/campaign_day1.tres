@@ -86,11 +86,31 @@ script = ExtResource("9_rule")
 fala = "E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia."
 texto_prancheta = "Sorria. As câmeras gravam a recepção."
 
+[sub_resource type="Resource" id="Lore_elevador4"]
+script = ExtResource("9_rule")
+fala = "Se alguém perguntar pelo elevador 4, diga que está em manutenção. Nunca existiu elevador 4, mas o povo insiste."
+texto_prancheta = "Elevador 4? Está em manutenção."
+
+[sub_resource type="Resource" id="Lore_cafe"]
+script = ExtResource("9_rule")
+fala = "O café da recepção é só para funcionários. Se algum visitante pedir, diga que acabou. Acabou em 2019."
+texto_prancheta = "Café: acabou."
+
+[sub_resource type="Resource" id="Lore_planta"]
+script = ExtResource("9_rule")
+fala = "Não regue a planta do saguão. Ela é de plástico, mas o seu Godofredo ainda não percebeu."
+texto_prancheta = "Não regue a planta."
+
+[sub_resource type="Resource" id="Lore_relogio"]
+script = ExtResource("9_rule")
+fala = "O relógio da parede está atrasado. Não corrija. Ele sempre foi assim e a gente já se acostumou."
+texto_prancheta = "Não corrija o relógio."
+
 [resource]
 script = ExtResource("2_1agin")
 proximo_dia = ExtResource("10_dia2")
 regras_por_dia = 0
-regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras")])
+regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras"), SubResource("Lore_elevador4"), SubResource("Lore_cafe"), SubResource("Lore_planta"), SubResource("Lore_relogio")])
 marcos_regras = PackedInt32Array(1, 3)
 marcos_telefone = null
 pool_padrao = Array[ExtResource("1_ha2se")]([ExtResource("4_3djo4"), ExtResource("5_3djo4")])
