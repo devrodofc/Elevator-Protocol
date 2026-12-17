@@ -11,6 +11,8 @@ const CABIN: String = "Elevator02"
 const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
 const MARTA_PAPER = preload("res://src/npcs/assets/marta/paper_animation.tres")
 const MARTA_WITH_BAG = preload("res://src/npcs/assets/marta/states/with_bag/paper_animation.tres")
+const MARTA_ANGER = preload("res://src/npcs/assets/marta/states/anger_paper_animation.tres")
+const MARTA_BLOODY = preload("res://src/npcs/assets/marta/states/bloody_paper_animation.tres")
 const DEFAULT_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const ANGER_SPRITE = preload("res://src/npcs/assets/marta/marta_anger.png")
 
@@ -56,6 +58,8 @@ func setup(owner_scene: Node2D) -> void:
 		if MARTA_PAPER not in paper_sprite.paper_animations:
 			paper_sprite.paper_animations.append(MARTA_PAPER)
 		paper_sprite.paper_animations.append(MARTA_WITH_BAG)
+		paper_sprite.paper_animations.append(MARTA_ANGER)
+		paper_sprite.paper_animations.append(MARTA_BLOODY)
 	paper_sprite.apply_visit_texture(default_sprite)
 	movement = Movement.new()
 	movement.visitor = ground
