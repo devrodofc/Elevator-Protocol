@@ -18,6 +18,8 @@ enum Phase { IDLE, PLAYING, WAITING_REPORT, DONE }
 const Selector := preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
 const Texts := preload("res://src/gameplay/day5/endings/day5_ending_texts.gd")
 const Ending := Selector.Ending  # gdlint: ignore=constant-name
+## Mesma fonte e cores do menu urbano (Pixeloid Sans), em vez da fonte padrão da engine.
+const THEME := preload("res://src/ui/menus/assets/menu_urban_interface.tres")
 
 @export_range(0.0, 3.0, 0.05, "suffix:s") var fade_time: float = 0.8
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_background = ColorRect.new()
 	_background.name = "Background"
 	_background.color = Color.BLACK
+	_background.theme = THEME
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_background.gui_input.connect(_on_background_input)
 	add_child(_background)
@@ -63,6 +66,9 @@ func _ready() -> void:
 	center.add_child(_content)
 	_title = Label.new()
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.custom_minimum_size.x = 440.0
+	_title.theme_type_variation = &"ModalHeading"
 	_title.add_theme_font_size_override("font_size", 18)
 	_content.add_child(_title)
 	_body = Label.new()
@@ -70,10 +76,12 @@ func _ready() -> void:
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.custom_minimum_size.x = 440.0
 	_body.add_theme_font_size_override("font_size", 13)
+	_body.add_theme_constant_override("line_spacing", 3)
 	_content.add_child(_body)
 	_retry = Button.new()
 	_retry.text = Texts.RETRY_LABEL
 	_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_retry.theme_type_variation = &"ModalAction"
 	_retry.add_theme_font_size_override("font_size", 13)
 	_retry.pressed.connect(_on_retry)
 	_content.add_child(_retry)

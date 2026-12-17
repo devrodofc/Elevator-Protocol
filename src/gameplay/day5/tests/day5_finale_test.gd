@@ -231,9 +231,20 @@ func _escape_x() -> void:
 		spawn_ok = spawn_ok and from.z < -0.2 and absf(from.x) < 1.1
 	_check(spawn_ok, "Surgem dentro da cabine do E3")
 	await _hear("Geraldo", Texts.GOOD_POLICE[1], "Geraldo 2")
-	_check(await _until(func() -> bool: return finale.cover.color.a >= 0.99), "Corte para o preto")
+	# D5-AJUSTES: o epílogo acontece na cena iluminada, com Godofredo na cabine; o preto vem depois.
+	var godofredo: Node3D = scene.room.godofredo
 	for i in Texts.GOOD_EPILOGUE.size():
+		_check(
+			await _until(func() -> bool: return _speech().text == Texts.GOOD_EPILOGUE[i]),
+			"Epílogo %d começa" % i
+		)
+		var cabin: Vector3 = scene.subsolo.to_local(godofredo.global_position)
+		_check(
+			finale.cover.color.a <= 0.01 and godofredo.visible and cabin.z < -0.2,
+			"Epílogo %d na cena iluminada, Godofredo na cabine" % i
+		)
 		await _hear("Godofredo", Texts.GOOD_EPILOGUE[i], "Epílogo %d" % i)
+	_check(await _until(func() -> bool: return finale.cover.color.a >= 0.99), "Corte para o preto")
 	_check(
 		await _until(func() -> bool: return _screen_text() == Texts.GOOD_MESSAGE), "Texto final bom"
 	)

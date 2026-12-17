@@ -221,11 +221,25 @@ func _refresh_speech() -> void:
 	elif step == Step.DISCUSSION and player_inside():
 		entry = Lines.DISCUSSION[_line]
 	if entry.has("text"):
-		_hud.say(Lines.speaker_name(entry["speaker"]), entry["text"])
+		_hud.say(Lines.speaker_name(entry["speaker"]), entry["text"], actor_for(entry["speaker"]))
 		_speaking = true
 	elif _speaking:
 		_hud.say("", "")
 		_speaking = false
+
+
+## O ator que diz a fala (nome do roteiro: MARTA, TIÃO, BORIS, GODOFREDO); o balão o segue.
+func actor_for(script_speaker: String) -> Node3D:
+	match script_speaker:
+		"MARTA":
+			return marta
+		"TIÃO":
+			return tiao
+		"BORIS":
+			return boris
+		"GODOFREDO":
+			return godofredo
+	return null
 
 
 ## A jogadora avançou o balão (clique, Espaço ou →): a fala termina agora.

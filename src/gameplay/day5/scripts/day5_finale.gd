@@ -4,8 +4,8 @@ extends Node
 ## Geraldo vem do CampaignState ("geraldo_d4"; 999/"X" = X, -1/"S" = S) e, ausente, é "S".
 ##   Ruim: a câmera vira para Boris, escurece, Game Over e "Tentar novamente" (só o Dia 5).
 ##   Bom: Geraldo uniformizado e dois policiais surgem na cabine do E3 (aberta) e saem até ficar
-##   entre a jogadora e Boris; Geraldo fala no balão; corte para o preto; epílogo de Godofredo;
-##   mensagem final.
+##   entre a jogadora e Boris; Geraldo fala no balão; Godofredo surge na cabine do E3 e diz o
+##   epílogo na cena iluminada; corte para o preto; mensagem final.
 ##   Intermediário: sem polícia; Godofredo, que fugiu para a cabine do E3, fala; preto; mensagem.
 ## A jogadora fica travada onde estava (contrato da perseguição): só a câmera vira.
 ## O relatório acumulado e a tela de créditos definitiva são da sprint 43: o relatório é pulado
@@ -137,17 +137,14 @@ func _on_escaped() -> void:
 		return
 	if ending == Selector.Ending.GOOD:
 		await _stage_police()
+		if is_inside_tree():
+			await _stage_epilogue()
 	else:
 		await _stage_godofredo()
 	if not is_inside_tree():
 		return
 	if not await _fade_cover(1.0):
 		return
-	if ending == Selector.Ending.GOOD:
-		# Epílogo: Godofredo agradece (no balão, sobre o corte para o preto).
-		for line in Texts.GOOD_EPILOGUE:
-			if not await _say(Texts.GODOFREDO, line):
-				return
 	_show_screen(Selector.ESCAPED)
 
 
@@ -177,11 +174,25 @@ func _stage_police() -> void:
 		_face(officer, _local(_day5.room.boris.global_position))
 	_face(_day5.room.boris, police[0].position)
 	for line in Texts.GOOD_POLICE:
-		if not await _say(Texts.GERALDO, line):
+		if not await _say(Texts.GERALDO, line, police[0]):
+			return
+
+
+## Final bom: o epílogo de Godofredo na cena normal, com ele visível na cabine do E3.
+func _stage_epilogue() -> void:
+	var godofredo := await _show_godofredo()
+	for line in Texts.GOOD_EPILOGUE:
+		if not await _say(Texts.GODOFREDO, line, godofredo):
 			return
 
 
 func _stage_godofredo() -> void:
+	var godofredo := await _show_godofredo()
+	await _say(Texts.GODOFREDO, Texts.INTERMEDIATE_LINE, godofredo)
+
+
+## Godofredo na cabine do E3, de frente para a jogadora, que vira a câmera para ele.
+func _show_godofredo() -> Node3D:
 	var godofredo: Node3D = _day5.room.godofredo
 	var here: Vector3 = _local(_day5.player.global_position)
 	var spot := GODOFREDO_CABIN_SPOT
@@ -191,7 +202,7 @@ func _stage_godofredo() -> void:
 	godofredo.show()
 	_face(godofredo, here)
 	await _turn_to(_subsolo_point(spot + Vector3.UP * 1.4))
-	await _say(Texts.GODOFREDO, Texts.INTERMEDIATE_LINE)
+	return godofredo
 
 
 func _make_actor(entry: Dictionary) -> Node3D:
@@ -255,8 +266,8 @@ func _on_screen_finished(finished_ending: int) -> void:
 
 
 ## Fala no balão oficial até a jogadora avançar ou o tempo da fala acabar. Falso: a cena saiu.
-func _say(speaker: String, text: String) -> bool:
-	_hud().say(Lines.speaker_name(speaker), text)
+func _say(speaker: String, text: String, actor: Node3D = null) -> bool:
+	_hud().say(Lines.speaker_name(speaker), text, actor)
 	_advanced = false
 	if not await _until(func() -> bool: return _advanced, line_time + text.length() / 16.0):
 		return false

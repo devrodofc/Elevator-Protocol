@@ -417,6 +417,10 @@ func _full_flow() -> void:
 	)
 	_check(chaser.speed == 4.0 and chaser.head_start == 2.0, "Valores do roteiro: 4 m/s e 2 s")
 	_check(player.walk_speed == 3.0 and player.run_speed == 5.0, "Jogadora a 3 e 5 m/s")
+	_check(
+		player.stamina.drain_time == 5.0 and player.stamina.recover_time == 15.0,
+		"Sprint contínuo de 5 s e recarga de 15 s (D5-AJUSTES)"
+	)
 	room.line_base_time = 0.1
 	room.reading_speed = 500.0
 	room.pause_scale = 0.05

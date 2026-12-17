@@ -39,8 +39,11 @@ func _ready() -> void:
 	room.chase_ready.connect(chase_ready.emit)
 	chaser.setup(player, room, hud)
 	room.chase_ready.connect(chaser.start)
+	room.chase_ready.connect(hud.show_sprint_hint)
 	chaser.escaped.connect(escaped.emit)
 	chaser.captured.connect(captured.emit)
+	chaser.escaped.connect(hud.hide_sprint_hint)
+	chaser.captured.connect(hud.hide_sprint_hint)
 	# O wav é importado sem loop.
 	ambience.finished.connect(ambience.play)
 

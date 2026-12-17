@@ -115,8 +115,9 @@ func _prologue() -> void:
 func _day5() -> void:
 	var stub := GDScript.new()
 	stub.source_code = (
-		"extends CanvasLayer\nvar speech: Node\nfunc say(who: String, text: String) -> void:\n"
-		+ "\tspeech.say(who, text)\n"
+		"extends CanvasLayer\nvar speech: Node\n"
+		+ "func say(who: String, text: String, actor: Node3D = null) -> void:\n"
+		+ "\tspeech.say(who, text, actor)\n"
 	)
 	stub.reload()
 	var hud: CanvasLayer = stub.new()
