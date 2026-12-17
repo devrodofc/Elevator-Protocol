@@ -150,6 +150,8 @@ func _states(panel: Control, first: Control, second: Control, third: Control) ->
 	panel.show_slots(progress)
 	_check(_caption(first) == "Prólogo" and _detail(second) == "Etapa indisponível",
 		"checkpoint indisponível recebe rótulo e status")
+	_check(_action(first).text == "Continuar" and _detail(first).is_empty(),
+		"save no prólogo pode ser continuado")
 	_check(_caption(third) == "Campanha concluída", "concluído permanece distinto")
 	_check(_detail(third).begins_with("Dia 5"), "concluído mantém o checkpoint no rodapé")
 	_check(_indicator(first) == "P" and _indicator(second) == "04" and _indicator(third) == "OK",
@@ -161,8 +163,8 @@ func _states(panel: Control, first: Control, second: Control, third: Control) ->
 	_key(KEY_ENTER)
 	_key(KEY_RIGHT)
 	_key(KEY_ENTER)
-	_check(_slots.size() == requests + 1 and _slots[-1] == 3,
-		"só a campanha concluída solicita a seleção")
+	_check(_slots.size() == requests + 2 and _slots.slice(-2) == [1, 3],
+		"prólogo e campanha concluída solicitam a ação; etapa indisponível não")
 
 
 func _animated_layout(panel: Control, row: HBoxContainer) -> void:

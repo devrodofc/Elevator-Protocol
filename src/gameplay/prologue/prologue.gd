@@ -5,7 +5,7 @@ extends Node
 ## A Marta (E4) vem depois.
 ## Quem integra (menu/tutorial) conecta `prologue_finished`; este script não troca cena.
 
-## Emitido uma vez, ao terminar ou ao pular (Esc), com a tela já preta.
+## Emitido uma vez, ao terminar ou ao pular (Esc). Com a tela já preta, salvo `cut_on_finish`.
 signal prologue_finished
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
@@ -37,6 +37,9 @@ const BASE_SIZE := Vector2(640.0, 360.0)
 ## Multiplicador de tempo (testes usam valores altos). 1 = ritmo normal.
 @export_range(0.1, 100.0, 0.1) var time_scale: float = 1.0
 @export var auto_start: bool = true
+
+## Encerra sem escurecer, com o último quadro na tela, para quem integra cortar direto.
+var cut_on_finish: bool = false
 
 var camera: Camera3D
 var rig: Node3D
@@ -179,12 +182,13 @@ func play() -> void:
 				await _say(beat["text"], beat["kind"])
 	if not _alive(generation):
 		return
-	audio.release(FADE_OUT / time_scale)
-	await _fade_black(1.0, FADE_OUT)
+	if not cut_on_finish:
+		audio.release(FADE_OUT / time_scale)
+		await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
 
-## Esc: apaga a legenda, escurece suavemente e encerra com o mesmo sinal.
+## Esc: apaga a legenda, escurece suavemente (salvo `cut_on_finish`) e encerra com o mesmo sinal.
 func skip() -> void:
 	if finished or _skipping:
 		return
@@ -192,8 +196,11 @@ func skip() -> void:
 	_generation += 1
 	var generation := _generation
 	_subtitles.clear()
-	audio.release(FADE_OUT / time_scale)
-	await _fade_black(1.0, FADE_OUT)
+	if cut_on_finish:
+		marta.cancel()  # a fala em curso espera um timer da árvore, que sobrevive à troca de cena
+	else:
+		audio.release(FADE_OUT / time_scale)
+		await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
 

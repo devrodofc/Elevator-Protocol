@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/gameplay/prologue/prologue.gd" id="1_prologue"]
+[ext_resource type="Script" path="res://src/gameplay/prologue/prologue_campaign.gd" id="2_campaign"]
 
 [node name="Prologue" type="Node"]
 script = ExtResource("1_prologue")
+
+[node name="CampaignLink" type="Node" parent="."]
+script = ExtResource("2_campaign")

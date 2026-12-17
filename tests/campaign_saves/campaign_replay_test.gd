@@ -118,6 +118,8 @@ func _test() -> bool:
 	_check(await _select_slot(1), "duplo clique em Selecionar etapa abre um painel")
 	await _check_panel()
 	_check(_run.start_replay(1, "day_4", _store).error != OK, "API rejeita etapa indisponível")
+	_check(_run.start_replay(1, "prologue", _store).error == ERR_UNAVAILABLE and not _run.is_active(),
+		"API rejeita o replay do Prólogo")
 	_stages.stage_requested.emit("day_4")
 	_key(KEY_ESCAPE)
 	_check(_stages.visible, "falha e Esc simultâneo preservam o painel")

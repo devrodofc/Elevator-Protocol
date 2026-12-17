@@ -64,8 +64,14 @@ func _test() -> void:
 	_store = CampaignSaveStore.new(_dir)
 	seed(4900)
 	_check(_store.create_campaign(1).error == OK, "cria campanha no prólogo")
-	_check(_run.continue_slot(1, _store).error == ERR_UNAVAILABLE, "prólogo indisponível preservado")
+	var prologue_bytes := _bytes(1)
+	_check(_run.continue_slot(1, _store).error == OK, "continua um save no prólogo")
+	await scene_changed
+	_check(current_scene.scene_file_path == CampaignRun.PROLOGUE_SCENE and _run.slot == 1
+		and _run.checkpoint == "prologue", "continuar reabre o Prólogo sem apagar a campanha")
 	_check(_store.load_slot(1).data.checkpoint == "prologue", "prólogo não é pulado implicitamente")
+	await _abandon(true)
+	_check(_bytes(1) == prologue_bytes, "abandonar o Prólogo preserva o arquivo")
 	_check(_run.start_development_tutorial(1, _store).error == OK, "abre tutorial de teste")
 	await scene_changed
 	_check(_store.load_slot(1).data.checkpoint == "tutorial", "tutorial já está salvo ao abrir")
