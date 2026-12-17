@@ -122,7 +122,43 @@ func _skip_to_tutorial() -> bool:
 	_key(KEY_ESCAPE)
 	_check(not paused, "Esc fecha a pausa no tutorial pós-Prólogo")
 
+	# Fala da Marta no tutorial: não avança por tempo; clique no balão e Espaço avançam
+	# (página seguinte ou fala seguinte).
 	var speeches: Array[String] = []
+	var paper: Node3D = game.marta.paper
+	for frame in 600:
+		if paper.visible:
+			break
+		await process_frame
+	var states: Array[String] = [_speech_state(paper)]
+	_check(paper.visible and not paper.dialogue._skip_hint.visible,
+		"tutorial pós-Prólogo: o balão da Marta não mostra dica de avanço")
+	_check(not game.hud.hint.visible, "tutorial pós-Prólogo: sem a dica de controles do HUD")
+	for frame in 400:
+		await process_frame
+	_check(paper.visible and _speech_state(paper) == states[0],
+		"tutorial: a fala da Marta não avança por tempo")
+	var room_view: Node2D = game.get_node("RoomView")
+	_click(room_view.get_global_transform() * paper.camera.unproject_position(
+		paper.paper.global_position))
+	for frame in 3:
+		await process_frame
+	states.append(_speech_state(paper))
+	_check(paper.visible and states[1] != states[0],
+		"tutorial: clique no balão avança a fala da Marta")
+	for frame in 600:
+		if not paper.dialogue._is_typing():
+			break
+		await process_frame
+	_key(KEY_SPACE)
+	for frame in 3:
+		await process_frame
+	states.append(_speech_state(paper))
+	_check(paper.visible and states[2] != states[1], "tutorial: Espaço avança a fala da Marta")
+	for state in states:
+		var line := state.get_slice("#", 0)
+		if speeches.is_empty() or speeches.back() != line:
+			speeches.append(line)
 	var narrated := false
 	for frame in 7200:
 		if not game.tutorial_mode:
@@ -153,9 +189,12 @@ func _natural_end() -> bool:
 	var black := prologue.get_node("Overlay/Black") as ColorRect
 	var alpha := [-1.0]
 	prologue.prologue_finished.connect(func() -> void: alpha[0] = black.color.a)
+	# Legendas saem sozinhas; o jogador só dispensa os balões da Marta (Espaço).
 	for frame in 12000:
 		if alpha[0] >= 0.0:
 			break
+		if prologue.marta.speaking and frame % 8 == 0:
+			_key(KEY_SPACE)
 		await process_frame
 	_check(alpha[0] >= 0.0 and alpha[0] < 0.01, "o fim natural emite o sinal sem tela preta")
 	if alpha[0] < 0.0:
@@ -319,6 +358,21 @@ func _key(code: Key) -> void:
 		event.keycode = code
 		event.physical_keycode = code
 		event.pressed = down
+		root.push_input(event, true)
+
+
+## Fala no balão e página em que ela está, para notar o avanço de página ou de fala.
+func _speech_state(paper: Node3D) -> String:
+	return "%s#%d" % ["".join(paper.dialogue._pages), paper.dialogue._page]
+
+
+func _click(at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = at
+		event.global_position = at
 		root.push_input(event, true)
 
 
