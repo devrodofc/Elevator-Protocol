@@ -736,7 +736,11 @@ func _apply_post() -> void:
 	post.set_shader_parameter("vignette", look.vignette * _vignette_strength + 0.35 * _post_pulse)
 	post.set_shader_parameter("grain", look.grain * _grain_strength + 0.05 * _post_glitch)
 	post.set_shader_parameter("aberration", look.aberration + 4.0 * _post_glitch)
-	post.set_shader_parameter("distortion", 0.9 * _post_glitch + (0.12 if day >= 3 else 0.0))
+	# Day 4 shares the Day 3 look, so gate the warp by the actual session day.
+	var distortion := 0.9 * _post_glitch + (0.12 if day >= 3 else 0.0)
+	post.set_shader_parameter(
+		"distortion", 0.0 if presentation.session.day_number == 3 else distortion
+	)
 	post.set_shader_parameter("red_pulse", _post_pulse)
 
 
