@@ -112,6 +112,46 @@ const MARTA_INTRO := {
 	],
 }
 
+const DAY4_INTRO := [
+	"Bom dia, meu amor! Tenho ótimas notícias!",
+	"O seu Godofredo precisou se ausentar por alguns dias. Então, a partir de hoje, eu vou assumir a administração da empresa.",
+	"Finalmente vou poder colocar algumas ideias em prática sem ninguém reclamando no meu ouvido!",
+]
+const DAY4_TIAO := {
+	-1: "O seu Tião já terminou o serviço lá embaixo. Viu só como tudo funciona quando você segue o que eu peço, meu amor?",
+	999: "O Boris me contou o que aconteceu ontem. Felizmente, o seu Tião conseguiu terminar o serviço. Da próxima vez, faça o que eu pedi, está bem?",
+}
+const DAY4_QUESTIONS := {
+	1: "Outra recepcionista? Nossa... vocês trocam de funcionária com uma frequência impressionante.",
+	3: "Um conhecido meu veio aqui ontem e, desde então, ninguém conseguiu falar com ele. Você se lembra de ter atendido alguém assim?",
+	4: "Você viu o seu Godofredo hoje? Tenho tentado falar com ele desde ontem à tarde.",
+	6: "Quem é aquele segurança ali? Ele fica encarando todo mundo desse jeito?",
+	9: "A Dona Marta assumiu a administração? Estranho... o diretor nunca deixava ninguém cuidar dos negócios dele.",
+}
+const DAY4_FIRST_CALL := [
+	"Oi, querida! Tive que vir ao escritório do seu Godofredo para resolver algumas pendências e acabei ficando por aqui.",
+	"Algumas pessoas vão passar pela recepção pedindo para subir ao sexto andar, como de costume. Mas hoje vamos fazer um pouquinho diferente.",
+	"Vou te avisar por telefone quem são essas pessoas. Quando chegarem, encaminhe-as para o subsolo, em vez de mandá-las para cá.",
+	"Estou resolvendo algumas coisas importantes e não quero ser interrompida, está bem, meu amor?",
+]
+const DAY4_GODOFREDO_CALL := [
+	"Alô?! É você, novata?",
+	"Escuta, não tenho muito tempo.",
+	"Não confie naquela mulher. Você precisa sair daí antes que...",
+]
+const DAY4_LAST_CALL := [
+	"Querida? Está tudo bem por aí?",
+	"O telefone está funcionando direitinho?",
+	"Bom... qualquer problema, você me avisa, está bem?",
+	"Ah, antes que eu me esqueça...",
+]
+const DAY4_END := [
+	"Você tem sido uma funcionária muito especial para mim.",
+	"Amanhã será um dia muito importante para a nossa empresa.",
+	"Não se atrase, está bem?",
+	"Eu ficaria muito decepcionada se você não aparecesse.",
+]
+
 const DAY3_TIAO_REFUSED := "Ir embora? Dona Marta não devia fazer os idosos virem à toa..."
 const DAY3_TIAO_CALL := {
 	-1: "Como você é obediente, meu amor! Você até merece um aumento.",

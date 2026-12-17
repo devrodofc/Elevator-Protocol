@@ -70,7 +70,9 @@ static func valid_day_result(result: Variant, day: int) -> bool:
 		if key not in REPORT_COUNTERS or not is_integer(report[key]):
 			return false
 	var story: Variant = result.get("story", {})
-	return story is Dictionary and _is_json_data(story, 0)
+	if not story is Dictionary or not _is_json_data(story, 0):
+		return false
+	return day != 4 or not story.has("geraldo_d4") or story.geraldo_d4 in ["S", "X"]
 
 
 static func valid_completion(result: Variant) -> bool:

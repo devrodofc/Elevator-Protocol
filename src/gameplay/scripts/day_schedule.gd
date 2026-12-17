@@ -61,6 +61,8 @@ extends Resource
 @export var usar_falas_do_visitante: bool = true
 ## D2-E: três viagens normais nos quatro primeiros atendimentos cobrem até dois erros tolerados.
 @export var garantir_sabotagem_inicial: bool = false
+## Reserva os pedidos do sexto andar para o protocolo nominal de Marta no Dia 4.
+@export var autorizacoes_marta: bool = false
 
 
 ## Monta a fila completa do dia: {"visitor", "dialogue", "nome", "sprite", "fixo"} por visitante.
@@ -95,6 +97,8 @@ func montar_dia() -> Dictionary:
 			livres.append(i)
 
 	if usa_marcos():
+		if autorizacoes_marta:
+			return _montar_dia_4(fila, livres)
 		return _montar_por_marcos(fila, livres, _plano_de_andares(livres.size()))
 
 	# Ordem dos sorteios preservada (regras, depois andares): as seeds congeladas dos testes I0/I1 dependem dela.
@@ -158,6 +162,52 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 		"complementos": complementos,
 		"agenda_error": erro,
 	}
+
+
+func _montar_dia_4(fila: Array[Dictionary], livres: Array[int]) -> Dictionary:
+	const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+	# Preserve these six-floor requests when reserving cases for the common rules.
+	var pedidos_sexto := [0, 2, 5, 10]
+	var falas_sexto: Array = Lines.GUEST_LINES.duplicate()
+	falas_sexto.shuffle()
+	for i: int in pedidos_sexto:
+		livres.erase(i)
+		var fala := NPCDialogue.new()
+		fala.texto = falas_sexto.pop_back()
+		fala.andar_desejado = 6
+		fila[i]["dialogue"] = fala
+
+	var plano := _plano_de_andares(livres.size())
+	for i in plano.size():
+		if plano[i] == 6:
+			plano[i] = 5
+	var resultado := _montar_por_marcos(fila, livres, plano)
+	_garantir_nomes_distintos(fila, "Geraldo")
+	for i: int in Lines.DAY4_QUESTIONS:
+		var pedido: NPCDialogue = fila[i]["dialogue"]
+		var fala := pedido.duplicate() as NPCDialogue
+		fala.texto = "\n\n".join([tr(Lines.DAY4_QUESTIONS[i]), tr(pedido.texto)])
+		fila[i]["dialogue"] = fala
+		fila[i]["questionamento"] = true
+	return resultado
+
+
+func _garantir_nomes_distintos(fila: Array[Dictionary], reservado: String) -> void:
+	var nomes := {reservado: true}
+	for entry in fila:
+		if entry.get("fixo", false):
+			continue
+		var visitante: VisitorData = entry["visitor"]
+		var nome: String = entry["nome"]
+		if nomes.has(nome):
+			var lista: NameList = visitante.lista_nomes
+			if lista == null:
+				lista = load(VisitorData.NOMES_PADRAO_PATH)
+			var disponiveis := Array(lista.names)
+			for usado in nomes:
+				disponiveis.erase(usado)
+			entry["nome"] = disponiveis.pick_random()
+		nomes[entry["nome"]] = true
 
 
 func _preparar_visitantes_dia_3(

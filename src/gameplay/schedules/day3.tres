@@ -29,6 +29,8 @@
 [ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6b.tres" id="f6b"]
 [ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6c.tres" id="f6c"]
 
+[ext_resource type="Resource" path="res://src/gameplay/schedules/day4.tres" id="10_day4"]
+
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 3
@@ -123,6 +125,7 @@ texto_prancheta = "Seu Tião (zelador): autorizado a ir ao Subsolo."
 [resource]
 script = ExtResource("2_dia")
 dia_numero = 3
+proximo_dia = ExtResource("10_day4")
 cena_final = "res://src/ui/menus/scenes/end_screen.tscn"
 mensagem_inicio = "Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele."
 mensagem_fim = "Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro."
