@@ -117,6 +117,15 @@ func go_to_day5_scene() -> void:
 	SceneTransition.transition_to(DAY5_RECEPTION_SCENE)
 
 
+## Homologação dos finais de fuga: grava a escolha do Geraldo no Dia 4 (geraldo_d4: "S" = -1,
+## "X" = 999, os códigos do CampaignState) e abre o Dia 5 (cena), sem jogar o Dia 4.
+func go_to_day5_scene_with_geraldo(choice: String) -> void:
+	if not _can_use() or choice not in ["S", "X"]:
+		return
+	CampaignState.set_choice(CampaignState.GERALDO_D4, -1 if choice == "S" else 999)
+	go_to_day5_scene()
+
+
 func _finish_departure() -> void:
 	_switching = true
 	_root.hide()
@@ -177,6 +186,8 @@ func _build_ui() -> void:
 		var button := _add_button(lista, "Dia %d" % day, go_to_day.bind(day))
 		button.disabled = CampaignRun.schedule_for_day(day) == null
 	_add_button(lista, "Dia 5 (cena)", go_to_day5_scene)
+	_add_button(lista, tr("Dia 5 · Geraldo S"), go_to_day5_scene_with_geraldo.bind("S"))
+	_add_button(lista, tr("Dia 5 · Geraldo X"), go_to_day5_scene_with_geraldo.bind("X"))
 	_add_button(lista, "Menu inicial", go_to_menu)
 
 	var dica := Label.new()

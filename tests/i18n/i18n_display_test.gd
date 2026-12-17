@@ -9,6 +9,7 @@ const STORY_LINES := "res://src/gameplay/reception_25d/scripts/story_lines.gd"
 const SUBTITLES := "res://src/gameplay/prologue/prologue_subtitles.gd"
 const DAY5_ROOM := "res://src/gameplay/day5/scripts/day5_room.gd"
 const DAY5_LINES := "res://src/gameplay/day5/scripts/day5_lines.gd"
+const DAY5_SPEECH := "res://src/gameplay/day5/scripts/day5_speech.gd"
 const MISSING := "Frase que não existe no CSV, de propósito."
 
 var _checks := 0
@@ -110,23 +111,33 @@ func _prologue() -> void:
 	subtitles.free()
 
 
-## Legenda do Dia 5: tr(speaker) e tr(text) antes de montar "%s: %s".
+## Fala do Dia 5 no balão oficial (D5-FINAL: antes legenda "%s: %s"): nome e texto traduzidos.
 func _day5() -> void:
 	var stub := GDScript.new()
 	stub.source_code = (
-		"extends CanvasLayer\nvar shown := \"\"\nfunc set_subtitle(text: String) -> void:\n"
-		+ "\tshown = text\n"
+		"extends CanvasLayer\nvar speech: Node\nfunc say(who: String, text: String) -> void:\n"
+		+ "\tspeech.say(who, text)\n"
 	)
 	stub.reload()
 	var hud: CanvasLayer = stub.new()
+	hud.speech = load(DAY5_SPEECH).new()
+	root.add_child(hud.speech)
 	var room: Node3D = load(DAY5_ROOM).new()
 	room._hud = hud
 	room._rescue_line_left = 1.0
-	room._refresh_subtitle()
-	var rescue: Dictionary = load(DAY5_LINES).RESCUE
-	var expected := "%s: %s" % [tr(rescue["speaker"]), tr(rescue["text"])]
-	_check(_english(rescue["text"]) and hud.shown == expected, "legenda do Dia 5: " + hud.shown)
+	room._refresh_speech()
+	var lines: GDScript = load(DAY5_LINES)
+	var rescue: Dictionary = lines.RESCUE
+	var dialogue: CanvasLayer = root.get_node("Dialogue")
+	var shown: String = "".join(dialogue._pages)
+	var speaker: String = dialogue.get_node("%NameLabel").text
+	_check(
+		_english(rescue["text"]) and shown == tr(rescue["text"])
+		and speaker == tr(lines.speaker_name(rescue["speaker"])),
+		"fala do Dia 5 no balão: %s: %s" % [speaker, shown]
+	)
 	room.free()
+	hud.speech.free()
 	hud.free()
 
 

@@ -90,7 +90,7 @@ func _scenario() -> void:
 
 	# Mesa oficial completa.
 	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
-	var desk: Node = scene.desk
+	var desk: Node = scene.desk_props
 	_check(desk.book != null and desk.book.get_parent() == anchors.get_node("BookRest"), "Livro")
 	_check(
 		desk.clipboard != null and desk.clipboard.get_parent() == anchors.get_node("ClipboardRest"),

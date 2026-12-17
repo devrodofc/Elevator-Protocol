@@ -69,7 +69,7 @@ var phone: StaticBody3D
 var phone_box: AABB
 var colliders: StaticBody3D
 ## Itens da mesa oficial, estáticos no Dia 5 (sem o fluxo do dia não há o que consultar).
-var desk: DeskProps
+var desk_props: DeskProps
 
 var _elapsed: float = 0.0
 var _line: int = 0
@@ -152,16 +152,18 @@ func _furnish_desk() -> void:
 	var pages := DeskPages.new()
 	pages.name = "DeskPages"
 	add_child(pages)
-	desk = DeskProps.new()
-	desk.name = "DeskProps"
-	add_child(desk)
-	desk.book = Models.book_at(anchors.get_node("BookRest"), pages.left_page, pages.right_page)
-	desk.clipboard = Models.clipboard_at(anchors.get_node("ClipboardRest"), pages.floors)
+	desk_props = DeskProps.new()
+	desk_props.name = "DeskProps"
+	add_child(desk_props)
+	desk_props.book = Models.book_at(
+		anchors.get_node("BookRest"), pages.left_page, pages.right_page
+	)
+	desk_props.clipboard = Models.clipboard_at(anchors.get_node("ClipboardRest"), pages.floors)
 	_build_panel(anchors.get_node("PanelRest"))
 	var dressing := Dressing.new()
 	dressing.name = "DeskDressing"
 	add_child(dressing)
-	dressing.dress(self, desk)
+	dressing.dress(self, desk_props)
 	devices = Devices.new()
 	devices.name = "DeskDevices"
 	add_child(devices)
@@ -186,13 +188,13 @@ func _build_panel(anchor: Node3D) -> void:
 		var code: int = PANEL_CODES[i]
 		var title := str(code) if code > 0 and code < 999 else ("S" if code == -1 else "X")
 		var at := Vector2(-0.086 + (i % 2) * 0.172, -0.196 + floori(i * 0.5) * 0.104)
-		desk.buttons[code] = Models.button(anchor, title, at, Vector2(0.145, 0.080), dim)
-	desk.buttons[0] = Models.button(
+		desk_props.buttons[code] = Models.button(anchor, title, at, Vector2(0.145, 0.080), dim)
+	desk_props.buttons[0] = Models.button(
 		anchor, "CONFIRMAR", Vector2(0, 0.218), Vector2(0.32, 0.065), dim
 	)
-	desk.status = Label3D.new()
-	anchor.add_child(desk.status)
-	for key: StaticBody3D in desk.buttons.values():
+	desk_props.status = Label3D.new()
+	anchor.add_child(desk_props.status)
+	for key: StaticBody3D in desk_props.buttons.values():
 		key.set_available(false)
 
 
