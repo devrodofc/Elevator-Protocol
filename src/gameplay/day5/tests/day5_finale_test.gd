@@ -4,20 +4,26 @@ extends SceneTree
 ## D5-FINAL, Parte C: os três finais encenados pela cena real do Dia 5, a partir dos sinais da
 ## perseguição. Captura (com X registrado: a captura tem precedência) → Boris em cena, preto, Game
 ## Over e "Tentar novamente", que reabre só a recepção do Dia 5 sem tocar no histórico. Fuga + S
-## (-1) → Godofredo na cabine, sem polícia. Fuga + X → Geraldo uniformizado e dois policiais saem
-## do E3. Sem registro, "S".
+## (-1) → sem polícia. Fuga + X → Geraldo uniformizado e dois policiais saem do E3 e ficam no
+## Subsolo. D5-CENA: nas fugas a jogadora entra sozinha na cabine, a porta fecha, escurece e a cena
+## troca para o epílogo na recepção (day5_epilogue.tscn): Godofredo fala lá, com a cena iluminada,
+## e as telas finais vêm de lá. Sem registro, "S".
 
 const Selector = preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
 const Texts = preload("res://src/gameplay/day5/endings/day5_ending_texts.gd")
 const Lines = preload("res://src/gameplay/day5/scripts/day5_lines.gd")
 const DAY5 := "res://src/gameplay/day5/scenes/day5.tscn"
 const RECEPTION := "res://src/gameplay/day5/scenes/day5_reception.tscn"
+const EPILOGUE := "res://src/gameplay/day5/scenes/day5_epilogue.tscn"
 
 var failures: int = 0
 var checks: int = 0
 var scene: Node3D
 var finale: Node
 var state: Node
+var epilogue: Node
+## Policiais em cena no Subsolo quando a porta do E3 fechou com a jogadora dentro.
+var police_at_close: int = 0
 var _finished: bool = false
 
 
@@ -74,6 +80,7 @@ func _run() -> void:
 func _open(choice: Variant) -> void:
 	if is_instance_valid(current_scene):
 		current_scene.free()
+	epilogue = null
 	state.reset()
 	if choice != null:
 		state.set_choice("geraldo_d4", choice)
@@ -93,7 +100,10 @@ func _open(choice: Variant) -> void:
 	scene.player.locked = true
 
 
+## O balão do Subsolo (HUD) ou, depois da subida, o do epílogo na recepção.
 func _speech() -> Node:
+	if is_instance_valid(epilogue):
+		return epilogue.speech
 	return scene.hud.speech
 
 
@@ -114,7 +124,7 @@ func _hear(who: String, text: String, label: String) -> void:
 
 
 func _screen_text() -> String:
-	var screen: CanvasLayer = finale.screen
+	var screen: CanvasLayer = epilogue.screen if is_instance_valid(epilogue) else finale.screen
 	return screen._body.text if screen else ""
 
 
@@ -172,26 +182,65 @@ func _captured() -> void:
 	await _until(func() -> bool: return not root.get_node("SceneTransition").is_busy(), 600)
 
 
+func _player_in_cabin(player: CharacterBody3D) -> bool:
+	var at: Vector3 = scene.subsolo.to_local(player.global_position)
+	return at.z < -1.2 and absf(at.x) < 0.6
+
+
+## A jogadora entra sozinha na cabine do E3, a porta fecha, escurece e o epílogo abre na
+## recepção (troca de cena real, com navigate). Devolve o epílogo, já sem navegação no fim.
+func _ascend(expected: int) -> Node:
+	var ascended: Array[int] = []
+	finale.ascended.connect(func(e: int) -> void: ascended.append(e))
+	var player: CharacterBody3D = scene.player
+	_check(await _until(_player_in_cabin.bind(player)), "Jogadora entra na cabine do E3")
+	var alone := true
+	for officer: Node3D in finale.police:
+		var at: Vector3 = scene.subsolo.to_local(officer.global_position)
+		alone = alone and at.z > 0.0
+	_check(alone, "Sobe sozinha (ninguém na cabine)")
+	_check(await _until(func() -> bool: return scene.subsolo_door.is_closed()), "Porta do E3 fecha")
+	police_at_close = finale.police.filter(
+		func(o: Node3D) -> bool: return is_instance_valid(o) and o.is_visible_in_tree()
+	).size()
+	_check(await _until(func() -> bool: return finale.cover.color.a >= 0.99), "Escurece na subida")
+	_check(await _until(func() -> bool: return ascended == [expected]), "Subiu (ascended)")
+	_check(
+		await _until(
+			func() -> bool: return current_scene and current_scene.scene_file_path == EPILOGUE
+		),
+		"Troca para o epílogo na recepção"
+	)
+	epilogue = current_scene
+	epilogue.navigate = false
+	epilogue.walk_speed = 6.0
+	epilogue.line_time = 30.0
+	epilogue.door_wait = 0.2
+	epilogue.outside_fade = 0.3
+	_check(epilogue.ending == expected, "O epílogo recebe o final")
+	return epilogue
+
+
 func _escape_s() -> void:
 	await _open(-1)
-	var done: Array[int] = []
-	finale.completed.connect(func(e: int) -> void: done.append(e))
+	finale.navigate = true
 	scene.chaser.escaped.emit()
 	_check(finale.ending == Selector.Ending.INTERMEDIATE, "Fuga + S → intermediário")
-	var godofredo: Node3D = scene.room.godofredo
-	await _hear("Godofredo", Texts.INTERMEDIATE_LINE, "Godofredo na cabine")
-	_check(godofredo.visible, "Godofredo em cena")
-	var cabin: Vector3 = scene.subsolo.to_local(godofredo.global_position)
-	_check(cabin.z < -0.2 and absf(cabin.x) < 1.1, "Godofredo dentro da cabine do E3")
 	_check(finale.police.is_empty(), "Sem polícia no intermediário")
 	_check(scene.subsolo.find_child("Policial1", true, false) == null, "Nenhum policial")
-	_check(await _until(func() -> bool: return finale.screen != null), "Tela do final")
+	await _ascend(Selector.Ending.INTERMEDIATE)
+	var done: Array[int] = []
+	epilogue.completed.connect(func(e: int) -> void: done.append(e))
+	await _hear("Godofredo", Texts.INTERMEDIATE_LINE, "Godofredo na recepção")
+	var godofredo: Node3D = epilogue.godofredo
+	_check(godofredo.visible and godofredo.is_inside_tree(), "Godofredo em cena na recepção")
+	_check(await _until(func() -> bool: return epilogue.screen != null), "Tela do final")
 	_check(
 		await _until(func() -> bool: return _screen_text() == Texts.INTERMEDIATE_MESSAGE),
 		"Texto final intermediário"
 	)
-	_check(finale.cover.color.a >= 0.99, "Corte para o preto (subida)")
-	await _until(func() -> bool: return not finale.screen.is_fading())
+	_check(epilogue.fade.color.a >= 0.99, "Corte para o preto (saída)")
+	await _until(func() -> bool: return not epilogue.screen.is_fading())
 	await _space()
 	_check(
 		await _until(func() -> bool: return done == [Selector.Ending.INTERMEDIATE]),
@@ -201,8 +250,7 @@ func _escape_s() -> void:
 
 func _escape_x() -> void:
 	await _open("X")
-	var done: Array[int] = []
-	finale.completed.connect(func(e: int) -> void: done.append(e))
+	finale.navigate = true
 	scene.chaser.escaped.emit()
 	_check(finale.ending == Selector.Ending.GOOD, "Fuga + X → bom")
 	await _hear("Geraldo", Texts.GOOD_POLICE[0], "Geraldo 1")
@@ -231,25 +279,27 @@ func _escape_x() -> void:
 		spawn_ok = spawn_ok and from.z < -0.2 and absf(from.x) < 1.1
 	_check(spawn_ok, "Surgem dentro da cabine do E3")
 	await _hear("Geraldo", Texts.GOOD_POLICE[1], "Geraldo 2")
-	# D5-AJUSTES: o epílogo acontece na cena iluminada, com Godofredo na cabine; o preto vem depois.
-	var godofredo: Node3D = scene.room.godofredo
+	# D5-CENA: a polícia continua no Subsolo; o epílogo é na recepção, iluminada.
+	await _ascend(Selector.Ending.GOOD)
+	var done: Array[int] = []
+	epilogue.completed.connect(func(e: int) -> void: done.append(e))
 	for i in Texts.GOOD_EPILOGUE.size():
 		_check(
 			await _until(func() -> bool: return _speech().text == Texts.GOOD_EPILOGUE[i]),
 			"Epílogo %d começa" % i
 		)
-		var cabin: Vector3 = scene.subsolo.to_local(godofredo.global_position)
 		_check(
-			finale.cover.color.a <= 0.01 and godofredo.visible and cabin.z < -0.2,
-			"Epílogo %d na cena iluminada, Godofredo na cabine" % i
+			epilogue.fade.color.a <= 0.01 and epilogue.godofredo.visible,
+			"Epílogo %d na recepção iluminada, com Godofredo" % i
 		)
 		await _hear("Godofredo", Texts.GOOD_EPILOGUE[i], "Epílogo %d" % i)
-	_check(await _until(func() -> bool: return finale.cover.color.a >= 0.99), "Corte para o preto")
+	_check(police_at_close == 3, "A polícia continua no Subsolo quando a jogadora sobe")
+	_check(await _until(func() -> bool: return epilogue.fade.color.a >= 0.99), "Corte para o preto")
 	_check(
 		await _until(func() -> bool: return _screen_text() == Texts.GOOD_MESSAGE), "Texto final bom"
 	)
-	_check(not finale.screen._retry.visible, "Sem retry na fuga")
-	await _until(func() -> bool: return not finale.screen.is_fading())
+	_check(not epilogue.screen._retry.visible, "Sem retry na fuga")
+	await _until(func() -> bool: return not epilogue.screen.is_fading())
 	await _space()
 	_check(
 		await _until(func() -> bool: return done == [Selector.Ending.GOOD]),

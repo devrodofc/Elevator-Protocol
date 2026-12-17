@@ -6,7 +6,8 @@ extends SceneTree
 ## parede plana de frente e canto côncavo continuam parando.
 
 # Coordenadas locais ao Subsolo, no plano XZ.
-const CORNER := Vector2(1.25, 11.5)
+## D5-CENA: corredores alargados de 2,5 para 3,5 m (quina era (1,25; 11,5)).
+const CORNER := Vector2(1.75, 11.0)
 ## Direção da quina até o ponto de partida: 90° fica sobre a face z, 180° sobre a face x.
 const ANGLES: Array[float] = [
 	90.0,
@@ -121,7 +122,8 @@ func _scenario() -> void:
 	for distance in AIM_POINTS:
 		await _aimed_route(distance)
 	await _stops("Parede plana de frente", Vector2(0, 6), Vector2(1, 0))
-	await _stops("Canto côncavo", Vector2(-0.6, 13.35), Vector2(-1, 1).normalized())
+	# Mesmo afastamento (0,65; -0,65) do canto côncavo, agora em (-1,75; 14,5).
+	await _stops("Canto côncavo", Vector2(-1.1, 13.85), Vector2(-1, 1).normalized())
 	_finished = true
 
 

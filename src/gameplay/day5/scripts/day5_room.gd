@@ -12,8 +12,9 @@ signal line_shown(speaker: String, text: String)
 enum Step { WAITING, DISCUSSION, TIAO_LEAVING, RESCUE, SHOVEL, APPROACH, STRIKING, DONE }
 
 const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
-## Interior da sala em XZ, local ao Subsolo.
-const AREA := Rect2(14.2, 7.75, 9.8, 10.0)
+## Interior da sala em XZ, local ao Subsolo. D5-CENA: alargada de 10 × 10 m para 11,5 × 13 m
+## (paredes x 14–25,5, z 6,25–19,25); os atores ficam onde estavam.
+const AREA := Rect2(14.2, 6.25, 11.3, 13.0)
 ## Godofredo sai pelo mesmo caminho da jogadora, até dentro da cabine do E3.
 const ESCAPE_ROUTE: Array[Vector3] = [
 	Vector3(19, 0, 16.4),
@@ -23,7 +24,9 @@ const ESCAPE_ROUTE: Array[Vector3] = [
 	Vector3(0, 0, 1),
 	Vector3(0, 0, -1.6),
 ]
-const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(23.7, 0, 10)]
+const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(25.2, 0, 10)]
+## Porta da sala (por onde a jogadora entra), local ao Subsolo: referência das poses fixas.
+const ROOM_ENTRANCE := Vector3(14.2, 0, 12.75)
 
 @export_group("Falas")
 @export_range(5.0, 120.0, 1.0, "suffix:car/s") var reading_speed: float = 16.0
@@ -41,10 +44,17 @@ const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(23.7, 0, 10)
 @export_range(0.5, 4.0, 0.1, "suffix:m") var strike_range: float = 1.6
 ## Meia-abertura do cone atrás de Marta em que o golpe é válido.
 @export_range(15.0, 90.0, 1.0, "suffix:°") var strike_half_angle: float = 60.0
+@export_group("Poses fixas")
+## Não há quadros de perfil nem 3/4: Boris e Tião usam o quadro de frente parado, com o plano
+## girado por estes ângulos em relação à porta da sala (90° = de lado puro, invisível de lá).
+@export_range(0.0, 85.0, 1.0, "suffix:°") var boris_side_angle: float = 70.0
+@export_range(0.0, 85.0, 1.0, "suffix:°") var tiao_three_quarter_angle: float = 45.0
 
 var step: Step = Step.WAITING
 ## Velocidade de Boris na perseguição, para a animação de passos.
 var boris_speed: float = 0.0
+## Boris saiu da pose parada antes da perseguição (gatilho de proximidade, day5_chaser.gd).
+var boris_alerted: bool = false
 
 var _player: CharacterBody3D
 var _hud: CanvasLayer
@@ -80,7 +90,7 @@ func player_inside() -> bool:
 
 
 func can_interact() -> bool:
-	if _player == null or not is_visible_in_tree() or not player_inside():
+	if _player == null or boris_alerted or not is_visible_in_tree() or not player_inside():
 		return false
 	match step:
 		Step.RESCUE:
@@ -135,6 +145,9 @@ func _set_step(next: Step) -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or not is_visible_in_tree():
 		return
+	# Boris viu a jogadora (day5_chaser.gd): a cena da sala para e o balão é dele.
+	if boris_alerted:
+		return
 	match step:
 		Step.WAITING:
 			if player_inside():
@@ -171,6 +184,9 @@ func _process(delta: float) -> void:
 		if not actor.visible:
 			continue
 		var sprite: Sprite3D = actor.get_node("Sprite")
+		if is_static(actor):
+			_hold_pose(actor, sprite)
+			continue
 		var view: Vector3 = camera.global_position - actor.global_position
 		var yaw: float = atan2(view.x, view.z)
 		# Vista por trás, a câmera olha o verso do plano: é o que escolhe os quadros `back`.
@@ -179,6 +195,46 @@ func _process(delta: float) -> void:
 		sprite.global_rotation = Vector3(0.0, yaw, 0.0)
 		if sprite.has_paper_animation():
 			sprite.update_paper_animation(delta, sprite.facing_camera(camera), _speed_of(actor))
+
+
+## Marta, Boris e Tião ficam parados, com quadro e orientação fixos, enquanto não se movem pela
+## cena: Marta até o golpe, Tião até sair, Boris até a perseguição (ou o alarme) começar.
+func is_static(actor: Node3D) -> bool:
+	if actor == marta:
+		return true
+	if actor == tiao:
+		return step < Step.TIAO_LEAVING
+	if actor == boris:
+		return step < Step.DONE and not boris_alerted
+	return false
+
+
+## Guinada fixa do plano do sprite e se mostra o quadro de costas, no espaço do Subsolo.
+## Marta: o plano olha para onde ela olha (para longe da porta), de costas para quem entra.
+## Boris e Tião: de frente para a porta, girados `boris_side_angle`/`tiao_three_quarter_angle`
+## para o lado de quem eles encaram na discussão (Marta e Rodolfo).
+func static_pose(actor: Node3D) -> Dictionary:
+	if actor == marta:
+		return {"yaw": marta.rotation.y, "back": true}
+	var to_door: Vector3 = ROOM_ENTRANCE - actor.position
+	var door_yaw: float = atan2(to_door.x, to_door.z)
+	var angle: float = boris_side_angle
+	var target: Vector3 = marta.position
+	if actor == tiao:
+		angle = tiao_three_quarter_angle
+		target = rodolfo.position
+	var to_target: Vector3 = target - actor.position
+	var turn: float = signf(wrapf(atan2(to_target.x, to_target.z) - door_yaw, -PI, PI))
+	return {"yaw": door_yaw + turn * deg_to_rad(angle), "back": false}
+
+
+func _hold_pose(actor: Node3D, sprite: Sprite3D) -> void:
+	var pose: Dictionary = static_pose(actor)
+	var area_yaw: float = (get_parent() as Node3D).global_rotation.y
+	sprite.global_rotation = Vector3(0.0, area_yaw + pose["yaw"], 0.0)
+	if sprite.has_paper_animation():
+		# Quadro parado do lado pedido, sem depender da câmera nem da velocidade.
+		sprite.update_paper_animation(0.0, -1.0 if pose["back"] else 1.0, 0.0)
 
 
 func _speed_of(actor: Node3D) -> float:

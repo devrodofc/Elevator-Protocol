@@ -10,7 +10,7 @@ const TICKS: Array[int] = [30, 60, 144]
 # Coordenadas locais ao Subsolo, no plano XZ.
 const DOORSIDE := Vector2(15, 9.3)
 const AT_GODOFREDO := Vector2(19, 16.5)
-const AT_SHOVEL := Vector2(20.4, 16.6)
+const AT_SHOVEL := Vector2(15.4, 15.4)
 const BEHIND_MARTA := Vector2(17.8, 13.9)
 const ROOM_CORNER := Vector2(15, 8.6)
 ## Rota "razoável": pelo meio do corredor, sem cortar a curva.
@@ -151,6 +151,11 @@ func _open(ticks: int) -> void:
 	player = scene.player
 	room = scene.room
 	chaser = scene.chaser
+	# D5-CENA: na fuga a encenação do final leva a jogadora até a cabine do E3 (day5_finale_test e
+	# day5_epilogue_test). Aqui vale só o contrato da perseguição: depois do desfecho, W e E não a
+	# movem. Sem a encenação, a posição medida é só a dos controles.
+	var finale: Node = scene.get_node("Finale")
+	scene.escaped.disconnect(finale._on_escaped)
 	escaped_count = 0
 	captured_count = 0
 	scene_escaped = 0

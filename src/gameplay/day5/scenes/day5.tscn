@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_speech.gd" id="8_speech"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_finale.gd" id="10_finale"]
 [ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="9_thought_font"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_subsolo_dressing.gd" id="11_dressing"]
+[ext_resource type="PackedScene" path="res://src/gameplay/day5/props/body_parts_slots.tscn" id="12_body_parts"]
 
 [sub_resource type="Environment" id="Environment_day5"]
 background_mode = 1
@@ -114,8 +116,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
 use_collision = true
 
 [node name="Solid" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 1.75, 7.5)
-size = Vector3(27, 4.5, 22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.75, 8.25)
+size = Vector3(28.5, 4.5, 23.5)
 material = SubResource("Material_subsolo")
 
 [node name="Cabin" type="CSGBox3D" parent="Subsolo/Blockout"]
@@ -133,19 +135,19 @@ material = SubResource("Material_subsolo")
 [node name="CorridorStart" type="CSGBox3D" parent="Subsolo/Blockout"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 7)
 operation = 2
-size = Vector3(2.5, 2.7, 14)
+size = Vector3(3.5, 2.7, 14)
 material = SubResource("Material_subsolo")
 
 [node name="CorridorDark" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.35, 12.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 1.35, 12.75)
 operation = 2
-size = Vector3(15.5, 2.7, 2.5)
+size = Vector3(16, 2.7, 3.5)
 material = SubResource("Material_subsolo")
 
 [node name="Room" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.75, 12.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.75, 1.75, 12.75)
 operation = 2
-size = Vector3(10, 3.5, 10)
+size = Vector3(11.5, 3.5, 13)
 material = SubResource("Material_subsolo")
 
 [node name="E3Door" type="AnimatableBody3D" parent="Subsolo"]
@@ -199,6 +201,11 @@ omni_range = 4.5
 stream = ExtResource("5_ambience")
 volume_db = -8.0
 bus = &"SFX"
+
+[node name="Ambiente" type="Node3D" parent="Subsolo"]
+script = ExtResource("11_dressing")
+
+[node name="PedacosDeNPC" parent="Subsolo" instance=ExtResource("12_body_parts")]
 
 [node name="Sala" parent="Subsolo" instance=ExtResource("6_room")]
 

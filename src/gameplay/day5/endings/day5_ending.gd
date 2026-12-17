@@ -20,6 +20,17 @@ const Texts := preload("res://src/gameplay/day5/endings/day5_ending_texts.gd")
 const Ending := Selector.Ending  # gdlint: ignore=constant-name
 ## Mesma fonte e cores do menu urbano (Pixeloid Sans), em vez da fonte padrão da engine.
 const THEME := preload("res://src/ui/menus/assets/menu_urban_interface.tres")
+## Cores do "Tentar novamente": vermelho apagado parado, vivo em foco/hover, escuro ao pressionar.
+const RETRY_RED := Color(0.76, 0.16, 0.14)
+const RETRY_RED_LIT := Color(0.95, 0.26, 0.21)
+const RETRY_RED_PRESSED := Color(0.58, 0.1, 0.09)
+const RETRY_COLORS: Dictionary[StringName, Color] = {
+	&"font_color": RETRY_RED,
+	&"font_focus_color": RETRY_RED_LIT,
+	&"font_hover_color": RETRY_RED_LIT,
+	&"font_hover_pressed_color": RETRY_RED_LIT,
+	&"font_pressed_color": RETRY_RED_PRESSED,
+}
 
 @export_range(0.0, 3.0, 0.05, "suffix:s") var fade_time: float = 0.8
 
@@ -83,6 +94,9 @@ func _ready() -> void:
 	_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_retry.theme_type_variation = &"ModalAction"
 	_retry.add_theme_font_size_override("font_size", 13)
+	# Game Over: vermelho no lugar do amarelo do ModalAction, mesmo estilo (texto sem caixa).
+	for state: StringName in RETRY_COLORS:
+		_retry.add_theme_color_override(state, RETRY_COLORS[state])
 	_retry.pressed.connect(_on_retry)
 	_content.add_child(_retry)
 

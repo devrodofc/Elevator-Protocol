@@ -31,6 +31,10 @@ var actor: Node3D
 ## Retângulo do corpo do balão e ponta (coordenadas da interface); a ponta é Vector2.INF sem ator.
 var body_rect: Rect2
 var tail_tip: Vector2 = Vector2.INF
+## Sala desenhada num SubViewport (recepção do Dia 5): a câmera dela e o mapa dos pixels do
+## SubViewport para a interface. Sem câmera, vale a do próprio viewport, sem mapa.
+var view_camera: Camera3D
+var view_to_screen := Transform2D.IDENTITY
 var _hint_used: bool = false
 var _owns_balloon: bool = false
 var _saved: Dictionary = {}
@@ -177,12 +181,12 @@ func _actor_on_screen(camera: Camera3D) -> Dictionary:
 	head.y = box.end.y
 	if camera.is_position_behind(head):
 		return {}
-	var rect := Rect2(camera.unproject_position(head), Vector2.ZERO)
+	var rect := Rect2(view_to_screen * camera.unproject_position(head), Vector2.ZERO)
 	for corner in 8:
 		var point := box.get_endpoint(corner)
 		if not camera.is_position_behind(point):
-			rect = rect.expand(camera.unproject_position(point))
-	return {"head": camera.unproject_position(head), "rect": rect}
+			rect = rect.expand(view_to_screen * camera.unproject_position(point))
+	return {"head": view_to_screen * camera.unproject_position(head), "rect": rect}
 
 
 ## Escolhe onde o corpo fica: acima da cabeça (à direita ou à esquerda) ou ao lado do falante,
@@ -190,7 +194,7 @@ func _actor_on_screen(camera: Camera3D) -> Dictionary:
 func _place(size: Vector2) -> void:
 	var screen := get_viewport().get_visible_rect()
 	var inner := screen.grow(-MARGIN)
-	var camera := get_viewport().get_camera_3d()
+	var camera := view_camera if view_camera else get_viewport().get_camera_3d()
 	var found := _actor_on_screen(camera) if camera else {}
 	if found.is_empty():
 		body_rect = Rect2(Vector2(screen.get_center().x - size.x * 0.5, inner.position.y), size)

@@ -151,16 +151,17 @@ func _scenario() -> void:
 			"Ida: altura em %s" % point
 		)
 
-	# Parede da sala bloqueia (limite em x local = 24).
+	# Parede da sala bloqueia (limite em x local = 25,5; era 24 antes do alargamento D5-CENA).
 	_face(subsolo.to_global(Vector3(30, 0, 9.3)))
 	_key(KEY_W)
 	await _frames(240)
 	_key(KEY_W, false)
 	var local_x: float = subsolo.to_local(player.global_position).x
-	_check(local_x > 23.0 and local_x < 24.0, "Parede da sala bloqueia")
+	_check(local_x > 24.5 and local_x < 25.5, "Parede da sala bloqueia")
 
-	# Corrida no jogo: acelera, gasta e mostra a barra.
-	_face(subsolo.to_global(Vector3(14, 0, 12.75)))
+	# Corrida no jogo: acelera, gasta e mostra a barra. D5-CENA: de volta pela mesma faixa z = 9,3
+	# (a 1,8 m de Boris); a diagonal para a porta passava a 0,65 m dele e agora o faria gritar.
+	_face(subsolo.to_global(Vector3(14, 0, 9.3)))
 	_key(KEY_SHIFT)
 	_key(KEY_W)
 	await _frames(60)

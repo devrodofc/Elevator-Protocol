@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/day5/props/body_parts_loader.gd" id="1_loader"]
+
+[node name="PedacosDeNPC" type="Node3D"]
+script = ExtResource("1_loader")
+
+[node name="Parte_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, 0, 18.6)
+
+[node name="Parte_02" type="Marker3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 24.6, 0, 7.2)
+
+[node name="Parte_03" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 0, 18.5)
+
+[node name="Parte_04" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22.6, 0, 13.6)
+
+[node name="Parte_05" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24.9, 0, 11.4)
+
+[node name="Parte_06" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 14.1)
+
+[node name="Parte_07" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.35, 0, 10.2)
+
+[node name="Parte_08" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 6.7)
