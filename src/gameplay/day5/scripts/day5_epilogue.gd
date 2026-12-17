@@ -312,9 +312,11 @@ func _wait(seconds: float) -> bool:
 
 
 ## Espera `condition` ou, no máximo, `seconds`. Falso só se a cena saiu da árvore no meio.
+## O tempo não corre com a árvore pausada (menu de pausa): o sinal process_frame segue chegando.
 func _until(condition: Callable, seconds: float) -> bool:
 	var elapsed := 0.0
 	while elapsed < seconds and is_inside_tree() and not condition.call():
 		await get_tree().process_frame
-		elapsed += get_process_delta_time()
+		if is_inside_tree() and not get_tree().paused:
+			elapsed += get_process_delta_time()
 	return is_inside_tree()

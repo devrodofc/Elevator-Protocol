@@ -5,7 +5,8 @@ extends Node
 ## A Marta (E4) vem depois.
 ## Quem integra (menu/tutorial) conecta `prologue_finished`; este script não troca cena.
 
-## Emitido uma vez, ao terminar ou ao pular (Esc). Com a tela já preta, salvo `cut_on_finish`.
+## Emitido uma vez, ao terminar ou ao pular ("Pular cena" no menu de pausa). Com a tela já
+## preta, salvo `cut_on_finish`.
 signal prologue_finished
 
 const Lines = preload("res://src/gameplay/prologue/prologue_lines.gd")
@@ -74,6 +75,10 @@ var _thought_left: float = -1.0
 
 
 func _ready() -> void:
+	var pause := get_node_or_null(^"Pause")
+	if pause:
+		pause.set_skip_enabled(true)
+		pause.skip_requested.connect(skip)
 	_build_view()
 	var room := Node3D.new()
 	room.name = "Street"
@@ -156,13 +161,11 @@ func _step_walk(seconds: float) -> void:
 		audio.update(walk_time)
 
 
+## Esc fica com o menu de pausa (Pause, em prologue.tscn), que oferece "Pular cena".
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		skip()
-		get_viewport().set_input_as_handled()
-	elif finished or _skipping or _closing or _lines.is_empty():
+	if finished or _skipping or _closing or _lines.is_empty():
 		return
-	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept"):
+	if event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept"):
 		_next_line()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_left"):
@@ -227,7 +230,8 @@ func play() -> void:
 	_finish(generation)
 
 
-## Esc: apaga a legenda, escurece suavemente (salvo `cut_on_finish`) e encerra com o mesmo sinal.
+## "Pular cena" (menu de pausa): apaga a legenda, escurece suavemente (salvo `cut_on_finish`)
+## e encerra com o mesmo sinal.
 func skip() -> void:
 	if finished or _skipping:
 		return
@@ -500,7 +504,8 @@ func _fade_black(target: float, duration: float) -> void:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds / time_scale).timeout
+	# Sem process_always: o timer para com a árvore pausada (menu de pausa).
+	await get_tree().create_timer(seconds / time_scale, false).timeout
 
 
 func _alive(generation: int) -> bool:

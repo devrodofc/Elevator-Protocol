@@ -77,6 +77,17 @@ theme_override_styles/focus = SubResource("ActionFocus")
 text = "Continuar"
 flat = true
 
+[node name="Skip" type="Button" parent="Overlay/Center/Panel/Content/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ModalAction"
+theme_override_font_sizes/font_size = 15
+theme_override_styles/focus = SubResource("ActionFocus")
+text = "Pular cena"
+flat = true
+
 [node name="Options" type="Button" parent="Overlay/Center/Panel/Content/Actions" unique_id=331188739]
 custom_minimum_size = Vector2(0, 23)
 layout_mode = 2

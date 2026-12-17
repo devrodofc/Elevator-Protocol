@@ -66,7 +66,9 @@ func _scenario() -> bool:
 		"A new campaign opens the prologue")
 	if run.checkpoint != "prologue":
 		return false
+	# PAUSA-2: Esc abre o menu de pausa; o pulo é o "Pular cena".
 	key(KEY_ESCAPE)
+	current_scene.get_node("Pause").skip_button.pressed.emit()
 	check(await _wait_scene(run.TUTORIAL_SCENE) and run.checkpoint == "tutorial",
 		"Skipping the prologue opens the tutorial")
 	if run.checkpoint != "tutorial":

@@ -270,7 +270,9 @@ func _create_in_ui(slot: int) -> void:
 	for frame in 10:
 		await process_frame
 	_check(_run().slot == slot, "a campanha não é apagada ao entrar no Prólogo")
+	# PAUSA-2: Esc abre o menu de pausa; o pulo é o "Pular cena".
 	_key(KEY_ESCAPE)
+	current_scene.get_node("Pause").skip_button.pressed.emit()
 	for frame in 600:
 		if current_scene and current_scene.scene_file_path == TUTORIAL:
 			break
