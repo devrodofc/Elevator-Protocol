@@ -4,7 +4,7 @@ extends SceneTree
 const SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const SCHEDULE := "res://src/gameplay/schedules/day%d.tres"
 const IDLE_DISTORTION := [0.0, 0.0, 0.0, 0.12]
-const GLITCH_DISTORTION := [0.45, 0.45, 0.0, 0.57]
+const GLITCH_DISTORTION := [0.45, 0.0, 0.0, 0.57]
 
 var checks := 0
 var failures := 0
@@ -34,6 +34,15 @@ func _check_day(day: int) -> bool:
 		scene.director.glitch(0.5)
 		scene.director._update_post(0.0)
 		_check_parameter(material, "distortion", GLITCH_DISTORTION[day - 1], day)
+		if day == 2:
+			_check_parameter(material, "vignette", 0.45, day)
+			_check_parameter(material, "grain", 0.065, day)
+			_check_parameter(material, "aberration", 2.5, day)
+			scene.director._post_pulse = 0.4
+			scene.director._update_post(0.0)
+			_check_parameter(material, "red_pulse", 0.4, day)
+			_check_parameter(material, "vignette", 0.59, day)
+			_check_parameter(material, "distortion", 0.0, day)
 		if day == 3:
 			_check_parameter(material, "vignette", 0.6, day)
 			_check_parameter(material, "grain", 0.085, day)

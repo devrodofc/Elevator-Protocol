@@ -19,6 +19,8 @@ const DAY_LOOK := [
 	{"light": 0.86, "fog": 0.02, "ambient": 0.38, "vignette": 0.45, "grain": 0.04, "aberration": 0.5, "events": 0.7, "hum": 0.75},
 	{"light": 0.72, "fog": 0.032, "ambient": 0.28, "vignette": 0.6, "grain": 0.06, "aberration": 1.1, "events": 1.0, "hum": 0.9},
 ]
+## Session days with no screen warp, at rest or during glitches.
+const DISTORTION_OFF_DAYS: Array[int] = [2, 3]
 ## Seconds for the camera breathing to come back after stop_breathing().
 const BREATHING_FADE := 2.0
 
@@ -739,7 +741,7 @@ func _apply_post() -> void:
 	# Day 4 shares the Day 3 look, so gate the warp by the actual session day.
 	var distortion := 0.9 * _post_glitch + (0.12 if day >= 3 else 0.0)
 	post.set_shader_parameter(
-		"distortion", 0.0 if presentation.session.day_number == 3 else distortion
+		"distortion", 0.0 if presentation.session.day_number in DISTORTION_OFF_DAYS else distortion
 	)
 	post.set_shader_parameter("red_pulse", _post_pulse)
 
