@@ -9,6 +9,7 @@ const DAY5_SCENE := "res://src/gameplay/day5/scenes/day5.tscn"
 const MARTA_NORMAL := preload("res://src/npcs/assets/marta/marta_1_frame.png")
 
 var failures: int = 0
+var scene_fade_time: float = 1.0
 var checks: int = 0
 var scene: Node2D
 var _finished: bool = false
@@ -100,6 +101,7 @@ func _scenario() -> void:
 	_check(not scene.prompt.visible and not scene.tutorial.visible, "Sem HUD na descida")
 	await _frames(ceili(scene.fade_time * 60.0) + 2)
 	_check(scene.fade.color.a > 0.99, "Tela escura")
+	scene_fade_time = scene.fade_time
 	_check(is_instance_valid(scene) and current_scene == scene, "Ainda descendo no escuro")
 
 	guard = 0
@@ -112,6 +114,18 @@ func _scenario() -> void:
 	_check(not is_instance_valid(scene), "Recepção liberada")
 	if day5 == null or day5.scene_file_path != DAY5_SCENE:
 		return
+	# D5-AJUSTES item 2: a recepção sai depois de o Subsolo entrar; o mouse continua preso.
+	# O servidor headless não guarda Input.mouse_mode: confere o último pedido do Dia 5.
+	var player_script: GDScript = day5.player.get_script()
+	_check(
+		player_script.mouse_request == Input.MOUSE_MODE_CAPTURED, "Mouse preso ao entrar no Subsolo"
+	)
+	player_script.mouse_request = Input.MOUSE_MODE_VISIBLE
+	await _frames(ceili(scene_fade_time * 60.0) + 10)
+	_check(
+		player_script.mouse_request == Input.MOUSE_MODE_CAPTURED,
+		"Mouse preso de novo após o clarão, sem clique"
+	)
 	_check(day5.stage == day5.Stage.SUBSOLO, "Chega direto ao Subsolo")
 	_check(day5.subsolo.visible and not day5.lobby.visible, "Só o Subsolo visível")
 	var local: Vector3 = day5.subsolo.to_local(day5.player.global_position)

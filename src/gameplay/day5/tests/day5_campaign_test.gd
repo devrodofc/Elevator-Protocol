@@ -78,7 +78,7 @@ func _test() -> void:
 	var story_constants: Dictionary = (load(STORY) as GDScript).get_script_constant_map()
 	_check(story_constants.get("LAST_DAY") == 5, "StoryDirector vai até o Dia 5")
 	_check(_run.is_checkpoint_available("day_5"), "Estágio day_5 disponível")
-	_check(not _run.is_checkpoint_available("day_4"), "Dia 4 ainda indisponível nesta branch")
+	_check(_run.is_checkpoint_available("day_4"), "Dia 4 disponível na campanha")
 
 	_check(_synthetic_day5(1), "Save sintético em day_5")
 	var before := _bytes(1)
@@ -127,7 +127,7 @@ func _test() -> void:
 	# Replay do estágio day_5 a partir do save concluído.
 	var stages: Dictionary = _run.replay_stages(1, _store)
 	_check(stages.error == OK and stages.stages.get("day_5", "x") == "", "Replay oferece day_5")
-	_check(stages.stages.get("day_4", "") != "", "Replay ainda sem Dia 4")
+	_check(stages.stages.get("day_4", "x") == "", "Replay oferece day_4")
 	_check(_run.start_replay(1, "day_5", _store).error == OK, "Replay do Dia 5 abre")
 	await scene_changed
 	await _frames(3)

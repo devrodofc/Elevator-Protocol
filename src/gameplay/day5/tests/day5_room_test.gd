@@ -9,7 +9,7 @@ const SCRIPT_DOC := "res://docs/game-design/Elevator_Protocol_Roteiro_v4_1.md"
 const CORRIDOR := Vector2(6, 12.75)
 const DOORSIDE := Vector2(15, 9.3)
 const AT_GODOFREDO := Vector2(19, 16.5)
-const AT_SHOVEL := Vector2(20.4, 16.6)
+const AT_SHOVEL := Vector2(15.4, 15.4)
 const BEHIND_MARTA := Vector2(17.8, 13.9)
 const FAR_BEHIND_MARTA := Vector2(16.5, 13.9)
 const BESIDE_MARTA := Vector2(19, 15.15)
@@ -101,6 +101,9 @@ func _scenario() -> void:
 	current_scene = scene
 	player = scene.player
 	room = scene.room
+	# D5-CENA: ficar diante de Marta (FRONT_OF_MARTA, 0,75 m) agora faz Boris pegar a jogadora
+	# (day5_alert_test). Aqui vale o contrato da sala: E pela frente não golpeia.
+	scene.chaser.alert_range = 0.0
 	var steps_of: Dictionary = room.get_script().get_script_constant_map()["Step"]
 	room.line_base_time = 0.3
 	room.reading_speed = 120.0
@@ -155,7 +158,7 @@ func _scenario() -> void:
 	_check(not room.tiao.visible, "Tião sumiu pela porta de serviço")
 
 	# Resgate antes da pá e do golpe.
-	await _try_at(AT_SHOVEL + Vector2(0.9, 0), "pá antes do resgate")
+	await _try_at(AT_SHOVEL + Vector2(0, 0.9), "pá antes do resgate")
 	await _try_at(BEHIND_MARTA, "golpe antes do resgate")
 	await _try_at(DOORSIDE, "resgate fora do alcance")
 	await _place(AT_GODOFREDO)

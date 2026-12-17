@@ -4,10 +4,11 @@ extends Node
 ## Geraldo vem do CampaignState ("geraldo_d4"; 999/"X" = X, -1/"S" = S) e, ausente, é "S".
 ##   Ruim: a câmera vira para Boris, escurece, Game Over e "Tentar novamente" (só o Dia 5).
 ##   Bom: Geraldo uniformizado e dois policiais surgem na cabine do E3 (aberta) e saem até ficar
-##   entre a jogadora e Boris; Geraldo fala no balão; corte para o preto; epílogo de Godofredo;
-##   mensagem final.
-##   Intermediário: sem polícia; Godofredo, que fugiu para a cabine do E3, fala; preto; mensagem.
-## A jogadora fica travada onde estava (contrato da perseguição): só a câmera vira.
+##   entre a jogadora e Boris; Geraldo fala no balão. A polícia fica no Subsolo.
+##   Bom e intermediário (D5-CENA): a jogadora entra sozinha na cabine do E3 (encenado), a porta
+##   fecha, a tela escurece e a cena troca para o epílogo na recepção (day5_epilogue.tscn), onde
+##   Godofredo diz o epílogo e os dois saem pela porta da frente; lá seguem as telas finais.
+## Sem controle da jogadora: travada pela perseguição, só a encenação a move e vira a câmera.
 ## O relatório acumulado e a tela de créditos definitiva são da sprint 43: o relatório é pulado
 ## (report_requested → continue_after_report) e o destino é a cena de créditos existente.
 
@@ -15,8 +16,10 @@ extends Node
 signal sequence_started(ending: int)
 ## Final ruim: a jogadora pediu para tentar o Dia 5 de novo.
 signal retry_requested
-## Final de fuga concluído: segue para os créditos.
+## Final de fuga concluído: segue para os créditos (emitido pelo epílogo, day5_epilogue.gd).
 signal completed(ending: int)
+## Final de fuga: a jogadora subiu sozinha no E3; a cena troca para o epílogo na recepção.
+signal ascended(ending: int)
 
 const EndingScreen := preload("res://src/gameplay/day5/endings/day5_ending.gd")
 const Selector := preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
@@ -50,8 +53,8 @@ const POLICE: Array[Dictionary] = [
 		"to": Vector3(0.35, 0.0, 2.5),
 	},
 ]
-## Godofredo na cabine do E3, no canto oposto ao da jogadora (x é espelhado).
-const GODOFREDO_CABIN_SPOT := Vector3(-0.5, 0.0, -1.8)
+## Centro da cabine do E3 no Subsolo, onde a jogadora para de frente para a porta.
+const CABIN_SPOT := Vector3(0.0, 0.0, -1.5)
 
 @export_range(0.1, 3.0, 0.05, "suffix:s") var turn_time: float = 0.6
 @export_range(0.0, 5.0, 0.1, "suffix:s") var hold_time: float = 1.0
@@ -59,7 +62,9 @@ const GODOFREDO_CABIN_SPOT := Vector3(-0.5, 0.0, -1.8)
 @export_range(0.5, 5.0, 0.1, "suffix:m/s") var walk_speed: float = 2.2
 ## Tempo máximo de cada fala no balão, além de 1 s por 16 letras; a jogadora pode adiantar.
 @export_range(0.5, 10.0, 0.1, "suffix:s") var line_time: float = 2.0
-## Trocar de cena no fim (créditos ou o Dia 5 de novo). Desligado nos testes.
+## Subida no escuro antes do epílogo.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var ascent_time: float = 1.5
+## Trocar de cena no fim (epílogo, créditos ou o Dia 5 de novo). Desligado nos testes.
 @export var navigate: bool = true
 
 var ending: int = Selector.Ending.NONE
@@ -67,6 +72,8 @@ var geraldo_choice: String = ""
 var screen: CanvasLayer
 var cover: ColorRect
 var police: Array[Node3D] = []
+## Epílogo instanciado na subida (só com `navigate`).
+var epilogue: Node
 
 var _day5: Node3D
 var _advanced: bool = false
@@ -137,18 +144,17 @@ func _on_escaped() -> void:
 		return
 	if ending == Selector.Ending.GOOD:
 		await _stage_police()
-	else:
-		await _stage_godofredo()
 	if not is_inside_tree():
+		return
+	if not await _board_e3():
 		return
 	if not await _fade_cover(1.0):
 		return
-	if ending == Selector.Ending.GOOD:
-		# Epílogo: Godofredo agradece (no balão, sobre o corte para o preto).
-		for line in Texts.GOOD_EPILOGUE:
-			if not await _say(Texts.GODOFREDO, line):
-				return
-	_show_screen(Selector.ESCAPED)
+	if not await _wait(ascent_time):
+		return
+	ascended.emit(ending)
+	if navigate:
+		_go_up()
 
 
 func _stage_police() -> void:
@@ -177,21 +183,40 @@ func _stage_police() -> void:
 		_face(officer, _local(_day5.room.boris.global_position))
 	_face(_day5.room.boris, police[0].position)
 	for line in Texts.GOOD_POLICE:
-		if not await _say(Texts.GERALDO, line):
+		if not await _say(Texts.GERALDO, line, police[0]):
 			return
 
 
-func _stage_godofredo() -> void:
-	var godofredo: Node3D = _day5.room.godofredo
-	var here: Vector3 = _local(_day5.player.global_position)
-	var spot := GODOFREDO_CABIN_SPOT
-	if here.x < 0.0:
-		spot.x = -spot.x
-	godofredo.position = spot
-	godofredo.show()
-	_face(godofredo, here)
-	await _turn_to(_subsolo_point(spot + Vector3.UP * 1.4))
-	await _say(Texts.GODOFREDO, Texts.INTERMEDIATE_LINE)
+## A jogadora entra sozinha na cabine do E3 (caminhada encenada), vira para a porta e ela fecha.
+## Falso: a cena saiu da árvore.
+func _board_e3() -> bool:
+	var player: CharacterBody3D = _day5.player
+	var target: Vector3 = _subsolo_point(CABIN_SPOT)
+	target.y = player.global_position.y
+	await _turn_to(target + Vector3.UP * 1.6)
+	while is_inside_tree() and not player.global_position.is_equal_approx(target):
+		await get_tree().process_frame
+		var step: float = walk_speed * get_process_delta_time()
+		player.global_position = player.global_position.move_toward(target, step)
+	if not is_inside_tree():
+		return false
+	player.reset_physics_interpolation()
+	await _turn_to(_subsolo_point(Vector3(0.0, 1.6, 3.0)))
+	_day5.subsolo_door.close()
+	return await _until(func() -> bool: return _day5.subsolo_door.is_closed(), 3.0)
+
+
+## Troca para o epílogo na recepção, ainda no escuro: o epílogo clareia ao abrir a cabine.
+func _go_up() -> void:
+	epilogue = load(Campaign.EPILOGUE_SCENE).instantiate()
+	epilogue.ending = ending
+	epilogue.geraldo_choice = geraldo_choice
+	var tree := get_tree()
+	_day5.get_parent().add_child(epilogue)
+	if tree.current_scene == _day5:
+		tree.current_scene = epilogue
+	_hud().say("", "")
+	_day5.queue_free()
 
 
 func _make_actor(entry: Dictionary) -> Node3D:
@@ -255,8 +280,8 @@ func _on_screen_finished(finished_ending: int) -> void:
 
 
 ## Fala no balão oficial até a jogadora avançar ou o tempo da fala acabar. Falso: a cena saiu.
-func _say(speaker: String, text: String) -> bool:
-	_hud().say(Lines.speaker_name(speaker), text)
+func _say(speaker: String, text: String, actor: Node3D = null) -> bool:
+	_hud().say(Lines.speaker_name(speaker), text, actor)
 	_advanced = false
 	if not await _until(func() -> bool: return _advanced, line_time + text.length() / 16.0):
 		return false

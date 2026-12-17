@@ -47,6 +47,8 @@ const SPEAKER_NAMES: Dictionary = {
 
 ## Pensamento da protagonista ao começar a perseguição (D5-07), em maiúsculas no roteiro.
 const CHASE_THOUGHT := "PRECISO CORRER!"
+## D5-CENA: grito de Boris quando vê a jogadora perto demais antes do golpe.
+const ALERT := "EI VOCÊ!"
 
 const RESCUE: Dictionary = {
 	"speaker": "GODOFREDO",

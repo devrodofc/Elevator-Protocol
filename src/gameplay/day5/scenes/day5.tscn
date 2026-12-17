@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_speech.gd" id="8_speech"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_finale.gd" id="10_finale"]
 [ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="9_thought_font"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_subsolo_dressing.gd" id="11_dressing"]
+[ext_resource type="PackedScene" path="res://src/gameplay/day5/props/body_parts_slots.tscn" id="12_body_parts"]
 
 [sub_resource type="Environment" id="Environment_day5"]
 background_mode = 1
@@ -37,6 +39,14 @@ size = Vector3(1.5, 2.25, 0.1)
 [sub_resource type="BoxMesh" id="Mesh_door"]
 material = SubResource("Material_door")
 size = Vector3(1.5, 2.25, 0.1)
+
+[sub_resource type="StyleBoxFlat" id="Style_key"]
+bg_color = Color(0.92, 0.89, 0.8, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.15, 0.13, 0.12, 1)
 
 [sub_resource type="CapsuleShape3D" id="Shape_player"]
 radius = 0.3
@@ -106,8 +116,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
 use_collision = true
 
 [node name="Solid" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 1.75, 7.5)
-size = Vector3(27, 4.5, 22)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.75, 8.25)
+size = Vector3(28.5, 4.5, 23.5)
 material = SubResource("Material_subsolo")
 
 [node name="Cabin" type="CSGBox3D" parent="Subsolo/Blockout"]
@@ -125,19 +135,19 @@ material = SubResource("Material_subsolo")
 [node name="CorridorStart" type="CSGBox3D" parent="Subsolo/Blockout"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 7)
 operation = 2
-size = Vector3(2.5, 2.7, 14)
+size = Vector3(3.5, 2.7, 14)
 material = SubResource("Material_subsolo")
 
 [node name="CorridorDark" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.35, 12.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 1.35, 12.75)
 operation = 2
-size = Vector3(15.5, 2.7, 2.5)
+size = Vector3(16, 2.7, 3.5)
 material = SubResource("Material_subsolo")
 
 [node name="Room" type="CSGBox3D" parent="Subsolo/Blockout"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.75, 12.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.75, 1.75, 12.75)
 operation = 2
-size = Vector3(10, 3.5, 10)
+size = Vector3(11.5, 3.5, 13)
 material = SubResource("Material_subsolo")
 
 [node name="E3Door" type="AnimatableBody3D" parent="Subsolo"]
@@ -191,6 +201,11 @@ omni_range = 4.5
 stream = ExtResource("5_ambience")
 volume_db = -8.0
 bus = &"SFX"
+
+[node name="Ambiente" type="Node3D" parent="Subsolo"]
+script = ExtResource("11_dressing")
+
+[node name="PedacosDeNPC" parent="Subsolo" instance=ExtResource("12_body_parts")]
 
 [node name="Sala" parent="Subsolo" instance=ExtResource("6_room")]
 
@@ -251,6 +266,49 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_font_sizes/font_size = 12
 text = "Aperte E para interagir"
+horizontal_alignment = 1
+
+[node name="SprintHint" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -112.0
+offset_right = 50.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="KeyShift" type="Label" parent="HUD/SprintHint"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 24.0
+offset_right = 76.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SprintLabel" type="Label" parent="HUD/SprintHint"]
+layout_mode = 0
+offset_top = 28.0
+offset_right = 100.0
+offset_bottom = 48.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 12
+text = "Correr"
 horizontal_alignment = 1
 
 [node name="Speech" type="Node" parent="HUD"]

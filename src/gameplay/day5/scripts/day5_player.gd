@@ -4,6 +4,7 @@ extends CharacterBody3D
 signal interact_pressed
 
 const Stamina := preload("res://src/gameplay/day5/scripts/day5_stamina.gd")
+const GROUP := &"day5_player"
 const TRACKED_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT]
 ## Abaixo desta fração do deslocamento pedido, o tick conta como travado.
 const CORNER_STUCK_FRACTION := 0.2
@@ -12,9 +13,13 @@ const CORNER_SIDE_REACH := 0.33
 const CORNER_FORWARD_PROBE := 0.1
 const CORNER_SPEED_FRACTION := 0.5
 
+## Último modo de mouse pedido pelo Dia 5 (o servidor headless não guarda Input.mouse_mode).
+static var mouse_request: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var walk_speed: float = 3.0
 @export_range(0.5, 15.0, 0.1, "suffix:m/s") var run_speed: float = 5.0
-@export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_drain_time: float = 10.0
+## Sprint contínuo com a barra cheia: 5 s (D5-AJUSTES, pedido da jogatina; o roteiro v4.1 diz 10 s).
+@export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_drain_time: float = 5.0
 @export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_recover_time: float = 15.0
 @export_range(0.01, 1.0, 0.01) var mouse_sensitivity: float = 0.12
 @export_range(10.0, 89.0, 1.0, "suffix:°") var pitch_limit: float = 80.0
@@ -36,11 +41,27 @@ func _ready() -> void:
 	stamina.recover_time = stamina_recover_time
 	# Com os 15° padrão, a cápsula não desliza quando mira perto da quina da curva.
 	wall_min_slide_angle = 0.0
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	add_to_group(GROUP)
+	capture_mouse()
+
+
+static func set_mouse_mode(mode: Input.MouseMode) -> void:
+	mouse_request = mode
+	Input.mouse_mode = mode
+
+
+## Prende o mouse para girar a câmera sem exigir clique.
+func capture_mouse() -> void:
+	set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 func _exit_tree() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Na descida, a protagonista do Subsolo entra antes de a da recepção sair: o mouse continua
+	# preso para quem ficou.
+	for other in get_tree().get_nodes_in_group(GROUP):
+		if other != self and other.is_inside_tree() and not other.is_queued_for_deletion():
+			return
+	set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
 func _notification(what: int) -> void:
@@ -58,11 +79,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key.physical_keycode == KEY_E and not locked:
 				interact_pressed.emit()
 			elif key.physical_keycode == KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		return
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		capture_mouse()
 		return
 	var motion := event as InputEventMouseMotion
 	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not locked:

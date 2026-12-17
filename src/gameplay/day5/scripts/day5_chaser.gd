@@ -4,12 +4,17 @@ extends Node
 ## direto até a jogadora quando a passagem está livre; sem passagem, segue o rastro dela, que só
 ## tem pontos por onde a cápsula da jogadora passou. Paredes e obstáculos valem para os dois.
 ## Termina em exatamente um de `escaped` (E na janela do E3) ou `captured` (Boris a alcança).
+## D5-CENA: antes do golpe, se a jogadora chega perto demais de Boris, de Tião ou da frente de
+## Marta (`alert_range`), Boris grita "EI VOCÊ!", corre até ela (travada) e a alcança: `captured`
+## (Game Over). Não dispara antes de a jogadora entrar na sala, no golpe nem depois da perseguição.
 
 signal escaped
 signal captured
 signal state_changed(state: State)
+## Boris viu a jogadora perto demais antes do golpe e vai pegá-la.
+signal alerted
 
-enum State { IDLE, HEAD_START, CHASING, ESCAPED, CAPTURED }
+enum State { IDLE, HEAD_START, CHASING, ESCAPED, CAPTURED, ALERTED }
 
 const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
 ## Interior da cabine do E3 e ponto da porta, em XZ local ao Subsolo.
@@ -27,6 +32,14 @@ const MAX_TRAIL_CHECKS := 32
 ## Janela do E: até esta distância da porta do E3, ou dentro da cabine.
 @export_range(0.5, 4.0, 0.1, "suffix:m") var escape_range: float = 1.2
 @export_range(0.5, 5.0, 0.1, "suffix:s") var thought_time: float = 2.5
+@export_group("Alerta")
+## Distância (no chão) de Boris, de Tião ou da frente de Marta em que a jogadora é vista antes do
+## golpe. Por trás de Marta não conta: é a aproximação do golpe. 0 desliga o alerta.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var alert_range: float = 1.6
+## Velocidade de Boris correndo até a jogadora depois do grito.
+@export_range(0.5, 10.0, 0.1, "suffix:m/s") var alert_speed: float = 5.0
+## Tempo do grito antes de ele correr.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var alert_delay: float = 0.6
 @export_group("Rota")
 @export_range(0.1, 1.0, 0.05, "suffix:m") var trail_spacing: float = 0.3
 ## Raio da varredura de passagem livre de Boris.
@@ -105,6 +118,16 @@ func pursuit_distance() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if state == State.IDLE:
+		if is_alert_zone():
+			_alert()
+		return
+	if state == State.ALERTED:
+		elapsed += delta
+		_trail = [_player.global_position]
+		if elapsed >= alert_delay:
+			_advance(minf(delta, elapsed - alert_delay), alert_speed)
+		return
 	if not is_active():
 		return
 	elapsed += delta
@@ -124,8 +147,8 @@ func _physics_process(delta: float) -> void:
 		_advance(delta)
 
 
-func _advance(time: float) -> void:
-	var budget: float = speed * time
+func _advance(time: float, pace: float = speed) -> void:
+	var budget: float = pace * time
 	var moved: float = 0.0
 	for attempt in 8:
 		if budget <= 0.000001:
@@ -195,6 +218,8 @@ func _finish(outcome: State) -> void:
 	_player.locked = true
 	_room.boris_speed = 0.0
 	_hud.set_thought("")
+	if _room.boris_alerted:
+		_hud.say("", "")
 	if footsteps_sound:
 		Audio.stop_loop()
 	if tension_music:
@@ -205,6 +230,46 @@ func _finish(outcome: State) -> void:
 		captured.emit()
 	else:
 		escaped.emit()
+
+
+## A jogadora está perto demais de Boris, de Tião (enquanto na sala) ou da frente de Marta, numa
+## etapa da sala em que eles a veriam: depois de ela entrar e antes do golpe.
+func is_alert_zone() -> bool:
+	if alert_range <= 0.0 or state != State.IDLE or _room == null:
+		return false
+	if not _room.is_visible_in_tree() or not _room.player_inside():
+		return false
+	if _room.step == _room.Step.WAITING or _room.step >= _room.Step.STRIKING:
+		return false
+	return alert_distance(_player.global_position) < alert_range
+
+
+## Menor distância (no chão) de `point` (global) aos que podem vê-la: Boris, Tião (se visível) e
+## Marta, que só vê pela frente (atrás e ao lado dela, INF).
+func alert_distance(point: Vector3) -> float:
+	var nearest: float = _flat_distance(point, _boris.global_position)
+	if _room.tiao.visible:
+		nearest = minf(nearest, _flat_distance(point, _room.tiao.global_position))
+	var marta: Node3D = _room.marta
+	if marta.visible:
+		var offset: Vector3 = point - marta.global_position
+		offset.y = 0.0
+		if offset.dot(marta.global_basis.z) > 0.0:
+			nearest = minf(nearest, offset.length())
+	return nearest
+
+
+func _alert() -> void:
+	elapsed = 0.0
+	_trail = [_player.global_position]
+	_player.locked = true
+	_room.boris_alerted = true
+	_hud.set_thought("")
+	var to_player: Vector3 = _player.global_position - _boris.global_position
+	_boris.global_rotation.y = atan2(to_player.x, to_player.z)
+	_hud.say(Lines.speaker_name("BORIS"), Lines.ALERT, _boris)
+	_set_state(State.ALERTED)
+	alerted.emit()
 
 
 func _set_state(next: State) -> void:

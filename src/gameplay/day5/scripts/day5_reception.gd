@@ -104,7 +104,7 @@ func _ready() -> void:
 	# Depois do DeskDevices: o LED do telefone piscando aqui não é sobrescrito no mesmo quadro.
 	process_priority = 1
 	# day5_player captura o mouse no _ready; sentada, a jogadora clica no telefone.
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	Campaign.enter(get_tree())
 	_setup_view()
 	$ElevatorUI/Selection.hide()
@@ -334,7 +334,7 @@ func start_free_movement() -> void:
 	_free_start = player.global_position
 	_moved = false
 	tutorial.show()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.capture_mouse()
 	_set_stage(Stage.FREE)
 
 
@@ -377,4 +377,6 @@ func _enter_subsolo() -> void:
 	var tween := cover.create_tween()
 	tween.tween_property(cover, "color:a", 0.0, fade_time)
 	tween.tween_callback(layer.queue_free)
+	# Depois do clarão o mouse segue preso: girar a câmera não exige clicar na tela.
+	tween.tween_callback(next.player.capture_mouse)
 	queue_free()
