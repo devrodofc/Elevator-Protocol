@@ -25,10 +25,19 @@ func check(condition: bool, label: String) -> void:
 
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
+	call_deferred("_run")
+
+
+func _run() -> void:
 	_texts_match_script()
 	_final_pose_matches_tutorial()
 	await _plays_to_end()
 	await _manual_dialogue()
+	await _thoughts_by_time()
+	await _marta_click_and_space()
 	await _skip_ends_smoothly()
 	await _street_and_facade()
 	await _walk_and_phone()
@@ -111,7 +120,8 @@ func _frames(count: int) -> void:
 		await process_frame
 
 
-## Balões manuais: nada avança por tempo, a cena não espera a leitura e o fim espera o jogador.
+## Legendas por tempo, balões da Marta manuais: a cena não espera a leitura, as legendas de
+## pensamento saem sozinhas, a fala da Marta espera o jogador e o fim espera o último balão.
 func _manual_dialogue() -> void:
 	var node: Node = _spawn(false)
 	var count := [0]
@@ -127,49 +137,75 @@ func _manual_dialogue() -> void:
 	check(arrived == texts, "sem leitura, as 22 falas entram na fila, na ordem")
 	check(node.walk_time > node.walk.t_f, "a caminhada seguiu até sentar com o balão aberto")
 	check(node.marta.ground.visible, "a virada da câmera e a Marta não esperam a leitura")
-	await _frames(300)
-	var label: Label = node._subtitles._label
-	check(node._line == 0 and label.text == texts[0], "sem avanço por tempo: 1ª fala ainda na tela")
-	check(is_equal_approx(label.modulate.a, 1.0), "1ª fala continua visível")
-	check(not node.finished and count[0] == 0, "não termina com falas por dispensar")
-	_press(&"ui_left")
-	check(node._line == 0 and label.text == texts[0], "esquerda na primeira fala não faz nada")
-	_press(&"ui_right")
-	check(node._line == 1 and label.text == texts[1], "direita: próxima fala")
-	_press(&"ui_left")
-	check(node._line == 0 and label.text == texts[0], "esquerda: fala anterior")
-	_press(&"ui_accept")
-	check(node._line == 1, "ui_accept (avanço do diálogo do jogo): próxima fala")
-
 	var first_marta := -1
 	for i in node._lines.size():
 		if node._lines[i]["kind"] == Lines.MARTA:
 			first_marta = i
 			break
-	frames = 0
-	while node._line < first_marta and frames < 100:
-		_press(&"ui_right")
-		frames += 1
+	await _frames(300)
+	var label: Label = node._subtitles._label
 	var dialogue: CanvasLayer = node.marta.paper.dialogue
 	check(
 		node._line == first_marta and node.marta.speaking and dialogue.is_open(),
-		"fala da Marta no balão do jogo"
+		"sem tecla, as legendas saem sozinhas até a 1ª fala da Marta, no balão do jogo"
 	)
-	check(dialogue._is_typing(), "fala nova da Marta é digitada")
+	check(is_zero_approx(label.modulate.a), "legenda apagada enquanto a Marta fala")
+	await _frames(300)
+	check(
+		node._line == first_marta and node.marta.speaking and dialogue.is_open(),
+		"a fala da Marta não avança por tempo"
+	)
+	check(not node.finished and count[0] == 0, "não termina com falas por dispensar")
+	_press(&"ui_left")
+	check(
+		node._line == first_marta - 1 and label.text == texts[first_marta - 1]
+		and not node.marta.speaking,
+		"esquerda na Marta: volta à legenda anterior"
+	)
+	_press(&"ui_right")
+	check(node._line == first_marta and node.marta.speaking, "direita: próxima fala")
+	_press(&"ui_left")
+	_press(&"ui_accept")
+	check(node._line == first_marta, "ui_accept (avanço do diálogo do jogo) adianta a legenda")
+	_press(&"ui_left")
+	frames = 0
+	while node._line < first_marta and frames < 60:
+		await process_frame
+		frames += 1
+	check(node._line == first_marta and node.marta.speaking, "legenda revista também sai sozinha")
+	check(not dialogue._is_typing(), "fala já vista da Marta volta sem redigitar")
 	_press(&"ui_right")
 	check(
-		node._line == first_marta and not dialogue._is_typing(),
-		"direita durante a digitação só completa o texto"
-	)
-	_press(&"ui_right")
-	check(
-		node._line == first_marta + 1 and not node.marta.speaking and not dialogue.is_open(),
+		node._line == first_marta + 1 and not node.marta.speaking and not dialogue.is_open()
+		and label.text == texts[first_marta + 1],
 		"pensamento seguinte fecha o balão da Marta"
 	)
 	_press(&"ui_left")
 	check(
 		node._line == first_marta and dialogue.is_open() and not dialogue._is_typing(),
 		"voltar à Marta: balão reaberto, sem redigitar"
+	)
+	_press(&"ui_right")
+	frames = 0
+	var second_marta := first_marta + 3
+	while node._line < second_marta and frames < 60:
+		await process_frame
+		frames += 1
+	check(
+		node._line == second_marta and node._lines[second_marta]["kind"] == Lines.MARTA
+		and node.marta.speaking,
+		"as legendas seguintes saem sozinhas até a próxima fala da Marta"
+	)
+	check(dialogue._is_typing(), "fala nova da Marta é digitada")
+	_press(&"ui_right")
+	check(
+		node._line == second_marta and not dialogue._is_typing(),
+		"direita durante a digitação só completa o texto"
+	)
+	_press(&"ui_right")
+	check(
+		node._line == second_marta + 1 and node.marta.speaking and dialogue._is_typing(),
+		"direita: próxima fala da Marta"
 	)
 
 	var last: int = texts.size() - 1
@@ -215,6 +251,132 @@ func _manual_dialogue() -> void:
 	await _frames(30)
 	fast.queue_free()
 	await process_frame
+
+
+## (a) Legenda de pensamento: fica na tela pelo tempo dela (Lines.beat_seconds) e sai sozinha,
+## sem tecla; a seguinte da fila entra no lugar. Espaço adianta a legenda atual.
+func _thoughts_by_time() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	var label: Label = node._subtitles._label
+	var first: String = Lines.SCENES[0]["beats"][0]["text"]
+	var second: String = Lines.SCENES[0]["beats"][1]["text"]
+	var seconds := Lines.beat_seconds({"kind": Lines.THOUGHT, "text": first})
+	node.time_scale = 1.0
+	node._say(first)
+	node._say(second)
+	# Metade do tempo da legenda, em quadros de 1/60 s (--fixed-fps 60).
+	await _frames(int(seconds * 60.0 * 0.5))
+	check(node._line == 0 and label.text == first, "legenda fica na tela durante o tempo dela")
+	check(is_equal_approx(label.modulate.a, 1.0), "legenda visível no meio do tempo")
+	await _frames(int(seconds * 60.0 * 0.5) + 10)
+	check(node._line == 1 and label.text == second, "legenda sai sozinha e a seguinte entra")
+	var fade_frames := int(Lines.TEXT_FADE * Lines.pace(Lines.THOUGHT) * 60.0) + 5
+	await _frames(fade_frames)
+	check(is_equal_approx(label.modulate.a, 1.0), "a legenda seguinte aparece por inteiro")
+	_key(KEY_SPACE)
+	check(node._line == 2 and node._thought_left < 0.0, "Espaço adianta a legenda atual")
+	await _frames(fade_frames)
+	check(is_zero_approx(label.modulate.a), "sem fala na fila, a legenda some")
+	node.time_scale = 100.0
+	node._say("c")
+	await _frames(10)
+	check(node._line == 3 and is_zero_approx(label.modulate.a), "legenda nova também sai sozinha")
+	node.queue_free()
+	await process_frame
+
+
+## (b) Fala da Marta: não sai por tempo; clique (em qualquer ponto ou na seta do balão) e Espaço
+## completam a digitação, trocam de página e passam à fala seguinte.
+func _marta_click_and_space() -> void:
+	var node := _spawn_manual()
+	await process_frame
+	node.walk.t_marta = node.walk.t_f + 2.0
+	node.walk_time = node.walk.end_time()
+	node._apply_walk(node.walk_time)
+	node.marta.appear()
+	var long := " ".join([
+		Lines.SCENES[2]["beats"][5]["text"], Lines.SCENES[2]["beats"][6]["text"],
+		Lines.SCENES[2]["beats"][7]["text"],
+	])
+	node._say(long, Lines.MARTA)
+	node._say("Bom, vamos começar?", Lines.MARTA)
+	var dialogue: CanvasLayer = node.marta.paper.dialogue
+	await _frames(5)
+	check(node.marta.speaking and dialogue._is_typing(), "Marta: fala digitada no balão")
+	_click(Vector2(4.0, 4.0))
+	check(
+		node._line == 0 and not dialogue._is_typing(),
+		"clique durante a digitação só completa o texto"
+	)
+	var pages: int = dialogue._pages.size()
+	check(pages > 1, "fala longa da Marta em mais de uma página (%d)" % pages)
+	await _frames(400)
+	check(node._line == 0 and dialogue.visible_page == 0, "a fala da Marta não avança por tempo")
+	var paper = node.marta.paper
+	check(
+		node.marta.arrow_at(_arrow_center(node, paper._next_page), node._view, node.camera) == 1,
+		"a seta → do balão é clicável"
+	)
+	_click(_arrow_center(node, paper._next_page))
+	check(node._line == 0 and dialogue.visible_page == 1, "clique na seta →: próxima página")
+	_key(KEY_SPACE)
+	_click(_arrow_center(node, paper._previous_page))
+	check(node._line == 0 and dialogue.visible_page == 0, "clique na seta ←: página anterior")
+	_click(Vector2(4.0, 4.0))
+	check(node._line == 0 and dialogue.visible_page == 1, "clique fora das setas: página seguinte")
+	var frames := 0
+	while dialogue.can_browse(1) and frames < 10:
+		_click(Vector2(4.0, 4.0))
+		frames += 1
+	frames = 0
+	while dialogue._is_typing() and frames < 600:
+		await process_frame
+		frames += 1
+	_click(Vector2(4.0, 4.0))
+	check(node._line == 1 and node.marta.speaking, "clique na última página: próxima fala")
+	_key(KEY_SPACE)
+	check(
+		node._line == 1 and not dialogue._is_typing(),
+		"Espaço durante a digitação só completa o texto"
+	)
+	await _frames(400)
+	check(node._line == 1 and dialogue.is_open(), "a última fala não sai por tempo")
+	_key(KEY_SPACE)
+	check(
+		node._line == 2 and not node.marta.speaking and not dialogue.is_open(),
+		"Espaço: fala dispensada"
+	)
+	node.queue_free()
+	await process_frame
+
+
+## Ponto de tela no centro de uma seta do balão (mesma conta de reception_click_advance_test).
+func _arrow_center(node: Node, arrow: Label) -> Vector2:
+	var paper = node.marta.paper
+	var texel := arrow.get_rect().get_center() - Vector2(paper.viewport.size) * 0.5
+	var local: Vector3 = Vector3(texel.x, -texel.y, 0.0) * paper.paper.pixel_size
+	var projected: Vector2 = node.camera.unproject_position(paper.paper.to_global(local))
+	return node._view.get_global_transform_with_canvas() * projected
+
+
+func _click(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = at
+		event.global_position = at
+		root.push_input(event, true)
+
+
+func _key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = down
+		root.push_input(event, true)
 
 
 func _plays_to_end() -> void:

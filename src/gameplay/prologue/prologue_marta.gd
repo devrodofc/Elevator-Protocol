@@ -120,6 +120,28 @@ func previous_page() -> bool:
 	return true
 
 
+## Seta do balão sob o ponto de tela `point`: -1 (anterior), 1 (próxima) ou 0. Mesma conta de
+## paper_dialogue.navigation_at, com a imagem do Prólogo (`view`) no lugar do RoomView do jogo.
+func arrow_at(point: Vector2, view: Node2D, camera: Camera3D) -> int:
+	if not speaking or not is_instance_valid(paper) or not paper.paper.is_visible_in_tree():
+		return 0
+	var local_point := view.get_global_transform_with_canvas().affine_inverse() * point
+	var board: Sprite3D = paper.paper
+	var plane := Plane(board.global_basis.z.normalized(), board.global_position)
+	var hit: Variant = plane.intersects_ray(
+		camera.project_ray_origin(local_point), camera.project_ray_normal(local_point)
+	)
+	if hit == null:
+		return 0
+	var local := board.to_local(hit)
+	var texel := Vector2(local.x, -local.y) / board.pixel_size + Vector2(paper.viewport.size) * 0.5
+	for direction in [-1, 1]:
+		var arrow: Label = paper._previous_page if direction == -1 else paper._next_page
+		if arrow.get_rect().has_point(texel) and paper.dialogue.can_browse(direction):
+			return direction
+	return 0
+
+
 func cancel() -> void:
 	speaking = false
 	if is_instance_valid(paper):

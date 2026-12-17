@@ -69,6 +69,8 @@ var _lines: Array[Dictionary] = []
 var _line: int = 0
 var _seen: int = 0
 var _closing: bool = false
+## Segundos (no tempo da cena) até a legenda de pensamento na tela sair sozinha; < 0: nenhuma.
+var _thought_left: float = -1.0
 
 
 func _ready() -> void:
@@ -136,6 +138,7 @@ func _process(delta: float) -> void:
 		_step_walk(delta * time_scale)
 	if marta:
 		marta.update(delta, camera)
+	_tick_thought(delta * time_scale)
 
 
 ## Avança a cena. A Marta só é ligada num quadro em que a câmera está no extremo esquerdo da
@@ -165,6 +168,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_left"):
 		_previous_line()
 		get_viewport().set_input_as_handled()
+	elif _is_left_click(event) and _line < _lines.size() and _lines[_line]["kind"] == Lines.MARTA:
+		# Clique na fala da Marta: as setas do balão voltam/avançam a página; fora delas, avança.
+		if marta.arrow_at(event.position, _view, camera) < 0:
+			_previous_line()
+		else:
+			_next_line()
+		get_viewport().set_input_as_handled()
+
+
+static func _is_left_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
 
 
 func play() -> void:
@@ -176,6 +191,7 @@ func play() -> void:
 	_lines.clear()
 	_line = 0
 	_seen = 0
+	_thought_left = -1.0
 	walk_time = 0.0
 	walk.t_marta = INF
 	walk.t_look = INF
@@ -396,7 +412,8 @@ func _set_phone(amount: float) -> void:
 
 
 ## Solta a fala no instante dela e segue a linha do tempo (caminhada e câmera não esperam a
-## leitura). Se ainda há fala aberta, a nova espera na fila; só o jogador troca o balão.
+## leitura). Se ainda há fala aberta, a nova espera na fila. A legenda de pensamento sai sozinha
+## no tempo dela; o balão da Marta só o jogador troca.
 func _say(text: String, speaker: String = "thought") -> void:
 	_lines.append({"kind": speaker, "text": text})
 	if _line == _lines.size() - 1:
@@ -437,6 +454,23 @@ func _show_line(last_page: bool = false) -> void:
 		marta.speak(line["text"], camera, _line < _seen, last_page)
 	if not line.is_empty():
 		_seen = maxi(_seen, _line + 1)
+	_thought_left = Lines.beat_seconds(line) if kind == Lines.THOUGHT else -1.0
+
+
+## Legenda de pensamento no ritmo de antes dos balões manuais: entra, fica e sai no tempo dela
+## (Lines.beat_seconds, o mesmo da linha do tempo) e dá lugar à fala seguinte da fila.
+## Espaço/→ adiantam; ← volta.
+func _tick_thought(seconds: float) -> void:
+	if _thought_left < 0.0 or finished or _skipping or _closing:
+		return
+	var fade := Lines.TEXT_FADE * Lines.pace(Lines.THOUGHT)
+	var before := _thought_left
+	_thought_left -= seconds
+	if _thought_left <= 0.0:
+		_thought_left = -1.0
+		_next_line()
+	elif before > fade and _thought_left <= fade:
+		_subtitles.hide_text(_thought_left / time_scale)
 
 
 func _fade_black(target: float, duration: float) -> void:
