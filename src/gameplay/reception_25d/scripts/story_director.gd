@@ -20,13 +20,16 @@ const RING_TIMEOUT: float = 22.0
 const MAX_WARNINGS: int = 3
 ## Elevator rides taken over per day; the day-2 visit of Godofredo happens after this many services.
 ## Roteiro v4.1: none on day 1 (nobody but Lucas goes down that day).
-const TAKEOVERS := {1: 0, 2: 2, 3: 3}
+const TAKEOVERS := {1: 0, 2: 2, 3: 3, 4: 3}
 # D5-FINAL: limite de dias estendido de 3 para 5 (antes: clampi(day_number, 1, 3)).
 const LAST_DAY := 5
 ## Day 2 (roteiro v4.1): Godofredo's confrontation comes after this many services AND after the first sabotage.
 const DAY2_VISIT_AT: int = 4
 const LUCAS := "res://src/npcs/resources/birdTest.tres"
 const TIAO := "res://src/npcs/resources/Day3/tiao.tres"
+const TIAO_WALK = preload("res://src/npcs/assets/tiao/paper_animation.tres")
+const TIAO_SWEEP = preload("res://src/npcs/assets/tiao/states/sweeping/paper_animation.tres")
+const GERALDO_PAPER = preload("res://src/npcs/assets/geraldo/civilian/paper_animation.tres")
 const NPC_ART := "res://src/npcs/assets/"
 
 var presentation: Node2D
@@ -34,6 +37,7 @@ var day: int = 1
 var guard: Resource
 var godofredo: MartaActorScript
 var boris: MartaActorScript
+var tiao: MartaActorScript
 var _boris_post: Marker3D
 var warnings: int = 0
 var saved: int = 0
@@ -85,7 +89,7 @@ func setup(owner_scene: Node2D) -> void:
 	godofredo.default_sprite = GODOFREDO_SPRITE
 	presentation.add_child(godofredo)
 	godofredo.setup(presentation)
-	if day == 3:
+	if day in [3, 4]:
 		var positions := presentation.get_node("RoomViewport/Room/VisitorPositions") as Node3D
 		# Leave the rear crossing in front of the post and the door approaches to either side.
 		_boris_post = _marker(positions, "BorisPost", Vector3(-1.65, 0.0, -10.75))
@@ -100,6 +104,11 @@ func setup(owner_scene: Node2D) -> void:
 		var sprite := boris.sprite as PaperSprite
 		sprite.paper_animations = [BORIS_PAPER]
 		sprite.apply_visit_texture(boris.default_sprite)
+	if day == 4:
+		var visitor_sprite := presentation.visual as PaperSprite
+		visitor_sprite.paper_animations = visitor_sprite.paper_animations.duplicate()
+		visitor_sprite.paper_animations.append(GERALDO_PAPER)
+		_start_cleaner(presentation.session.generation)
 	var devices = presentation.devices
 	devices.phone_clicked.connect(_on_phone_clicked)
 	devices.alarm_clicked.connect(_on_alarm_clicked)
@@ -133,17 +142,66 @@ func _apply_texts() -> void:
 			rule.texto_prancheta = text[1]
 
 
+func _start_cleaner(generation: int) -> void:
+	var positions := presentation.get_node("RoomViewport/Room/VisitorPositions") as Node3D
+	# Between the left circulation lane and the seating, away from the queue and elevator approaches.
+	var points: Array[Marker3D] = [
+		_marker(positions, "TiaoSweepFront", Vector3(-3.55, 0.0, -2.9)),
+		_marker(positions, "TiaoSweepRear", Vector3(-3.55, 0.0, -7.1)),
+	]
+	tiao = MartaActorScript.new()
+	tiao.name = "TiaoCleaner"
+	tiao.character_id = "tiao"
+	tiao.default_sprite = TIAO_WALK.base_texture
+	presentation.add_child(tiao)
+	tiao.setup(presentation)
+	tiao.ground.name = "TiaoCleanerGround"
+	tiao.movement.movement_speed *= 0.55
+	tiao.movement.reset_at(points[0])
+	tiao.ground.show()
+	var sprite := tiao.sprite as PaperSprite
+	sprite.paper_animations = [TIAO_WALK]
+	sprite.apply_visit_texture(tiao.default_sprite)
+	var index := 0
+	while _cleaner_active(generation):
+		tiao.orientation.face_when_idle(tiao.orientation.camera)
+		for frame in 16:
+			var back := sprite.facing_camera(tiao.orientation.camera) < 0.0
+			sprite.set_special_texture(TIAO_SWEEP.frame(back, frame % 4).texture)
+			if not await _pause(0.2, generation) or not _cleaner_active(generation):
+				return
+		sprite.clear_special_texture()
+		index = 1 - index
+		if not await tiao.walk_to(points[index]):
+			return
+
+
+func _cleaner_active(generation: int) -> bool:
+	return presentation._still(generation) and presentation.stage not in [
+		presentation.Stage.FAILING, presentation.Stage.CONCLUDING, presentation.Stage.LEAVING_SCENE,
+	]
+
+
 func _add_guard() -> void:
 	if guard:
 		return
-	guard = PhoneRule.guarda("6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.")
+	var restriction := (
+		tr("6º andar: negar acesso sem autorização.") if day == 4
+		else tr("6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.")
+	)
+	guard = PhoneRule.guarda(restriction)
 	presentation.session.add_extra_rule(guard)
 
 
 # --- intro --------------------------------------------------------------------------------------
 
 ## Before Marta's opening speech (nothing since roteiro v4.1: on day 1 Godofredo comes after her).
-func intro_before_marta(_generation: int) -> bool:
+func intro_before_marta(generation: int) -> bool:
+	if day != 4:
+		return true
+	if not await boris.arrive_from_cabin(null, null, _boris_post) or not presentation._still(generation):
+		return false
+	boris.orientation.face_when_idle(boris.orientation.camera)
 	return true
 
 
@@ -281,10 +339,15 @@ func rule_talk(index: int) -> Dictionary:
 
 ## Marta's lines before her day message.
 func marta_intro_lines() -> Array:
+	if day == 4:
+		return Lines.DAY4_INTRO.duplicate()
 	return (Lines.MARTA_INTRO.get(day, []) as Array).duplicate()
 
 
 func marta_intro_after() -> Array:
+	if day == 4:
+		var choice: int = int(CampaignState.get_choice("tiao_d3", -1))
+		return [Lines.DAY4_TIAO.get(choice, Lines.DAY4_TIAO[-1])]
 	return []
 
 
@@ -302,7 +365,7 @@ func on_retry() -> void:
 
 
 func fired_lines() -> Array:
-	return (Lines.FIRED.get(day, []) as Array).duplicate()
+	return (Lines.FIRED.get(3 if day == 4 else day, []) as Array).duplicate()
 
 
 # --- day 2 visit ----------------------------------------------------------------------------------
@@ -502,7 +565,9 @@ func _missed_call() -> void:
 	var caller: String = call.get("caller", "")
 	call = {}
 	if kind == "essential":
-		_warn(tr("Chamada da %s perdida · advertência") % caller)
+		var warning := tr("Chamada do Godofredo perdida · advertência") if from_boss \
+			else tr("Chamada da %s perdida · advertência") % tr(caller)
+		_warn(warning)
 	elif from_boss and kind == "guest":
 		_warn("Chamada do Godofredo perdida · advertência")
 	else:
@@ -536,7 +601,7 @@ func _answer() -> void:
 	var generation: int = session.generation
 	var is_guest: bool = call.get("kind") == "guest"
 	var guest: Dictionary = _plan_guest() if is_guest else {}
-	var nome: String = guest.get("name", "")
+	var nome: String = guest.get("name", "") if is_guest else call.get("guest_name", "")
 	var completed := true
 	if is_guest and nome.is_empty():
 		lines = []
@@ -545,7 +610,7 @@ func _answer() -> void:
 		if not await presentation.hud.show_call(caller, tr(str(line)).replace("{nome}", nome)):
 			completed = false
 			break
-	if completed and not nome.is_empty() and not _fired and presentation._still(generation):
+	if completed and is_guest and not nome.is_empty() and not _fired and presentation._still(generation):
 		_publish_guest(guest)
 	presentation.hud.hide_call()
 	presentation.devices.set_off_hook(false)
@@ -577,16 +642,57 @@ func _publish_guest(guest: Dictionary) -> void:
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
 ## in its RULE state meanwhile, so no visitor is served. Unanswered: warning, and it rings again; the third
 ## warning fires the player (_warn). Returns true once the lines were heard.
-func deliver_essential_call(caller: String, lines: Array, generation: int, kind := "essential") -> bool:
+func deliver_essential_call(
+	caller: String, lines: Array, generation: int, kind := "essential", guest_name := ""
+) -> bool:
 	while presentation._still(generation) and not _fired:
 		if call_active or presentation.devices.ringing:
 			await get_tree().process_frame
 			continue
-		_ring({"caller": caller, "kind": kind, "lines": lines})
+		_ring({"caller": caller, "kind": kind, "lines": lines, "guest_name": guest_name})
 		var answered: bool = await call_finished
 		if answered:
 			return not _fired and presentation._still(generation)
 	return false
+
+
+func deliver_day_four_call(generation: int, rule: MartaRule = null) -> bool:
+	var session = presentation.session
+	var served: int = session.served_count
+	var offsets := {1: 1, 4: 1, 8: 2}
+	var guest: Dictionary = session.queue_data[offsets[served]]
+	var guest_name: String = guest["nome"]
+	var lines: Array
+	match served:
+		1:
+			lines = Lines.DAY4_FIRST_CALL.duplicate()
+			lines.append("Quando {nome} chegar, encaminhe essa pessoa diretamente para o subsolo.")
+		4:
+			lines = [
+				"Oi, querida! Quando {nome} chegar, encaminhe essa pessoa diretamente para o subsolo.",
+				rule.fala,
+				"Ah, se alguém perguntar pelo seu Godofredo, diga que ele está resolvendo assuntos pessoais. Não quero que fiquem espalhando fofocas pela empresa.",
+			]
+		8:
+			while presentation.watch.riding and presentation._still(generation):
+				await get_tree().process_frame
+			if not await deliver_essential_call("Godofredo", Array(Lines.DAY4_GODOFREDO_CALL), generation):
+				return false
+			if not await _pause(2.0, generation):
+				return false
+			lines = Lines.DAY4_LAST_CALL.duplicate()
+			lines.append_array([
+				rule.fala,
+				"Quando {nome} chegar, encaminhe essa pessoa diretamente para o subsolo.",
+				"Continue fazendo um bom trabalho, meu amor!",
+			])
+	if not await deliver_essential_call("Marta", lines, generation, "essential", guest_name):
+		return false
+	guard.texto_prancheta = "6º andar: autorização nominal de Marta → Subsolo. Sem autorização: negar."
+	session.add_extra_rule(PhoneRule.convidado(guard, guest_name, "", -1))
+	presentation.desk.cue_book()
+	presentation.hud.toast(tr("Autorização anotada no Livro de Regras: %s") % tr(guest_name))
+	return true
 
 
 func _plan_guest() -> Dictionary:
@@ -660,7 +766,7 @@ func begin_ride(visit_id: String, floor_code: int, texture: Texture2D, operation
 	var locked: bool = entry.get("alarme_bloqueado", false)
 	var event: String = entry.get("evento", "")
 	var takeover := false
-	if day == 3:
+	if day in [3, 4]:
 		takeover = not entry.get("fixo", false) and not cleaner and not locked \
 			and floor_code >= 2 and _takeovers_left > 0 and _rng.randf() < 0.45
 	elif not cleaner and not locked and floor_code >= 2 and _takeovers_left > 0 and (day >= 2 or presentation.session.served_count >= 2):
@@ -701,8 +807,9 @@ func _on_alarm_clicked() -> void:
 	if stopped:
 		return
 	presentation.hud.toast("Alarme falso!")
-	_pending_reaction = (Lines.FALSE_ALARM as Dictionary).duplicate(true)
-	_pending_reaction["kind"] = "lore"
+	if day != 4:
+		_pending_reaction = (Lines.FALSE_ALARM as Dictionary).duplicate(true)
+		_pending_reaction["kind"] = "lore"
 	_warn("Alarme falso · advertência")
 
 
@@ -716,6 +823,12 @@ func _on_ride_resolved(result: Dictionary) -> void:
 	var passenger: String = result["passenger"]
 	var character: String = result.get("story_character", "")
 	var event: String = result.get("event", "")
+	if event == "geraldo_d4":
+		if outcome == "basement" and not _outcomes.has("geraldo"):
+			_outcomes["geraldo"] = {"destination": -1, "outcome": "taken"}
+			basement += 1
+			taken += 1
+		return
 	if event == "rodolfo_d3":
 		if outcome != "taken" or result.get("effective_floor") != -1 \
 				or result.get("cabin") != "Elevator03" or _outcomes.has("rodolfo"):
@@ -813,6 +926,8 @@ func is_lucas_day_two_alarm_locked() -> bool:
 
 ## Closing lines of a normal end of day (several for day 2), or the schedule's single message.
 func end_lines() -> Array:
+	if day == 4:
+		return Array(Lines.DAY4_END)
 	var lines: Array = Lines.END_LINES.get(day, [])
 	return lines.duplicate() if not lines.is_empty() else [presentation.session.schedule_config.mensagem_fim]
 
@@ -959,15 +1074,15 @@ func record_refusal() -> void:
 	var visitor: VisitorData = presentation.visit_entry.get("visitor")
 	var character := _character_id(visitor)
 	if not character.is_empty():
-		var outcome := "left_alive" if character == "lucas" else "left_reception"
+		var outcome := "left_alive" if character in ["lucas", "geraldo"] else "left_reception"
 		_outcomes[character] = {"destination": RuleValidator.DENY_ACTION, "outcome": outcome}
 
 
 func _character_id(visitor: VisitorData) -> String:
 	if visitor == null:
 		return ""
-	if visitor.id == "rodolfo":
-		return "rodolfo"
+	if visitor.id in ["rodolfo", "geraldo"]:
+		return visitor.id
 	match visitor.resource_path:
 		LUCAS:
 			return "lucas"
@@ -981,6 +1096,9 @@ func day_result() -> Dictionary:
 	var continuity := _outcomes.duplicate(true)
 	if not _choices.is_empty():
 		continuity["choices"] = _choices.duplicate()
+	if day == 4:
+		continuity["geraldo_d4"] = "X" if _choices.get("geraldo_d4") == RuleValidator.DENY_ACTION else "S"
+		continuity["marta_authorizations"] = Array(guard.convidados)
 	if day == 2 and _outcomes.has("lucas"):
 		continuity["uncertain_fate"] = _uncertain()
 	if not _basement_visitors.is_empty():

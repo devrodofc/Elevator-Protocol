@@ -3,7 +3,7 @@ extends SceneTree
 ## No actor teleportation, fake manager, shortened timings or edited day resources.
 
 const RECEPTION := "res://src/gameplay/reception/scenes/reception.tscn"
-const END_SCREEN := "res://src/ui/menus/scenes/end_screen.tscn"
+const DAY_FOUR := "res://src/gameplay/schedules/day4.tres"
 const Validator = preload("res://src/shared/scripts/rule_validator.gd")
 const VisitorResource = preload("res://src/npcs/resources/scripts/visitor_data.gd")
 const DialogueResource = preload("res://src/npcs/dialogue/npc_dialogue.gd")
@@ -330,9 +330,10 @@ func _run() -> void:
 					scene = current_scene
 					_check(scene.scene_file_path == RECEPTION and scene.schedule_config.dia_numero == number + 1, "Natural progression preserves 2D scene and next day")
 				else:
-					_check(current_scene.scene_file_path == END_SCREEN, "Third day opens actual final scene")
+					_check(current_scene.scene_file_path == RECEPTION
+						and current_scene.schedule_config.resource_path == DAY_FOUR, "Third day opens the fourth schedule")
 					var manager_script = load("res://src/gameplay/reception/scripts/reception_manager.gd")
-					_check(manager_script.dia_em_andamento == null, "Final transition clears static day")
+					_check(manager_script.dia_em_andamento == current_scene.schedule_config, "Transition carries the fourth schedule")
 		_check(decisions == (12 if scenario == "denial" else 26), "All planned decisions completed")
 		_check(announcements == (3 if scenario == "denial" else 7), "All planned announcements completed")
 		if scenario == "denial":

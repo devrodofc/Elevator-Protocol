@@ -21,6 +21,7 @@ const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
 	preload("res://src/gameplay/schedules/campaign/campaign_day1.tres"),
 	preload("res://src/gameplay/schedules/campaign/campaign_day2.tres"),
 	preload("res://src/gameplay/schedules/day3.tres"),
+	preload("res://src/gameplay/schedules/day4.tres"),
 ]
 const PROLOGUE := CampaignSaveStore.CHECKPOINTS[0]
 const TUTORIAL := CampaignSaveStore.CHECKPOINTS[1]
@@ -238,7 +239,7 @@ func finish_shift(day_result: Dictionary) -> Dictionary:
 	# D5-FINAL: o Dia 5 conclui a campanha (só fuga; a captura não grava).
 	if day is int and day == CampaignSaveStore.Format.FINAL_DAY:
 		return Day5Campaign.complete(self, day_result)
-	if not day is int or day < 1 or day >= CampaignSaveStore.Format.FINAL_DAY:
+	if not day is int or schedule_for_day(day) == null:
 		return _failure(ERR_INVALID_PARAMETER, "Expediente fora do fluxo disponível.")
 	if not CampaignSaveStore.Format.valid_day_result(day_result, day):
 		return _failure(ERR_INVALID_DATA, "Informe o resultado consolidado do dia.")

@@ -71,7 +71,14 @@ func _execute() -> void:
 		_done(await _capture(args[1]), "capturas")
 		_finish()
 		return
-	_done(await _test(), "integração")
+	if args == PackedStringArray(["--day-four"]):
+		_check(await _open_urban(), "abre o menu para o replay do Dia 4")
+		_open_elevators()
+		_check(await _select_slot(1), "abre o seletor do slot original")
+		_initial = _files()
+		_done(await _day_four_replay(1), "replay do Dia 4")
+	else:
+		_done(await _test(), "integração")
 	_finish()
 
 
@@ -92,7 +99,7 @@ func _seed_completed(slot: int, lucas: int) -> void:
 		"day": 3, "report": {"served": 12}, "story": {"choices": {"tiao_d3": 999}},
 	}).error == OK, "fixture consolida o Dia 3")
 	_check(_store.register_checkpoint(slot, "day_5", {
-		"day": 4, "report": {"served": 12}, "story": {"choices": {"geraldo_d4": 999}},
+		"day": 4, "report": {"served": 12}, "story": {"geraldo_d4": "X"},
 	}).error == OK, "fixture consolida o Dia 4")
 	_check(_store.complete_campaign(slot, {
 		"day": 5, "story": {"pursuit": "escaped", "ending": "good"},
@@ -120,10 +127,10 @@ func _test() -> bool:
 	_check(_store.load_slot(2).status == CampaignSaveStore.Status.RECOVERED, "backup concluído")
 	_check(await _select_slot(1), "duplo clique em Selecionar etapa abre um painel")
 	await _check_panel()
-	_check(_run.start_replay(1, "day_4", _store).error != OK, "API rejeita etapa indisponível")
+	_check(_run.start_replay(1, "invalid", _store).error != OK, "API rejeita etapa indisponível")
 	_check(_run.start_replay(1, "prologue", _store).error == ERR_UNAVAILABLE and not _run.is_active(),
 		"API rejeita o replay do Prólogo")
-	_stages.stage_requested.emit("day_4")
+	_stages.stage_requested.emit("prologue")
 	_key(KEY_ESCAPE)
 	_check(_stages.visible, "falha e Esc simultâneo preservam o painel")
 	await process_frame
@@ -135,6 +142,7 @@ func _test() -> bool:
 	_check(_menu.get_node("Overlay").visible, "segundo Esc volta ao menu")
 	_open_elevators()
 	_check(await _select_slot(1), "reabre o seletor")
+	_check(await _day_four_replay(1), "Dia 4 permite replay em ambas as rotas")
 	_check(await _launch("tutorial"), "tutorial restaura o snapshot sem dias")
 	_history([])
 	_check(current_scene.tutorial_mode, "cena carrega o tutorial")
@@ -174,6 +182,7 @@ func _test() -> bool:
 	_history([1, 2])
 	_integrity("demissão antes de confirmar o Dia 3")
 	_check(await _complete_shift(2, 3), "Dia 3 volta ao seletor após relatório e encerramento")
+
 	for slot in [1, 2]:
 		var saved: Dictionary = _store.load_slot(slot).data
 		var original := -1 if slot == 1 else 999
@@ -199,20 +208,35 @@ func _test() -> bool:
 	return true
 
 
+func _day_four_replay(slot: int) -> bool:
+	for code in [-1, 999]:
+		_check(await _launch("day_4"), "replay abre a agenda real do Dia 4")
+		_history([1, 2, 3])
+		_check(not _state.has_choice("geraldo_d4"), "snapshot do Dia 4 exclui a decisão posterior")
+		_check(await _complete_shift(slot, 4, code), "Dia 4 volta ao seletor após a escolha %d" % code)
+	_check(await _launch("day_5"), "replay abre a cena oficial do Dia 5")
+	_check(_state.get_choice("geraldo_d4") == 999, "replay do Dia 5 recupera o X do save original")
+	_check(await _abandon(slot), "replay do Dia 5 volta ao seletor")
+
+	return _selector_open(slot)
+
+
 func _check_panel() -> void:
 	var tutorial := _button("tutorial")
 	var back: Button = _stages.get_node("Center/Panel/Content/Back")
 	_check(root.gui_get_focus_owner() == tutorial, "foco inicial no Tutorial")
-	for entry in ["prologue", "day_4", "day_5"]:
+	for entry in ["prologue"]:
 		var locked := _button(entry)
 		_check(locked.disabled and locked.focus_mode == Control.FOCUS_NONE
 			and not locked.get_node("Status").text.is_empty(), "etapa bloqueada visível: " + entry)
 		_click(locked.get_global_rect().get_center())
 		_check(not _run.is_active(), "etapa bloqueada não recebe clique")
+	for entry in ["day_4", "day_5"]:
+		_check(not _button(entry).disabled, "etapa disponível: " + entry)
 	_key(KEY_UP)
 	_check(root.gui_get_focus_owner() == back, "seta ignora Prólogo bloqueado")
 	_key(KEY_UP)
-	_check(root.gui_get_focus_owner() == _button("day_3"), "seta ignora Dias 4 e 5")
+	_check(root.gui_get_focus_owner() == _button("day_5"), "seta alcança o Dia 5")
 	_key(KEY_DOWN)
 	_key(KEY_TAB)
 	_check(root.gui_get_focus_owner() == tutorial, "Tab envolve o foco no painel")
@@ -309,10 +333,16 @@ func _complete_shift(slot: int, day: int, lucas := -1) -> bool:
 			and game.hud._report_text.text.contains(disappeared),
 			"relatório real de Lucas corresponde à nova tentativa")
 		_integrity("escolha temporária de Lucas %d" % lucas)
+	if day == 4:
+		_check(result.report.served == 12 and result.story.geraldo_d4 == ("S" if lucas == -1 else "X"),
+			"relatório do Dia 4 preserva a nova escolha")
+		_integrity("escolha temporária de Geraldo %d" % lucas)
 	game.tree_exiting.connect(func() -> void:
 		_check(_state.snapshots.has(day), "resultado consolidado temporariamente antes da saída")
 		if day == 2:
 			_check(_state.get_choice("lucas_d2") == lucas, "projeção temporária tem a nova escolha")
+		if day == 4:
+			_check(_state.get_choice("geraldo_d4") == lucas, "projeção temporária tem a escolha de Geraldo")
 	)
 	var returned := await _drive(func(): return _selector_open(slot), lucas)
 	_check(_state.snapshots.is_empty() and _state.choices.is_empty(), "saída limpa CampaignState")
@@ -334,12 +364,15 @@ func _drive(done: Callable, lucas := -1, wrong := false) -> bool:
 				var floor := Validator.andar_esperado(
 					entry.visitor, entry.dialogue, game.session.day_number, game.session.active_rules, entry
 				)
-				if entry.get("evento") == "lucas_d2":
+				if entry.get("evento") in ["lucas_d2", "geraldo_d4"]:
 					floor = lucas
 				game.desk.select_floor((1 if floor != 1 else 2) if wrong else floor)
 				game.desk.confirm_selection()
 		await process_frame
 	printerr("Tempo esgotado em ", _run.checkpoint, ", cena ", current_scene)
+	if current_scene and current_scene.get("session"):
+		printerr("Estágio ", current_scene.stage, ", estado ", current_scene.session.state,
+			", atendidos ", current_scene.session.served_count, ", alertas ", current_scene.story.warnings)
 	return false
 
 
@@ -436,6 +469,8 @@ func _history(days: Array) -> void:
 
 
 func _launch(entry: String, mouse := false) -> bool:
+	if not is_instance_valid(_stages):
+		return false
 	if mouse:
 		var position := _button(entry).get_global_rect().get_center()
 		_click(position)
@@ -447,7 +482,10 @@ func _launch(entry: String, mouse := false) -> bool:
 	_saves.slot_requested.emit(3)
 	_key(KEY_ENTER, true)
 	_key(KEY_ESCAPE)
-	var loaded := await _until(func(): return current_scene != null and current_scene.get("hud"))
+	var loaded := await _until(func():
+		return current_scene != null and (current_scene.get("hud") != null
+			or (entry == "day_5" and current_scene.scene_file_path.ends_with("/day5_reception.tscn")))
+	)
 	_check(loaded and _run.checkpoint == entry, "Enter repetido e Esc preservam uma transição")
 	_check(_store.create_campaign(3).error == ERR_UNAUTHORIZED
 		and _store.register_checkpoint(1, "day_1").error == ERR_UNAUTHORIZED
@@ -664,8 +702,8 @@ func _capture_stages(directory: String, resolution: Vector2i, name: String) -> v
 		_check(panel.get_global_rect().encloses(rect) and not previous.intersects(rect),
 			"etapa %s alinhada e contida em %s" % [entry, name])
 		previous = rect
-	_check(_button("prologue").disabled and _button("day_4").disabled and _button("day_5").disabled,
-		"etapas indisponíveis continuam bloqueadas em " + name)
+	_check(_button("prologue").disabled and not _button("day_4").disabled and not _button("day_5").disabled,
+		"disponibilidade das etapas acompanha os checkpoints em " + name)
 	var back: Button = _stages.get_node("Center/Panel/Content/Back")
 	_key(KEY_UP)
 	_check(root.gui_get_focus_owner() == back, "seta ignora Prólogo bloqueado em " + name)

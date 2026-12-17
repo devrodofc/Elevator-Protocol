@@ -42,10 +42,13 @@ func _ready() -> void:
 	layer = 20
 	left_page = _paper(Vector2i(450, 700), 29, 60)
 	right_page = _paper(Vector2i(450, 700), 29, 60)
+	left_page.scroll_active = true
 	floors = _paper(Vector2i(640, 846), 32, 72, BOARD_REST_COLOR)
 	floors.add_theme_color_override("default_color", Color.BLACK)
 	var entries := PackedStringArray()
-	for company: CompanyData in DIRECTORY.empresas:
+	var companies := DIRECTORY.empresas.duplicate()
+	companies.sort_custom(func(a: CompanyData, b: CompanyData) -> bool: return a.andar > b.andar)
+	for company: CompanyData in companies:
 		match company.andar:
 			-1:
 				entries.append(company.andar_texto())
@@ -105,7 +108,7 @@ func _paper(resolution: Vector2i, font_size: int, top: int, color: Color = PAPER
 	return text
 
 
-func update_book(active_rules: Array[MartaRule], visitor: String) -> void:
+func update_book(active_rules: Array[MartaRule], visitor: String, day := 1) -> void:
 	var permanent := PackedStringArray()
 	var temporary := PackedStringArray()
 	var names := PackedStringArray()
@@ -119,6 +122,8 @@ func update_book(active_rules: Array[MartaRule], visitor: String) -> void:
 			temporary.append(rule.texto_prancheta)
 	var rules := tr("[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s")
 	var guests := tr("[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s")
+	if day == 4:
+		guests = tr("[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Marta[/b]\n%s")
 	var permanent_text := _list(permanent, tr("Nenhuma instrução registrada."))
 	var temporary_text := _list(temporary, tr("Nenhuma regra extra."))
 	var visitor_text := (
@@ -149,7 +154,7 @@ func _write(page: RichTextLabel, text: String) -> void:
 func _refresh(page: RichTextLabel) -> void:
 	# On scene exit the pages are already outside the tree (no viewport): nothing to redraw.
 	var viewport := page.get_viewport() as SubViewport
-	if viewport:
+	if viewport and viewport.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
@@ -178,6 +183,11 @@ func open(which: String) -> bool:
 			_reset_pose(_returning)
 		_returning = null
 	kind = which
+	if which == "book":
+		# The rules label reflows and redraws after input. Keep the paper texture live during inspection.
+		var rules_view := left_page.get_viewport() as SubViewport
+		rules_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		left_page.get_v_scroll_bar().value = 0
 	changed.emit(true)
 	_set_hinge()
 	var camera := picker.camera
@@ -206,6 +216,10 @@ func close(immediate: bool = false) -> void:
 	if kind.is_empty():
 		return
 	var model := book if kind == "book" else clipboard
+	if kind == "book":
+		var rules_view := left_page.get_viewport() as SubViewport
+		if rules_view:
+			rules_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	kind = ""
 	if close_mark.visible:
 		close_mark.hide()
@@ -319,5 +333,5 @@ func _input(event: InputEvent) -> void:
 			if click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				var page := left_page if hit.x < 0.0 else right_page
 				var amount := -85 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 85
-				page.get_v_scroll_bar().value += amount
+				page.get_v_scroll_bar().value += amount * (click.factor if click.factor > 0.0 else 1.0)
 				_refresh(page)
