@@ -25,6 +25,8 @@ const CAMPAIGN_DAYS: Array[DayScheduleConfig] = [
 const PROLOGUE := CampaignSaveStore.CHECKPOINTS[0]
 const TUTORIAL := CampaignSaveStore.CHECKPOINTS[1]
 const FIRST_DAY := CampaignSaveStore.CHECKPOINTS[2]
+# D5-FINAL: entrada, conclusão e cenas do Dia 5 ficam em day5_campaign.gd.
+const Day5Campaign := preload("res://src/gameplay/day5/scripts/day5_campaign.gd")
 
 var slot: int:
 	get: return _data.get("slot", 0)
@@ -233,6 +235,9 @@ func enter_first_day() -> Dictionary:
 
 func finish_shift(day_result: Dictionary) -> Dictionary:
 	var day: Variant = day_result.get("day")
+	# D5-FINAL: o Dia 5 conclui a campanha (só fuga; a captura não grava).
+	if day is int and day == CampaignSaveStore.Format.FINAL_DAY:
+		return Day5Campaign.complete(self, day_result)
 	if not day is int or day < 1 or day >= CampaignSaveStore.Format.FINAL_DAY:
 		return _failure(ERR_INVALID_PARAMETER, "Expediente fora do fluxo disponível.")
 	if not CampaignSaveStore.Format.valid_day_result(day_result, day):
@@ -320,6 +325,9 @@ func _scene_for(entry: String) -> String:
 		return PROLOGUE_SCENE
 	if entry == TUTORIAL:
 		return TUTORIAL_SCENE
+	# D5-FINAL: o estágio day_5 abre a recepção do Dia 5.
+	if entry == Day5Campaign.STAGE:
+		return Day5Campaign.RECEPTION_SCENE
 	var day := CampaignSaveStore.CHECKPOINTS.find(entry) - CampaignSaveStore.Format.FIRST_DAY_INDEX + 1
 	return RECEPTION_SCENE if schedule_for_day(day) else ""
 
@@ -331,7 +339,10 @@ func _transition_pending() -> bool:
 func _on_scene_changed() -> void:
 	_launch_pending = false
 	var scene := get_tree().current_scene
-	if scene and scene.scene_file_path not in [PROLOGUE_SCENE, TUTORIAL_SCENE, RECEPTION_SCENE]:
+	# D5-FINAL: as cenas do Dia 5 mantêm a campanha (inclusive no reinício do Dia 5).
+	var campaign_scenes: Array = [PROLOGUE_SCENE, TUTORIAL_SCENE, RECEPTION_SCENE]
+	campaign_scenes.append_array(Day5Campaign.SCENES)
+	if scene and scene.scene_file_path not in campaign_scenes:
 		if is_replay():
 			_replay = null
 			CampaignSaveStore.set_replay_write_blocked(false)

@@ -21,6 +21,8 @@ const MAX_WARNINGS: int = 3
 ## Elevator rides taken over per day; the day-2 visit of Godofredo happens after this many services.
 ## Roteiro v4.1: none on day 1 (nobody but Lucas goes down that day).
 const TAKEOVERS := {1: 0, 2: 2, 3: 3}
+# D5-FINAL: limite de dias estendido de 3 para 5 (antes: clampi(day_number, 1, 3)).
+const LAST_DAY := 5
 ## Day 2 (roteiro v4.1): Godofredo's confrontation comes after this many services AND after the first sabotage.
 const DAY2_VISIT_AT: int = 4
 const LUCAS := "res://src/npcs/resources/birdTest.tres"
@@ -70,7 +72,7 @@ static var heard: Dictionary = {}
 
 func setup(owner_scene: Node2D) -> void:
 	presentation = owner_scene
-	day = clampi(presentation.session.day_number, 1, 3)
+	day = clampi(presentation.session.day_number, 1, LAST_DAY)
 	_rng.randomize()
 	_apply_texts()
 	_takeovers_left = TAKEOVERS.get(day, 0)
