@@ -43,9 +43,10 @@ const PLANTS := [
 
 ## Paper posters. "at" is the centre on the wall face, "yaw" turns the paper to face the room.
 ## Texts are translation keys (strings.csv); Label3D translates them at runtime.
+## The right wall is all elevator frames (their trims stand 0.25 m proud and hide anything between
+## them from the reception camera), so every poster hangs on the back wall's piers.
 const BACK := 0.0
 const LEFT := PI * 0.5
-const RIGHT := -PI * 0.5
 const POSTERS := [
 	{"name": "PosterBusinessIdea", "at": Vector3(-1.3, 1.75, -10.885), "yaw": BACK,
 		"size": Vector2(0.9, 0.62), "paper": Color("e9c46a"),
@@ -56,19 +57,32 @@ const POSTERS := [
 	{"name": "PosterHiring", "at": Vector3(-6.8, 1.8, -10.885), "yaw": BACK,
 		"size": Vector2(0.62, 0.7), "paper": Color("9fd3c7"),
 		"text": "Vagas abertas. Sempre."},
-	{"name": "PosterNoIncidents", "at": Vector3(6.2, 1.8, -10.885), "yaw": BACK,
+	{"name": "PosterNoIncidents", "at": Vector3(5.85, 1.8, -10.885), "yaw": BACK,
 		"size": Vector2(0.7, 0.6), "paper": Color("f1f1e6"),
 		"text": "Dias sem acidentes:", "kind": "incidents"},
-	{"name": "PosterSmile", "at": Vector3(7.385, 1.7, -3.5), "yaw": RIGHT,
-		"size": Vector2(0.5, 0.66), "paper": Color("fff3a0"),
+	{"name": "PosterSmile", "at": Vector3(6.8, 1.75, -10.885), "yaw": BACK,
+		"size": Vector2(0.55, 0.7), "paper": Color("fff3a0"),
 		"text": "Sorria, você está sendo filmado! :)", "kind": "smile"},
-	{"name": "PosterEmployee", "at": Vector3(7.385, 1.7, -6.9), "yaw": RIGHT,
-		"size": Vector2(0.5, 0.66), "paper": Color("c9d6f2"),
+	{"name": "PosterEmployee", "at": Vector3(0.0, 1.75, -10.885), "yaw": BACK,
+		"size": Vector2(0.55, 0.7), "paper": Color("c9d6f2"),
 		"text": "Funcionário do mês:", "kind": "employee"},
 	{"name": "PosterAskMarta", "at": Vector3(-5.65, 1.8, -10.885), "yaw": BACK,
 		"size": Vector2(0.5, 0.66), "paper": Color("d7c4f0"),
 		"text": "Dúvidas? Pergunte à Srta. Marta. Ela sabe de tudo."},
 ]
+## Poster layout (metres, poster-local, x right / y up). The paper has a margin; a poster with a
+## graphic reserves a separate strip at its foot (ART_HEIGHT) so text and graphic never overlap.
+## The text size is the largest font that fits its zone with whole words only.
+const PIXEL_SIZE := 0.0024
+const PAPER_MARGIN := 0.04
+const ZONE_GAP := 0.02
+const MAX_FONT := 40
+const MIN_FONT := 12
+const ART_HEIGHT := {"smile": 0.26, "employee": 0.3, "incidents": 0.2}
+## Non-breaking space: keeps a closing mark with its word and "Srta."/"Ms." with the name.
+const NBSP := "\u00A0"
+## Paper glows a little (emission = its own colour) so it reads in the dark without turning neon.
+const PAPER_GLOW := 0.35
 const INK := Color("1d1b22")
 const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 const RED_INK := Color("b3202a")
@@ -77,6 +91,7 @@ const RED_INK := Color("b3202a")
 @export var panels_enabled: bool = true
 
 var _materials: Dictionary = {}
+var _papers: Dictionary = {}
 
 
 func _ready() -> void:
@@ -85,6 +100,11 @@ func _ready() -> void:
 	_build_seating(get_node("Seating"))
 	_build_plants(get_node("Plants"))
 	_build_posters(get_node("Posters"))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		refit_posters()
 
 
 ## Lights the horror director should drive (flicker, blackout). Each has meta "diffuser"
@@ -243,90 +263,169 @@ func _build_posters(group: Node3D) -> void:
 		poster.rotation.y = entry["yaw"]
 		group.add_child(poster)
 		var size: Vector2 = entry["size"]
-		var paper := _box(poster, "Paper", Vector3(size.x, size.y, 0.006), Vector3.ZERO, entry["paper"])
+		var kind: String = entry.get("kind", "")
+		var zones := poster_zones(size, kind)
+		var paper := _mesh(poster, "Paper", _paper_box(size), Vector3.ZERO, entry["paper"])
+		paper.material_override = _paper_material(entry["paper"])
 		paper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Tape at the top corners.
 		for side: float in [-1.0, 1.0]:
 			var tape := _box(poster, "TapeLeft" if side < 0.0 else "TapeRight", Vector3(0.08, 0.03, 0.008),
 				Vector3(side * (size.x * 0.5 - 0.05), size.y * 0.5 - 0.02, 0.002), Color("e6e0c8"))
 			tape.rotation.z = side * -0.5
-		var kind: String = entry.get("kind", "")
-		var text_area := Vector2(size.x - 0.1, size.y * (0.5 if kind != "" else 0.85))
-		var text_center := Vector3(0, size.y * (0.2 if kind != "" else 0.0), 0.006)
-		_label(poster, "Text", entry["text"], text_center, text_area, INK)
+		var text_zone: Rect2 = zones["text"]
+		var label := _label(poster, "Text", entry["text"], Vector3(text_zone.get_center().x,
+			text_zone.get_center().y, 0.006), text_zone.size, INK)
+		label.set_meta("key", entry["text"])
+		label.set_meta("zone", text_zone)
+		var art: Rect2 = zones["art"]
 		match kind:
 			"incidents":
-				_incidents_counter(poster, size)
+				_incidents_counter(poster, art)
 			"smile":
-				_smiley(poster, size)
+				_smiley(poster, art)
 			"employee":
-				_redacted_employee(poster, size)
+				_redacted_employee(poster, art)
+	refit_posters()
+
+
+## Text zone and graphic zone ("art", empty when the poster has none) in poster-local metres.
+func poster_zones(size: Vector2, kind: String) -> Dictionary:
+	var inner := Rect2(
+		-size * 0.5 + Vector2.ONE * PAPER_MARGIN, size - Vector2.ONE * 2.0 * PAPER_MARGIN
+	)
+	var art_height: float = ART_HEIGHT.get(kind, 0.0)
+	if art_height == 0.0:
+		return {"text": inner, "art": Rect2()}
+	var art := Rect2(inner.position, Vector2(inner.size.x, art_height))
+	var text := Rect2(inner.position + Vector2(0.0, art_height + ZONE_GAP),
+		Vector2(inner.size.x, inner.size.y - art_height - ZONE_GAP))
+	return {"text": text, "art": art}
+
+
+## Re-translate every poster text and pick the largest font that fits its zone (runs on locale
+## change: the English texts are longer in some posters).
+func refit_posters() -> void:
+	for poster in get_node("Posters").get_children():
+		var label := poster.get_node_or_null("Text") as Label3D
+		if label == null:
+			continue
+		var zone: Rect2 = label.get_meta("zone")
+		label.text = poster_display_text(label.get_meta("key"))
+		label.font_size = fit_font_size(label.text, zone.size)
+		label.width = zone.size.x / PIXEL_SIZE
+
+
+## Translated text with non-breaking spaces before closing marks and after "Srta."/"Ms.".
+func poster_display_text(key: String) -> String:
+	var text := tr(key)
+	var tail := RegEx.create_from_string("\\s+([^\\s\\p{L}\\p{N}]+)$")
+	text = tail.sub(text, NBSP + "$1")
+	var title := RegEx.create_from_string("\\b(Srta\\.|Ms\\.)\\s+")
+	return title.sub(text, "$1" + NBSP, true)
+
+
+func fit_font_size(text: String, area: Vector2) -> int:
+	for font_size in range(MAX_FONT, MIN_FONT, -1):
+		if poster_text_fits(text, font_size, area):
+			return font_size
+	return MIN_FONT
+
+
+## Whole words only (no word wider than the zone), total height inside the zone, and no line
+## made only of punctuation.
+func poster_text_fits(text: String, font_size: int, area: Vector2) -> bool:
+	for word in text.split(" ", false):
+		if FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * PIXEL_SIZE > area.x:
+			return false
+	var paragraph := TextParagraph.new()
+	paragraph.width = area.x / PIXEL_SIZE
+	paragraph.break_flags = TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY
+	paragraph.add_string(text, FONT, font_size)
+	if paragraph.get_size().y * PIXEL_SIZE > area.y:
+		return false
+	for line in paragraph.get_line_count():
+		var span := paragraph.get_line_range(line)
+		var content := text.substr(span.x, span.y - span.x).strip_edges()
+		if content.length() > 0 and RegEx.create_from_string("^[^\\p{L}\\p{N}]+$").search(content):
+			return false
+	return true
 
 
 func _label(parent: Node3D, label_name: String, key: String, at: Vector3, area: Vector2,
 		color: Color, font_size: int = 40) -> Label3D:
 	var label := Label3D.new()
 	label.name = label_name
-	label.text = key # translated by Label3D (auto translate) with strings.csv
+	label.text = key
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED # refit_posters() translates
 	label.font = FONT
 	label.font_size = font_size
-	label.pixel_size = 0.0024
+	label.pixel_size = PIXEL_SIZE
 	label.modulate = color
 	label.outline_size = 0
-	label.shaded = true
+	label.shaded = false # ink stays dark ink whatever the room light
 	label.double_sided = false
 	label.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.width = area.x / label.pixel_size
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label.width = area.x / PIXEL_SIZE
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.position = at
 	parent.add_child(label)
 	return label
 
 
-## Printed number struck through in red and "0" rewritten by hand.
-func _incidents_counter(poster: Node3D, size: Vector2) -> void:
-	var y := -size.y * 0.2
-	var old := _label(poster, "OldCount", "", Vector3(-0.12, y, 0.006), Vector2(0.3, 0.2), INK, 96)
+## Printed number struck through in red and "0" rewritten by hand, inside the graphic strip.
+func _incidents_counter(poster: Node3D, art: Rect2) -> void:
+	var center := art.get_center()
+	var old := _label(poster, "OldCount", "", Vector3(center.x - 0.12, center.y, 0.006),
+		Vector2(0.3, art.size.y), INK, 52)
 	old.text = "37"
-	old.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	var strike := _box(poster, "Strike", Vector3(0.24, 0.025, 0.004), Vector3(-0.12, y, 0.01), RED_INK)
+	var strike := _box(poster, "Strike", Vector3(0.2, 0.02, 0.004),
+		Vector3(center.x - 0.12, center.y, 0.01), RED_INK)
 	strike.rotation.z = 0.35
-	var zero := _label(poster, "NewCount", "", Vector3(0.17, y - 0.02, 0.012), Vector2(0.2, 0.2),
-		RED_INK, 110)
+	var zero := _label(poster, "NewCount", "", Vector3(center.x + 0.14, center.y - 0.01, 0.012),
+		Vector2(0.2, art.size.y), RED_INK, 56)
 	zero.text = "0"
-	zero.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	zero.rotation.z = -0.12
 
 
-## Paper smiley face drawn with flat shapes.
-func _smiley(poster: Node3D, size: Vector2) -> void:
+## Paper smiley face drawn with flat shapes, centred in the graphic strip.
+func _smiley(poster: Node3D, art: Rect2) -> void:
+	var radius := minf(0.12, minf(art.size.x, art.size.y) * 0.5)
+	var scale := radius / 0.12
 	var face := CylinderMesh.new()
-	face.top_radius = 0.12
-	face.bottom_radius = 0.12
+	face.top_radius = radius
+	face.bottom_radius = radius
 	face.height = 0.004
 	face.radial_segments = 16
 	face.rings = 1
-	var center := Vector3(0, -size.y * 0.2, 0.006)
+	var middle := art.get_center()
+	var center := Vector3(middle.x, middle.y, 0.006)
 	var disc := _mesh(poster, "Face", face, center, Color("f2b632"))
 	disc.rotation.x = PI * 0.5
 	for side: float in [-1.0, 1.0]:
-		_box(poster, "EyeLeft" if side < 0.0 else "EyeRight", Vector3(0.025, 0.04, 0.004),
-			center + Vector3(side * 0.045, 0.035, 0.004), INK)
-	_box(poster, "MouthBottom", Vector3(0.1, 0.02, 0.004), center + Vector3(0, -0.055, 0.004), INK)
+		_box(poster, "EyeLeft" if side < 0.0 else "EyeRight", Vector3(0.025, 0.04, 0.004) * scale,
+			center + Vector3(side * 0.045, 0.035, 0.004) * scale, INK)
+	_box(poster, "MouthBottom", Vector3(0.1, 0.02, 0.004) * scale,
+		center + Vector3(0, -0.055, 0.004) * scale, INK)
 	for side: float in [-1.0, 1.0]:
 		var corner := _box(poster, "MouthLeft" if side < 0.0 else "MouthRight",
-			Vector3(0.04, 0.02, 0.004),
-			center + Vector3(side * 0.06, -0.04, 0.004), INK)
+			Vector3(0.04, 0.02, 0.004) * scale, center + Vector3(side * 0.06, -0.04, 0.004) * scale, INK)
 		corner.rotation.z = side * 0.7
 
 
-## Blank photo frame and a black bar where the name should be.
-func _redacted_employee(poster: Node3D, size: Vector2) -> void:
-	_box(poster, "Photo", Vector3(0.2, 0.22, 0.004), Vector3(0, -size.y * 0.12, 0.006),
-		Color("8c8f96"))
-	_box(poster, "NameBar", Vector3(0.32, 0.05, 0.004), Vector3(0, -size.y * 0.37, 0.006), INK)
+## Blank photo frame above a black bar that takes the place of the name (its own row).
+func _redacted_employee(poster: Node3D, art: Rect2) -> void:
+	var bar_height := 0.06
+	var bar_width := minf(0.34, art.size.x)
+	_box(poster, "NameBar", Vector3(bar_width, bar_height, 0.004),
+		Vector3(art.get_center().x, art.position.y + bar_height * 0.5, 0.006), INK)
+	var photo_zone_y := art.position.y + bar_height + ZONE_GAP
+	var photo_height := art.end.y - photo_zone_y
+	var photo := Vector2(minf(0.2, photo_height), photo_height)
+	_box(poster, "Photo", Vector3(photo.x, photo.y, 0.004),
+		Vector3(art.get_center().x, photo_zone_y + photo_height * 0.5, 0.006), Color("8c8f96"))
 
 
 # --- helpers ----------------------------------------------------------------------------------
@@ -349,6 +448,24 @@ func _mesh(
 	node.material_override = _material(color)
 	parent.add_child(node)
 	return node
+
+
+func _paper_box(size: Vector2) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(size.x, size.y, 0.006)
+	return mesh
+
+
+func _paper_material(color: Color) -> StandardMaterial3D:
+	if not _papers.has(color):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.roughness = 1.0
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = PAPER_GLOW
+		_papers[color] = mat
+	return _papers[color]
 
 
 func _material(color: Color) -> StandardMaterial3D:

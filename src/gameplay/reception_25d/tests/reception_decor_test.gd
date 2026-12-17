@@ -54,7 +54,10 @@ func _run() -> void:
 	_lights(decor)
 	_seats(scene, ambient, decor, radius)
 	_keep_out(decor, radius + scene.ambient_wall_margin)
-	_posters(decor)
+	await _posters(decor)
+	await _poster_text(decor)
+	_poster_routes(decor)
+	_poster_visibility(decor)
 	scene.queue_free()
 	await process_frame
 	_finish()
@@ -151,6 +154,9 @@ func _keep_out(decor: Node3D, corridor: float) -> void:
 
 
 func _posters(decor: Node3D) -> void:
+	TranslationServer.set_locale("pt_BR")
+	decor.refit_posters()
+	await process_frame
 	var posters := decor.get_node("Posters").get_children()
 	_check(posters.size() >= 5 and posters.size() <= 7, "5–7 posters (%d)" % posters.size())
 	var blockers: Array[AABB] = []
@@ -167,10 +173,174 @@ func _posters(decor: Node3D) -> void:
 		free = free and not paper.grow(0.4).has_point(CCTV)
 		_check(free, "%s covers no window, door, elevator, desk or camera" % poster.name)
 		var label := poster.get_node("Text") as Label3D
+		var key: String = label.get_meta("key")
 		TranslationServer.set_locale("en")
-		var english := label.tr(label.text)
-		_check(english != label.text and not english.is_empty(),
+		decor.refit_posters()
+		var english := label.text
+		_check(english != key and not english.is_empty(),
 			"%s: text translated (%s)" % [poster.name, english])
+		TranslationServer.set_locale("pt_BR")
+		decor.refit_posters()
+
+
+## Every poster, in pt_BR and en: the rendered text box (Label3D's own measure) sits inside the
+## paper margin and off the graphic strip; no word is wider than the zone (whole words only); no
+## line is only punctuation; every graphic stays inside the paper.
+func _poster_text(decor: Node3D) -> void:
+	var posters := decor.get_node("Posters").get_children()
+	for locale in ["pt_BR", "en"]:
+		TranslationServer.set_locale(locale)
+		decor.refit_posters()
+		await process_frame
+		await process_frame
+		for poster: Node3D in posters:
+			var label := poster.get_node("Text") as Label3D
+			var paper := _room_aabb(poster.get_node("Paper") as MeshInstance3D)
+			var size := Vector2((poster.get_node("Paper") as MeshInstance3D).get_aabb().size.x,
+				(poster.get_node("Paper") as MeshInstance3D).get_aabb().size.y)
+			var inner := Rect2(-size * 0.5 + Vector2.ONE * decor.PAPER_MARGIN,
+				size - Vector2.ONE * 2.0 * decor.PAPER_MARGIN).grow(0.002)
+			var box := _label_rect(label)
+			var tag := "%s [%s]" % [poster.name, locale]
+			_check(box.size.x > 0.0 and box.size.y > 0.0, "%s: text measured (%.2f x %.2f m)" % [
+				tag, box.size.x, box.size.y])
+			_check(inner.encloses(box), "%s: text box inside the paper margin (font %d)" % [
+				tag, label.font_size])
+			var zone: Rect2 = label.get_meta("zone")
+			var wide := ""
+			for word in label.text.split(" ", false):
+				var width := label.font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1,
+					label.font_size).x * label.pixel_size
+				if width > zone.size.x:
+					wide = word
+			_check(wide.is_empty(), "%s: no word wider than the text width %s" % [tag, wide])
+			var paragraph := TextParagraph.new()
+			paragraph.width = label.width
+			paragraph.break_flags = TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY
+			paragraph.add_string(label.text, label.font, label.font_size)
+			var words := label.text.split(" ", false)
+			var broken := ""
+			var punctuation_only := ""
+			for line in paragraph.get_line_count():
+				var span := paragraph.get_line_range(line)
+				var content := label.text.substr(span.x, span.y - span.x).strip_edges()
+				for word in content.split(" ", false):
+					if not word in words:
+						broken = word
+				if not content.is_empty() and _only_marks(content):
+					punctuation_only = content
+			_check(broken.is_empty(), "%s: wrapped only between words %s" % [tag, broken])
+			_check(punctuation_only.is_empty(), "%s: no line of punctuation only %s" % [
+				tag, punctuation_only])
+			var art: Rect2 = decor.poster_zones(size, poster_kind(poster.name))["art"]
+			var tidy := true
+			for item in _art_rects(poster):
+				tidy = tidy and inner.encloses(item) and not item.intersects(box.grow(-0.001))
+			_check(tidy, "%s: graphics inside the paper and apart from the text" % tag)
+			_check(art.size == Vector2.ZERO or not art.intersects(box.grow(-0.001)),
+				"%s: text clear of the graphic strip" % tag)
+	TranslationServer.set_locale("pt_BR")
+	decor.refit_posters()
+	await process_frame
+
+
+func poster_kind(poster_name: String) -> String:
+	return {"PosterSmile": "smile", "PosterEmployee": "employee",
+		"PosterNoIncidents": "incidents"}.get(poster_name, "")
+
+
+func _only_marks(content: String) -> bool:
+	return RegEx.create_from_string("[\\p{L}\\p{N}]").search(content) == null
+
+
+## Poster-local XY rectangle of a Label3D as Godot measures it.
+func _label_rect(label: Label3D) -> Rect2:
+	var parent := label.get_parent() as Node3D
+	var box := parent.global_transform.affine_inverse() * label.global_transform * label.get_aabb()
+	return Rect2(box.position.x, box.position.y, box.size.x, box.size.y)
+
+
+## Rectangles of every graphic on the poster (everything but paper, tape and the main text).
+func _art_rects(poster: Node3D) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	var inverse := poster.global_transform.affine_inverse()
+	for child in poster.get_children():
+		if child.name in ["Paper", "Text", "TapeLeft", "TapeRight"]:
+			continue
+		var box := AABB()
+		if child is MeshInstance3D:
+			box = inverse * child.global_transform * (child as MeshInstance3D).get_aabb()
+		elif child is Label3D:
+			box = inverse * child.global_transform * (child as Label3D).get_aabb()
+		else:
+			continue
+		rects.append(Rect2(box.position.x, box.position.y, box.size.x, box.size.y))
+	return rects
+
+
+## Box shrunk by `by` on every axis that stays positive (thin meshes keep their thickness).
+func _shrunk(box: AABB, by: float) -> AABB:
+	var size := box.size
+	var position := box.position
+	for axis in 3:
+		if size[axis] > by * 2.0 + 0.002:
+			size[axis] -= by * 2.0
+			position[axis] += by
+	return AABB(position, size)
+
+
+## Posters keep the NPC/player corridor from the routes (the wall side of the room has none).
+func _poster_routes(decor: Node3D) -> void:
+	var routes := _routes()
+	for poster: Node3D in decor.get_node("Posters").get_children():
+		var paper := _room_aabb(poster.get_node("Paper") as MeshInstance3D)
+		var rect := Rect2(paper.position.x, paper.position.z, paper.size.x, paper.size.z)
+		var nearest := INF
+		for route: Dictionary in routes:
+			if str(route.name).begins_with("figure"):
+				continue # standing figures keep a clear floor spot; the paper hangs at 1.4–2.1 m
+			var points: Array = route.points
+			if points.size() == 1:
+				nearest = minf(nearest, _rect_distance(rect, points[0]))
+			for k in range(points.size() - 1):
+				nearest = minf(nearest, _segment_rect_distance(points[k], points[k + 1], rect))
+		_check(nearest >= 0.2, "%s keeps %.2f m from every route (wall mounted)" % [poster.name, nearest])
+
+
+## From the reception camera, the centre and the four corners of each paper are seen directly:
+## no frame, pillar, elevator, desk, plant or other poster stands in the line of sight.
+func _poster_visibility(decor: Node3D) -> void:
+	var camera := _room.get_node("ReceptionCamera") as Camera3D
+	var eye := camera.global_position
+	var occluders: Array[Dictionary] = []
+	for path in ["Structure", "Elevators", "Entrances", "ReceptionDesk", "WaitingArea"]:
+		for node in _room.get_node(path).find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			if mesh.mesh and mesh.is_visible_in_tree() and mesh.name != "Pane":
+				occluders.append({"name": str(_room.get_path_to(mesh)),
+					"box": _shrunk(mesh.global_transform * mesh.get_aabb(), 0.004)})
+	for group in ["Seating", "Plants", "Posters"]:
+		for node in decor.get_node(group).find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			occluders.append({"name": str(_room.get_path_to(mesh)),
+				"box": _shrunk(mesh.global_transform * mesh.get_aabb(), 0.002)})
+	for poster: Node3D in decor.get_node("Posters").get_children():
+		var size := (poster.get_node("Paper") as MeshInstance3D).get_aabb().size
+		var seen := true
+		var blocker := ""
+		var corners := [Vector2.ZERO, Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+		for corner: Vector2 in corners:
+			var local := Vector3(corner.x * (size.x * 0.5 - 0.01), corner.y * (size.y * 0.5 - 0.01), 0.012)
+			var target := poster.to_global(local)
+			for item: Dictionary in occluders:
+				if str(item["name"]).begins_with("Decor/Posters/" + str(poster.name)):
+					continue
+				if item["box"].intersects_segment(eye, target) != null:
+					seen = false
+					blocker = "%s at %s" % [item["name"], corner]
+		var facing := poster.global_basis.z.dot((eye - poster.global_position).normalized())
+		_check(facing > 0.1, "%s faces the camera (%.2f)" % [poster.name, facing])
+		_check(seen, "%s fully visible from the reception camera %s" % [poster.name, blocker])
 
 
 # --- routes -----------------------------------------------------------------------------------
