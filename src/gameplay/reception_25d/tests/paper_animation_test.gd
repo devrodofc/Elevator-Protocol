@@ -16,7 +16,8 @@ const ACTIVE := {
 	"marta": "marta_1_frame.png",
 	"npc_male_1": "npc_male_1_frame_1.png",
 }
-const PREPARED := ["boris", "rodolfo", "geraldo/civilian", "geraldo/police"]
+const PREPARED := ["boris", "rodolfo", "geraldo/civilian", "geraldo/police",
+	"marta/states/with_bag", "tiao/states/sweeping", "npc_male_1/directional"]
 const SPECIAL := {
 	"marta": {&"anger": "marta_anger.png", &"bloody": "marta_bloody.png"},
 	"manfredo": {&"bloody_captured": "states/bloody_captured.png"},
@@ -207,7 +208,11 @@ func _test_profiles() -> void:
 	_paper.walk_animation_fps = 6.0
 	for character in ACTIVE.keys() + PREPARED:
 		var folder: String = ROOT.path_join(character)
-		var profile := load(folder.path_join("paper_animation.tres")) as PaperAnimation
+		var resource_file := "paper_animation.tres"
+		if character == "npc_male_1/directional":
+			folder = ROOT.path_join("npc_male_1")
+			resource_file = "directional_paper_animation.tres"
+		var profile := load(folder.path_join(resource_file)) as PaperAnimation
 		_check(profile != null, "%s has an animation profile" % character)
 		if not profile:
 			continue
@@ -244,12 +249,14 @@ func _test_profile_side(
 ) -> void:
 	var direction := "back" if back else "front"
 	var facing := -1.0 if back else 1.0
-	var no_back_art := back and character in ["marta", "npc_male_1"]
+	var no_back_art := back and character == "npc_male_1"
 	var filenames := ["idle.png", "walk_01.png", "idle.png", "walk_02.png"]
 	if character == "npc_male_1" and not back:
 		filenames = ["npc_male_1_frame_1.png", "npc_male_1_frame_2.png",
 			"npc_male_1_frame_1.png", "npc_male_1_frame_3.png"]
 	elif not no_back_art:
+		if character == "tiao/states/sweeping":
+			filenames = ["idle.png", "sweep_01.png", "idle.png", "sweep_02.png"]
 		for index in filenames.size():
 			filenames[index] = direction.path_join(filenames[index])
 	_paper.reset_paper_animation()

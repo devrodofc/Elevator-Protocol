@@ -2,6 +2,10 @@
 
 Os números abaixo são os mesmos do registro original. Os relatos descrevem o ambiente, o código e os dados da época. Compare os sintomas com o checkout e com os procedimentos de [testes](TESTING.md) antes de concluir que um incidente se repetiu.
 
+## Dependência da Sprint 41
+
+- **Tião no Dia 4.** O recurso PAPER `src/npcs/assets/tiao/states/sweeping/paper_animation.tres` reúne os quadros de varrição nas duas direções. Na Sprint 41, alternar entre a caminhada normal durante os deslocamentos e a sequência de varrição com Tião parado em pontos fora das rotas. Usar a identidade existente, fora da fila e dos contadores, sem diálogo, interação ou reserva permanente de passagem (D4-00).
+
 ## 18 incidentes do registro original
 
 1. **`@export var x: PackedStringArray = []` apaga dados no editor.**

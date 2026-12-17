@@ -10,6 +10,7 @@ const Door = preload("res://src/gameplay/reception_25d/scripts/automatic_door.gd
 const CABIN: String = "Elevator02"
 const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
 const MARTA_PAPER = preload("res://src/npcs/assets/marta/paper_animation.tres")
+const MARTA_WITH_BAG = preload("res://src/npcs/assets/marta/states/with_bag/paper_animation.tres")
 const DEFAULT_SPRITE = preload("res://src/npcs/assets/marta/marta_1_frame.png")
 const ANGER_SPRITE = preload("res://src/npcs/assets/marta/marta_anger.png")
 
@@ -50,10 +51,11 @@ func setup(owner_scene: Node2D) -> void:
 	ground.hide()
 	sprite = ground.get_node("TestVisitor")
 	var paper_sprite := sprite as PaperSprite
-	if default_sprite == DEFAULT_SPRITE and MARTA_PAPER not in paper_sprite.paper_animations:
-		# Standalone reception fixtures do not inherit the 3D scene's animation list.
+	if default_sprite == DEFAULT_SPRITE:
 		paper_sprite.paper_animations = paper_sprite.paper_animations.duplicate()
-		paper_sprite.paper_animations.append(MARTA_PAPER)
+		if MARTA_PAPER not in paper_sprite.paper_animations:
+			paper_sprite.paper_animations.append(MARTA_PAPER)
+		paper_sprite.paper_animations.append(MARTA_WITH_BAG)
 	paper_sprite.apply_visit_texture(default_sprite)
 	movement = Movement.new()
 	movement.visitor = ground
@@ -85,7 +87,10 @@ func arrive_from_entrance(door: Door, entrance: Marker3D) -> bool:
 	busy = true
 	if not await _until(func(): return _begin_door_passage(door), version):
 		return false
-	sprite.apply_visit_texture(default_sprite)
+	# The Day 3 story actor enters from the left and leaves through E3.
+	var with_bag: bool = default_sprite == DEFAULT_SPRITE and cabin_name == "Elevator03" \
+		and presentation.session.day_number == 3 and door.name == "EntranceLeft"
+	sprite.apply_visit_texture(MARTA_WITH_BAG.base_texture if with_bag else default_sprite)
 	orientation.face_when_idle(null)
 	movement.reset_at(door.arrival_point())
 	ground.show()
@@ -324,6 +329,7 @@ func leave_into_cabin(operation: int = 0, destination: int = 0) -> bool:
 	if not await _until_cabin(func(): return _at(cabin.cabin_stop_point), version):
 		return false
 	ground.hide()
+	_clear_bag()
 	cabin.board(operation, passenger_id)
 	presentation.end_corridor_passage(ground)
 	if cabin.all_aboard(operation):
@@ -357,6 +363,13 @@ func cancel() -> void:
 		paper.clear()
 	if is_instance_valid(ground):
 		ground.hide()
+
+	_clear_bag()
+
+
+func _clear_bag() -> void:
+	if is_instance_valid(sprite) and sprite.source_texture == MARTA_WITH_BAG.base_texture:
+		sprite.apply_visit_texture(default_sprite)
 
 
 ## A click on this actor's balloon advances it like Space.
