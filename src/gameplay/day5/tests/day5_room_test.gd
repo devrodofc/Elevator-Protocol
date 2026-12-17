@@ -123,7 +123,7 @@ func _scenario() -> void:
 	# Discussão: nenhuma interação disponível.
 	await _place(DOORSIDE)
 	_check(room.step == steps_of.DISCUSSION, "Entrar na sala inicia a discussão")
-	_check(scene.hud.subtitle.visible, "Legenda visível durante a discussão")
+	_check(scene.hud.speech.is_speaking(), "Balão visível durante a discussão")
 	await _try_at(AT_GODOFREDO, "resgate durante a discussão")
 	await _try_at(AT_SHOVEL, "pá durante a discussão")
 	await _try_at(BEHIND_MARTA, "golpe durante a discussão")
@@ -134,7 +134,7 @@ func _scenario() -> void:
 	await _frames(600)
 	_check(room.step == steps_of.DISCUSSION, "Fora da sala a discussão não avança de etapa")
 	_check(spoken.size() == heard, "Fora da sala nenhuma fala nova")
-	_check(not scene.hud.subtitle.visible, "Fora da sala sem legenda")
+	_check(not scene.hud.speech.is_speaking(), "Fora da sala sem balão")
 	await _place(DOORSIDE)
 
 	_check(await _wait_for_step(steps_of.TIAO_LEAVING, 3600), "Após as falas, Tião sai")

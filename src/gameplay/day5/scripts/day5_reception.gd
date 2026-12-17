@@ -1,8 +1,10 @@
 extends Node2D
-## Entrada do Dia 5 (roteiro v4.1, D5-00 a D5-02), herdando a recepção 2.5D sem editar a base.
-## Recepção vazia, sentada no posto com a câmera fixa: pensamentos → clique no telefone da mesa
-## para ligar para Marta (ninguém atende) → a protagonista se levanta → movimento livre em
-## primeira pessoa → clique no E3 → fade, descida e chegada ao Subsolo da cena day5.tscn.
+## Entrada do Dia 5 (roteiro v4.1, D5-00 a D5-02), herdando a recepção oficial (reception_3d.tscn)
+## sem editá-la: o script da raiz é trocado, então nada do fluxo dos dias normais roda (história,
+## fila, visitantes, despacho). Recepção vazia, sentada na vista de mesa oficial: pensamentos →
+## clique no telefone da mesa para ligar para Marta (ninguém atende) → a protagonista se
+## levanta → movimento livre em primeira pessoa → clique no E3 → fade, descida e chegada ao
+## Subsolo da cena day5.tscn.
 ## O RoomView é um Sprite2D sem SubViewportContainer: a entrada do jogador é repassada ao
 ## RoomViewport por push_input.
 
@@ -11,7 +13,15 @@ signal stage_changed(stage: Stage)
 enum Stage { INTRO, CALL_READY, CALLING, STANDING, FREE, DESCENDING }
 
 const DAY5_SCENE_PATH := "res://src/gameplay/day5/scenes/day5.tscn"
-## Mesa do jogo 3D (balcão, superfície de trabalho, abajur, monitor) e telefone, como no Prólogo.
+const Campaign := preload("res://src/gameplay/day5/scripts/day5_campaign.gd")
+## Composição oficial: vista de mesa da recepção dos Dias 1–3 (reception_3d.CAMERA_POSITION e
+## CAMERA_PITCH_DEG, copiadas: pré-carregar reception_3d.gd exige os autoloads já na compilação).
+const DESK_CAMERA_POSITION := Vector3(0.0, 1.62, 2.4)
+const PREFERENCES_PATH := "res://src/ui/menus/scripts/menu_urban_preferences.gd"
+## Mesa oficial completa: balcão, abajur, monitor, livro, prancheta, painel, telefone e alarme.
+const Models := preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
+const DeskPages := preload("res://src/gameplay/reception_25d/scripts/desk_modal.gd")
+const PANEL_CODES: Array[int] = [5, 6, 3, 4, 1, 2, -1, 999]
 const Dressing := preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const Devices := preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
 const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
@@ -25,13 +35,15 @@ const MIN_THICKNESS := 0.06
 const PHONE_HITBOX_MARGIN := 0.05
 const SEATED_PITCH_DEG := -14.0
 const STANDING_PITCH_DEG := -4.0
-## Cabeça (base da câmera) acima dos pés: sentada e em pé.
-const SEATED_HEAD := 1.25
+## Os pés da protagonista sentada, sob a câmera de mesa oficial (0; 1,62; 2,4), no espaço da sala.
+const SEAT_POSITION := Vector3(0.0, 0.05, 2.4)
+## Cabeça (base da câmera) acima dos pés. Sentada: a altura da vista oficial (olho a 1,62 m).
+## Em pé: a mesma do Subsolo (olho a 1,65 m).
+const SEATED_HEAD := 1.57
 const STANDING_HEAD := 1.6
-## Atrás da superfície de trabalho (z até 2,65), no espaço da sala.
-const SEAT_POSITION := Vector3(0.0, 0.05, 2.95)
-## Ao levantar, a cadeira é empurrada para trás e a protagonista recua junto.
-const STAND_BACKOFF := 0.3
+## Ao levantar, a cadeira é empurrada para trás e a protagonista recua junto, até sair da
+## superfície de trabalho (z até 2,65) com a cápsula de 0,25 m.
+const STAND_BACKOFF := 0.6
 
 const INTRO_LINES: Array[String] = [
 	"O dia está tão calmo... Pra onde será que foi todo mundo?",
@@ -56,6 +68,8 @@ var phone: StaticBody3D
 ## Caixa de clique do telefone no espaço da sala (a forma de colisão dele, com folga).
 var phone_box: AABB
 var colliders: StaticBody3D
+## Itens da mesa oficial, estáticos no Dia 5 (sem o fluxo do dia não há o que consultar).
+var desk: DeskProps
 
 var _elapsed: float = 0.0
 var _line: int = 0
@@ -76,16 +90,29 @@ var _moved: bool = false
 @onready var fade: ColorRect = $Day5UI/Fade
 
 
+## O que desk_dressing.dress() lê do DeskService oficial, sem o atendimento.
+class DeskProps:
+	extends Node
+	var book: StaticBody3D
+	var clipboard: StaticBody3D
+	var status: Label3D
+	var buttons: Dictionary = {}
+	var panel_highlight := 0.0
+
+
 func _ready() -> void:
 	# Depois do DeskDevices: o LED do telefone piscando aqui não é sobrescrito no mesmo quadro.
 	process_priority = 1
 	# day5_player captura o mouse no _ready; sentada, a jogadora clica no telefone.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Campaign.enter(get_tree())
+	_setup_view()
+	$ElevatorUI/Selection.hide()
 	player.position = SEAT_POSITION
 	player.head.position.y = SEATED_HEAD
 	player.head.rotation_degrees.x = SEATED_PITCH_DEG
-	# A câmera do balcão fica exatamente onde está a cabeça sentada: levantar não dá salto.
-	seated_camera.global_transform = player.camera.global_transform
+	# A cabeça sentada fica exatamente na câmera de mesa oficial: levantar não dá salto.
+	player.camera.fov = seated_camera.fov
 	player.interact_pressed.connect(_try_board)
 	_furnish_desk()
 	colliders = build_colliders()
@@ -98,13 +125,43 @@ func _ready() -> void:
 	_show_thought(INTRO_LINES[0])
 
 
-## Mesma montagem da mesa do jogo usada no Prólogo (prologue_desk.gd), sem livro nem modal.
+## Vista de mesa oficial (reception_3d._setup_view), com a câmera fixa.
+func _setup_view() -> void:
+	load(PREFERENCES_PATH).new().attach_campaign_view(room_viewport)
+	room_viewport.audio_listener_enable_3d = true
+	room_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_apply_resolution()
+	get_tree().root.size_changed.connect(_apply_resolution)
+	seated_camera.position = DESK_CAMERA_POSITION
+	seated_camera.rotation = Vector3(deg_to_rad(SEATED_PITCH_DEG), 0.0, 0.0)
+	seated_camera.far = 80.0
+
+
+func _apply_resolution() -> void:
+	var window := Vector2(get_tree().root.size)
+	var factor := clampf(minf(window.x / 640.0, window.y / 360.0), 1.0, 4.0)
+	var size := Vector2i(roundi(640.0 * factor), roundi(360.0 * factor))
+	room_viewport.size = size
+	room_view.scale = Vector2(640.0 / size.x, 360.0 / size.y)
+
+
+## A mesma mesa dos Dias 1–3 (reception_3d._create_desk): livro, prancheta e painel nos apoios
+## da cena oficial, vestidos por desk_dressing.dress(); telefone e alarme por desk_devices.
 func _furnish_desk() -> void:
+	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
+	var pages := DeskPages.new()
+	pages.name = "DeskPages"
+	add_child(pages)
+	desk = DeskProps.new()
+	desk.name = "DeskProps"
+	add_child(desk)
+	desk.book = Models.book_at(anchors.get_node("BookRest"), pages.left_page, pages.right_page)
+	desk.clipboard = Models.clipboard_at(anchors.get_node("ClipboardRest"), pages.floors)
+	_build_panel(anchors.get_node("PanelRest"))
 	var dressing := Dressing.new()
-	dressing._dress_counter(room)
-	dressing._build_lamp(room)
-	dressing._build_monitor(room)
-	dressing.free()
+	dressing.name = "DeskDressing"
+	add_child(dressing)
+	dressing.dress(self, desk)
 	devices = Devices.new()
 	devices.name = "DeskDevices"
 	add_child(devices)
@@ -119,6 +176,24 @@ func _furnish_desk() -> void:
 	phone_box = (room.global_transform.affine_inverse() * shape.global_transform * local).grow(
 		PHONE_HITBOX_MARGIN
 	)
+
+
+## Painel de andares apagado, como fica fora de um atendimento (desk_service._build_panel).
+func _build_panel(anchor: Node3D) -> void:
+	Models.panel_case(anchor)
+	var dim := Color("#CCCCCC") * Color(0.68, 0.68, 0.68)
+	for i in PANEL_CODES.size():
+		var code: int = PANEL_CODES[i]
+		var title := str(code) if code > 0 and code < 999 else ("S" if code == -1 else "X")
+		var at := Vector2(-0.086 + (i % 2) * 0.172, -0.196 + floori(i * 0.5) * 0.104)
+		desk.buttons[code] = Models.button(anchor, title, at, Vector2(0.145, 0.080), dim)
+	desk.buttons[0] = Models.button(
+		anchor, "CONFIRMAR", Vector2(0, 0.218), Vector2(0.32, 0.065), dim
+	)
+	desk.status = Label3D.new()
+	anchor.add_child(desk.status)
+	for key: StaticBody3D in desk.buttons.values():
+		key.set_available(false)
 
 
 ## Um StaticBody3D com uma caixa por malha visível, no espaço da sala.

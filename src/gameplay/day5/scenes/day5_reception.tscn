@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://g33k8dvq7w1h" path="res://src/gameplay/reception_25d/scenes/reception.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/reception_3d.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_reception.gd" id="2_script"]
 [ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_player.gd" id="3_player"]
+[ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="4_thought_font"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_player"]
 radius = 0.25
@@ -20,6 +21,13 @@ border_color = Color(0.15, 0.13, 0.12, 1)
 script = ExtResource("2_script")
 
 [node name="VisitorGround" parent="RoomViewport/Room"]
+visible = false
+
+[node name="Pedestrians" parent="RoomViewport/Room/StreetExterior/Street"]
+process_mode = 4
+visible = false
+
+[node name="Selection" parent="ElevatorUI"]
 visible = false
 
 [node name="ReceptionCamera" parent="RoomViewport/Room"]
@@ -66,9 +74,11 @@ offset_right = 230.0
 offset_bottom = 120.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9, 0.9, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_thought_font")
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -96,21 +106,24 @@ horizontal_alignment = 1
 [node name="Tutorial" type="Control" parent="Day5UI"]
 visible = false
 layout_mode = 3
-anchors_preset = 2
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -92.0
-offset_right = 116.0
-offset_bottom = -16.0
+offset_left = -50.0
+offset_top = -140.0
+offset_right = 50.0
+offset_bottom = -64.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="KeyW" type="Label" parent="Day5UI/Tutorial"]
 auto_translate_mode = 2
 layout_mode = 0
-offset_left = 26.0
-offset_right = 48.0
+offset_left = 39.0
+offset_right = 61.0
 offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
 theme_override_font_sizes/font_size = 12
@@ -122,8 +135,9 @@ vertical_alignment = 1
 [node name="KeyA" type="Label" parent="Day5UI/Tutorial"]
 auto_translate_mode = 2
 layout_mode = 0
+offset_left = 13.0
 offset_top = 26.0
-offset_right = 22.0
+offset_right = 35.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
 theme_override_font_sizes/font_size = 12
@@ -135,9 +149,9 @@ vertical_alignment = 1
 [node name="KeyS" type="Label" parent="Day5UI/Tutorial"]
 auto_translate_mode = 2
 layout_mode = 0
-offset_left = 26.0
+offset_left = 39.0
 offset_top = 26.0
-offset_right = 48.0
+offset_right = 61.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
 theme_override_font_sizes/font_size = 12
@@ -149,9 +163,9 @@ vertical_alignment = 1
 [node name="KeyD" type="Label" parent="Day5UI/Tutorial"]
 auto_translate_mode = 2
 layout_mode = 0
-offset_left = 52.0
+offset_left = 65.0
 offset_top = 26.0
-offset_right = 74.0
+offset_right = 87.0
 offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
 theme_override_font_sizes/font_size = 12
@@ -169,6 +183,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
 
 [node name="Fade" type="ColorRect" parent="Day5UI"]
 anchors_preset = 15

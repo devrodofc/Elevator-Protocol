@@ -56,6 +56,16 @@ func _scenario() -> void:
 	var player: CharacterBody3D = scene.player
 	var seated: Transform3D = scene.seated_camera.global_transform
 	var seat: Vector3 = player.position
+	var rise: float = Day5Reception.STANDING_HEAD - Day5Reception.SEATED_HEAD
+	_check(rise > 0.0, "Em pé é mais alto que sentada")
+	_check(
+		scene.room.to_local(seated.origin).is_equal_approx(Day5Reception.DESK_CAMERA_POSITION),
+		"Sentada na vista de mesa oficial (0; 1,62; 2,4)"
+	)
+	_check(
+		is_equal_approx(scene.seated_camera.rotation_degrees.x, Day5Reception.SEATED_PITCH_DEG),
+		"Inclinação da vista oficial"
+	)
 
 	scene.start_standing()
 	await _frames(1)
@@ -71,12 +81,20 @@ func _scenario() -> void:
 	var head_mid: float = player.head.position.y
 	_check(
 		(
-			head_mid > Day5Reception.SEATED_HEAD + 0.02
-			and head_mid < Day5Reception.STANDING_HEAD - 0.02
+			head_mid > Day5Reception.SEATED_HEAD + rise * 0.1
+			and head_mid < Day5Reception.STANDING_HEAD - rise * 0.1
 		),
 		"A meio caminho, a câmera está subindo"
 	)
 	_check(player.position.z > seat.z + 0.01, "A cadeira é empurrada: recua")
+	var pitch_mid: float = player.head.rotation_degrees.x
+	_check(
+		(
+			pitch_mid > Day5Reception.SEATED_PITCH_DEG + 0.5
+			and pitch_mid < Day5Reception.STANDING_PITCH_DEG - 0.5
+		),
+		"A meio caminho, o olhar se ergue da mesa"
+	)
 
 	var guard: int = 0
 	while scene.stage == Day5Reception.Stage.STANDING and guard < 600:
@@ -84,7 +102,14 @@ func _scenario() -> void:
 		await process_frame
 	_check(scene.stage == Day5Reception.Stage.FREE, "Movimento livre depois de levantar")
 	_check(is_equal_approx(player.head.position.y, Day5Reception.STANDING_HEAD), "Altura em pé")
-	_check(player.camera.global_position.y > seated.origin.y + 0.3, "Câmera subiu da sentada")
+	_check(
+		absf(player.camera.global_position.y - (seated.origin.y + rise)) < 0.01,
+		"Câmera subiu da sentada à em pé"
+	)
+	_check(
+		is_equal_approx(player.head.rotation_degrees.x, Day5Reception.STANDING_PITCH_DEG),
+		"Olhar à frente, em pé"
+	)
 	_check(is_equal_approx(player.position.z, seat.z + Day5Reception.STAND_BACKOFF), "Recuo final")
 	_check(player.process_mode != Node.PROCESS_MODE_DISABLED, "Corpo ativo")
 	_check(scene.room.find_child("MartaGround", true, false) == null, "Nenhuma Marta na recepção")

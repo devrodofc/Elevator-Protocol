@@ -36,6 +36,15 @@ const DISCUSSION: Array[Dictionary] = [
 	{"speaker": "MARTA", "text": "Pode deixar, senhor."},
 ]
 
+## Nome no balão para cada falante do roteiro (lá em maiúsculas).
+const SPEAKER_NAMES: Dictionary = {
+	"MARTA": "Marta",
+	"TIÃO": "Tião",
+	"BORIS": "Boris",
+	"GODOFREDO": "Godofredo",
+	"GERALDO": "Geraldo",
+}
+
 ## Pensamento da protagonista ao começar a perseguição (D5-07), em maiúsculas no roteiro.
 const CHASE_THOUGHT := "PRECISO CORRER!"
 
@@ -43,3 +52,7 @@ const RESCUE: Dictionary = {
 	"speaker": "GODOFREDO",
 	"text": "Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!",
 }
+
+
+static func speaker_name(script_speaker: String) -> String:
+	return SPEAKER_NAMES.get(script_speaker, script_speaker.capitalize())

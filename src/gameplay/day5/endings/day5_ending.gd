@@ -25,6 +25,9 @@ var phase: Phase = Phase.IDLE
 var ending: Ending = Ending.NONE
 ## Motivo do último play() recusado.
 var error_message: String = ""
+## As falas dos personagens já foram encenadas em balão (day5_finale.gd): só restam o relatório e
+## a mensagem final nos finais de fuga. O Game Over não muda.
+var staged_speech: bool = false
 
 var _pages: Array[Dictionary] = []
 var _index: int = 0
@@ -93,6 +96,13 @@ func play(outcome: Variant, geraldo_choice: Variant) -> Error:
 	phase = Phase.PLAYING
 	_index = 0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _report_at == 0:
+		# Encenado: a cena já está no preto; o relatório vem antes da primeira página.
+		_background.modulate.a = 1.0
+		_content.modulate.a = 0.0
+		phase = Phase.WAITING_REPORT
+		report_requested.emit(ending)
+		return OK
 	visible = true
 	_background.modulate.a = 0.0
 	_content.modulate.a = 0.0
@@ -128,16 +138,18 @@ func _build_pages() -> void:
 	_report_at = -1
 	match ending:
 		Ending.GOOD:
-			for line in Texts.GOOD_POLICE:
-				_pages.append(_page(Texts.GERALDO, line))
-			# O corte para a tela preta, entre a chegada da polícia e o epílogo.
-			_pages.append(_page("", ""))
-			for line in Texts.GOOD_EPILOGUE:
-				_pages.append(_page(Texts.GODOFREDO, line))
+			if not staged_speech:
+				for line in Texts.GOOD_POLICE:
+					_pages.append(_page(Texts.GERALDO, line))
+				# O corte para a tela preta, entre a chegada da polícia e o epílogo.
+				_pages.append(_page("", ""))
+				for line in Texts.GOOD_EPILOGUE:
+					_pages.append(_page(Texts.GODOFREDO, line))
 			_report_at = _pages.size()
 			_pages.append(_page("", Texts.GOOD_MESSAGE))
 		Ending.INTERMEDIATE:
-			_pages.append(_page(Texts.GODOFREDO, Texts.INTERMEDIATE_LINE))
+			if not staged_speech:
+				_pages.append(_page(Texts.GODOFREDO, Texts.INTERMEDIATE_LINE))
 			_report_at = _pages.size()
 			_pages.append(_page("", Texts.INTERMEDIATE_MESSAGE))
 		Ending.BAD:

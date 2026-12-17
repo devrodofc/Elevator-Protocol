@@ -1,13 +1,15 @@
 extends CanvasLayer
-## HUD do Dia 5: barra de stamina, prompt de interação, legenda das falas e pensamentos.
-## Aparência provisória.
+## HUD do Dia 5: barra de stamina, prompt de interação, falas no balão oficial (day5_speech.gd) e
+## pensamentos como legenda (estilo prologue_subtitles). Aparência provisória da barra.
+
+const Speech := preload("res://src/gameplay/day5/scripts/day5_speech.gd")
 
 @export var player_path: NodePath
 
 @onready var bar: ProgressBar = $StaminaBar
 @onready var prompt: Label = $Prompt
-@onready var subtitle: Label = $Subtitle
 @onready var thought: Label = $Thought
+@onready var speech: Node = $Speech
 @onready var _player: Node = get_node(player_path)
 
 
@@ -21,9 +23,9 @@ func set_prompt_visible(shown: bool) -> void:
 	prompt.visible = shown
 
 
-func set_subtitle(text: String) -> void:
-	subtitle.text = text
-	subtitle.visible = not text.is_empty()
+## Fala de personagem no balão; `who` é o nome no roteiro. Texto vazio fecha o balão.
+func say(who: String, text: String) -> void:
+	speech.say(who, text)
 
 
 func set_thought(text: String) -> void:

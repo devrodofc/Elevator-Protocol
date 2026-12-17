@@ -56,6 +56,8 @@ var _godofredo_waypoint: int = 0
 var _godofredo_fleeing: bool = false
 var _strike_elapsed: float = 0.0
 var _held_shovel: Node3D
+## O balão mostra uma fala da sala (outras cenas, como os finais, usam o mesmo balão).
+var _speaking: bool = false
 
 @onready var marta: Node3D = $Marta
 @onready var boris: Node3D = $Boris
@@ -69,6 +71,7 @@ var _held_shovel: Node3D
 func setup(player: CharacterBody3D, hud: CanvasLayer) -> void:
 	_player = player
 	_hud = hud
+	_hud.speech.advanced.connect(_skip_line)
 
 
 func player_inside() -> bool:
@@ -157,7 +160,7 @@ func _physics_process(delta: float) -> void:
 		_walk_godofredo(delta)
 	if _rescue_line_left > 0.0:
 		_rescue_line_left = maxf(_rescue_line_left - delta, 0.0)
-	_refresh_subtitle()
+	_refresh_speech()
 
 
 func _process(delta: float) -> void:
@@ -210,16 +213,27 @@ func _advance_discussion() -> void:
 	_set_step(Step.TIAO_LEAVING)
 
 
-func _refresh_subtitle() -> void:
+## A fala atual no balão oficial, com o nome do falante.
+func _refresh_speech() -> void:
 	var entry: Dictionary = {}
 	if _rescue_line_left > 0.0:
 		entry = Lines.RESCUE
 	elif step == Step.DISCUSSION and player_inside():
 		entry = Lines.DISCUSSION[_line]
 	if entry.has("text"):
-		_hud.set_subtitle("%s: %s" % [tr(entry["speaker"]), tr(entry["text"])])
-	else:
-		_hud.set_subtitle("")
+		_hud.say(Lines.speaker_name(entry["speaker"]), entry["text"])
+		_speaking = true
+	elif _speaking:
+		_hud.say("", "")
+		_speaking = false
+
+
+## A jogadora avançou o balão (clique, Espaço ou →): a fala termina agora.
+func _skip_line() -> void:
+	if _rescue_line_left > 0.0:
+		_rescue_line_left = 0.0
+	elif step == Step.DISCUSSION and _line >= 0 and Lines.DISCUSSION[_line].has("text"):
+		_line_left = 0.0
 
 
 func _face(actor: Node3D, point: Vector3) -> void:
