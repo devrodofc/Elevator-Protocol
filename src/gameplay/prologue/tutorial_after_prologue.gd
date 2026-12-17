@@ -49,12 +49,12 @@ func _run_tutorial() -> void:
 	_finish_tutorial()
 
 
-## O Dia 1 segue nesta cena: com o tutorial encerrado, a respiração da câmera volta (suave),
-## como no Dia 1 de sempre.
+## O Dia 1 segue nesta cena: com o tutorial encerrado, a respiração da câmera volta (suave) só se
+## o jogo a mantiver ligada (horror_director.gd: BREATHING_ENABLED, hoje desligada em toda a gameplay).
 func _enter_first_day() -> void:
 	super()
 	if not tutorial_mode:
-		director.breathing = true
+		director.breathing = director.BREATHING_ENABLED
 
 
 ## Mantém o último quadro apresentado (o do Prólogo) por cima enquanto a sala termina de desenhar.
