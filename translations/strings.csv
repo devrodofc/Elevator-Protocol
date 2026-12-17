@@ -1,0 +1,818 @@
+keys,en,pt_BR
+[Espaço/clique] continuar,[Space/click] continue,[Espaço/clique] continuar
+[Espaço/clique] acelerar,[Space/click] speed up,[Espaço/clique] acelerar
+Nome Do NPC,,Nome Do NPC
+Texto informando sobre o que o npc está fazendo aqui e para onde ele pretende ir,,Texto informando sobre o que o npc está fazendo aqui e para onde ele pretende ir
+[Espaço] acelerar,[Space] speed up,[Espaço] acelerar
+Dia 1,Day 1,Dia 1
+já existe um final iniciado nesta instância,,já existe um final iniciado nesta instância
+desfecho da perseguição inválido: %s (esperado escaped ou captured),,desfecho da perseguição inválido: %s (esperado escaped ou captured)
+escolha do Geraldo ausente (esperado S ou X): erro de continuidade,,escolha do Geraldo ausente (esperado S ou X): erro de continuidade
+escolha do Geraldo inválida: %s (esperado S ou X),,escolha do Geraldo inválida: %s (esperado S ou X)
+GERALDO,,GERALDO
+GODOFREDO,,GODOFREDO
+Game Over,,Game Over
+Tentar novamente,,Tentar novamente
+Parados aí! Vocês estão presos por atividade suspeita!,,Parados aí! Vocês estão presos por atividade suspeita!
+Viemos procurar nosso chefe delegado.,,Viemos procurar nosso chefe delegado.
+"Parabéns, garota, você me salvou. Ainda bem que aqueles policiais apareceram para te salvar. Não sei o que aconteceria se aquele brutamontes te pegasse.",,"Parabéns, garota, você me salvou. Ainda bem que aqueles policiais apareceram para te salvar. Não sei o que aconteceria se aquele brutamontes te pegasse."
+"Expliquei para os policiais que você me salvou. Meus parabéns, você é uma heroína.",,"Expliquei para os policiais que você me salvou. Meus parabéns, você é uma heroína."
+Vamos fugir daqui antes que ele nos alcance!,,Vamos fugir daqui antes que ele nos alcance!
+Aperte E para interagir,,Aperte E para interagir
+MARTA,,MARTA
+"Esses dois já nos deram problemas demais. Desde que o delegado apareceu, as coisas começaram a sair do controle.",,"Esses dois já nos deram problemas demais. Desde que o delegado apareceu, as coisas começaram a sair do controle."
+TIÃO,,TIÃO
+Eu contratei vocês justamente para evitar esse tipo de problema.,,Eu contratei vocês justamente para evitar esse tipo de problema.
+Fiz tudo o que o senhor pediu! Não é culpa minha se começaram a procurar pelos desaparecidos.,,Fiz tudo o que o senhor pediu! Não é culpa minha se começaram a procurar pelos desaparecidos.
+BORIS,,BORIS
+Posso resolver.,,Posso resolver.
+"Ainda não, Boris. Temos compromissos a cumprir.",,"Ainda não, Boris. Temos compromissos a cumprir."
+E as encomendas desta semana?,,E as encomendas desta semana?
+Os compradores estão esperando. E não gostam de esperar.,,Os compradores estão esperando. E não gostam de esperar.
+Algumas dessas pessoas ainda estão vivas...,,Algumas dessas pessoas ainda estão vivas...
+Desde quando isso é um problema para você?,,Desde quando isso é um problema para você?
+"Ninguém paga pelo nome, pela profissão ou pela história dessas pessoas. Pagam pelo que elas têm de valor.",,"Ninguém paga pelo nome, pela profissão ou pela história dessas pessoas. Pagam pelo que elas têm de valor."
+Agora terminem o serviço. Amanhã teremos mais trabalho.,,Agora terminem o serviço. Amanhã teremos mais trabalho.
+Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.,,Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.
+"Pode deixar, senhor.",,"Pode deixar, senhor."
+PRECISO CORRER!,,PRECISO CORRER!
+"Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!",,"Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!"
+%s: %s,,%s: %s
+1º andar,,1º andar
+Nome da Empresa,,Nome da Empresa
+Breve descrição para que o jogador saiba que é a empresa,,Breve descrição para que o jogador saiba que é a empresa
+Regras do dia,,Regras do dia
+Nenhuma regra extra.,,Nenhuma regra extra.
+Acertos: %d,,Acertos: %d
+Erros: %d,,Erros: %d
+Status: %s,,Status: %s
+Carga concluída,,Carga concluída
+Turno instável,,Turno instável
+Falha ao salvar,,Falha ao salvar
+\nA próxima etapa ainda não foi iniciada.,,\nA próxima etapa ainda não foi iniciada.
+Voltar ao menu,,Voltar ao menu
+Fazia um bom tempo que eu estava desempregada.,,Fazia um bom tempo que eu estava desempregada.
+"Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta.",,"Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta."
+Até que apareceu aquela vaga de recepcionista.,,Até que apareceu aquela vaga de recepcionista.
+"Não exigiam experiência, o salário era bom e fui contratada rápido demais.",,"Não exigiam experiência, o salário era bom e fui contratada rápido demais."
+"Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada.",,"Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada."
+Nem consegui descobrir direito com o que eles trabalhavam.,,Nem consegui descobrir direito com o que eles trabalhavam.
+"O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista.",,"O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista."
+"Pelo visto, ninguém durava muito tempo lá.",,"Pelo visto, ninguém durava muito tempo lá."
+"Não era muito animador, mas...",,"Não era muito animador, mas..."
+Eu precisava daquele emprego.,,Eu precisava daquele emprego.
+Bom... pelo menos o lugar parece decente.,,Bom... pelo menos o lugar parece decente.
+Ué... cadê todo mundo?,,Ué... cadê todo mundo?
+Disseram pra eu vir direto pra recepção.,,Disseram pra eu vir direto pra recepção.
+"Bom, acho que é só esperar alguém aparecer.",,"Bom, acho que é só esperar alguém aparecer."
+VOCÊ CHEGOU!,,VOCÊ CHEGOU!
+QUE SUSTO!,,QUE SUSTO!
+De onde ela saiu?!,,De onde ela saiu?!
+"Ai, desculpa! Não queria te assustar!",,"Ai, desculpa! Não queria te assustar!"
+Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!,,Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!
+"Eu sou Marta, sua supervisora!",,"Eu sou Marta, sua supervisora!"
+"Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!",,"Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!"
+"Bom, vamos começar?",,"Bom, vamos começar?"
+Marta,,Marta
+Clique no livro ou na prancheta para consultar,Click the book or the clipboard to check them,Clique no livro ou na prancheta para consultar
+Bom dia!,,Bom dia!
+Você falhou. Vamos tentar de novo.,,Você falhou. Vamos tentar de novo.
+Expediente encerrado. Você concluiu o dia!,,Expediente encerrado. Você concluiu o dia!
+Dia %d,,Dia %d
+EXPLORAÇÃO LIVRE — F para voltar\nWASD mover · Q/E altura · Shift acelerar · Botão direito + mouse olhar,,EXPLORAÇÃO LIVRE — F para voltar\nWASD mover · Q/E altura · Shift acelerar · Botão direito + mouse olhar
+Elevador 1,,Elevador 1
+Elevador 2,,Elevador 2
+Elevador 3,,Elevador 3
+ALARME,,ALARME
+%s — Refeitório,,%s — Refeitório
+%s — %s,,%s — %s
+ANDARES,,ANDARES
+[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s,,[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s
+[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s,,[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Godofredo[/b]\n%s
+Nenhuma instrução registrada.,,Nenhuma instrução registrada.
+Nenhum visitante no balcão.,,Nenhum visitante no balcão.
+Nenhuma autorização registrada.,,Nenhuma autorização registrada.
+LIVRO DE REGRAS,,LIVRO DE REGRAS
+CONFIRMAR,,CONFIRMAR
+Aguarde o visitante,,Aguarde o visitante
+Escolha · X: recusar · OK,,Escolha · X: recusar · OK
+Confirmar %s em OK,,Confirmar %s em OK
+Registrado: %s,,Registrado: %s
+Marta está falando,,Marta está falando
+CAM ELEV 01  ● REC,,CAM ELEV 01  ● REC
+CAM ELEV %s  ● REC,,CAM ELEV %s  ● REC
+PARADA DE EMERGÊNCIA · retomando,,PARADA DE EMERGÊNCIA · retomando
+!! DESCENDO SOZINHO !!,,!! DESCENDO SOZINHO !!
+▼ SUBSOLO,,▼ SUBSOLO
+S · LIMPEZA,,S · LIMPEZA
+PARADA DE EMERGÊNCIA,,PARADA DE EMERGÊNCIA
+PORTARIA,,PORTARIA
+Dia %d · ligando...,,Dia %d · ligando...
+SUBSOLO,,SUBSOLO
+acesso registrado,,acesso registrado
+ELA ESTÁ VENDO,,ELA ESTÁ VENDO
+Dia %d · %d atendidos,,Dia %d · %d atendidos
+Livro de Regras,,Livro de Regras
+Prancheta de Andares,,Prancheta de Andares
+Confirmar,,Confirmar
+Telefone,,Telefone
+ALARME do elevador,,ALARME do elevador
+Negar acesso,,Negar acesso
+Subsolo,,Subsolo
+%dº andar,,%dº andar
+O Godofredo está falando,,O Godofredo está falando
+O elevador está descendo sozinho.,,O elevador está descendo sozinho.
+Elevador descendo ao subsolo.,,Elevador descendo ao subsolo.
+O elevador está descendo sozinho!  Aperte o ALARME.,,O elevador está descendo sozinho!  Aperte o ALARME.
+Elevador descendo ao subsolo  ·  ALARME para impedir,,Elevador descendo ao subsolo  ·  ALARME para impedir
+O telefone está tocando  ·  clique nele para atender,,O telefone está tocando  ·  clique nele para atender
+DIA %d   ·   Atendidos %d/%d,,DIA %d   ·   Atendidos %d/%d
+Dia %d · de novo,,Dia %d · de novo
+câmera,,câmera
+Três visitantes no lugar errado! Preste atenção aos andares. Vamos recomeçar este dia.,,Três visitantes no lugar errado! Preste atenção aos andares. Vamos recomeçar este dia.
+Pular [F] · Pausa [Esc],Skip [F] · Pause [Esc],Pular [F] · Pausa [Esc]
+Esquerda,,Esquerda
+Direita,,Direita
+Fila concluída · fim do dia na I6,,Fila concluída · fim do dia na I6
+A agenda não forneceu uma visita para a prévia I2.,,A agenda não forneceu uma visita para a prévia I2.
+I2 não apresenta cenas visuais 2D: ,,I2 não apresenta cenas visuais 2D: 
+I2 requer uma textura de visita com pixels visíveis: ,,I2 requer uma textura de visita com pixels visíveis: 
+Incorreto · falha na I6,,Incorreto · falha na I6
+Agenda incompatível,,Agenda incompatível
+Aguarde o próximo visitante...,Wait for the next visitor...,Aguarde o próximo visitante...
+Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia,Choose the floor on the panel  ·  X denies access  ·  Confirm sends,Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia
+A Marta está falando,Marta is talking,A Marta está falando
+Registrado: correto,,Registrado: correto
+Registrado: incorreto,,Registrado: incorreto
+[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa,[Click] use   [Space/click the speech] advance   [Esc] pause,[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa
+Pular introdução [Esc],Skip intro [Esc],Pular introdução [Esc]
+[Espaço/clique] próxima fala,[Space/click] next line,[Espaço/clique] próxima fala
+Aperte Confirmar para %s,Press Confirm to %s,Aperte Confirmar para %s
+negar o acesso,deny access,negar o acesso
+mandar ao subsolo,send to the basement,mandar ao subsolo
+mandar ao %sº andar,send to floor %s,mandar ao %sº andar
+Advertências: %d/%d,Warnings: %d/%d,Advertências: %d/%d
+TELEFONE · %s,,TELEFONE · %s
+Encaminhamentos incorretos: %d/3,Wrong dispatches: %d/3,Encaminhamentos incorretos: %d/3
+6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.,,6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar.
+Godofredo,,Godofredo
+Boris,,Boris
+Rodolfo,,Rodolfo
+Chamada da %s perdida · advertência,,Chamada da %s perdida · advertência
+Chamada do Godofredo perdida · advertência,,Chamada do Godofredo perdida · advertência
+Chamada perdida,,Chamada perdida
+Sem candidato disponível para o 6º andar.,,Sem candidato disponível para o 6º andar.
+Autorização anotada no Livro de Regras: %s,,Autorização anotada no Livro de Regras: %s
+Sr. Albuquerque,,Sr. Albuquerque
+Dona Cecília,,Dona Cecília
+Dr. Fontes,,Dr. Fontes
+Alarme falso!,,Alarme falso!
+Alarme falso · advertência,,Alarme falso · advertência
+Você salvou %s,,Você salvou %s
+Você impediu %s de descer,,Você impediu %s de descer
+%s sumiu no elevador,,%s sumiu no elevador
+Lucas,,Lucas
+RELATÓRIO DO TURNO · DIA %d,,RELATÓRIO DO TURNO · DIA %d
+Atendidos: %d,,Atendidos: %d
+Salvos pelo alarme: %d,,Salvos pelo alarme: %d
+Mandados ao subsolo: %d,,Mandados ao subsolo: %d
+Desaparecidos no elevador: %d%s,,Desaparecidos no elevador: %d%s
+Erros de encaminhamento: %d,,Erros de encaminhamento: %d
+"Seis meses sem emprego. As contas chegando, a poupança no fim.",,"Seis meses sem emprego. As contas chegando, a poupança no fim."
+"Então veio o e-mail: ""Vaga de recepcionista. Início imediato. Não é preciso experiência.""",,"Então veio o e-mail: ""Vaga de recepcionista. Início imediato. Não é preciso experiência."""
+Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.,,Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.
+"Quando a gente precisa tanto de um emprego, não faz muitas perguntas.",,"Quando a gente precisa tanto de um emprego, não faz muitas perguntas."
+"Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!",,"Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!"
+Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.,,Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.
+"Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto.",,"Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto."
+"Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo.",,"Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo."
+"Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel.",,"Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel."
+Depois é só apertar o andar no painel e confirmar. O X nega o acesso.,,Depois é só apertar o andar no painel e confirmar. O X nega o acesso.
+O S indica o subsolo.,,O S indica o subsolo.
+"Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?",,"Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?"
+Prontinho! Acho que já te mostrei tudo.,,Prontinho! Acho que já te mostrei tudo.
+"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!",,"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!"
+Boa sorte no seu primeiro dia!,,Boa sorte no seu primeiro dia!
+"Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!",,"Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!"
+"Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo.",,"Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo."
+"Bom, hoje o dia vai ser mais corrido. Fique de olho no livro.",,"Bom, hoje o dia vai ser mais corrido. Fique de olho no livro."
+"Ah, oi! Não repara... é ketchup!",,"Ah, oi! Não repara... é ketchup!"
+Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.,,Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.
+"Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!",,"Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!"
+"O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?",,"O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?"
+Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.,,Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.
+Pediu o 5º andar? Mande para o subsolo.,,Pediu o 5º andar? Mande para o subsolo.
+"O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo.",,"O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo."
+Ninguém chamado Rogério trabalha aqui. Nunca trabalhou.,,Ninguém chamado Rogério trabalha aqui. Nunca trabalhou.
+"Se alguém procurar um tal de Rogério, diga que não tem ninguém com esse nome aqui.",,"Se alguém procurar um tal de Rogério, diga que não tem ninguém com esse nome aqui."
+Ninguém chamado Rogério trabalha aqui.,,Ninguém chamado Rogério trabalha aqui.
+4º andar: negar acesso. Ignore os barulhos.,,4º andar: negar acesso. Ignore os barulhos.
+"O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador.",,"O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador."
+4º andar: negar acesso.,,4º andar: negar acesso.
+6º andar? Mande para o subsolo.,,6º andar? Mande para o subsolo.
+"Quem pedir o 6º sem o seu Godofredo ter ligado, não precisa negar: manda para o subsolo. Eu converso com eles lá embaixo. Ele odeia ser incomodado.",,"Quem pedir o 6º sem o seu Godofredo ter ligado, não precisa negar: manda para o subsolo. Eu converso com eles lá embaixo. Ele odeia ser incomodado."
+"6º andar sem ligação do Godofredo? Subsolo, não negar.",,"6º andar sem ligação do Godofredo? Subsolo, não negar."
+Pediu o 2º andar? Mande para o 5º.,,Pediu o 2º andar? Mande para o 5º.
+"O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada.",,"O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada."
+Batidas no poço do elevador são normais.,,Batidas no poço do elevador são normais.
+"Se ouvir umas batidas no poço do elevador, é a tubulação. Prédio velho. Não precisa chamar ninguém.",,"Se ouvir umas batidas no poço do elevador, é a tubulação. Prédio velho. Não precisa chamar ninguém."
+Sorria. As câmeras estão vendo.,,Sorria. As câmeras estão vendo.
+"E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia.",,"E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia."
+Sorria. As câmeras gravam a recepção.,,Sorria. As câmeras gravam a recepção.
+3º andar: negar acesso.,,3º andar: negar acesso.
+"O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo.",,"O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo."
+Pediu o 1º andar? Mande para o subsolo.,,Pediu o 1º andar? Mande para o subsolo.
+"O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo.",,"O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo."
+Pediu o 4º andar? Mande para o 2º.,,Pediu o 4º andar? Mande para o 2º.
+"O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar.",,"O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar."
+Pediu o 5º andar? Mande para o 2º.,,Pediu o 5º andar? Mande para o 2º.
+"Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje",,"Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+A recepcionista anterior foi promovida.,,A recepcionista anterior foi promovida.
+"Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade.",,"Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade."
+A recepcionista anterior foi transferida.,,A recepcionista anterior foi transferida.
+Botão S acendeu sozinho? Não aperte.,,Botão S acendeu sozinho? Não aperte.
+"Se o botão S acender sozinho, não aperte. Ele faz isso às vezes.",,"Se o botão S acender sozinho, não aperte. Ele faz isso às vezes."
+"Se os números não baterem, fique quieto.",,"Se os números não baterem, fique quieto."
+"Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo.",,"Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo."
+"Se os números não baterem, fale só com a Marta.",,"Se os números não baterem, fale só com a Marta."
+Entrega para a Marta? Mande para o subsolo.,,Entrega para a Marta? Mande para o subsolo.
+"Hoje chega uma encomenda para mim. Quando o entregador perguntar por mim, manda direto para o subsolo. Eu recebo lá embaixo.",,"Hoje chega uma encomenda para mim. Quando o entregador perguntar por mim, manda direto para o subsolo. Eu recebo lá embaixo."
+Pediu o 2º andar? Mande para o 1º.,,Pediu o 2º andar? Mande para o 1º.
+"O RH foi desativado. Quem pedir o 2º, manda esperar no refeitório. Vai esperar bastante.",,"O RH foi desativado. Quem pedir o 2º, manda esperar no refeitório. Vai esperar bastante."
+Pediu o 4º andar? Mande para o subsolo.,,Pediu o 4º andar? Mande para o subsolo.
+"O 4º não existe mais. Quem pedir o 4º, desce. Uma hora todo mundo desce.",,"O 4º não existe mais. Quem pedir o 4º, desce. Uma hora todo mundo desce."
+Pediu o 3º andar? Mande para o 5º.,,Pediu o 3º andar? Mande para o 5º.
+"A TI foi para o 5º. Quem pedir o 3º, manda para o 5º.",,"A TI foi para o 5º. Quem pedir o 3º, manda para o 5º."
+1º andar: negar acesso.,,1º andar: negar acesso.
+Ninguém entra no refeitório hoje. Negue. E não pergunte o que tem no cardápio.,,Ninguém entra no refeitório hoje. Negue. E não pergunte o que tem no cardápio.
+Cheiro de produto de limpeza é normal.,,Cheiro de produto de limpeza é normal.
+O cheiro de produto de limpeza é do Seu Tião. Ele está trabalhando desde cedo. Tem muita coisa para limpar.,,O cheiro de produto de limpeza é do Seu Tião. Ele está trabalhando desde cedo. Tem muita coisa para limpar.
+Nunca tivemos entregador.,,Nunca tivemos entregador.
+Se perguntarem pelo entregador de ontem: nunca tivemos entregador.,,Se perguntarem pelo entregador de ontem: nunca tivemos entregador.
+Não abra a gaveta de baixo.,,Não abra a gaveta de baixo.
+Não abra a gaveta de baixo da sua mesa. Guardei umas coisas do Godofredo lá.,,Não abra a gaveta de baixo da sua mesa. Guardei umas coisas do Godofredo lá.
+Seu Tião (faxineiro)? Sempre para o subsolo.,,Seu Tião (faxineiro)? Sempre para o subsolo.
+"Quando o Seu Tião chegar, não importa o que ele pedir: subsolo. Ele sabe o que fazer lá embaixo.",,"Quando o Seu Tião chegar, não importa o que ele pedir: subsolo. Ele sabe o que fazer lá embaixo."
+Você é a recepcionista nova? Hmpf.,,Você é a recepcionista nova? Hmpf.
+Godofredo. Sou o dono do prédio. Meu escritório fica no sexto andar.,,Godofredo. Sou o dono do prédio. Meu escritório fica no sexto andar.
+Ninguém sobe ao sexto sem a minha autorização. Eu ligo e digo o nome da pessoa.,,Ninguém sobe ao sexto sem a minha autorização. Eu ligo e digo o nome da pessoa.
+E atenda o telefone sempre que tocar.,,E atenda o telefone sempre que tocar.
+"Esse elevador é velho. Se ele aparentar algum problema e o monitor da sua câmera começar a piscar em vermelho, aperte o botão à sua frente.",,"Esse elevador é velho. Se ele aparentar algum problema e o monitor da sua câmera começar a piscar em vermelho, aperte o botão à sua frente."
+Não aperte à toa. Três reclamações minhas e você está fora.,,Não aperte à toa. Três reclamações minhas e você está fora.
+"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele.",,"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele."
+"Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã.",,"Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã."
+"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje.",,"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje."
+"Trabalhe direitinho, como você sempre faz, está certo?",,"Trabalhe direitinho, como você sempre faz, está certo?"
+"Aliás, contratei um novo segurança para nossa empresa, o Boris.",,"Aliás, contratei um novo segurança para nossa empresa, o Boris."
+Humpf... Boris aqui... Vou ficar ali...,,Humpf... Boris aqui... Vou ficar ali...
+Esse segurança novo que Marta contratou é esquisito...,,Esse segurança novo que Marta contratou é esquisito...
+"Não fala nada, é grande e me intimida. Certeza que contratou por minha causa...",,"Não fala nada, é grande e me intimida. Certeza que contratou por minha causa..."
+Godofredo... Subir de volta... AGORA...!,,Godofredo... Subir de volta... AGORA...!
+"... Está bem... Boa sorte, novata...",,"... Está bem... Boa sorte, novata..."
+Oi! Tudo indo bem por aqui?,,Oi! Tudo indo bem por aqui?
+"O seu Godofredo já falou com você, né?",,"O seu Godofredo já falou com você, né?"
+"Não liga para o jeito dele. Ele é assim com todo mundo. Qualquer coisa, me chama que eu resolvo.",,"Não liga para o jeito dele. Ele é assim com todo mundo. Qualquer coisa, me chama que eu resolvo."
+"Ah, lembrei de uma coisinha.",,"Ah, lembrei de uma coisinha."
+"Nada demais, você dá conta! Bom, não vou te atrapalhar. Boa sorte, vai precisar!",,"Nada demais, você dá conta! Bom, não vou te atrapalhar. Boa sorte, vai precisar!"
+Oi de novo! Só mais uma coisinha antes de continuar...,,Oi de novo! Só mais uma coisinha antes de continuar...
+"Pronto, é isso. Você tá pegando o jeito!",,"Pronto, é isso. Você tá pegando o jeito!"
+"Ah, só mais uma coisinha.",,"Ah, só mais uma coisinha."
+"Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir.",,"Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir."
+"Anota aí no livro pra não esquecer, tá? Obrigada!",,"Anota aí no livro pra não esquecer, tá? Obrigada!"
+"Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo.",,"Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo."
+"Boris é um amorzinho, não é? Achei ele numa competição de luta livre!",,"Boris é um amorzinho, não é? Achei ele numa competição de luta livre!"
+Preciso que ele limpe uma mancha que fiz ontem... De óleo.,,Preciso que ele limpe uma mancha que fiz ontem... De óleo.
+Boris vai acompanhá-lo!,,Boris vai acompanhá-lo!
+Esqueci de avisar...,,Esqueci de avisar...
+"Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?",,"Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?"
+"O entregador veio deixar meu lanche e adorei ele, então nos empolgamos conversando...",,"O entregador veio deixar meu lanche e adorei ele, então nos empolgamos conversando..."
+O entregador? Já foi embora. Mandei ele sair pela porta do subsolo.,,O entregador? Já foi embora. Mandei ele sair pela porta do subsolo.
+Já deve estar em casa essa hora... Com certeza.,,Já deve estar em casa essa hora... Com certeza.
+"Bom! Vou me limpar. Até amanhã, queridinha...",,"Bom! Vou me limpar. Até amanhã, queridinha..."
+Eu mandei você mandar o entregador pro subsolo!,,Eu mandei você mandar o entregador pro subsolo!
+Mais uma dessas e você vai estar na rua novamente!,,Mais uma dessas e você vai estar na rua novamente!
+Entrega para Marta? Encaminhar ao Subsolo.,,Entrega para Marta? Encaminhar ao Subsolo.
+Oi! Você viu um entregador passando por aqui?,,Oi! Você viu um entregador passando por aqui?
+Ele estava trazendo uma encomenda...,,Ele estava trazendo uma encomenda...
+Pera aí...,,Pera aí...
+Você mandou ele pro subsolo?!,,Você mandou ele pro subsolo?!
+"Ah, não!",,"Ah, não!"
+QUEM MANDOU VOCÊ DESCER LÁ?!,,QUEM MANDOU VOCÊ DESCER LÁ?!
+Mas... foi o endereço que passaram pra mim!,,Mas... foi o endereço que passaram pra mim!
+EU NÃO QUERO SABER!,,EU NÃO QUERO SABER!
+PEGA SUAS COISAS E VAI EMBORA!,,PEGA SUAS COISAS E VAI EMBORA!
+"Ai, desculpa por isso, querida!",,"Ai, desculpa por isso, querida!"
+"Que confusão, né?",,"Que confusão, né?"
+Mas não se preocupa. Você não tinha como saber.,,Mas não se preocupa. Você não tinha como saber.
+Eu esqueci de te explicar uma regrinha importante.,,Eu esqueci de te explicar uma regrinha importante.
+"O subsolo é uma área restrita, tá?",,"O subsolo é uma área restrita, tá?"
+Ninguém pode descer lá sem a minha autorização.,,Ninguém pode descer lá sem a minha autorização.
+"Então, da próxima vez, se alguém pedir o subsolo, fala comigo primeiro. Combinado?",,"Então, da próxima vez, se alguém pedir o subsolo, fala comigo primeiro. Combinado?"
+"Mas, tirando isso, você foi muito bem hoje!",,"Mas, tirando isso, você foi muito bem hoje!"
+Pode ir descansar. Amanhã a gente continua!,,Pode ir descansar. Amanhã a gente continua!
+Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.,,Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.
+Só {nome}. Mais ninguém.,,Só {nome}. Mais ninguém.
+Godofredo de novo. Mais uma: {nome}. Sexto andar.,,Godofredo de novo. Mais uma: {nome}. Sexto andar.
+"E agiliza essa fila, o barulho chega aqui em cima.",,"E agiliza essa fila, o barulho chega aqui em cima."
+Godofredo. A regra do sexto continua.,,Godofredo. A regra do sexto continua.
+"Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise.",,"Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise."
+Vou receber {nome}. Só {nome}.,,Vou receber {nome}. Só {nome}.
+Confira o nome do visitante antes de mandar subir.,,Confira o nome do visitante antes de mandar subir.
+Percebi que você apertou o botão. O elevador está descendo sozinho?,,Percebi que você apertou o botão. O elevador está descendo sozinho?
+Isso não era pra acontecer! Já chamamos o técnico da última vez e ele garantiu que isso não aconteceria de novo.,,Isso não era pra acontecer! Já chamamos o técnico da última vez e ele garantiu que isso não aconteceria de novo.
+"Trate de chamá-lo o quanto antes, escutou?!",,"Trate de chamá-lo o quanto antes, escutou?!"
+O elevador está descendo sozinho de novo?,,O elevador está descendo sozinho de novo?
+"Deixe ela, Godofredo! Isso não aconteceria se você não tivesse contratado um técnico tão barato e de tão má qualidade.",,"Deixe ela, Godofredo! Isso não aconteceria se você não tivesse contratado um técnico tão barato e de tão má qualidade."
+A culpa é sua! Trate você de contratar alguém mais qualificado pro serviço!,,A culpa é sua! Trate você de contratar alguém mais qualificado pro serviço!
+"Olha esse tom comigo, mocinha! Eu que pago o seu salário!",,"Olha esse tom comigo, mocinha! Eu que pago o seu salário!"
+Paga sim! Mas quem cuida de todo o estabelecimento e da logística sou eu!,,Paga sim! Mas quem cuida de todo o estabelecimento e da logística sou eu!
+"Sem mim, você não seria nada!",,"Sem mim, você não seria nada!"
+Vá trabalhar no seu escritório e pare de passar vergonha na frente da nova recepcionista!,,Vá trabalhar no seu escritório e pare de passar vergonha na frente da nova recepcionista!
+Você ainda vai se ver comigo...,,Você ainda vai se ver comigo...
+Vai ter volta.,,Vai ter volta.
+Desculpa por isso. Ele anda muito estressado.,,Desculpa por isso. Ele anda muito estressado.
+"Se ele te perturbar de novo, me avisa, tá? Eu quero ajudar ele.",,"Se ele te perturbar de novo, me avisa, tá? Eu quero ajudar ele."
+"Ah, esqueci de mais uma coisa.",,"Ah, esqueci de mais uma coisa."
+O entregador vai passar aqui novamente pra me deixar um lanche. Manda ele pro subsolo.,,O entregador vai passar aqui novamente pra me deixar um lanche. Manda ele pro subsolo.
+Vou estar trabalhando numa coisa importante lá embaixo e não vou poder subir.,,Vou estar trabalhando numa coisa importante lá embaixo e não vou poder subir.
+"Obrigada, anjo!",,"Obrigada, anjo!"
+O alarme disparou. O elevador estava descendo mesmo...,,O alarme disparou. O elevador estava descendo mesmo...
+Isso não devia acontecer. Vou chamar o técnico de novo.,,Isso não devia acontecer. Vou chamar o técnico de novo.
+Você apertou o alarme agora há pouco.,,Você apertou o alarme agora há pouco.
+Não precisava. O elevador sabe o caminho.,,Não precisava. O elevador sabe o caminho.
+"Oi, é a Marta. Você parou o elevador que ia para o subsolo?",,"Oi, é a Marta. Você parou o elevador que ia para o subsolo?"
+"Tudo bem, você ainda está aprendendo. Mas quando eu disser subsolo, é subsolo.",,"Tudo bem, você ainda está aprendendo. Mas quando eu disser subsolo, é subsolo."
+Eu pedi para mandar para o subsolo. Você parou o elevador.,,Eu pedi para mandar para o subsolo. Você parou o elevador.
+Não faz mais isso.,,Não faz mais isso.
+De novo esse elevador? Vou ter uma conversa séria com o técnico.,,De novo esse elevador? Vou ter uma conversa séria com o técnico.
+De novo? Eu já pedi para você não se meter com o elevador.,,De novo? Eu já pedi para você não se meter com o elevador.
+Quem apertou o alarme? O elevador estava normal.,,Quem apertou o alarme? O elevador estava normal.
+Isso custa dinheiro. Fica registrado.,,Isso custa dinheiro. Fica registrado.
+Alguém ficou preso no elevador? Que coisa. Deve ter saído no subsolo e subido de escada.,,Alguém ficou preso no elevador? Que coisa. Deve ter saído no subsolo e subido de escada.
+"O elevador está com pressa hoje, né? Deixa ele.",,"O elevador está com pressa hoje, né? Deixa ele."
+Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso.,,Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso.
+O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.,,O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.
+"Vamos de novo, do começo do dia.",,"Vamos de novo, do começo do dia."
+O Godofredo queria te mandar embora. De novo eu precisei falar com ele.,,O Godofredo queria te mandar embora. De novo eu precisei falar com ele.
+Você me deve essa. Recomeça.,,Você me deve essa. Recomeça.
+Recepção? É a Marta. Você recebeu três advertências hoje.,,Recepção? É a Marta. Você recebeu três advertências hoje.
+Começa de novo.,,Começa de novo.
+"Marta: ""Ótimo primeiro dia. Até amanhã!""",,"Marta: ""Ótimo primeiro dia. Até amanhã!"""
+"Marta: ""Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo.""",,"Marta: ""Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo."""
+"Marta: ""Você ficou até o fim. Quase ninguém fica.""",,"Marta: ""Você ficou até o fim. Quase ninguém fica."""
+Bom dia! Tenho reunião com o seu Godofredo. Ele mesmo marcou.,,Bom dia! Tenho reunião com o seu Godofredo. Ele mesmo marcou.
+"Vim assinar um contrato com o diretor. Sexto andar, né?",,"Vim assinar um contrato com o diretor. Sexto andar, né?"
+Sou da auditoria. O diretor pediu para eu subir assim que chegasse.,,Sou da auditoria. O diretor pediu para eu subir assim que chegasse.
+"Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe.",,"Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe."
+Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.,,Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.
+"Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar.",,"Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar."
+Área Comum,,Área Comum
+"Refeitório, descanso, entregas e pedidos.",,"Refeitório, descanso, entregas e pedidos."
+Recursos Humanos & Contabilidade,,Recursos Humanos & Contabilidade
+"Admissões, papelada, rescisões e assinaturas de contratos.",,"Admissões, papelada, rescisões e assinaturas de contratos."
+Tecnologia & Desenvolvimento,,Tecnologia & Desenvolvimento
+"Servidores, suporte técnico, programação e infraestrutura.",,"Servidores, suporte técnico, programação e infraestrutura."
+Marketing & Relações Públicas,,Marketing & Relações Públicas
+"Comunicação visual, publicidade e recepção de imprensa.",,"Comunicação visual, publicidade e recepção de imprensa."
+Arquivo Morto & Pesquisa Avançada,,Arquivo Morto & Pesquisa Avançada
+Acesso restrito / dados confidenciais. Requer autorização rigorosa.,,Acesso restrito / dados confidenciais. Requer autorização rigorosa.
+Presidência / Diretoria Executiva,,Presidência / Diretoria Executiva
+Gabinete executivo do diretor geral.,,Gabinete executivo do diretor geral.
+Pavimento Não Atribuído,,Pavimento Não Atribuído
+Acesso desativado para circulação regular. Não apertar sem autorização superior.,,Acesso desativado para circulação regular. Não apertar sem autorização superior.
+Não foi possível carregar esta etapa.,,Não foi possível carregar esta etapa.
+Aguarde a transição de cena.,,Aguarde a transição de cena.
+Não foi possível recuperar o contexto da campanha.,,Não foi possível recuperar o contexto da campanha.
+Este save não permite selecionar etapas.,,Este save não permite selecionar etapas.
+Esta etapa ainda não está disponível.,,Esta etapa ainda não está disponível.
+Histórico inicial indisponível.,,Histórico inicial indisponível.
+Seleção de etapas,,Seleção de etapas
+Não foi possível voltar à seleção de etapas.,,Não foi possível voltar à seleção de etapas.
+Não foi possível abrir o prólogo.,,Não foi possível abrir o prólogo.
+Não foi possível abrir o tutorial.,,Não foi possível abrir o tutorial.
+O atalho do tutorial é exclusivo de desenvolvimento.,,O atalho do tutorial é exclusivo de desenvolvimento.
+O slot precisa estar no prólogo para iniciar o teste.,,O slot precisa estar no prólogo para iniciar o teste.
+Expediente fora do fluxo disponível.,,Expediente fora do fluxo disponível.
+Informe o resultado consolidado do dia.,,Informe o resultado consolidado do dia.
+O expediente atual não corresponde ao checkpoint do slot.,,O expediente atual não corresponde ao checkpoint do slot.
+O resultado não corresponde à etapa do replay.,,O resultado não corresponde à etapa do replay.
+A etapa %s ainda não está disponível nesta versão.,,A etapa %s ainda não está disponível nesta versão.
+Selecione uma etapa da campanha concluída.,,Selecione uma etapa da campanha concluída.
+Falha ao abrir a etapa %s.,,Falha ao abrir a etapa %s.
+Campos do save ausentes ou desconhecidos.,,Campos do save ausentes ou desconhecidos.
+Versão de save inválida.,,Versão de save inválida.
+O identificador do arquivo não corresponde ao slot.,,O identificador do arquivo não corresponde ao slot.
+Datas do save inválidas.,,Datas do save inválidas.
+Checkpoint ou estado de conclusão inválido.,,Checkpoint ou estado de conclusão inválido.
+Checkpoint incompatível com a conclusão da campanha.,,Checkpoint incompatível com a conclusão da campanha.
+O histórico não corresponde ao checkpoint.,,O histórico não corresponde ao checkpoint.
+Resultado consolidado inválido no Dia %d.,,Resultado consolidado inválido no Dia %d.
+A conclusão da campanha exige uma fuga válida no Dia 5.,,A conclusão da campanha exige uma fuga válida no Dia 5.
+Histórico de checkpoints inválido.,,Histórico de checkpoints inválido.
+Checkpoint indisponível neste slot.,,Checkpoint indisponível neste slot.
+Slot fora do intervalo de 1 a 3.,,Slot fora do intervalo de 1 a 3.
+O replay não grava campanhas.,,O replay não grava campanhas.
+Marcador de exclusão inválido.,,Marcador de exclusão inválido.
+Slot excluído.,,Slot excluído.
+Save carregado. Backup protegido: ,,Save carregado. Backup protegido: 
+Dados recuperados do backup.,,Dados recuperados do backup.
+O caminho do save é um diretório.,,O caminho do save é um diretório.
+Arquivo de save ausente.,,Arquivo de save ausente.
+Falha ao abrir o save.,,Falha ao abrir o save.
+O save excede o limite de 1 MiB.,,O save excede o limite de 1 MiB.
+Falha ao ler o save completo.,,Falha ao ler o save completo.
+Codificação UTF-8 inválida.,,Codificação UTF-8 inválida.
+JSON do save vazio ou inválido.,,JSON do save vazio ou inválido.
+Versão de save incompatível.,,Versão de save incompatível.
+O slot já contém uma campanha.,,O slot já contém uma campanha.
+Escolha a próxima etapa da campanha.,,Escolha a próxima etapa da campanha.
+Esta etapa não consolida um dia.,,Esta etapa não consolida um dia.
+Campanha fora da conclusão do Dia 5.,,Campanha fora da conclusão do Dia 5.
+Informe uma fuga válida no Dia 5.,,Informe uma fuga válida no Dia 5.
+Falha ao criar o diretório de saves.,,Falha ao criar o diretório de saves.
+Falha ao preservar o save anterior.,,Falha ao preservar o save anterior.
+Falha ao confirmar o save.,,Falha ao confirmar o save.
+Os dados excedem o limite de 1 MiB.,,Os dados excedem o limite de 1 MiB.
+O caminho temporário é um diretório.,,O caminho temporário é um diretório.
+Falha ao liberar o caminho temporário.,,Falha ao liberar o caminho temporário.
+Falha ao abrir o temporário.,,Falha ao abrir o temporário.
+Falha ao gravar o temporário.,,Falha ao gravar o temporário.
+O temporário falhou na validação.,,O temporário falhou na validação.
+Falha ao abrir o diretório de saves.,,Falha ao abrir o diretório de saves.
+Caminho inválido: ,,Caminho inválido: 
+Falha ao confirmar a exclusão do slot.,,Falha ao confirmar a exclusão do slot.
+Slot excluído. Limpeza de arquivos pendente.,,Slot excluído. Limpeza de arquivos pendente.
+"Opa, boa tarde! Tenho uma entrega aqui pro... subsolo. É, subsolo mesmo. Pra falar a verdade, nem sabia que esse prédio tinha um. Mas foi o endereço que passaram pra mim. Consegue me mandar pra lá?",,"Opa, boa tarde! Tenho uma entrega aqui pro... subsolo. É, subsolo mesmo. Pra falar a verdade, nem sabia que esse prédio tinha um. Mas foi o endereço que passaram pra mim. Consegue me mandar pra lá?"
+Valeu! É rapidinho.,,Valeu! É rapidinho.
+Pediu o 4º andar? Negar acesso.,,Pediu o 4º andar? Negar acesso.
+Opa! Tenho uma entrega para a dona Marta. Ela disse que ia receber pessoalmente... onde eu deixo?,,Opa! Tenho uma entrega para a dona Marta. Ela disse que ia receber pessoalmente... onde eu deixo?
+Pediu o 3º andar? Negar acesso.,,Pediu o 3º andar? Negar acesso.
+"Opa, entrega para o andar... 3... beleza? Me joga lá!",,"Opa, entrega para o andar... 3... beleza? Me joga lá!"
+"Ah, antes que eu me esqueça: quem pedir o 5º andar hoje... mande para o subsolo. Não precisa explicar nada. Eles vão entender quando chegarem lá.",,"Ah, antes que eu me esqueça: quem pedir o 5º andar hoje... mande para o subsolo. Não precisa explicar nada. Eles vão entender quando chegarem lá."
+"Se alguém perguntar por um tal de Rogério, diga que ninguém com esse nome trabalha aqui. Nunca trabalhou. Entendido? Ótimo.",,"Se alguém perguntar por um tal de Rogério, diga que ninguém com esse nome trabalha aqui. Nunca trabalhou. Entendido? Ótimo."
+"O 4º andar está... indisponível. Negue o acesso a quem pedir. E se ouvir barulho vindo do elevador, finja que não ouviu.",,"O 4º andar está... indisponível. Negue o acesso a quem pedir. E se ouvir barulho vindo do elevador, finja que não ouviu."
+"Ninguém sobe para a Presidência hoje. O diretor está... ocupado. Quem pedir o 6º andar, mande para o subsolo. Ele vai descer para encontrá-los.",,"Ninguém sobe para a Presidência hoje. O diretor está... ocupado. Quem pedir o 6º andar, mande para o subsolo. Ele vai descer para encontrá-los."
+Quem vier ao RH hoje... mande direto para o 5º andar. A Pesquisa Avançada está precisando de voluntários. Eles não precisam saber disso.,,Quem vier ao RH hoje... mande direto para o 5º andar. A Pesquisa Avançada está precisando de voluntários. Eles não precisam saber disso.
+"Se ouvir alguém batendo de dentro do poço do elevador, não chame a manutenção. Isso é normal. Totalmente normal.",,"Se ouvir alguém batendo de dentro do poço do elevador, não chame a manutenção. Isso é normal. Totalmente normal."
+Sorria sempre. As câmeras gostam quando você sorri. E eu sempre vejo as câmeras.,,Sorria sempre. As câmeras gostam quando você sorri. E eu sempre vejo as câmeras.
+"Excelente trabalho por hoje! ... Mas... você deixou aquele entregador ir para o terceiro andar, certo?... Tudo bem... você não sabia!",,"Excelente trabalho por hoje! ... Mas... você deixou aquele entregador ir para o terceiro andar, certo?... Tudo bem... você não sabia!"
+"Os servidores do 3º andar estão... ocupados hoje. Negue o acesso a quem pedir. Se alguém insistir, diga que o sistema está fora do ar. Ele está. De certa forma.",,"Os servidores do 3º andar estão... ocupados hoje. Negue o acesso a quem pedir. Se alguém insistir, diga que o sistema está fora do ar. Ele está. De certa forma."
+"O refeitório fechou para dedetização. Quem pedir o 1º andar, mande para o subsolo. Lá embaixo também tem... comida.",,"O refeitório fechou para dedetização. Quem pedir o 1º andar, mande para o subsolo. Lá embaixo também tem... comida."
+"O Marketing não vai receber ninguém hoje. Quem pedir o 4º andar, mande para o RH. Eles têm umas perguntas para fazer.",,"O Marketing não vai receber ninguém hoje. Quem pedir o 4º andar, mande para o RH. Eles têm umas perguntas para fazer."
+"Se alguém perguntar pela recepcionista anterior, diga que ela foi promovida. Para um andar mais baixo.",,"Se alguém perguntar pela recepcionista anterior, diga que ela foi promovida. Para um andar mais baixo."
+"Se o botão S do painel acender sozinho, não aperte. Ele só está... chamando.",,"Se o botão S do painel acender sozinho, não aperte. Ele só está... chamando."
+"Conte quantos sobem e quantos descem. Se os números não baterem, não conte para ninguém.",,"Conte quantos sobem e quantos descem. Se os números não baterem, não conte para ninguém."
+"Ah, quase me esqueço! Hoje chega uma entrega para mim. Quando o entregador perguntar pela Marta, mande ele direto para o subsolo. Eu vou estar esperando lá embaixo... estou morrendo de fome.",,"Ah, quase me esqueço! Hoje chega uma entrega para mim. Quando o entregador perguntar pela Marta, mande ele direto para o subsolo. Eu vou estar esperando lá embaixo... estou morrendo de fome."
+"Bom dia! Que bom que você voltou... nem todo mundo volta, sabia? Hoje é igualzinho a ontem. Bom... quase igual. Fique de olho na prancheta.",,"Bom dia! Que bom que você voltou... nem todo mundo volta, sabia? Hoje é igualzinho a ontem. Bom... quase igual. Fique de olho na prancheta."
+"Ah, oi! Não repara na bagunça... é katchup! Muito katchup. O entregador trouxe meu lanche e eu me empolguei um pouquinho. Ele já saiu? Não vai mais precisar fazer entregas. Ótimo trabalho hoje, você seguiu as regras direitinho!",,"Ah, oi! Não repara na bagunça... é katchup! Muito katchup. O entregador trouxe meu lanche e eu me empolguei um pouquinho. Ele já saiu? Não vai mais precisar fazer entregas. Ótimo trabalho hoje, você seguiu as regras direitinho!"
+Dois dias e você já está errando? Que pena... Vamos começar o dia de novo. Eu tenho todo o tempo do mundo.,,Dois dias e você já está errando? Que pena... Vamos começar o dia de novo. Eu tenho todo o tempo do mundo.
+"Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?",,"Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?"
+"O RH está em... reestruturação. Quem pedir o 2º andar, mande esperar no refeitório. Vão esperar bastante.",,"O RH está em... reestruturação. Quem pedir o 2º andar, mande esperar no refeitório. Vão esperar bastante."
+"O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário.",,"O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário."
+"A TI se mudou para a Pesquisa Avançada. Quem pedir o 3º andar, mande para o 5º. Eles... se adaptaram bem.",,"A TI se mudou para a Pesquisa Avançada. Quem pedir o 3º andar, mande para o 5º. Eles... se adaptaram bem."
+O refeitório está interditado hoje. Negue quem pedir o 1º andar. E não pergunte qual é o cardápio.,,O refeitório está interditado hoje. Negue quem pedir o 1º andar. E não pergunte qual é o cardápio.
+"Se sentir um cheiro forte de produto de limpeza, é normal. Muito normal. Respire pela boca.",,"Se sentir um cheiro forte de produto de limpeza, é normal. Muito normal. Respire pela boca."
+"Se alguém perguntar pelo entregador de ontem, a gente nunca teve entregador. Nunca.",,"Se alguém perguntar pelo entregador de ontem, a gente nunca teve entregador. Nunca."
+Não abra a gaveta de baixo da sua mesa. Ela é minha. O que tem dentro também.,,Não abra a gaveta de baixo da sua mesa. Ela é minha. O que tem dentro também.
+"Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo.",,"Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo."
+Seu Tião (zelador): autorizado a ir ao Subsolo.,,Seu Tião (zelador): autorizado a ir ao Subsolo.
+"Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele.",,"Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele."
+"Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro.",,"Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro."
+Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo.,,Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo.
+Bom dia! Que alegria ter você aqui na nossa equipe! O trabalho é super tranquilo: tudo o que você precisa fazer é ouvir para onde o visitante quer ir e apertar o botão correto no painel.,,Bom dia! Que alegria ter você aqui na nossa equipe! O trabalho é super tranquilo: tudo o que você precisa fazer é ouvir para onde o visitante quer ir e apertar o botão correto no painel.
+Excelente trabalho por hoje! Você pegou o jeito muito rápido. Descanse um pouco e até amanhã!,,Excelente trabalho por hoje! Você pegou o jeito muito rápido. Descanse um pouco e até amanhã!
+"Você tinha um trabalho tão simples... mas falhou. Vamos tentar de novo, certo?",,"Você tinha um trabalho tão simples... mas falhou. Vamos tentar de novo, certo?"
+A abertura precisa de três viagens comuns elegíveis para sabotagem.,,A abertura precisa de três viagens comuns elegíveis para sabotagem.
+fora da fila de %d atendimentos,,fora da fila de %d atendimentos
+marcos devem estar em ordem crescente ou coincidir,,marcos devem estar em ordem crescente ou coincidir
+faltam vagas distintas ou regras de origens distintas para cobrir todos os marcos,,faltam vagas distintas ou regras de origens distintas para cobrir todos os marcos
+sem visita comum após o anúncio,,sem visita comum após o anúncio
+sem combinação de fala e regra com efeito após o anúncio,,sem combinação de fala e regra com efeito após o anúncio
+Marco %d (%d atendimentos concluídos): %s.,,Marco %d (%d atendimentos concluídos): %s.
+"Seis meses sem emprego. As contas não esperam, e o dinheiro guardado acabou na semana passada.",,"Seis meses sem emprego. As contas não esperam, e o dinheiro guardado acabou na semana passada."
+"Então chegou o e-mail: ""Vaga de recepcionista. Início imediato. Não é necessária experiência.""",,"Então chegou o e-mail: ""Vaga de recepcionista. Início imediato. Não é necessária experiência."""
+Um prédio comercial comum no centro da cidade. Seis andares. Salário acima da média.,,Um prédio comercial comum no centro da cidade. Seis andares. Salário acima da média.
+Bom demais para ser verdade. Mas você não estava em posição de fazer perguntas.,,Bom demais para ser verdade. Mas você não estava em posição de fazer perguntas.
+"Bom dia! Você deve ser a nova recepcionista. Eu sou a Marta, supervisora do prédio. Que alegria ter você aqui!",,"Bom dia! Você deve ser a nova recepcionista. Eu sou a Marta, supervisora do prédio. Que alegria ter você aqui!"
+O trabalho é simples: cada visitante chega ao balcão e diz para onde quer ir. A fala dele aparece aqui.,,O trabalho é simples: cada visitante chega ao balcão e diz para onde quer ir. A fala dele aparece aqui.
+"Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar. Use a seta para virar a página.",,"Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar. Use a seta para virar a página."
+"As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então leia sempre.",,"As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então leia sempre."
+"Depois é só escolher o andar no painel do elevador, ou negar o acesso.",,"Depois é só escolher o andar no painel do elevador, ou negar o acesso."
+"Ah, e o subsolo... ninguém desce lá. A não ser que eu peça, é claro.",,"Ah, e o subsolo... ninguém desce lá. A não ser que eu peça, é claro."
+Vou estar sempre de olho em você. Bom trabalho!,,Vou estar sempre de olho em você. Bom trabalho!
+Narração,,Narração
+[Espaço] continuar,,[Espaço] continuar
+Pular tutorial [Esc],,Pular tutorial [Esc]
+"Me manda pro andar 1, esqueci minha garrafa d'água na sala de descanso.",,"Me manda pro andar 1, esqueci minha garrafa d'água na sala de descanso."
+"Primeiro andar, por gentileza! Combinei de almoçar com uma colega.",,"Primeiro andar, por gentileza! Combinei de almoçar com uma colega."
+"Vou lá no refeitório tomar um cafezinho rápido, por favor.",,"Vou lá no refeitório tomar um cafezinho rápido, por favor."
+"Aperta o primeiro andar? Se eu não tomar um café nos próximos 30 segundos, vou começar a responder os e-mails com honestidade.",,"Aperta o primeiro andar? Se eu não tomar um café nos próximos 30 segundos, vou começar a responder os e-mails com honestidade."
+"Segundo andar, por favor. Vim assinar a papelada da minha contratação.",,"Segundo andar, por favor. Vim assinar a papelada da minha contratação."
+Olá! Tenho uma entrevista marcada lá no setor de RH agora.,,Olá! Tenho uma entrevista marcada lá no setor de RH agora.
+Preciso falar com a Contabilidade sobre um reembolso de despesas.,,Preciso falar com a Contabilidade sobre um reembolso de despesas.
+"Meu gato comeu a chave do meu carro, preciso ir correndo no RH ver se aceitam foto do raio-x como justificativa de atraso.",,"Meu gato comeu a chave do meu carro, preciso ir correndo no RH ver se aceitam foto do raio-x como justificativa de atraso."
+Preciso ir nos desenvolvedores... A inteligência artificial que criaram começou a mandar figurinha de bom dia no grupo da gerência.,,Preciso ir nos desenvolvedores... A inteligência artificial que criaram começou a mandar figurinha de bom dia no grupo da gerência.
+"Me manda pro 3º andar... O suporte mandou eu 'reiniciar o modem', eu puxei o cabo geral da parede e acho que derrubei a internet de três bairros.",,"Me manda pro 3º andar... O suporte mandou eu 'reiniciar o modem', eu puxei o cabo geral da parede e acho que derrubei a internet de três bairros."
+"Terceiro andar! O servidor caiu e, aparentemente, a culpa é minha porque fui o último a olhar pra ele.",,"Terceiro andar! O servidor caiu e, aparentemente, a culpa é minha porque fui o último a olhar pra ele."
+Preciso ir na TI. Meu computador atualizou sozinho durante a noite e agora está todo em alemão.,,Preciso ir na TI. Meu computador atualizou sozinho durante a noite e agora está todo em alemão.
+"Quarto andar, por favor! A reunião com a agência de publicidade já vai começar.",,"Quarto andar, por favor! A reunião com a agência de publicidade já vai começar."
+Aperta o quarto andar! Alguém da equipe postou um meme de 2012 na conta oficial da empresa e os comentários estão um campo de guerra.,,Aperta o quarto andar! Alguém da equipe postou um meme de 2012 na conta oficial da empresa e os comentários estão um campo de guerra.
+"Quarto andar, por favor. Trouxe a prova do panfleto novo... e alguém escreveu 'promossão' com dois S.",,"Quarto andar, por favor. Trouxe a prova do panfleto novo... e alguém escreveu 'promossão' com dois S."
+"Marketing, por favor! Me chamaram para gravar um vídeo institucional... sorrindo por oito horas seguidas.",,"Marketing, por favor! Me chamaram para gravar um vídeo institucional... sorrindo por oito horas seguidas."
+"Quinto andar, por favor. Vou ajudar a organizar o Arquivo Morto. Trouxe máscara, luvas e uma playlist de três horas.",,"Quinto andar, por favor. Vou ajudar a organizar o Arquivo Morto. Trouxe máscara, luvas e uma playlist de três horas."
+Vou para a Pesquisa Avançada. O experimento de hoje é descobrir por que a impressora só funciona quando ninguém precisa dela.,,Vou para a Pesquisa Avançada. O experimento de hoje é descobrir por que a impressora só funciona quando ninguém precisa dela.
+"Quinto andar, no Arquivo Morto. Preciso achar uma nota fiscal de 2009 e só sei que a pasta é bege. Todas são bege.",,"Quinto andar, no Arquivo Morto. Preciso achar uma nota fiscal de 2009 e só sei que a pasta é bege. Todas são bege."
+Vou devolver uns livros para o Arquivo... com só três anos de atraso. Acho que ninguém percebeu.,,Vou devolver uns livros para o Arquivo... com só três anos de atraso. Acho que ninguém percebeu.
+"Sexto andar, por favor. Vou apresentar o orçamento para a diretoria e ensaiei o discurso no espelho a semana inteira.",,"Sexto andar, por favor. Vou apresentar o orçamento para a diretoria e ensaiei o discurso no espelho a semana inteira."
+"Vou para a Presidência. Trouxe os relatórios trimestrais que ninguém leu, mas todo mundo assinou.",,"Vou para a Presidência. Trouxe os relatórios trimestrais que ninguém leu, mas todo mundo assinou."
+Me leva ao último andar? Tenho reunião com a diretoria e acabei de perceber que esqueci a gravata.,,Me leva ao último andar? Tenho reunião com a diretoria e acabei de perceber que esqueci a gravata.
+Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.,,Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.
+"Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe.",,"Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe."
+"Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo.",,"Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo."
+"Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta.",,"Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
+"RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?",,"RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?"
+Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.,,Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.
+Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.,,Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.
+Terceiro andar. Meu computador fez um barulho estranho e eu fiz o que qualquer um faria: tirei da tomada.,,Terceiro andar. Meu computador fez um barulho estranho e eu fiz o que qualquer um faria: tirei da tomada.
+"TI, por favor. Esqueci a senha. De novo. Era a mesma da anterior com um ponto de exclamação.",,"TI, por favor. Esqueci a senha. De novo. Era a mesma da anterior com um ponto de exclamação."
+Terceiro andar. Trouxe café para o pessoal dos servidores. É o único jeito de eles atenderem rápido.,,Terceiro andar. Trouxe café para o pessoal dos servidores. É o único jeito de eles atenderem rápido.
+"Quarto andar. Tenho uma reunião de 'alinhamento estratégico'. Ninguém sabe o que é, mas tem pão de queijo.",,"Quarto andar. Tenho uma reunião de 'alinhamento estratégico'. Ninguém sabe o que é, mas tem pão de queijo."
+"Marketing, por favor. Vim apresentar o logo novo. É o antigo, só que azul.",,"Marketing, por favor. Vim apresentar o logo novo. É o antigo, só que azul."
+"Quarto andar. Sou da imprensa, vim cobrir o lançamento da campanha nova... ou era amanhã?",,"Quarto andar. Sou da imprensa, vim cobrir o lançamento da campanha nova... ou era amanhã?"
+"Quinto andar. Preciso de uma pasta de 2009 do arquivo morto. Ninguém sabe o que tem nela, mas o chefe quer.",,"Quinto andar. Preciso de uma pasta de 2009 do arquivo morto. Ninguém sabe o que tem nela, mas o chefe quer."
+"Pesquisa Avançada, por favor. Sou o estagiário novo. Me disseram para trazer jaleco e coragem.",,"Pesquisa Avançada, por favor. Sou o estagiário novo. Me disseram para trazer jaleco e coragem."
+Quinto andar. Vim devolver um processo que peguei emprestado... há três anos.,,Quinto andar. Vim devolver um processo que peguei emprestado... há três anos.
+Sexto andar. Fui chamado na sala do diretor. Deve ser elogio. Com certeza é elogio.,,Sexto andar. Fui chamado na sala do diretor. Deve ser elogio. Com certeza é elogio.
+"Presidência, por favor. Ensaiei a apresentação para o diretor no espelho a manhã inteira.",,"Presidência, por favor. Ensaiei a apresentação para o diretor no espelho a manhã inteira."
+"Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números.",,"Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números."
+Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.,,Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.
+"Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito.",,"Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito."
+Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.,,Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.
+Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.,,Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.
+"RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.",,"RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito."
+Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.,,Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.
+"Terceiro andar. A impressora diz 'erro desconhecido'. Eu também não conheço ela, então estamos quites.",,"Terceiro andar. A impressora diz 'erro desconhecido'. Eu também não conheço ela, então estamos quites."
+"TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto.",,"TI, por favor. Meu mouse está andando sozinho. Ou é vírus ou é o estagiário pelo acesso remoto."
+Terceiro andar. Vim buscar meu notebook. Faz duas semanas que ele está 'quase pronto'.,,Terceiro andar. Vim buscar meu notebook. Faz duas semanas que ele está 'quase pronto'.
+Quarto andar. Vim gravar o vídeo institucional. Me pediram para 'sorrir com os olhos'.,,Quarto andar. Vim gravar o vídeo institucional. Me pediram para 'sorrir com os olhos'.
+"Marketing, por favor. Trouxe as camisetas do evento. Vieram todas tamanho GG.",,"Marketing, por favor. Trouxe as camisetas do evento. Vieram todas tamanho GG."
+"Quarto andar. Reunião de brainstorm. Eu sou o 'storm', pelo visto.",,"Quarto andar. Reunião de brainstorm. Eu sou o 'storm', pelo visto."
+"Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes.",,"Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes."
+"Pesquisa Avançada, por favor. Vim buscar os resultados do teste. Espero que tenha dado positivo. Ou negativo. Sei lá.",,"Pesquisa Avançada, por favor. Vim buscar os resultados do teste. Espero que tenha dado positivo. Ou negativo. Sei lá."
+Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.,,Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.
+Sexto andar. O diretor quer saber por que o cafezinho mudou de marca. Eu sou o culpado.,,Sexto andar. O diretor quer saber por que o cafezinho mudou de marca. Eu sou o culpado.
+"Presidência, por favor. Vim entregar a agenda da semana. Tem reunião até no domingo.",,"Presidência, por favor. Vim entregar a agenda da semana. Tem reunião até no domingo."
+Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.,,Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.
+"Bom dia! Por favor, libere o 1º Andar para mim.",,"Bom dia! Por favor, libere o 1º Andar para mim."
+"Com licença, vim para o horário de almoço no refeitório.",,"Com licença, vim para o horário de almoço no refeitório."
+"Tomei seis expressos duplos, comecei a tremer e mandei a demissão sem querer por e-mail. Preciso de subir ao RH para cancelar isso antes que vejam!",,"Tomei seis expressos duplos, comecei a tremer e mandei a demissão sem querer por e-mail. Preciso de subir ao RH para cancelar isso antes que vejam!"
+Olá... vim para uma entrevista de emprego no Recursos Humanos.,,Olá... vim para uma entrevista de emprego no Recursos Humanos.
+Segundo andar... acho que vão me demitir...,,Segundo andar... acho que vão me demitir...
+"Bom dia! Por favor, libere o 3º Andar.",,"Bom dia! Por favor, libere o 3º Andar."
+"Olá, preciso subir para o terceiro andar para atualizar os servidores",,"Olá, preciso subir para o terceiro andar para atualizar os servidores"
+Me falaram que o código só compila se a equipe de TI estiver a operar à base de cafeína pura. Mande-me para a Tecnologia antes que comecem a tremer!,,Me falaram que o código só compila se a equipe de TI estiver a operar à base de cafeína pura. Mande-me para a Tecnologia antes que comecem a tremer!
+Júlia,,Júlia
+Cleide,,Cleide
+Panqueca,,Panqueca
+Mariana,,Mariana
+Cristina,,Cristina
+Raquel,,Raquel
+Socorro,,Socorro
+Paula,,Paula
+Lara,,Lara
+Joana,,Joana
+Marianne,,Marianne
+Moranga,,Moranga
+Beatriz,,Beatriz
+Juliette,,Juliette
+Márcia,,Márcia
+Feminino,,Feminino
+Masculino,,Masculino
+Analista,,Analista
+Contador,,Contador
+"Se eu não levar esta garrafa térmica cheia de café para os programadores do 3º andar, o sistema inteiro da empresa cai antes do meio-dia.",,"Se eu não levar esta garrafa térmica cheia de café para os programadores do 3º andar, o sistema inteiro da empresa cai antes do meio-dia."
+Oi. Uma entrega para o Andar 2...,,Oi. Uma entrega para o Andar 2...
+Opa! Falaram que eu tinha que deixar a entrega no andar 1.,,Opa! Falaram que eu tinha que deixar a entrega no andar 1.
+Andar 3.,,Andar 3.
+Uma entrega para a galera da TI...,,Uma entrega para a galera da TI...
+Opa. Entrega... Pediram pra deixar na área de comidas.,,Opa. Entrega... Pediram pra deixar na área de comidas.
+Uma entrega para o diretor Manfredo. ,,Uma entrega para o diretor Manfredo. 
+Entrega para o senhor Lucas do RH.,,Entrega para o senhor Lucas do RH.
+"Entrega para o Maurício, dos Recursos Humanos.",,"Entrega para o Maurício, dos Recursos Humanos."
+Entregador Maurício,,Entregador Maurício
+Entregador Alex,,Entregador Alex
+Entregador Lucas,,Entregador Lucas
+Entregador Mário,,Entregador Mário
+Entregador Golias,,Entregador Golias
+Entregador Juca,,Entregador Juca
+Entregador Pontes,,Entregador Pontes
+Entregador,,Entregador
+Seu Tião,,Seu Tião
+Faxineiro,,Faxineiro
+Entregador Lucas ,,Entregador Lucas 
+Visitante,,Visitante
+Carlos,,Carlos
+João,,João
+Pedro,,Pedro
+Rafael,,Rafael
+Marcos,,Marcos
+Paulo,,Paulo
+André,,André
+Bruno,,Bruno
+Felipe,,Felipe
+Gabriel,,Gabriel
+Thiago,,Thiago
+Rodrigo,,Rodrigo
+Daniel,,Daniel
+Gustavo,,Gustavo
+Eduardo,,Eduardo
+Fernando,,Fernando
+Ricardo,,Ricardo
+Roberto,,Roberto
+Sérgio,,Sérgio
+Antônio,,Antônio
+José,,José
+Luiz,,Luiz
+Márcio,,Márcio
+Renato,,Renato
+Vinícius,,Vinícius
+Leonardo,,Leonardo
+Diego,,Diego
+Fábio,,Fábio
+Henrique,,Henrique
+Créditos,Credits,Créditos
+Coffee & Games Studios,,Coffee & Games Studios
+Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n,,Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n
+Clara - Artista\nMari - UI/UX Designer,,Clara - Artista\nMari - UI/UX Designer
+Epílogo,,Epílogo
+Fim.,,Fim.
+ENTERPRISE PROTOCOL,,ENTERPRISE PROTOCOL
+Elevator Protocol,,Elevator Protocol
+Coffe&Games,,Coffe&Games
+ELEVATOR\nPROTOCOL,,ELEVATOR\nPROTOCOL
+Iniciar,Start,Iniciar
+Configurações,Settings,Configurações
+Sair,Quit,Sair
+Áudio,Audio,Áudio
+Volume geral,Master volume,Volume geral
+Volume da música,Music volume,Volume da música
+Volume dos efeitos,Effects volume,Volume dos efeitos
+Vídeo,Video,Vídeo
+Modo de exibição,Display mode,Modo de exibição
+Resolução da janela,Window resolution,Resolução da janela
+VSync,,VSync
+Tela cheia usa a resolução da área de trabalho.,Fullscreen uses the desktop resolution.,Tela cheia usa a resolução da área de trabalho.
+Gráficos,Graphics,Gráficos
+Predefinição,Preset,Predefinição
+Qualidade das sombras,Shadow quality,Qualidade das sombras
+Ajusta o detalhe dos mapas de sombra.,Adjusts shadow map detail.,Ajusta o detalhe dos mapas de sombra.
+Antialiasing,,Antialiasing
+Suaviza bordas. Original da cena mantém o ajuste de cada ambiente.,Smooths edges. Scene default keeps each area's own setting.,Suaviza bordas. Original da cena mantém o ajuste de cada ambiente.
+Escala de renderização,Render scale,Escala de renderização
+Ajusta a resolução interna da cena 3D.,Adjusts the internal resolution of the 3D scene.,Ajusta a resolução interna da cena 3D.
+A escala 3D preserva a nitidez da interface.,The 3D scale keeps the interface sharp.,A escala 3D preserva a nitidez da interface.
+Efeitos visuais ›,Visual effects ›,Efeitos visuais ›
+Efeitos visuais,Visual effects,Efeitos visuais
+Granulação,Film grain,Granulação
+"Ajusta a granulação ambiente do menu, do tutorial e da recepção.","Adjusts the film grain of the menu, tutorial and reception.","Ajusta a granulação ambiente do menu, do tutorial e da recepção."
+100% mantém a intensidade original deste efeito.,100% keeps this effect's original strength.,100% mantém a intensidade original deste efeito.
+Dithering,,Dithering
+Ajusta o padrão retrô de pontos do menu urbano.,Adjusts the retro dot pattern of the city menu.,Ajusta o padrão retrô de pontos do menu urbano.
+Vinheta,Vignette,Vinheta
+"Ajusta o escurecimento ambiente das bordas no menu, no tutorial e na recepção.","Adjusts the edge darkening in the menu, tutorial and reception.","Ajusta o escurecimento ambiente das bordas no menu, no tutorial e na recepção."
+Correção de cores,Color grading,Correção de cores
+Ajusta a intensidade da paleta do menu urbano.,Adjusts the palette strength of the city menu.,Ajusta a intensidade da paleta do menu urbano.
+Dithering e correção de cores\nsó no menu urbano.,Dithering and color grading\nonly in the city menu.,Dithering e correção de cores\nsó no menu urbano.
+‹ Qualidade,‹ Quality,‹ Qualidade
+Teclado,Keyboard,Teclado
+Interagir no balcão,Use the desk,Interagir no balcão
+Olhar para os lados,Look around,Olhar para os lados
+Girar a câmera na recepção,Turn the camera in the reception,Girar a câmera na recepção
+A,,A
+D,,D
+ou,or,ou
+Avançar falas,Advance dialogue,Avançar falas
+Enter,,Enter
+"Fechar, pausar ou pular a introdução","Close, pause or skip the intro","Fechar, pausar ou pular a introdução"
+Esc,,Esc
+Navegar no menu,Navigate the menu,Navegar no menu
+Tab,,Tab
+Controles,Controllers,Controles
+Em breve,Coming soon,Em breve
+Voltar,Back,Voltar
+Padrões,Defaults,Padrões
+Aplicar,Apply,Aplicar
+Game Designer\ne Programador,Game Designer\nand Programmer,Game Designer\ne Programador
+Programador,Programmer,Programador
+"Programador,\nMúsico e SFX","Programmer,\nMusic and SFX","Programador,\nMúsico e SFX"
+Clara,,Clara
+Artista 2D,2D Artist,Artista 2D
+Mari,,Mari
+UI/UX e\n3D Designer,UI/UX and\n3D Designer,UI/UX e\n3D Designer
+Redes da equipe,Team links,Redes da equipe
+Acompanhe nossos projetos,Follow our projects,Acompanhe nossos projetos
+Abrir Linktree,Open Linktree,Abrir Linktree
+Não foi possível abrir o navegador.,Could not open the browser.,Não foi possível abrir o navegador.
+Deseja sair do jogo?,Quit the game?,Deseja sair do jogo?
+Sim,Yes,Sim
+Não,No,Não
+Opções,Options,Opções
+TELA CHEIA,FULLSCREEN,TELA CHEIA
+Volume Geral,Master Volume,Volume Geral
+Volume Música,Music Volume,Volume Música
+Efeitos sonoros,Sound effects,Efeitos sonoros
+PAUSADO,PAUSED,PAUSADO
+VOLTAR,BACK,VOLTAR
+CONTINUAR,CONTINUE,CONTINUAR
+OPÇÕES,OPTIONS,OPÇÕES
+MENU PRINCIPAL,MAIN MENU,MENU PRINCIPAL
+SAIR DO JOGO,QUIT GAME,SAIR DO JOGO
+Selecionar save,Select save,Selecionar save
+‹  Voltar,‹  Back,‹  Voltar
+SLOT  01,,SLOT  01
+Excluir save,Delete save,Excluir save
+Excluir este save?,Delete this save?,Excluir este save?
+Cancelar,Cancel,Cancelar
+Excluir,Delete,Excluir
+SELECIONAR ETAPA,SELECT STAGE,SELECIONAR ETAPA
+MERCADO DO PÁTIO,,MERCADO DO PÁTIO
+PADARIA SANTA ROSA,,PADARIA SANTA ROSA
+PARE,,PARE
+PONTO DE ÔNIBUS,,PONTO DE ÔNIBUS
+JANELA,WINDOWED,JANELA
+"Três dias de trabalho. Três dias de visitantes, regras estranhas e um elevador que insistia em descer.",,"Três dias de trabalho. Três dias de visitantes, regras estranhas e um elevador que insistia em descer."
+"Na sexta-feira, um e-mail: ""Parabéns! Seu período de experiência foi concluído. Bem-vindo à família. — Marta""",,"Na sexta-feira, um e-mail: ""Parabéns! Seu período de experiência foi concluído. Bem-vindo à família. — Marta"""
+O entregador nunca mais apareceu. O Seu Tião também não. Ninguém no prédio parecia se lembrar deles.,,O entregador nunca mais apareceu. O Seu Tião também não. Ninguém no prédio parecia se lembrar deles.
+"Mas o salário caiu na conta, certinho. E, depois de seis meses sem emprego... quem é você para fazer perguntas?",,"Mas o salário caiu na conta, certinho. E, depois de seis meses sem emprego... quem é você para fazer perguntas?"
+"Segunda-feira, oito horas. A Marta está esperando.",,"Segunda-feira, oito horas. A Marta está esperando."
+Arte e Sprites,Art and Sprites,Arte e Sprites
+Interface (UI/UX),,Interface (UI/UX)
+Música e efeitos sonoros,Music and sound effects,Música e efeitos sonoros
+Game Design,,Game Design
+Programação,Programming,Programação
+Texturas,Textures,Texturas
+ambientCG (CC0 1.0),,ambientCG (CC0 1.0)
+Feito para a,Made for,Feito para a
+GameJamPlus 2026/27,,GameJamPlus 2026/27
+Tema: Something's Off,,Tema: Something's Off
+Feito com,Made with,Feito com
+Godot Engine,,Godot Engine
+Nenhum entregador foi ferido na produção deste jogo.,,Nenhum entregador foi ferido na produção deste jogo.
+(A Marta garante.),,(A Marta garante.)
+Obrigado por jogar!,Thanks for playing!,Obrigado por jogar!
+[Esc] pular,[Esc] skip,[Esc] pular
+O slot mudou. Selecione novamente.,The slot changed. Select it again.,O slot mudou. Selecione novamente.
+Não foi possível criar a campanha.,Could not create the campaign.,Não foi possível criar a campanha.
+Não foi possível carregar o save.,Could not load the save.,Não foi possível carregar o save.
+Este save está corrompido.,This save is corrupted.,Este save está corrompido.
+Esta versão do save não é compatível.,This save version is not compatible.,Esta versão do save não é compatível.
+Não foi possível excluir o save.,Could not delete the save.,Não foi possível excluir o save.
+Campanha excluída.,Campaign deleted.,Campanha excluída.
+Campanha excluída. Limpeza de arquivos pendente.,Campaign deleted. File cleanup pending.,Campanha excluída. Limpeza de arquivos pendente.
+Janela,Windowed,Janela
+Tela cheia,Fullscreen,Tela cheia
+Desativado,Off,Desativado
+Ativado,On,Ativado
+Personalizada,Custom,Personalizada
+%d × %d,,%d × %d
+Áudio restaurado. Use Aplicar para confirmar as demais opções.,Audio restored. Use Apply to confirm the other options.,Áudio restaurado. Use Aplicar para confirmar as demais opções.
+Ligado,On,Ligado
+Desligado,Off,Desligado
+Use Aplicar para confirmar os efeitos.,Use Apply to confirm the effects.,Use Aplicar para confirmar os efeitos.
+Use Aplicar para confirmar os gráficos.,Use Apply to confirm the graphics.,Use Aplicar para confirmar os gráficos.
+Áudio aplicado nesta sessão. Falha ao salvar.,Audio applied for this session. Saving failed.,Áudio aplicado nesta sessão. Falha ao salvar.
+Use Aplicar para testar o vídeo.,Use Apply to test the video settings.,Use Aplicar para testar o vídeo.
+Vídeo recusado. A tela mostra os valores atuais.,Video settings refused. The screen shows the current values.,Vídeo recusado. A tela mostra os valores atuais.
+Preferências salvas.,Preferences saved.,Preferências salvas.
+Preferências aplicadas nesta sessão. Falha ao salvar.,Preferences applied for this session. Saving failed.,Preferências aplicadas nesta sessão. Falha ao salvar.
+Baixa,Low,Baixa
+Média,Medium,Média
+Alta,High,Alta
+Original da cena,Scene default,Original da cena
+FXAA,,FXAA
+MSAA 2x,,MSAA 2x
+MSAA 4x,,MSAA 4x
+Urban horizon atlas,,Urban horizon atlas
+Prólogo,Prologue,Prólogo
+Tutorial,,Tutorial
+Dia 2,Day 2,Dia 2
+Dia 3,Day 3,Dia 3
+Dia 4,Day 4,Dia 4
+Dia 5,Day 5,Dia 5
+Novo jogo,New game,Novo jogo
+Save corrompido,Corrupted save,Save corrompido
+Versão incompatível,Incompatible version,Versão incompatível
+Etapa desconhecida,Unknown stage,Etapa desconhecida
+Campanha concluída,Campaign completed,Campanha concluída
+Selecionar etapa,Select stage,Selecionar etapa
+Continuar,Continue,Continuar
+Etapa indisponível,Stage unavailable,Etapa indisponível
+%s · Backup recuperado,%s · Backup restored,%s · Backup recuperado
+Backup recuperado,Backup restored,Backup recuperado
+Etapa indisponível · backup,Stage unavailable · backup,Etapa indisponível · backup
+Save inacessível,Save unreadable,Save inacessível
+SLOT  %02d,,SLOT  %02d
+%s · %s,,%s · %s
+ · %s,, · %s
+Excluir save do slot %d,Delete save in slot %d,Excluir save do slot %d
+ELEVADOR %02d,ELEVATOR %02d,ELEVADOR %02d

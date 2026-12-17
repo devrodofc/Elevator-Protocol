@@ -13,5 +13,5 @@ extends Resource
 ## Texto do andar como aparece no livro: "1º andar" ou "Subsolo".
 func andar_texto() -> String:
 	if andar < 0:
-		return "Subsolo"
-	return "%dº andar" % andar
+		return tr("Subsolo")
+	return tr("%dº andar") % andar

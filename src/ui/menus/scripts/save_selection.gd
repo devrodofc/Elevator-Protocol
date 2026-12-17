@@ -116,7 +116,7 @@ func _presentation(entry: Dictionary, state: int, checkpoint: String) -> Diction
 				label.detail = "Etapa indisponível"
 			if state == CampaignSaveStore.Status.RECOVERED:
 				if completed:
-					label.detail = "%s · Backup recuperado" % stage
+					label.detail = tr("%s · Backup recuperado") % tr(stage)
 				else:
 					label.detail = "Backup recuperado" if available else "Etapa indisponível · backup"
 		_:

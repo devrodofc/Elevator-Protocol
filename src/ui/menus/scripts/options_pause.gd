@@ -10,6 +10,7 @@ const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
 
 @onready var fullscreen_button: LinkButton = $Fullscreen
 @onready var back_button: LinkButton = $Back
+@onready var language_option: OptionButton = $Language
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 	fullscreen_button.pressed.connect(_toggle_fullscreen)
 	back_button.pressed.connect(_go_back)
+	Locale.bind_selector(language_option)
 	
 
 	refresh()

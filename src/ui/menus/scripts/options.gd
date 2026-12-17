@@ -15,6 +15,7 @@ const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
 @onready var master_slider: HSlider = $MasterVolume
 @onready var music_slider: HSlider = $MusicVolume
 @onready var sfx_slider: HSlider = $SFXVolume
+@onready var language_option: OptionButton = $Language
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_load_volume(master_slider, "Master")
 	_load_volume(music_slider, "Music")
 	_load_volume(sfx_slider, "SFX")
+	Locale.bind_selector(language_option)
 
 	# Conecta os botões
 

@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func show_stages(slot: int, problems: Dictionary, focus_stage: String) -> void:
-	_elevator.text = "ELEVADOR %02d" % slot
+	_elevator.text = tr("ELEVADOR %02d") % slot
 	set_feedback("")
 	var focus_order: Array[Button] = []
 	for entry in _buttons:

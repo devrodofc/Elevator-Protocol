@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Locale="*res://autoload/locale/locale.gd"
 Dialogue="*res://autoload/dialogue/dialogue.tscn"
 SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
 CampaignRun="*res://src/gameplay/saves/campaign_run.gd"
@@ -45,6 +46,10 @@ hack_level2={
 "deadzone": 0.2,
 "events": []
 }
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.pt_BR.translation")
 
 [rendering]
 

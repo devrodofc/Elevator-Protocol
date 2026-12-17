@@ -27,6 +27,7 @@ var _fade: Tween
 @onready var _mode: OptionButton = _video_rows.get_node("Mode/Value")
 @onready var _resolution: OptionButton = _video_rows.get_node("Resolution/Value")
 @onready var _vsync: OptionButton = _video_rows.get_node("VSync/Value")
+@onready var _language: OptionButton = _video_rows.get_node("Language/Value")
 @onready var _graphics_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/Rows"
 @onready var _effect_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/EffectRows"
 @onready var _quality: OptionButton = _graphics_rows.get_node("Quality/Value")
@@ -59,6 +60,9 @@ func _ready() -> void:
 	for option in [_mode, _resolution, _vsync]:
 		_dropdowns.append(option)
 		option.item_selected.connect(_video_edited)
+	# O idioma vale na hora e é gravado pelo Locale, sem depender de Aplicar.
+	Locale.bind_selector(_language)
+	_dropdowns.append(_language)
 	for quality in Preferences.GRAPHICS_PRESETS:
 		_quality.add_item(Preferences.GRAPHICS_OPTIONS.shadows[quality], quality)
 	_quality.add_item("Personalizada", Preferences.Quality.CUSTOM)

@@ -261,7 +261,7 @@ func lights_on() -> void:
 	for light in lights:
 		_flick[light] = 0.0
 	ambience.hum_level = look.hum * 0.4
-	_set_monitor("PORTARIA", "Dia %d · ligando..." % day)
+	_set_monitor("PORTARIA", tr("Dia %d · ligando...") % day)
 	await _wait(0.5)
 	for light in lights:
 		if version != _version:
@@ -747,7 +747,7 @@ func _update_monitor(delta: float) -> void:
 	var clock := "%02d:%02d" % [minutes / 60, minutes % 60]
 	if day >= 3 and fmod(_t, 13.0) < 0.5:
 		clock = "03:33"
-	dressing.set_monitor(clock, "Dia %d · %d atendidos" % [day, served],
+	dressing.set_monitor(clock, tr("Dia %d · %d atendidos") % [day, served],
 		Color(0.45, 1.0, 0.6) if day < 3 else Color(1.0, 0.55, 0.35))
 
 

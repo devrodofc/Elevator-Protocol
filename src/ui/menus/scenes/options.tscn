@@ -158,6 +158,26 @@ offset_top = 200.0
 offset_right = 455.0
 offset_bottom = 216.0
 
+[node name="LanguageText" type="Label" parent="."]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 132.0
+offset_top = 256.0
+offset_right = 300.0
+offset_bottom = 279.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_jfahk")
+text = "Idioma / Language"
+horizontal_alignment = 2
+
+[node name="Language" type="OptionButton" parent="."]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 256.0
+offset_right = 416.0
+offset_bottom = 278.0
+focus_mode = 2
+
 [node name="Credits" type="LinkButton" parent="." unique_id=1845285801]
 layout_mode = 0
 offset_left = 274.0

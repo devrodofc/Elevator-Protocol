@@ -31,7 +31,7 @@ func _ready() -> void:
 
 ## Mostra o texto (fade-in) e devolve quando ele deve sair da tela.
 func show_text(text: String, fade: float) -> void:
-	_label.text = text
+	_label.text = tr(text)
 	_kill_tween()
 	_tween = create_tween()
 	_tween.tween_property(_label, "modulate:a", 1.0, fade)

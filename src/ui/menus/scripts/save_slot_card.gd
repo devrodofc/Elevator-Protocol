@@ -63,7 +63,7 @@ func show_slot(
 ) -> void:
 	slot = id
 	_available = available
-	_number.text = "SLOT  %02d" % id
+	_number.text = tr("SLOT  %02d") % id
 	_caption.text = caption
 	_detail.text = detail
 	_detail.visible = not detail.is_empty()

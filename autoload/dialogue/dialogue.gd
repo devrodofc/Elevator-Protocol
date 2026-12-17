@@ -44,10 +44,11 @@ func display_dialogue(speaker: String, text: String, skippable: bool = false) ->
 	_kill_tween()
 	_skippable = skippable
 	_advance_requested = false
-	_name_label.text = speaker
+	_name_label.text = tr(speaker)
 	_name_label.visible = not speaker.is_empty()
 	visible = true
-	_pages = _paginate(text)
+	# Traduz a fala inteira antes de paginar: as páginas são pedaços dela.
+	_pages = _paginate(tr(text))
 	_show_page(0)
 
 
