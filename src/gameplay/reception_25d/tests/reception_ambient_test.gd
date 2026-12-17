@@ -94,8 +94,9 @@ func _forced_admissions() -> bool:
 			continue
 		var sprite := extra.facing.sprite as Ambient.Paper
 		var ground := extra.ground
-		_check(sprite.source_texture == texture and sprite.has_paper_animation() == (variant != "woman_2"),
+		_check(sprite.source_texture == texture and sprite.has_paper_animation(),
 			"The admitted actor has the authored PAPER appearance")
+		var frames_seen: Dictionary = {}
 		_check(ambient._left.has_passage() and ambient.force_entry() == null,
 			"A second command cannot interrupt a pending passage")
 		var entered_hall := false
@@ -107,6 +108,7 @@ func _forced_admissions() -> bool:
 			entered_hall = entered_hall or (ground.is_visible_in_tree() \
 				and ambient._hall_bounds.has_point(Vector2(point.x, point.z)))
 			seated = seated or extra.seat_blend == 1.0
+			_note_frame(sprite, frames_seen)
 			if seated:
 				break
 			await process_frame
@@ -117,12 +119,37 @@ func _forced_admissions() -> bool:
 			if not is_instance_valid(ground):
 				break
 			took_right_door = took_right_door or ambient._right._passenger == ground
+			_note_frame(sprite, frames_seen)
 			await process_frame
 		_check(took_right_door and not is_instance_valid(ground),
 			"The forced actor exits through the right before being freed")
+		for side in ["front", "back"]:
+			_check(frames_seen.has(side + "_idle") and frames_seen.has(side + "_walk"),
+				"%s stands and walks %s on real routes: %s" % [variant, side, frames_seen.keys()])
 		scene.queue_free()
 		await process_frame
 	return true
+
+
+func _common_texture_count() -> int:
+	var textures: Dictionary = {}
+	for data in Ambient.COMMON_NPCS:
+		for texture in data.sprites:
+			textures[texture] = true
+	return textures.size()
+
+
+## Records which directional frame an extra displays (front/back, idle/walk).
+func _note_frame(sprite: Ambient.Paper, seen: Dictionary) -> void:
+	var profile = sprite._animation
+	if profile == null or not sprite.is_visible_in_tree():
+		return
+	for back in [false, true]:
+		var side := "back" if back else "front"
+		if sprite.texture == profile.frame(back, 0).texture:
+			seen[side + "_idle"] = true
+		elif sprite.texture in [profile.frame(back, 1).texture, profile.frame(back, 3).texture]:
+			seen[side + "_walk"] = true
 
 
 func _expanded_population(count: int) -> bool:
@@ -169,7 +196,8 @@ func _expanded_population(count: int) -> bool:
 		await process_frame
 		return false
 	_check(
-		ambient._extras.size() == count and unique_reservations and distinct_textures.size() == 4,
+		ambient._extras.size() == count and unique_reservations
+			and distinct_textures.size() == mini(count, _common_texture_count()),
 		"Opening reaches %d unique reservations and uses all common textures" % count
 	)
 	_check(

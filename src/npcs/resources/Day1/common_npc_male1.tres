@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://c8k1xw7vuahns" path="res://src/npcs/resources/scripts/visitor_data.gd" id="12_xyq2x"]
 [ext_resource type="Texture2D" uid="uid://2pn5jqcktxsw" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="13_5asm4"]
 [ext_resource type="Texture2D" uid="uid://5kg5bi67f3rc" path="res://src/npcs/assets/npc_male_2/npc_male_2 .png" id="14_iv1oq"]
+[ext_resource type="Texture2D" uid="uid://iyoni53h0rmp" path="res://src/npcs/assets/npc_male_3/npc_male_3.png" id="15_male3"]
 
 [sub_resource type="Resource" id="Resource_oni5j"]
 script = ExtResource("1_odqj8")
@@ -26,7 +27,7 @@ script = ExtResource("12_xyq2x")
 id = "001"
 nome = "MaleNPC1"
 nome_aleatorio = true
-sprites = Array[Texture2D]([ExtResource("13_5asm4"), ExtResource("14_iv1oq")])
+sprites = Array[Texture2D]([ExtResource("13_5asm4"), ExtResource("14_iv1oq"), ExtResource("15_male3")])
 tags = Array[String](["Common"])
 dialogos = Array[ExtResource("1_odqj8")]([ExtResource("2_t5l6f"), ExtResource("3_tnuvc"), ExtResource("4_c7jlp"), ExtResource("5_nqu7l"), ExtResource("6_ntsr7"), ExtResource("7_polyu"), ExtResource("8_t70ns"), ExtResource("9_piqpc"), ExtResource("10_7un1w"), ExtResource("11_xlqvn"), SubResource("Resource_oni5j")])
 idade_aleatoria = true

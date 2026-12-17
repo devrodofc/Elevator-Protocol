@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://2pn5jqcktxsw" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png" id="frame_0"]
 [ext_resource type="Texture2D" uid="uid://cgdcoisvlittj" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_2.png" id="frame_1"]
 [ext_resource type="Texture2D" uid="uid://tkelhqjxmmhk" path="res://src/npcs/assets/npc_male_1/npc_male_1_frame_3.png" id="frame_2"]
-[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_1/paper_animation.tres" id="2_paper"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_1/directional_paper_animation.tres" id="2_paper"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("frame_0")

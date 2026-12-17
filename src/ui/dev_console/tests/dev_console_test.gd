@@ -189,6 +189,7 @@ func _scenario() -> bool:
 	_key(KEY_ESCAPE)
 	_command("")
 	_check(console.commands.size() == 3, "empty Enter is not recorded")
+	_check_extra_variants()
 
 	# Scrolling.
 	for index in 80:
@@ -345,6 +346,41 @@ func _scenario() -> bool:
 	scene.queue_free()
 	await _frames(3)
 	return true
+
+
+## /extra accepts the five random visitor looks and nothing else.
+func _check_extra_variants() -> void:
+	const VARIANTS := ["male_1", "male_2", "male_3", "woman_1", "woman_2"]
+	var pools: Array[Texture2D] = []
+	for path in ["res://src/npcs/resources/Day1/common_npc_male1.tres",
+			"res://src/npcs/resources/Day1/common_npc_female1.tres"]:
+		pools.append_array((load(path) as VisitorData).sprites)
+	var textures: Dictionary = console.EXTRA_TEXTURES
+	_check(textures.keys() == VARIANTS, "/extra lists the five random looks: %s" % [textures.keys()])
+	for variant: String in VARIANTS:
+		var texture: Texture2D = textures.get(variant)
+		_check(texture != null and pools.has(texture),
+			"/extra %s admits a texture from the common visitor pools" % variant)
+	_check(textures.get("male_3") != null
+		and textures["male_3"].resource_path.ends_with("/npc_male_3/npc_male_3.png"),
+		"/extra male_3 admits the teal-suit visitor")
+	var history: int = console.commands.size()
+	var usage := "[" + "|".join(VARIANTS) + "]"
+	console.execute("/help")
+	_check(_help_line("/extra").contains(usage), "help lists /extra " + usage)
+	console.execute("/extra male_4")
+	_check(_last() == "Uso: /extra " + usage, "unknown variant shows the five-look usage")
+	for variant: String in VARIANTS:
+		console.execute("/extra " + variant.to_upper())
+		_check(not _last().begins_with("Uso:"), "/extra accepts %s" % variant)
+	console.commands.resize(history)
+
+
+func _help_line(command: String) -> String:
+	for line in console.log_lines:
+		if line.begins_with(command + " - "):
+			return line
+	return ""
 
 
 func _fast_forward(scene: Node) -> bool:

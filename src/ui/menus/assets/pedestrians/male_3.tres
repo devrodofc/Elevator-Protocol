@@ -1,0 +1,27 @@
+[gd_resource type="Resource" format=3 uid="uid://bnm3pedxm3l7a"]
+
+[ext_resource type="Script" uid="uid://cr78n66beajwt" path="res://src/ui/menus/scripts/urban_pedestrian_look.gd" id="1_look"]
+[ext_resource type="Texture2D" uid="uid://iyoni53h0rmp" path="res://src/npcs/assets/npc_male_3/npc_male_3.png" id="frame_0"]
+[ext_resource type="Resource" path="res://src/npcs/assets/npc_male_3/paper_animation.tres" id="2_paper"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("frame_0")
+region = Rect2(0, 24, 256, 224)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_0")
+}],
+"loop": 1,
+"name": &"idle_front",
+"speed": 4.0
+}]
+
+[resource]
+script = ExtResource("1_look")
+paper_animation = ExtResource("2_paper")
+frames = SubResource("Frames")
+pixel_size = 0.0077232

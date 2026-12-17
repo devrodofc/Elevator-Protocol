@@ -21,7 +21,7 @@ const INPUT_HEIGHT := 16.0
 const MAX_LOG_HEIGHT := 160.0
 const COMMANDS := {
 	"help": "lista os comandos",
-	"extra": "admite um figurante [male_1|male_2|woman_1|woman_2] (debug)",
+	"extra": "admite um figurante [male_1|male_2|male_3|woman_1|woman_2] (debug)",
 	"jump": "abre o seletor de dias (CheatMenu)",
 	"fps": "liga/desliga o contador de FPS",
 	"fw": "liga/desliga o avanço rápido (teclas 1-5 = 1x-5x)",
@@ -29,6 +29,7 @@ const COMMANDS := {
 const EXTRA_TEXTURES := {
 	"male_1": preload("res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png"),
 	"male_2": preload("res://src/npcs/assets/npc_male_2/npc_male_2 .png"),
+	"male_3": preload("res://src/npcs/assets/npc_male_3/npc_male_3.png"),
 	"woman_1": preload("res://src/npcs/assets/npc_woman_1/npc mulher 1.png"),
 	"woman_2": preload("res://src/npcs/assets/npc_woman_2/npc_woman_2.png"),
 }
@@ -185,7 +186,7 @@ func _extra(line: String) -> String:
 		return "/extra disponível apenas em debug."
 	var args := line.replace("\t", " ").split(" ", false)
 	if args.size() > 2 or (args.size() == 2 and not EXTRA_TEXTURES.has(args[1].to_lower())):
-		return "Uso: /extra [male_1|male_2|woman_1|woman_2]"
+		return "Uso: /extra [male_1|male_2|male_3|woman_1|woman_2]"
 	var scene := get_tree().current_scene
 	var ambient := scene.get_node_or_null(^"AmbientCirculation") if scene else null
 	if ambient == null or not ambient.has_method("force_entry"):

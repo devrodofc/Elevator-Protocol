@@ -6,8 +6,8 @@ traseiro conforme o ângulo da câmera e mantém o perfil visível durante o gir
 
 Em `Pedestrians > Looks`, associe `Paper Animation` aos perfis de
 `src/npcs/assets/`. `Frames` fornece a pose original para as artes sem perfil
-dedicado. As duas variantes masculinas têm caminhada frontal, e `npc_male_2`
-também tem caminhada traseira. O ritmo padrão da caminhada é de 6 fps, ajustável
+dedicado. Os cinco perfis comuns (`npc_male_1/2/3`, `npc_woman_1/2`) têm
+caminhada frontal e traseira. O ritmo padrão da caminhada é de 6 fps, ajustável
 em `UrbanPedestrian > Sprite > Walk Animation Fps`.
 
 A rua da recepção usa os limites locais de `Fixed Route`, as duas posições de

@@ -49,7 +49,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesCommon/5 andar/common5b.tres",
             "fixo": false,
             "nome": "Leonardo",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
             "texto": "Vou para a Pesquisa Avançada. O experimento de hoje é descobrir por que a impressora só funciona quando ninguém precisa dela.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -318,7 +318,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6c.tres",
             "fixo": false,
             "nome": "Pedro",
-            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
             "texto": "Diretoria. Me chamaram para uma 'conversa rápida'. Nenhuma conversa com o diretor é rápida.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -329,7 +329,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres",
             "fixo": false,
             "nome": "José",
-            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "sprite": "res://src/npcs/assets/npc_male_3/npc_male_3.png",
             "texto": "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -351,7 +351,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/1 andar/dia3_1b.tres",
             "fixo": false,
             "nome": "Gustavo",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "sprite": "res://src/npcs/assets/npc_male_3/npc_male_3.png",
             "texto": "Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -373,7 +373,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5a.tres",
             "fixo": false,
             "nome": "João",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
             "texto": "Quinto andar. Preciso arquivar estas caixas. Ninguém lembra o que tem dentro, mas são importantes.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -384,7 +384,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/1 andar/dia3_1a.tres",
             "fixo": false,
             "nome": "Fernando",
-            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
+            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
             "texto": "Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
@@ -395,7 +395,7 @@
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5c.tres",
             "fixo": false,
             "nome": "Vinícius",
-            "sprite": "res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png",
+            "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
             "texto": "Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
