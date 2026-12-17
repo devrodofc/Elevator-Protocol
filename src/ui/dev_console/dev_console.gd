@@ -21,9 +21,16 @@ const INPUT_HEIGHT := 16.0
 const MAX_LOG_HEIGHT := 160.0
 const COMMANDS := {
 	"help": "lista os comandos",
+	"extra": "admite um figurante [male_1|male_2|woman_1|woman_2] (debug)",
 	"jump": "abre o seletor de dias (CheatMenu)",
 	"fps": "liga/desliga o contador de FPS",
 	"fw": "liga/desliga o avanço rápido (teclas 1-5 = 1x-5x)",
+}
+const EXTRA_TEXTURES := {
+	"male_1": preload("res://src/npcs/assets/npc_male_1/npc_male_1_frame_1.png"),
+	"male_2": preload("res://src/npcs/assets/npc_male_2/npc_male_2 .png"),
+	"woman_1": preload("res://src/npcs/assets/npc_woman_1/npc mulher 1.png"),
+	"woman_2": preload("res://src/npcs/assets/npc_woman_2/npc_woman_2.png"),
 }
 const SPEED_KEYS := {
 	KEY_1: 1, KEY_2: 2, KEY_3: 3, KEY_4: 4, KEY_5: 5,
@@ -127,6 +134,8 @@ func execute(line: String) -> void:
 				log_lines.append("/%s - %s" % [command, COMMANDS[command]])
 		"jump":
 			log_lines.append(_jump())
+		"extra":
+			log_lines.append(_extra(clean))
 		"fps":
 			_fps.visible = not _fps.visible
 			_fps_frames = 0
@@ -169,6 +178,21 @@ func _jump() -> String:
 		return "CheatMenu não encontrado."
 	menu.open()
 	return "CheatMenu aberto." if menu.is_open() else "CheatMenu indisponível agora."
+
+
+func _extra(line: String) -> String:
+	if not CONSOLE_ENABLED or not OS.is_debug_build():
+		return "/extra disponível apenas em debug."
+	var args := line.replace("\t", " ").split(" ", false)
+	if args.size() > 2 or (args.size() == 2 and not EXTRA_TEXTURES.has(args[1].to_lower())):
+		return "Uso: /extra [male_1|male_2|woman_1|woman_2]"
+	var scene := get_tree().current_scene
+	var ambient := scene.get_node_or_null(^"AmbientCirculation") if scene else null
+	if ambient == null or not ambient.has_method("force_entry"):
+		return "/extra requer a recepção 3D."
+	var texture: Texture2D = EXTRA_TEXTURES[args[1].to_lower()] if args.size() == 2 else null
+	var admitted: Texture2D = ambient.force_entry(texture)
+	return "Figurante entrou: %s" % admitted.resource_path if admitted else "Entrada indisponível agora."
 
 
 func _input(event: InputEvent) -> void:
