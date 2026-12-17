@@ -6,6 +6,7 @@ const Movement = preload("res://src/gameplay/reception_25d/scripts/visitor_movem
 const Orientation = preload("res://src/gameplay/reception_25d/scripts/visitor_orientation.gd")
 const RECEPTION := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const PILOT := preload("res://src/npcs/assets/npc_male_2/paper_animation.tres")
+const MARTA := preload("res://src/npcs/assets/marta/paper_animation.tres")
 const VISITOR_TEXTURES := preload("res://src/npcs/resources/Day1/common_npc_male1.tres")
 const WOMAN_VISITORS := preload("res://src/npcs/resources/Day1/common_npc_female1.tres")
 const ROOT := "res://src/npcs/assets/"
@@ -168,11 +169,13 @@ func _check_cycle(back: bool) -> void:
 	_check(_paper.texture == PILOT.frame(back, 0).texture, "%s cycle loops through idle" % direction)
 
 
-func _check_frame_art(authored: Texture2D, back: bool, message: String) -> void:
+func _check_frame_art(
+	authored: Texture2D, back: bool, message: String, sprite: Paper = null
+) -> void:
 	var expected := authored.get_image().duplicate() as Image
 	if back:
 		expected.flip_x()
-	var rendered := _paper.texture.get_image().duplicate() as Image
+	var rendered := (sprite if sprite else _paper).texture.get_image().duplicate() as Image
 	rendered.convert(Image.FORMAT_RGBA8)
 	expected.convert(Image.FORMAT_RGBA8)
 	_check(rendered.get_data() == expected.get_data(), message)
@@ -297,6 +300,7 @@ func _test_reception() -> void:
 	var godofredo_animated: bool = game.story.godofredo.sprite.has_paper_animation()
 	_check(marta_animated and godofredo_animated,
 		"Marta and Godofredo copy the registered PAPER profiles")
+	_test_marta_states(game.marta.sprite)
 	var lucas = game.story._lucas_actor()
 	_check(lucas.sprite.has_paper_animation(), "the returning Lucas actor uses the same profile")
 	lucas.queue_free()
@@ -333,6 +337,36 @@ func _test_reception() -> void:
 	_check(saw_walk and saw_idle, "pilot walks and settles on real ambient routes")
 	game.queue_free()
 	await process_frame
+
+
+func _test_marta_states(sprite: Paper) -> void:
+	var rear_art := [MARTA.back_idle, MARTA.back_walk_01, MARTA.back_idle, MARTA.back_walk_02]
+	var stride := 1.0 / sprite.walk_animation_fps
+	for pose in SPECIAL["marta"]:
+		var art: Texture2D = load(ROOT.path_join("marta").path_join(SPECIAL["marta"][pose]))
+		_check(sprite.apply_visit_texture(art) and sprite.has_paper_animation(),
+			"Marta's %s appearance has a directional profile" % pose)
+		_check_frame_art(art, false, "Marta's %s front idle" % pose, sprite)
+		for index in rear_art.size():
+			sprite.update_paper_animation(0.0 if index == 0 else stride, -1.0, 3.0)
+			_check_frame_art(rear_art[index], true, "Marta's %s rear frame %d" % [pose, index], sprite)
+			var height: float = MARTA.frame(true, index).bottom_offset * sprite.pixel_size * sprite.scale.y
+			_check(is_equal_approx(sprite.position.y, height), "Marta's rear frame rests on the floor")
+		sprite.update_paper_animation(0.0, 1.0, 3.0)
+		_check_frame_art(art, false, "Marta's %s front art holds while walking" % pose, sprite)
+		var before_override := sprite.texture
+		sprite.texture = PILOT.base_texture
+		sprite.update_paper_animation(0.0, -1.0, 3.0)
+		_check(sprite.texture == PILOT.base_texture and sprite.source_texture == art,
+			"Marta's narrative override retains priority during a turn")
+		sprite.texture = before_override
+		sprite.update_paper_animation(0.0, -1.0, 3.0)
+		_check_frame_art(
+			MARTA.back_walk_02, true, "Marta restores her rear walk after the override", sprite
+		)
+		sprite.update_paper_animation(0.1, -1.0, 0.0)
+		_check_frame_art(MARTA.back_idle, true, "Marta restores rear idle when she stops", sprite)
+	sprite.apply_visit_texture(MARTA.base_texture)
 
 
 func _press_space() -> void:
