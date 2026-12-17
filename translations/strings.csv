@@ -838,10 +838,10 @@ Geraldo,Geraldo,Geraldo
 Tião,Tião,Tião
 Correr,Run,Correr
 EI VOCÊ!,"HEY, YOU!",EI VOCÊ!
-Menu principal,"Main menu",Menu principal
-Sair do jogo,"Quit game",Sair do jogo
-Voltar ao menu principal?,"Return to main menu?",Voltar ao menu principal?
-O andamento desde o último salvamento será perdido.,"Progress since the last save will be lost.",O andamento desde o último salvamento será perdido.
+Menu principal,Main menu,Menu principal
+Sair do jogo,Quit game,Sair do jogo
+Voltar ao menu principal?,Return to main menu?,Voltar ao menu principal?
+O andamento desde o último salvamento será perdido.,Progress since the last save will be lost.,O andamento desde o último salvamento será perdido.
 [b]Visitantes[/b]\n%s\n\n[b]Autorizações de Marta[/b]\n%s,[b]Visitors[/b]\n%s\n\n[b]Marta's Authorizations[/b]\n%s,[b]Visitantes[/b]\n%s\n\n[b]Autorizações de Marta[/b]\n%s
 6º andar: negar acesso sem autorização.,6th floor: deny access without authorization.,6º andar: negar acesso sem autorização.
 "Quando {nome} chegar, encaminhe essa pessoa diretamente para o subsolo.","When {nome} arrives, send that person straight to the basement.","Quando {nome} chegar, encaminhe essa pessoa diretamente para o subsolo."
@@ -875,3 +875,19 @@ Amanhã será um dia muito importante para a nossa empresa.,Tomorrow will be a v
 "Não se atrase, está bem?","Don't be late, all right?","Não se atrase, está bem?"
 Eu ficaria muito decepcionada se você não aparecesse.,I'd be very disappointed if you didn't show up.,Eu ficaria muito decepcionada se você não aparecesse.
 Bom dia. Estou procurando Rodolfo.\nMe disseram que a última vez que viram essa pessoa foi entrando neste prédio ontem.\nPor favor... me leve até o último lugar onde ele foi.,Good morning. I'm looking for Rodolfo.\nI was told the last time this person was seen was entering this building yesterday.\nPlease... take me to the last place he went.,Bom dia. Estou procurando Rodolfo.\nMe disseram que a última vez que viram essa pessoa foi entrando neste prédio ontem.\nPor favor... me leve até o último lugar onde ele foi.
+"Se alguém perguntar pelo elevador 4, diga que está em manutenção. Nunca existiu elevador 4, mas o povo insiste.","If anyone asks about elevator 4, say it's under maintenance. There has never been an elevator 4, but people keep insisting.","Se alguém perguntar pelo elevador 4, diga que está em manutenção. Nunca existiu elevador 4, mas o povo insiste."
+Elevador 4? Está em manutenção.,Elevator 4? Under maintenance.,Elevador 4? Está em manutenção.
+"O café da recepção é só para funcionários. Se algum visitante pedir, diga que acabou. Acabou em 2019.","The reception coffee is for employees only. If a visitor asks, say it ran out. It ran out in 2019.","O café da recepção é só para funcionários. Se algum visitante pedir, diga que acabou. Acabou em 2019."
+Café: acabou.,Coffee: ran out.,Café: acabou.
+"Não regue a planta do saguão. Ela é de plástico, mas o seu Godofredo ainda não percebeu.","Don't water the lobby plant. It's plastic, but Mr. Godofredo hasn't noticed yet.","Não regue a planta do saguão. Ela é de plástico, mas o seu Godofredo ainda não percebeu."
+Não regue a planta.,Don't water the plant.,Não regue a planta.
+O relógio da parede está atrasado. Não corrija. Ele sempre foi assim e a gente já se acostumou.,The wall clock is running late. Don't fix it. It has always been like that and we got used to it.,O relógio da parede está atrasado. Não corrija. Ele sempre foi assim e a gente já se acostumou.
+Não corrija o relógio.,Don't fix the clock.,Não corrija o relógio.
+"Se o telefone tocar três vezes e parar, não ligue de volta. Quem ligou já sabe que você não atendeu.","If the phone rings three times and stops, don't call back. Whoever called already knows you didn't answer.","Se o telefone tocar três vezes e parar, não ligue de volta. Quem ligou já sabe que você não atendeu."
+Telefone tocou três vezes? Não ligue de volta.,Phone rang three times? Don't call back.,Telefone tocou três vezes? Não ligue de volta.
+Visitante pediu uma caneta? Empreste. Mas conte as canetas depois. Elas somem.,A visitor asked for a pen? Lend it. But count the pens afterward. They disappear.,Visitante pediu uma caneta? Empreste. Mas conte as canetas depois. Elas somem.
+Emprestou caneta? Conte depois.,Lent a pen? Count them later.,Emprestou caneta? Conte depois.
+"Se o elevador tocar música, ignore. Se parar de tocar, ignore também.","If the elevator plays music, ignore it. If it stops playing, ignore that too.","Se o elevador tocar música, ignore. Se parar de tocar, ignore também."
+Música do elevador: ignore.,Elevator music: ignore it.,Música do elevador: ignore.
+Visitante esqueceu o guarda-chuva? Guarde na gaveta. Ninguém nunca volta para buscar.,A visitor left an umbrella behind? Put it in the drawer. Nobody ever comes back for it.,Visitante esqueceu o guarda-chuva? Guarde na gaveta. Ninguém nunca volta para buscar.
+Guarda-chuva esquecido: gaveta.,Forgotten umbrella: drawer.,Guarda-chuva esquecido: gaveta.

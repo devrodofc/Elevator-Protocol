@@ -99,6 +99,26 @@ script = ExtResource("4_rule")
 fala = "Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo."
 texto_prancheta = "Se os números não baterem, fale só com a Marta."
 
+[sub_resource type="Resource" id="Lore_telefone"]
+script = ExtResource("4_rule")
+fala = "Se o telefone tocar três vezes e parar, não ligue de volta. Quem ligou já sabe que você não atendeu."
+texto_prancheta = "Telefone tocou três vezes? Não ligue de volta."
+
+[sub_resource type="Resource" id="Lore_caneta"]
+script = ExtResource("4_rule")
+fala = "Visitante pediu uma caneta? Empreste. Mas conte as canetas depois. Elas somem."
+texto_prancheta = "Emprestou caneta? Conte depois."
+
+[sub_resource type="Resource" id="Lore_musica"]
+script = ExtResource("4_rule")
+fala = "Se o elevador tocar música, ignore. Se parar de tocar, ignore também."
+texto_prancheta = "Música do elevador: ignore."
+
+[sub_resource type="Resource" id="Lore_guarda_chuva"]
+script = ExtResource("4_rule")
+fala = "Visitante esqueceu o guarda-chuva? Guarde na gaveta. Ninguém nunca volta para buscar."
+texto_prancheta = "Guarda-chuva esquecido: gaveta."
+
 [resource]
 script = ExtResource("2_dia")
 dia_numero = 2
@@ -107,7 +127,7 @@ sprite_marta_fim = ExtResource("9_marta")
 suspense_antes_do_fim = 3.0
 som_no_escuro = ExtResource("11_ketchup")
 regras_por_dia = 0
-regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Lore_recepcionista"), SubResource("Lore_botao_s"), SubResource("Lore_contagem")])
+regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Lore_recepcionista"), SubResource("Lore_botao_s"), SubResource("Lore_contagem"), SubResource("Lore_telefone"), SubResource("Lore_caneta"), SubResource("Lore_musica"), SubResource("Lore_guarda_chuva")])
 marcos_regras = PackedInt32Array(0, 0, 6)
 marcos_telefone = PackedInt32Array(6)
 pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
