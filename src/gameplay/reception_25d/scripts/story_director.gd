@@ -569,7 +569,7 @@ func _publish_guest(guest: Dictionary) -> void:
 	_add_guard()
 	session.add_extra_rule(PhoneRule.convidado(guard, nome, ""))
 	presentation.desk.cue_book()
-	presentation.hud.toast(tr("Autorização anotada no Livro de Regras: %s") % nome)
+	presentation.hud.toast(tr("Autorização anotada no Livro de Regras: %s") % tr(nome))
 
 
 ## Essential call (G08, roteiro v4.1): the caller must be heard before the next decision. The session stays
@@ -745,16 +745,16 @@ func _on_ride_resolved(result: Dictionary) -> void:
 	match outcome:
 		"saved":
 			saved += 1
-			presentation.hud.toast(tr("Você salvou %s") % passenger)
+			presentation.hud.toast(tr("Você salvou %s") % tr(passenger))
 			_queue_reaction(Lines.ALARM_SAVED)
 		"saved_basement":
 			saved += 1
-			presentation.hud.toast(tr("Você impediu %s de descer") % passenger)
+			presentation.hud.toast(tr("Você impediu %s de descer") % tr(passenger))
 			_queue_reaction(Lines.ALARM_SAVED_BASEMENT)
 		"taken", "basement":
 			if outcome == "taken":
 				taken += 1
-				presentation.hud.toast(tr("%s sumiu no elevador") % passenger)
+				presentation.hud.toast(tr("%s sumiu no elevador") % tr(passenger))
 			else:
 				basement += 1
 			var texture: Texture2D = result["texture"]

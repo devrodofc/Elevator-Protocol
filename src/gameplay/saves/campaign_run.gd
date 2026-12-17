@@ -279,7 +279,7 @@ func _launch(
 	var scene := _scene_for(entry)
 	if scene.is_empty() or data.completed:
 		var reason := (
-			tr("A etapa %s ainda não está disponível nesta versão.") % entry
+			tr("A etapa %s ainda não está disponível nesta versão.") % _stage_name(entry)
 			if not data.completed else "Selecione uma etapa da campanha concluída."
 		)
 		var unavailable := _failure(ERR_UNAVAILABLE, reason)
@@ -292,11 +292,22 @@ func _launch(
 		else get_tree().change_scene_to_file(scene)
 	)
 	if error != OK:
-		return _failure(error, tr("Falha ao abrir a etapa %s.") % entry)
+		return _failure(error, tr("Falha ao abrir a etapa %s.") % _stage_name(entry))
 	_store = store
 	_launch_pending = true
 	_apply_confirmed(data)
 	return result
+
+
+func _stage_name(entry: String) -> String:
+	if entry == PROLOGUE:
+		return tr("Prólogo")
+	if entry == TUTORIAL:
+		return tr("Tutorial")
+	var day := entry.trim_prefix("day_")
+	if entry.begins_with("day_") and day.is_valid_int():
+		return tr("Dia %d") % day.to_int()
+	return entry
 
 
 func _apply_confirmed(data: Dictionary) -> void:
