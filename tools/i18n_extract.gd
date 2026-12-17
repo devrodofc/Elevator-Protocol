@@ -65,6 +65,8 @@ static var _technical := RegEx.create_from_string("[_/\\\\.:#@{}=$<>|]")
 static var _accented := RegEx.create_from_string("[^\\x00-\\x7F]")
 static var _bbcode := RegEx.create_from_string("\\[/?[a-z_]+(=[^\\]]*)?\\]")
 static var _single_word := RegEx.create_from_string("^[A-Z][a-z]+$|^[A-Z]{4,}$")
+## Uma palavra com pontuação final é fala ("SORRIA.", "Socorro!"), não nome técnico.
+static var _spoken_word := RegEx.create_from_string("^[A-ZÀ-Ý][A-Za-zÀ-ÿ]+[.!?…]+$")
 
 var _string_re := RegEx.create_from_string('(&|\\^)?"((?:[^"\\\\]|\\\\.)*)"')
 var _call_re := RegEx.create_from_string("([A-Za-z_][A-Za-z0-9_]*)\\s*\\(\\s*$")
@@ -195,6 +197,8 @@ static func looks_like_text(text: String) -> bool:
 		if stripped.begins_with(prefix):
 			return false
 	if stripped.contains(" ") or stripped.contains("\n"):
+		return true
+	if _spoken_word.search(stripped):
 		return true
 	if _technical.search(stripped):
 		return false
