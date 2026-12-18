@@ -642,13 +642,10 @@ Fábio,Fábio,Fábio
 Henrique,Henrique,Henrique
 Créditos,Credits,Créditos
 Coffee & Games Studios,Coffee & Games Studios,Coffee & Games Studios
-Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n,Rodrigo - Game Designer\nDaniel - Programmer\nGustavo - Programmer\n,Rodrigo - Game Designer\nDaniel - Programador\nGustavo - Programador\n
-Clara - Artista\nMari - UI/UX Designer,Clara - Artist\nMari - UI/UX Designer,Clara - Artista\nMari - UI/UX Designer
 Epílogo,Epilogue,Epílogo
 Fim.,The End.,Fim.
 ENTERPRISE PROTOCOL,ENTERPRISE PROTOCOL,ENTERPRISE PROTOCOL
 Elevator Protocol,Elevator Protocol,Elevator Protocol
-Coffe&Games,Coffe&Games,Coffe&Games
 ELEVATOR\nPROTOCOL,ELEVATOR\nPROTOCOL,ELEVATOR\nPROTOCOL
 Iniciar,Start,Iniciar
 Configurações,Settings,Configurações
@@ -702,13 +699,10 @@ Em breve,Coming soon,Em breve
 Voltar,Back,Voltar
 Padrões,Defaults,Padrões
 Aplicar,Apply,Aplicar
-Game Designer\ne Programador,Game Designer\nand Programmer,Game Designer\ne Programador
 Programador,Programmer,Programador
-"Programador,\nMúsico e SFX","Programmer,\nMusic and SFX","Programador,\nMúsico e SFX"
 Clara,Clara,Clara
 Artista 2D,2D Artist,Artista 2D
 Mari,Mari,Mari
-UI/UX e\n3D Designer,UI/UX and\n3D Designer,UI/UX e\n3D Designer
 Redes da equipe,Team links,Redes da equipe
 Acompanhe nossos projetos,Follow our projects,Acompanhe nossos projetos
 Abrir Linktree,Open Linktree,Abrir Linktree
@@ -758,7 +752,8 @@ Tema: Something's Off,Theme: Something's Off,Tema: Something's Off
 Feito com,Made with,Feito com
 Godot Engine,Godot Engine,Godot Engine
 Nenhum entregador foi ferido na produção deste jogo.,No delivery guy was harmed in the making of this game.,Nenhum entregador foi ferido na produção deste jogo.
-(A Marta garante.),(Marta guarantees it.),(A Marta garante.)
+(A Marta garante.),(Ms. Marta guarantees it.),(A Marta garante.)
+(Ainda.),(Not yet.),(Ainda.)
 Obrigado por jogar!,Thanks for playing!,Obrigado por jogar!
 [Esc] pular,[Esc] skip,[Esc] pular
 O slot mudou. Selecione novamente.,The slot changed. Select it again.,O slot mudou. Selecione novamente.
@@ -902,3 +897,18 @@ Nem deu pra entender direito o que eles faziam.,I couldn't even figure out what 
 Você deve ser a nova recepcionista! Seja bem-vinda!,You must be the new receptionist! Welcome!,Você deve ser a nova recepcionista! Seja bem-vinda!
 "Eu sou a Marta, sua supervisora!","I'm Marta, your supervisor!","Eu sou a Marta, sua supervisora!"
 "Vou te mostrar como funciona por aqui. É um trabalho bem simples, você vai ver!","I'll show you how things work around here. It's a very simple job, you'll see!","Vou te mostrar como funciona por aqui. É um trabalho bem simples, você vai ver!"
+"Rodrigo - Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX","Rodrigo - Game Designer, Programmer, Musician, Sound Effects, Writer, 3D Designer and UI/UX","Rodrigo - Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
+Gustavo - Programador\nClara - Artista 2D,Gustavo - Programmer\nClara - 2D Artist,Gustavo - Programador\nClara - Artista 2D
+"Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX","Game Designer, Programmer, Musician, Sound Effects, Writer, 3D Designer and UI/UX","Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
+Game Designer,Game Designer,Game Designer
+Músico,Musician,Músico
+Efeitos Sonoros,Sound Effects,Efeitos Sonoros
+Roteirista,Writer,Roteirista
+Designer 3D e UI/UX,3D and UI/UX Designer,Designer 3D e UI/UX
+Equipe,Team,Equipe
+Poly Haven (CC0 1.0),Poly Haven (CC0 1.0),Poly Haven (CC0 1.0)
+Coffee & Games,Coffee & Games,Coffee & Games
+Nenhuma recepcionista foi substituída durante a produção.,No receptionist was replaced during the making of this game.,Nenhuma recepcionista foi substituída durante a produção.
+Vagas abertas.,Positions open.,Vagas abertas.
+Sempre.,Always.,Sempre.
+[Espaço] acelerar   [Esc] pular,[Space] speed up   [Esc] skip,[Espaço] acelerar   [Esc] pular

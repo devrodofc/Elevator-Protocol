@@ -65,7 +65,7 @@ offset_bottom = 142.0
 theme_override_colors/font_color = Color(0.72, 0.75, 0.73, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 10
-text = "Coffe&Games"
+text = "Coffee & Games"
 horizontal_alignment = 1
 vertical_alignment = 1
 
