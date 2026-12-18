@@ -190,9 +190,8 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 	var free_choice: bool = _entry.get("escolha_livre", false)
 	var correct: bool = free_choice or RuleValidator.validar_decisao(visitor, dialogue, floor_code, day_number, _active_rules, _entry)
 	var tolerated := false
-	var count_wrong_refusal := day_number == 1 and _schedule and _schedule.usa_marcos()
-	if allow_wrong_dispatches and not correct \
-			and (floor_code != RuleValidator.DENY_ACTION or count_wrong_refusal):
+	# A wrong refusal counts like a wrong floor: only the third error (of either kind) fails the day.
+	if allow_wrong_dispatches and not correct:
 		wrong_dispatches += 1
 		tolerated = wrong_dispatches < 3
 	_state = State.RESOLVED if correct or tolerated else State.FAILED
@@ -204,6 +203,10 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 
 ## Botão habilitado para a visita atual (visitas fixas podem limitar: ex. só S, ou S e X).
 func is_choice_allowed(floor_code: int) -> bool:
+	# Day 3 (roteiro D3-04): Rodolfo must board with Boris, so refusing him is not an option.
+	if floor_code == RuleValidator.DENY_ACTION and day_number == 3 and _entry.has("visitor") \
+			and (_entry["visitor"] as VisitorData).id == "rodolfo":
+		return false
 	var allowed: Array = Array(_entry.get("botoes", PackedInt32Array()))
 	# Campaign day 1 (roteiro v4.1): S is only enabled when a scripted visit lists it (Lucas).
 	if floor_code == -1 and day_number == 1 and _schedule and _schedule.usa_marcos():

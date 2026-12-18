@@ -50,7 +50,9 @@ func run() -> void:
 		id = session.current_visit_id
 		session.service_reached(id)
 		session.submit_decision(id, 999)
-		check(session.wrong_dispatches == 0, "Refusal never counts")
+		# D3-X-CONTAGEM: with errors allowed (3D game) a wrong refusal counts like a wrong floor.
+		check(session.wrong_dispatches == (1 if mode else 0),
+			"A wrong refusal counts only when routing errors are allowed")
 		session.start_dispatch_preview(day)
 		entry = session.request_next_visit(session.generation)
 		id = session.current_visit_id
@@ -213,59 +215,12 @@ func check_incorrect_refusal(validator: GDScript, selected_day: int) -> void:
 		scene.desk.result.get("floor_code") == deny and not scene.desk.result.get("correct", true),
 		"Desk confirms an incorrect refusal"
 	)
-	if selected_day == 1:
-		check(scene.session.wrong_dispatches == errors + 1 and scene.story.warnings == warnings,
-			"A wrong refusal on Day 1 counts as a single routing error")
-		check(scene.session.served_count == served + 1
-			and scene.story.day_result().report.refusals == refusals,
-			"The incorrectly refused visitor is counted once, without a successful refusal")
-		check(scene.session.submit_decision(visit_id, deny).is_empty(), "Duplicate refusal rejected")
-		return
-	check(scene.session.state == scene.session.State.FAILED, "Incorrect refusal fails the session")
-	check(
-		scene.stage == scene.Stage.FAILING,
-		"Incorrect refusal enters failure presentation (actual stage: %s)" % scene.stage
-	)
-	check(
-		scene.session.wrong_dispatches == errors and scene.story.warnings == warnings,
-		"Incorrect refusal uses the immediate penalty without incrementing either counter"
-	)
-	check(
-		(
-			scene.session.served_count == served
-			and scene.story.day_result().report.refusals == refusals
-		),
-		"Incorrect refusal is neither completed nor recorded as a valid refusal"
-	)
-
-	for frame in 6000:
-		if current_scene != scene:
-			break
-		if frame % 3 == 0:
-			advance(scene)
-		await process_frame
-	check(current_scene != scene, "Incorrect refusal restarts after Marta's complaint")
-	if current_scene == scene:
-		return
-	check(
-		(
-			current_scene.session.day_number == selected_day
-			and current_scene.session.served_count == 0
-		),
-		"Incorrect refusal resets the same shift without carrying over visits"
-	)
-	check(
-		current_scene.story.day_result().report.refusals == 0,
-		"Refusal tally is clean after restart"
-	)
-
-	for frame in 6000:
-		if current_scene.session.state == current_scene.session.State.SERVING:
-			break
-		if frame % 3 == 0:
-			advance(current_scene)
-		await process_frame
-	check(
-		current_scene.session.state == current_scene.session.State.SERVING,
-		"Desk accepts a new visit after restarting from the incorrect refusal"
-	)
+	# D3-X-CONTAGEM: a wrong refusal is a normal routing error on every day (only the third restarts).
+	check(scene.session.wrong_dispatches == errors + 1 and scene.story.warnings == warnings,
+		"A wrong refusal counts as a single routing error")
+	check(scene.session.state != scene.session.State.FAILED and scene.stage != scene.Stage.FAILING,
+		"A single wrong refusal does not fail the day")
+	check(scene.session.served_count == served + 1
+		and scene.story.day_result().report.refusals == refusals,
+		"The incorrectly refused visitor is counted once, without a successful refusal")
+	check(scene.session.submit_decision(visit_id, deny).is_empty(), "Duplicate refusal rejected")

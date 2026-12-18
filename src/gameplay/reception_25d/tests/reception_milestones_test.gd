@@ -250,7 +250,7 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 	for frame in MAX_FRAMES:
 		await process_frame
 		if not is_instance_valid(scene):
-			if rodolfo_choice in ["refusal", "third_error"]:
+			if rodolfo_choice == "third_error":
 				if current_scene == null:
 					await scene_changed
 				check(visits.size() == 4 and rodolfo_results.is_empty(),
@@ -448,7 +448,11 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 				warning_count = story.warnings
 				takeovers_before = story._takeovers_left
 				if rodolfo_choice == "refusal":
-					code = Validator.DENY_ACTION
+					# D3-X-CONTAGEM: X is disabled for Rodolfo; pressing it is rejected without an error.
+					check(not session.is_choice_allowed(Validator.DENY_ACTION)
+						and not scene.desk.buttons[Validator.DENY_ACTION].available
+						and session.submit_decision(scene.visit_id, Validator.DENY_ACTION).is_empty()
+						and session.wrong_dispatches == 0, "X is rejected for Rodolfo without counting an error")
 				elif rodolfo_choice in ["wrong_floor", "third_error"]:
 					if rodolfo_choice == "third_error":
 						session.wrong_dispatches = 2
@@ -470,7 +474,7 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 				check(not story.godofredo.ground.visible and boris.cabin.floor == 6,
 					"Service resumes after Godofredo goes back up")
 				_check_boris_post(scene)
-				if rodolfo_choice == "wrong_floor":
+				if rodolfo_choice in ["wrong_floor", "refusal"]:
 					presenter.dia_em_andamento = null
 					return true
 			if served == 11:
