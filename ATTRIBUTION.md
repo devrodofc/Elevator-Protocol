@@ -21,6 +21,21 @@ asset. Os licenciados em CC0 não exigem crédito, mas o registro garante a rast
   triplanar da Godot. No mapa normal, os canais foram girados junto (R' = 1 − G, G' = R; B
   inalterado). O tom marrom-avermelhado vem de `albedo_color` no material, não dos arquivos.
 
+## Fonte
+
+| Arquivos no projeto | Fonte | Autor | Origem | Licença | Uso |
+|---|---|---|---|---|---|
+| `assets/fonts/pixeloid_sans.ttf`, `pixeloid_sans_bold.ttf`, `pixeloid_mono.ttf` | Pixeloid (Sans, Sans Bold, Mono) | GGBot (© 2020 GGBot) | <https://ggbot.itch.io/pixeloid-font> | [SIL Open Font License 1.1](https://openfontlicense.org); texto em `assets/fonts/OFL.txt` | HUD, diálogos, menus e transições |
+
+## Engine
+
+| Componente | Licença | Copyright | Onde fica o texto completo |
+|---|---|---|---|
+| Godot Engine 4.7.2 | [MIT](https://godotengine.org/license) | © 2014-presente Godot Engine contributors; © 2007-2014 Juan Linietsky, Ariel Manzur | O editor exibe o texto em Ajuda > Sobre a Godot > Licença (e em Componentes de terceiros). O jogo exportado inclui o aviso exigido; nenhum arquivo `LICENSE` da engine é versionado neste repositório |
+
+O addon de testes GUT (`addons/gut/`, MIT, © 2018 Tom "Butch" Wesley) traz a própria licença em
+`addons/gut/LICENSE.md` e a fonte Anonymous Pro em `addons/gut/fonts/OFL.txt`. O preset de exportação não filtra `addons/`; se o GUT for no pacote, essas licenças devem acompanhá-lo.
+
 ## Música
 
 Só áudio CC0 pode entrar no jogo: autor, origem e licença de cada faixa precisam ser confirmados
