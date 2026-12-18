@@ -156,7 +156,7 @@ func _is_main_light(light: Light3D) -> bool:
 func _setup_lights() -> void:
 	for path in ["CeilingLight", "RearLight", "ReceptionDesk/DeskLamp", "ReceptionDesk/FaceFill"]:
 		var light := room.get_node_or_null(path) as Light3D
-		# CeilingLight is removed when the Decor panels exist (reception_decor.gd).
+		# CeilingLight and RearLight are removed when the Decor panels exist (reception_decor.gd).
 		if light and not light.is_queued_for_deletion():
 			lights.append(light)
 	for cabin in room.get_node("Elevators").get_children():
@@ -168,7 +168,9 @@ func _setup_lights() -> void:
 	var decor := room.get_node_or_null("Decor")
 	if decor and decor.is_visible_in_tree() and decor.has_method("panel_lights"):
 		panels = decor.panel_lights()
-	lights.append_array(panels)
+	# The panels lead the opening and the scares: they come first in the list (lights_on goes in order).
+	for i in panels.size():
+		lights.insert(i, panels[i])
 	for panel in panels:
 		panel_set[panel] = true
 	for light in lights:

@@ -56,7 +56,7 @@ func _days_one_to_four() -> void:
 		var label := "Dia %d" % (index + 1)
 		var room: Node3D = scene.get_node("RoomViewport/Room")
 		_check(room.get_node_or_null("CeilingLight") == null, "%s: CeilingLight removida" % label)
-		_check(room.get_node_or_null("RearLight") != null, "%s: RearLight mantida" % label)
+		_check(room.get_node_or_null("RearLight") == null, "%s: RearLight (clarão do centro do teto) removida" % label)
 		_check(room.get_node_or_null("ReceptionDesk/DeskLamp") != null, "%s: abajur mantido" % label)
 		var director = scene.director
 		var panels: Array[Light3D] = room.get_node("Decor").panel_lights()
@@ -64,7 +64,7 @@ func _days_one_to_four() -> void:
 		var clean := director != null
 		for light in director.lights:
 			clean = clean and is_instance_valid(light) and not light.is_queued_for_deletion()
-			clean = clean and light.name != "CeilingLight"
+			clean = clean and light.name not in ["CeilingLight", "RearLight"]
 		_check(clean, "%s: o diretor não guarda referência nula nem à luz removida" % label)
 		for panel in panels:
 			_check(director.lights.has(panel), "%s: %s sob o diretor" % [label, panel.get_parent().name])
@@ -96,7 +96,7 @@ func _day_five() -> void:
 	await _frames(3)
 	var room: Node3D = scene.get_node("RoomViewport/Room")
 	_check(room.get_node_or_null("CeilingLight") == null, "Dia 5: CeilingLight removida")
-	_check(room.get_node_or_null("RearLight") != null, "Dia 5: RearLight mantida")
+	_check(room.get_node_or_null("RearLight") == null, "Dia 5: RearLight removida")
 	var decor: Node3D = room.get_node("Decor")
 	_check(decor.panels_enabled, "Dia 5: plafons ligados")
 	var panels: Array[Light3D] = decor.panel_lights()

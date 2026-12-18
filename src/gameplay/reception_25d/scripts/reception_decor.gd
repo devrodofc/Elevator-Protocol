@@ -19,9 +19,11 @@ const PANEL_SIZE := Vector3(0.24, 0.05, 1.2)
 const PANEL_LIGHT_COLOR := Color(0.86, 0.92, 1.0)
 ## Each panel light also stands in for the old, fixtureless CeilingLight (removed when the panels
 ## exist): energy and range were raised so the counter and the room keep about the same light.
-const PANEL_LIGHT_ENERGY := 2.2
-const PANEL_LIGHT_RANGE := 8.5
+const PANEL_LIGHT_ENERGY := 2.3
+const PANEL_LIGHT_RANGE := 10.0
 const PANEL_EMISSION := 0.9
+## Bare ceiling lights of the base room that the panels replace (Days 1–5; not the Prologue).
+const LEGACY_CEILING_LIGHTS: Array[String] = ["CeilingLight", "RearLight"]
 
 ## Waiting set along the left wall, between Marta's two peripheral spots (horror_director.gd).
 const SOFA_AT := Vector3(-6.95, 0.0, -6.45)
@@ -95,6 +97,7 @@ const RED_INK := Color("b3202a")
 ## Energy of each panel light. Day 5 sets a lower value: its old lights were never dimmed by the
 ## horror director (no 0.7 factor), so it needs less to stay as dark as before.
 @export var panel_energy: float = PANEL_LIGHT_ENERGY
+@export var panel_range: float = PANEL_LIGHT_RANGE
 
 var _materials: Dictionary = {}
 var _papers: Dictionary = {}
@@ -103,7 +106,7 @@ var _papers: Dictionary = {}
 func _ready() -> void:
 	if panels_enabled:
 		_build_lights(get_node("Lights"))
-		_remove_legacy_ceiling_light()
+		_remove_legacy_ceiling_lights()
 	_build_seating(get_node("Seating"))
 	_build_plants(get_node("Plants"))
 	_build_posters(get_node("Posters"))
@@ -125,13 +128,15 @@ func panel_lights() -> Array[Light3D]:
 
 # --- lights -----------------------------------------------------------------------------------
 
-## The base scene (reception.tscn, also the Prologue lobby) has a bare OmniLight3D in the middle of
-## the ceiling, with no fixture. Scenes with the panels drop it; queue_free keeps the Prologue,
+## The base scene (reception.tscn, also the Prologue lobby) has two bare OmniLight3Ds high in the
+## middle of the ceiling, with no fixture: CeilingLight and RearLight (the latter lit up first in the
+## opening, a flare above the room's centre line). Scenes with the panels drop both; queue_free keeps the Prologue,
 ## which does not use Decor, as it was. The horror director skips nodes queued for deletion.
-func _remove_legacy_ceiling_light() -> void:
-	var legacy := get_parent().get_node_or_null("CeilingLight")
-	if legacy:
-		legacy.queue_free()
+func _remove_legacy_ceiling_lights() -> void:
+	for legacy_name in LEGACY_CEILING_LIGHTS:
+		var legacy := get_parent().get_node_or_null(legacy_name)
+		if legacy:
+			legacy.queue_free()
 
 
 func _build_lights(group: Node3D) -> void:
@@ -157,7 +162,7 @@ func _build_lights(group: Node3D) -> void:
 		light.position = Vector3(0, -0.25, 0)
 		light.light_color = PANEL_LIGHT_COLOR
 		light.light_energy = panel_energy
-		light.omni_range = PANEL_LIGHT_RANGE
+		light.omni_range = panel_range
 		light.shadow_enabled = false
 		light.set_meta("diffuser", diffuser)
 		light.set_meta("diffuser_energy", PANEL_EMISSION)
