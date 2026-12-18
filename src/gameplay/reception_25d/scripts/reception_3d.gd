@@ -996,7 +996,7 @@ func _run_failure() -> void:
 	await get_tree().create_timer(0.9, false).timeout
 	if not _still(generation):
 		return
-	Audio.fade_out_music(0.25)
+	Audio.fade_out_music()
 	director.light_level = 0.0
 	director.ambience.hum_level = 0.0
 	director.ambience.crackle(1.3)
@@ -1137,7 +1137,7 @@ func _run_conclusion() -> void:
 	if session.day_number == 4:
 		if not await marta.leave_into_cabin():
 			return
-		Audio.fade_out_music(0.5)
+		Audio.fade_out_music()
 	await _close_day(generation, schedule)
 
 
@@ -1156,6 +1156,7 @@ func _close_day(generation: int, schedule: DayScheduleConfig) -> void:
 	var proximo: DayScheduleConfig = schedule.proximo_dia
 	var result := story.day_result()
 	marta.ground.hide()
+	Audio.fade_out_music() # o relatório do dia entra em silêncio; o dia seguinte faz o fade-in
 	await hud.show_report(story.report_text())
 	if not _still(generation):
 		return
@@ -1214,8 +1215,8 @@ func _finale(generation: int) -> void:
 # --- tutorial --------------------------------------------------------------------------------------
 
 func _ready_tutorial() -> void:
-	MusicMenu.stop_music()
-	Audio.stop_music()
+	# Vindo do prólogo, a faixa dos dias 1 e 2 já toca e continua; aberto direto, entra com fade.
+	Audio.play_track(Audio.TRACK_DIA1E2)
 	clear_campaign_context()
 	if not CampaignRun.is_active():
 		CampaignState.reset()
@@ -1323,7 +1324,7 @@ func _enter_first_day() -> void:
 	_day_total = session.queue_data.size()
 	movement.movement_reset.connect(_on_movement_reset)
 	movement.route_started.connect(_on_route_started)
-	Audio.play_music(Audio.MUSICA_GAMEPLAY)
+	Audio.play_track(Audio.TRACK_DIA1E2)
 	_setup_story()
 	_finish_day_intro(session.generation)
 

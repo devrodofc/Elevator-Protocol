@@ -225,7 +225,6 @@ func play() -> void:
 		return
 	_closing = true
 	if not cut_on_finish:
-		audio.release(FADE_OUT / time_scale)
 		await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
@@ -242,7 +241,6 @@ func skip() -> void:
 	if cut_on_finish:
 		marta.cancel()  # a fala em curso espera um timer da árvore, que sobrevive à troca de cena
 	else:
-		audio.release(FADE_OUT / time_scale)
 		await _fade_black(1.0, FADE_OUT)
 	_finish(generation)
 
@@ -516,7 +514,6 @@ func _finish(generation: int) -> void:
 	if generation != _generation or finished:
 		return
 	finished = true
-	audio.restore_now()
 	_walking = false
 	prologue_finished.emit()
 
@@ -552,8 +549,6 @@ func _apply_resolution() -> void:
 
 
 func _exit_tree() -> void:
-	if audio:
-		audio.restore_now()
 	for helper in lobby.get("desk", {}).get("helpers", []):
 		if is_instance_valid(helper) and not helper.is_inside_tree():
 			helper.free()

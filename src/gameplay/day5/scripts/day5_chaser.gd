@@ -53,7 +53,8 @@ const MAX_TRAIL_CHECKS := 32
 ## Raio da varredura de passagem livre de Boris.
 @export_range(0.1, 0.5, 0.01, "suffix:m") var clearance: float = 0.25
 @export_group("Som")
-## Slots vazios: passos, impacto da captura e tensão estão pendentes de produção.
+## Slots vazios: passos e impacto da captura estão pendentes de produção. A música da perseguição
+## é a faixa TRACK_PERSEGUICAO do Audio; `tension_music`, se preenchido, a substitui.
 @export var footsteps_sound: AudioStream
 @export var capture_sound: AudioStream
 @export var tension_music: AudioStream
@@ -99,8 +100,7 @@ func start() -> void:
 	_trail = [_player.global_position]
 	_set_state(State.HEAD_START)
 	_hud.set_thought(Lines.CHASE_THOUGHT)
-	if tension_music:
-		Audio.play_music(tension_music)
+	Audio.play_track(Audio.TRACK_PERSEGUICAO, tension_music)
 
 
 func can_escape() -> bool:
@@ -290,8 +290,7 @@ func _finish(outcome: State) -> void:
 		_hud.say("", "")
 	if footsteps_sound:
 		Audio.stop_loop()
-	if tension_music:
-		Audio.stop_music()
+	Audio.fade_out_music() # a música da perseguição não toca fora dela
 	if outcome == State.CAPTURED:
 		if capture_sound:
 			Audio.play_sfx(capture_sound)

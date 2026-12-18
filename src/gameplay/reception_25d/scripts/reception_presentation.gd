@@ -121,7 +121,7 @@ func _ready() -> void:
 	if _marta_mode():
 		_create_desk()
 		Dialogue.clear_dialogue() # nothing from the previous scene stays on screen
-		Audio.play_music(Audio.MUSICA_ERRADA if day.dia_numero >= 3 else Audio.MUSICA_GAMEPLAY)
+		Audio.play_track(Audio.track_for_day(day.dia_numero))
 		marta = MartaActor.new()
 		marta.name = "Marta"
 		if not story_cabin.is_empty():

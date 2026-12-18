@@ -20,3 +20,19 @@ asset. Os licenciados em CC0 não exigem crédito, mas o registro garante a rast
   anti-horário (sufixo `_rot90`) para que as tábuas acompanhem o eixo Z do salão na projeção
   triplanar da Godot. No mapa normal, os canais foram girados junto (R' = 1 − G, G' = R; B
   inalterado). O tom marrom-avermelhado vem de `albedo_color` no material, não dos arquivos.
+
+## Música
+
+Só áudio CC0 pode entrar no jogo: autor, origem e licença de cada faixa precisam ser confirmados
+antes do lançamento.
+
+| Arquivo no projeto | Autor e licença | Uso |
+|---|---|---|
+| `sounds/music/musica_inicio_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Menu e opções |
+| `sounds/music/musica_creditos_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Créditos |
+| `sounds/music/musica_prologo_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Prólogo, até a entrada no prédio |
+| `sounds/music/musica_dia1e2_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Entrada no prédio, tutorial, dias 1 e 2 |
+| `sounds/music/musica_dia3e4_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Dias 3 e 4 |
+| `sounds/music/musica_dia5_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Dia 5, até entrar no elevador |
+| `sounds/music/musica_subsolo_2.mp3` | autor e licença: A CONFIRMAR PELO USUÁRIO | Subsolo, até a perseguição |
+| `sounds/music/musica_perseguicao_1.mp3` | autor e licença: A CONFIRMAR PELO USUÁRIO | Perseguição do Dia 5 (a partir de 19 s) |

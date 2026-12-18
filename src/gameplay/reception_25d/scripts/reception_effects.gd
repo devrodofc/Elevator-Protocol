@@ -24,7 +24,7 @@ func fade_red() -> ColorRect:
 ## End-of-day suspense: music fades, lights flicker and go out; with a sound, it plays in the dark with a shake.
 func apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 	var version := _version
-	Audio.fade_out_music(1.2)
+	Audio.fade_out_music()
 	await get_tree().create_timer(1.4 if som else 0.6).timeout
 	if version != _version:
 		return null

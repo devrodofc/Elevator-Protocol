@@ -97,7 +97,7 @@ func _ready() -> void:
 		return
 	# Dias 1 e 2: música do gameplay; a partir do dia 3: música "errada"
 	var dia: int = schedule_config.dia_numero if schedule_config else 1
-	Audio.play_music(Audio.MUSICA_ERRADA if dia >= 3 else Audio.MUSICA_GAMEPLAY)
+	Audio.play_track(Audio.track_for_day(dia))
 	_start_day_intro()
 
 
@@ -422,7 +422,7 @@ func _apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 		await get_tree().process_frame
 		if not _presentation_valid(generation):
 			return null
-	Audio.fade_out_music(1.2)
+	Audio.fade_out_music()
 	await get_tree().create_timer(1.4 if som else 0.6).timeout
 	if not _presentation_valid(generation):
 		return null

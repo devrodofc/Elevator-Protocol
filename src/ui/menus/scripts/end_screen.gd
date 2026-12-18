@@ -87,7 +87,7 @@ func _ready() -> void:
 		dialogo.clear_dialogue()
 	var audio = get_node_or_null("/root/Audio")
 	if audio:
-		audio.fade_out_music(2.0)
+		audio.fade_out_music()
 		audio.stop_loop()
 
 	_narracao.text = ""
@@ -142,9 +142,9 @@ func _mostrar_fim() -> void:
 
 func _rolar_creditos() -> void:
 	_nos_creditos = true
-	var musica = get_node_or_null("/root/MusicMenu")
-	if musica and musica.has_method("play_if_stopped"):
-		musica.play_if_stopped()
+	var audio = get_node_or_null("/root/Audio")
+	if audio:
+		audio.play_track(audio.TRACK_CREDITOS)
 	_dica.text = "[Esc] pular"
 	# Começa logo abaixo da tela e sobe até "Obrigado por jogar!" ficar no meio
 	await get_tree().process_frame

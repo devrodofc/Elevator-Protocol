@@ -76,11 +76,8 @@ var _leaving: bool = false
 func _ready() -> void:
 	var audio = get_node_or_null("/root/Audio")
 	if audio:
-		audio.fade_out_music(2.0)
+		audio.play_track(audio.TRACK_CREDITOS)
 		audio.stop_loop()
-	var music = get_node_or_null("/root/MusicMenu")
-	if music and music.has_method("play_if_stopped"):
-		music.play_if_stopped()
 	_hint.text = HINT
 	_back.visible = false
 	_back.pressed.connect(_go_to_menu)
