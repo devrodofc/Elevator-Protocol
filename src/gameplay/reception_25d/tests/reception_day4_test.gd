@@ -14,8 +14,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	TranslationServer.set_locale("pt_BR")
+	var first_requests := {}
 	for seed_value in range(4100, 4132):
-		_check_agenda(seed_value)
+		first_requests[_check_agenda(seed_value)] = true
+	_check(first_requests.size() >= 3, "The first request varies with the draw (%s)" % [first_requests.keys()])
 	_check(await _play(-1, 999), "Shift with Tião S and Geraldo X reaches the report")
 	_check(await _play(999, -1), "Shift with Tião X and Geraldo S reaches the report")
 	print("DAY4_RESULT checks=%d failures=%d" % [checks, failures])
@@ -29,7 +31,7 @@ func _check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
-func _check_agenda(seed_value: int) -> void:
+func _check_agenda(seed_value: int) -> int:
 	seed(seed_value)
 	var plan: Dictionary = SCHEDULE.montar_dia()
 	_check(plan.agenda_error.is_empty(), "Agenda can place all the common rules")
@@ -50,8 +52,10 @@ func _check_agenda(seed_value: int) -> void:
 		if Lines.DAY4_QUESTIONS.has(i):
 			_check(entry.dialogue.texto.begins_with(Lines.DAY4_QUESTIONS[i] + "\n\n") and entry.dialogue.andar_desejado > 0,
 				"Question is followed by an ordinary request")
-		if i in [0, 2, 5, 10]:
+		if i in [2, 5, 10]:
 			_check(entry.dialogue.andar_desejado == 6, "Named schedule slot requests the sixth floor")
+		elif i == 0:
+			_check(entry.dialogue.andar_desejado in [1, 2, 3, 4, 5], "First visit draws an ordinary request")
 	_check(names.size() == queue.size(), "Each authorization has an unambiguous name")
 	for j in plan.regras.size():
 		var rule: MartaRule = plan.regras[j]
@@ -61,6 +65,7 @@ func _check_agenda(seed_value: int) -> void:
 			if entry.get("caso_regra", false) and entry.dialogue.andar_desejado == rule.andar_pedido:
 				case_found = RuleValidator.andar_esperado(entry.visitor, entry.dialogue, 4, plan.regras, entry) == rule.andar_destino
 		_check(case_found, "Each announced common rule has a real later case without chaining")
+	return queue[0].dialogue.andar_desejado
 
 
 func _play(tiao: int, geraldo: int) -> bool:
@@ -130,7 +135,8 @@ func _play(tiao: int, geraldo: int) -> bool:
 				last_checked_visit = entry.visit_id
 				approved.assign(story.guard.convidados)
 				if served == 0:
-					_check(expected == 999 and scene.story.boris.ground.visible, "Initial sixth-floor request is refused with Boris at the post")
+					_check(entry.dialogue.andar_desejado != 6 and scene.story.boris.ground.visible,
+						"First request is an ordinary draw with Boris at the post")
 				elif served in [2, 5, 10]:
 					_check(expected == -1 and entry.nome in story.guard.convidados, "Marta's nominated visitor is routed to the basement")
 				if served == 7:

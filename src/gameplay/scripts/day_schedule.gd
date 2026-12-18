@@ -227,8 +227,9 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 
 
 func _montar_dia_4(fila: Array[Dictionary], livres: Array[int]) -> Dictionary:
-	# Preserve these six-floor requests when reserving cases for the common rules.
-	var pedidos_sexto := [0, 2, 5, 10]
+	# Preserve these six-floor requests (Marta's nominated guests) when reserving cases for the common
+	# rules. The first visit draws its request like any other common visit.
+	var pedidos_sexto := [2, 5, 10]
 	var falas_sexto: Array = Lines.GUEST_LINES.duplicate()
 	falas_sexto.shuffle()
 	for i: int in pedidos_sexto:

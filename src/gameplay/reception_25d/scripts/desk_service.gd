@@ -146,9 +146,9 @@ func _arrived(id: String) -> void:
 		return
 	_visit_id = id
 	_generation = presentation.session.generation
-	_waiting_closing_line = presentation.is_closing_visit() \
-		or presentation.visit_entry.get("questionamento", false) \
-		or presentation.visit_entry.get("evento") == "geraldo_d4"
+	# Only closing visits hold Confirm until their line ends (their return starts there). Day 4
+	# questions and Geraldo are normal services: their multi-page balloons must not lock the keypad.
+	_waiting_closing_line = presentation.is_closing_visit()
 	paper.present(presentation.visit_entry, presentation.actor, presentation.visual, picker.camera)
 	status.text = "Escolha · X: recusar · OK"
 	_refresh_panel()
