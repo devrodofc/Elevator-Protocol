@@ -70,6 +70,7 @@ func _track_map() -> void:
 		AudioScript.TRACK_DIA5: "res://sounds/music/musica_dia5_1.wav",
 		AudioScript.TRACK_SUBSOLO: "res://sounds/music/musica_subsolo_2.mp3",
 		AudioScript.TRACK_PERSEGUICAO: "res://sounds/music/musica_perseguicao_1.mp3",
+		AudioScript.TRACK_MARTA_SANGRENTA: "res://sounds/music/musica_marta_sangrenta.wav",
 	}
 	check(AudioScript.TRACKS == expected, "mapa de faixas por contexto (inclui créditos)")
 	for track in expected:
@@ -93,7 +94,11 @@ func _loops() -> void:
 	for track in AudioScript.TRACKS:
 		var stream: AudioStream = audio._stream_for(track)
 		check(stream != null, "faixa carrega: %s" % track)
-		if stream is AudioStreamWAV:
+		if track in AudioScript.TRACKS_ONE_SHOT:
+			# Toca uma vez só: o arquivo termina em silêncio (apagão do Dia 2), sem loop de propósito.
+			check(stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+				"faixa de toque único sem loop: %s" % track)
+		elif stream is AudioStreamWAV:
 			check(stream.loop_mode != AudioStreamWAV.LOOP_DISABLED, "WAV em loop: %s" % track)
 		elif stream is AudioStreamMP3:
 			check(stream.loop, "MP3 em loop: %s" % track)

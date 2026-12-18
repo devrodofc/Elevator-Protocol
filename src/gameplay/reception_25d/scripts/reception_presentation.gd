@@ -93,6 +93,7 @@ var _pending_result: Dictionary = {}
 
 
 func _ready() -> void:
+	Audio.silence_sfx(false)
 	MusicMenu.stop_music()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
@@ -614,3 +615,4 @@ func _cancel_visitor_movement() -> void:
 
 func _exit_tree() -> void:
 	cancel_preview()
+	Audio.silence_sfx(false) # o silêncio de cena do apagão não passa para a próxima cena
