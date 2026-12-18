@@ -22,6 +22,7 @@ func _ready() -> void:
 
 	fullscreen_button.pressed.connect(_toggle_fullscreen)
 	back_button.pressed.connect(_go_back)
+	back_button.set_meta(&"sfx_press", false) # fechar as opções em jogo não soa
 	Locale.bind_selector(language_option)
 	for control: Control in [
 		fullscreen_button, master_slider, music_slider, sfx_slider, language_option, back_button
