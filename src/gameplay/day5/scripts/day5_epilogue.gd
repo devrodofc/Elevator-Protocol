@@ -68,6 +68,10 @@ var _front_door: Node3D
 
 func _ready() -> void:
 	player.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	# Sem super._ready(): a faixa do Dia 5 volta aqui (a perseguição a apagou no Subsolo).
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_track(audio.TRACK_DIA5)
 	_setup_view()
 	$ElevatorUI/Selection.hide()
 	_furnish_desk()
