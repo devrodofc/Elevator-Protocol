@@ -24,6 +24,8 @@ const DAY_LOOK := [
 const LEGACY_LIGHT_SCALE_WITH_PANELS := 0.7
 ## Session days with no screen warp, at rest or during glitches: every gameplay day.
 const DISTORTION_OFF_DAYS: Array[int] = [1, 2, 3, 4]
+## Session days with no continuous grain or chromatic aberration.
+const CONTINUOUS_FILTER_OFF_DAYS: Array[int] = [4]
 ## Continuous camera sway (breathing) in the reception and the tutorial. Off by design: only the
 ## Prologue walk sways. Every path that sets `breathing` is clamped by this constant.
 const BREATHING_ENABLED := false
@@ -92,6 +94,10 @@ func setup(owner_scene: Node2D) -> void:
 	camera = room.get_node("ReceptionCamera")
 	day = clampi(presentation.session.day_number, 1, 3)
 	look = DAY_LOOK[day - 1]
+	if presentation.session.day_number in CONTINUOUS_FILTER_OFF_DAYS:
+		look = look.duplicate()
+		look.grain = 0.0
+		look.aberration = 0.0
 	_rng.randomize()
 	_setup_environment()
 	_setup_lights()
