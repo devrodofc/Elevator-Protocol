@@ -239,6 +239,14 @@ func _on_background_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if visible and event is InputEventJoypadButton and event.is_action_pressed("ui_accept"):
+		# Controle: A passa a página como o Espaço; no Game Over, tenta de novo como o botão.
+		get_viewport().set_input_as_handled()
+		if _retry.visible:
+			_on_retry()
+		else:
+			advance()
+		return
 	var key := event as InputEventKey
 	if not visible or not key or not key.pressed or key.echo:
 		return

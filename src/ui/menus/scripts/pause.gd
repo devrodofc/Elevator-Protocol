@@ -64,18 +64,32 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_ESCAPE:
-				if confirm.visible:
-					close_confirm()
-				elif options_pause.visible:
-					close_options()
-				elif overlay.visible:
-					resume_game()
-				elif is_blocked():
-					return
-				else:
-					pause_game()
+				_escape()
 
-				get_viewport().set_input_as_handled()
+
+## Controle: Start faz o mesmo que o Esc; B também, mas só com o menu de pausa aberto.
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventJoypadButton
+	if button == null or not button.pressed:
+		return
+	var menu_open := confirm.visible or options_pause.visible or overlay.visible
+	if button.button_index == JOY_BUTTON_START or (menu_open and button.button_index == JOY_BUTTON_B):
+		_escape()
+
+
+func _escape() -> void:
+	if confirm.visible:
+		close_confirm()
+	elif options_pause.visible:
+		close_options()
+	elif overlay.visible:
+		resume_game()
+	elif is_blocked():
+		return
+	else:
+		pause_game()
+
+	get_viewport().set_input_as_handled()
 
 
 func pause_game() -> void:

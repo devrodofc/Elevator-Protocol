@@ -147,7 +147,13 @@ func _input(event: InputEvent) -> void:
 				_hover_slot = card.slot
 				break
 		_refresh_opening()
-	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+	elif (
+		event is InputEventKey
+		or event is InputEventJoypadButton
+		or event is InputEventJoypadMotion
+		# O analógico chega como ação (GamepadSupport).
+		or event is InputEventAction
+	):
 		for action in NAVIGATION:
 			if event.is_action_pressed(action, true):
 				_use_keyboard()

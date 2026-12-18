@@ -338,6 +338,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Controle: A atende o telefone (o mouse clica nele).
+	var joy_accept := event is InputEventJoypadButton and event.is_action_pressed("ui_accept")
+	if stage == Stage.CALL_READY and joy_accept:
+		get_viewport().set_input_as_handled()
+		_answer_phone()
+		return
 	var to_view: Transform2D = room_view.get_global_transform_with_canvas().affine_inverse()
 	var motion := event as InputEventMouseMotion
 	if motion and stage == Stage.CALL_READY:
@@ -357,6 +363,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func click_at(view_point: Vector2) -> bool:
 	if stage != Stage.CALL_READY or not phone_at(view_point):
 		return false
+	_answer_phone()
+	return true
+
+
+func _answer_phone() -> void:
 	phone.set_hover(false)
 	devices._led.visible = false
 	devices.set_off_hook(true)
@@ -364,7 +375,6 @@ func click_at(view_point: Vector2) -> bool:
 	prompt.hide()
 	_show_thought(CALLING_TEXT)
 	_set_stage(Stage.CALLING)
-	return true
 
 
 ## O raio da câmera do balcão por este ponto do RoomView acerta a caixa do telefone?

@@ -1,5 +1,6 @@
 extends CharacterBody3D
 ## Protagonista em primeira pessoa do Dia 5: WASD, mouse, Shift para correr.
+## Controle: analógico esquerdo anda, direito olha, RB/RT/L3 corre e A interage (como o E).
 
 signal interact_pressed
 
@@ -12,6 +13,9 @@ const CORNER_STUCK_FRACTION := 0.2
 const CORNER_SIDE_REACH := 0.33
 const CORNER_FORWARD_PROBE := 0.1
 const CORNER_SPEED_FRACTION := 0.5
+## Zona morta radial dos analógicos; abaixo dela o eixo conta como zero.
+const JOY_DEADZONE := 0.2
+const JOY_RUN_BUTTONS: Array[JoyButton] = [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_STICK]
 
 ## Último modo de mouse pedido pelo Dia 5 (o servidor headless não guarda Input.mouse_mode).
 static var mouse_request: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -23,6 +27,8 @@ static var mouse_request: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 @export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_recover_time: float = 15.0
 @export_range(0.01, 1.0, 0.01) var mouse_sensitivity: float = 0.12
 @export_range(10.0, 89.0, 1.0, "suffix:°") var pitch_limit: float = 80.0
+## Giro da câmera com o analógico direito no máximo.
+@export_range(30.0, 360.0, 5.0, "suffix:°/s") var joy_look_speed: float = 140.0
 @export var gravity: float = 9.8
 
 var stamina := Stamina.new()
@@ -31,6 +37,9 @@ var running: bool = false
 var locked: bool = false
 
 var _keys: Dictionary[Key, bool] = {}
+## Último valor recebido de cada eixo e botões de correr apertados no controle.
+var _joy_axes: Dictionary[int, float] = {}
+var _joy_run: Dictionary[int, bool] = {}
 
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var head: Node3D = $Head
@@ -67,6 +76,8 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_PAUSED:
 		_keys.clear()
+		_joy_axes.clear()
+		_joy_run.clear()
 
 
 # Em _unhandled_input: o DevConsole consome o teclado em _input enquanto está aberto.
@@ -80,6 +91,18 @@ func _unhandled_input(event: InputEvent) -> void:
 				interact_pressed.emit()
 			elif key.physical_keycode == KEY_ESCAPE:
 				set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		return
+	var joy_motion := event as InputEventJoypadMotion
+	if joy_motion:
+		_joy_axes[joy_motion.axis] = joy_motion.axis_value
+		return
+	var joy_button := event as InputEventJoypadButton
+	if joy_button:
+		if joy_button.button_index in JOY_RUN_BUTTONS:
+			_joy_run[joy_button.button_index] = joy_button.pressed
+		elif joy_button.pressed and joy_button.button_index == JOY_BUTTON_A and not locked:
+			interact_pressed.emit()
+			get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -102,17 +125,34 @@ func _held(code: Key) -> bool:
 	return _keys.get(code, false)
 
 
+## Vetor de um analógico com zona morta radial; zero sem entrada.
+func _joy_stick(x_axis: JoyAxis, y_axis: JoyAxis) -> Vector2:
+	var raw := Vector2(_joy_axes.get(x_axis, 0.0), _joy_axes.get(y_axis, 0.0))
+	var length := raw.length()
+	if length <= JOY_DEADZONE:
+		return Vector2.ZERO
+	return raw / length * minf((length - JOY_DEADZONE) / (1.0 - JOY_DEADZONE), 1.0)
+
+
+func _joy_running() -> bool:
+	return _joy_run.values().has(true) or _joy_axes.get(JOY_AXIS_TRIGGER_RIGHT, 0.0) > 0.5
+
+
 func _physics_process(delta: float) -> void:
 	var input := (
 		Vector2(
 			float(_held(KEY_D)) - float(_held(KEY_A)), float(_held(KEY_S)) - float(_held(KEY_W))
 		)
-		. limit_length()
-	)
+		+ _joy_stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	).limit_length()
 	if locked:
 		input = Vector2.ZERO
+	else:
+		var look_input := _joy_stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+		if look_input != Vector2.ZERO:
+			look(look_input * joy_look_speed / mouse_sensitivity * delta)
 	var moving: bool = not input.is_zero_approx()
-	var run_time: float = stamina.step(delta, _held(KEY_SHIFT), moving)
+	var run_time: float = stamina.step(delta, _held(KEY_SHIFT) or _joy_running(), moving)
 	running = run_time > 0.0
 	# No quadro em que a stamina acaba, só a fração disponível é percorrida correndo.
 	var speed: float = lerpf(walk_speed, run_speed, run_time / delta)
