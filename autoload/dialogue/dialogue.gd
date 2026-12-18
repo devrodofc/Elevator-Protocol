@@ -22,6 +22,7 @@ var page_navigation := false
 var show_continue_hint := true
 var visible_page := 0
 var _tween: Tween
+var _typing_multiplier := 1.0
 var _skippable: bool = false
 var _advance_requested: bool = false
 var _dialogue_version: int = 0
@@ -47,6 +48,7 @@ func display_dialogue(speaker: String, text: String, skippable: bool = false) ->
 	_name_label.text = tr(speaker)
 	_name_label.visible = not speaker.is_empty()
 	visible = true
+	_typing_multiplier = 2.0 if speaker == "Marta" and text == "Bom, vamos começar?" else 1.0
 	# Traduz a fala inteira antes de paginar: as páginas são pedaços dela.
 	_pages = _paginate(tr(text))
 	_show_page(0)
@@ -67,7 +69,9 @@ func _show_page(index: int) -> void:
 
 	_set_live_ratio(0.0)
 	_tween = create_tween()
-	_tween.tween_method(_set_live_ratio, 0.0, 1.0, char_count / chars_per_second)
+	_tween.tween_method(
+		_set_live_ratio, 0.0, 1.0, char_count / (chars_per_second * _typing_multiplier)
+	)
 	_tween.finished.connect(_on_text_complete)
 
 

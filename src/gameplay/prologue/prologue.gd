@@ -409,7 +409,8 @@ func _perform(action: String) -> void:
 			seconds = Walk.JOLT_SECONDS
 		"settle_camera":
 			seconds = maxf(walk.end_time() - walk_time, 0.0)  # termina o tranco
-	await _wait(seconds)
+	if seconds > 0.0:
+		await _wait(seconds)
 
 
 func _move_phone(target: float) -> void:
@@ -434,7 +435,9 @@ func _say(text: String, speaker: String = "thought") -> void:
 		_lines.append({"kind": speaker, "text": text})
 		if _line == _lines.size() - 1:
 			_show_line()
-	await _wait(Lines.beat_seconds({"kind": speaker, "text": text}))
+	# Os balões e as reações depois da chegada da Marta já esperam pelo jogador.
+	if not _waits_for_player(_said - 1):
+		await _wait(Lines.beat_seconds({"kind": speaker, "text": text}))
 
 
 func _next_line() -> void:
