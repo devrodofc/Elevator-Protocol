@@ -9,7 +9,7 @@ const ROOM := "res://src/gameplay/day5/scenes/day5_room.tscn"
 const TEXTURE := "res://src/npcs/assets/geraldo/police/front/idle.png"
 const SHORT := "Pare!"
 const LONG := (
-	"Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós! "
+	"Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós! "
 	+ "Corra para o elevador enquanto ainda dá tempo."
 )
 

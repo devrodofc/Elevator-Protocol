@@ -49,10 +49,12 @@ const SPEAKER_NAMES: Dictionary = {
 const CHASE_THOUGHT := "PRECISO CORRER!"
 ## D5-CENA: grito de Boris quando vê a jogadora perto demais antes do golpe.
 const ALERT := "EI VOCÊ!"
+## D5-AJUSTES: grito de Boris enquanto a porta do E3 abre, a jogadora entra e a porta fecha.
+const NO := "NÃO!"
 
 const RESCUE: Dictionary = {
 	"speaker": "GODOFREDO",
-	"text": "Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!",
+	"text": "Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós!",
 }
 
 

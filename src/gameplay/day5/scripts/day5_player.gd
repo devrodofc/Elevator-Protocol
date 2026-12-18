@@ -18,8 +18,8 @@ static var mouse_request: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var walk_speed: float = 3.0
 @export_range(0.5, 15.0, 0.1, "suffix:m/s") var run_speed: float = 5.0
-## Sprint contínuo com a barra cheia: 5 s (D5-AJUSTES, pedido da jogatina; o roteiro v4.1 diz 10 s).
-@export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_drain_time: float = 5.0
+## Sprint contínuo com a barra cheia: 3 s (D5-AJUSTES; roteiro v4.1, D5-01).
+@export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_drain_time: float = 3.0
 @export_range(1.0, 60.0, 0.5, "suffix:s") var stamina_recover_time: float = 15.0
 @export_range(0.01, 1.0, 0.01) var mouse_sensitivity: float = 0.12
 @export_range(10.0, 89.0, 1.0, "suffix:°") var pitch_limit: float = 80.0

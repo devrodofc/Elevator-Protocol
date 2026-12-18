@@ -5,6 +5,9 @@ extends Node
 ##   Ruim: a câmera vira para Boris, escurece, Game Over e "Tentar novamente" (só o Dia 5).
 ##   Bom: Geraldo uniformizado e dois policiais surgem na cabine do E3 (aberta) e saem até ficar
 ##   entre a jogadora e Boris; Geraldo fala no balão. A polícia fica no Subsolo.
+##   D5-AJUSTES: no E aceito a porta do E3 (fechada desde a chegada) abre e Boris segue até a frente
+##   dela gritando "NÃO!" (day5_chaser.gd), sem captura. No final bom ele para quando os policiais
+##   aparecem; no intermediário, segue até parar diante do E3 e grita até a porta fechar.
 ##   Bom e intermediário (D5-CENA): a jogadora entra sozinha na cabine do E3 (encenado), a porta
 ##   fecha, a tela escurece e a cena troca para o epílogo na recepção (day5_epilogue.tscn), onde
 ##   Godofredo diz o epílogo e os dois saem pela porta da frente; lá seguem as telas finais.
@@ -142,6 +145,8 @@ func _on_captured() -> void:
 func _on_escaped() -> void:
 	if not _begin(Selector.ESCAPED):
 		return
+	_day5.subsolo_door.open()
+	_day5.chaser.rush_to_door()
 	if ending == Selector.Ending.GOOD:
 		await _stage_police()
 	if not is_inside_tree():
@@ -159,6 +164,8 @@ func _on_escaped() -> void:
 
 func _stage_police() -> void:
 	await _turn_to(_subsolo_point(Vector3(0.0, 1.2, -1.3)))
+	# Roteiro D5-FB: os policiais saem do elevador e Boris para de perseguir.
+	_day5.chaser.stop_rush()
 	var boris_z: float = _local(_day5.room.boris.global_position).z
 	var fade_in := create_tween().set_parallel()
 	for entry: Dictionary in POLICE:
@@ -187,13 +194,17 @@ func _stage_police() -> void:
 			return
 
 
-## A jogadora entra sozinha na cabine do E3 (caminhada encenada), vira para a porta e ela fecha.
-## Falso: a cena saiu da árvore.
+## A porta do E3 termina de abrir, a jogadora entra sozinha na cabine (caminhada encenada), vira
+## para a porta e ela fecha, com Boris do lado de fora. Falso: a cena saiu da árvore.
 func _board_e3() -> bool:
 	var player: CharacterBody3D = _day5.player
+	var door: AnimatableBody3D = _day5.subsolo_door
+	door.open()
 	var target: Vector3 = _subsolo_point(CABIN_SPOT)
 	target.y = player.global_position.y
 	await _turn_to(target + Vector3.UP * 1.6)
+	if not await _until(door.is_open, 3.0):
+		return false
 	while is_inside_tree() and not player.global_position.is_equal_approx(target):
 		await get_tree().process_frame
 		if not is_inside_tree() or get_tree().paused:
@@ -204,8 +215,11 @@ func _board_e3() -> bool:
 		return false
 	player.reset_physics_interpolation()
 	await _turn_to(_subsolo_point(Vector3(0.0, 1.6, 3.0)))
-	_day5.subsolo_door.close()
-	return await _until(func() -> bool: return _day5.subsolo_door.is_closed(), 3.0)
+	door.close()
+	if not await _until(door.is_closed, 3.0):
+		return false
+	_day5.chaser.stop_shouting()
+	return true
 
 
 ## Troca para o epílogo na recepção, ainda no escuro: o epílogo clareia ao abrir a cabine.

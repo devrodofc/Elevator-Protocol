@@ -211,13 +211,18 @@ func _scenario() -> void:
 	_check(chase_signals == 1, "Golpe não se repete")
 
 	# Godofredo chega ao E3 sozinho, sem escolta.
+	var open_when_entering := false
 	for frame in 1200:
 		if not room.godofredo.visible:
 			break
+		if room.godofredo.position.z < 0.0:
+			open_when_entering = open_when_entering or scene.subsolo_door.is_open()
 		await physics_frame
 	_check(not room.godofredo.visible, "Godofredo termina a fuga")
+	_check(open_when_entering, "Porta do E3 aberta quando Godofredo passa por ela")
 	_check(room.godofredo.position.is_equal_approx(Vector3(0, 0, -1.6)), "Fuga termina no E3")
-	_check(scene.subsolo_door.is_open(), "E3 continua aberto")
+	# D5-AJUSTES: a porta abre para Godofredo e fecha depois que ele entra (jogadora longe).
+	_check(await _until_door_closed(), "E3 fecha depois que Godofredo entra na cabine")
 
 	# Sair e voltar depois de tudo.
 	await _place(CORRIDOR)
@@ -246,3 +251,11 @@ func _scenario() -> void:
 		"Etapas na ordem do roteiro, cada uma uma vez: %s" % [steps]
 	)
 	_finished = true
+
+
+func _until_door_closed() -> bool:
+	for frame in 180:
+		if scene.subsolo_door.is_closed():
+			return true
+		await physics_frame
+	return scene.subsolo_door.is_closed()

@@ -120,7 +120,7 @@ As classificações usam como referência o ZIP `Elevator-Protocol-develop.zip`,
 | IDX-D410 | [N] | Geraldo: sprite próprio à paisana e versão uniformizada, identidade fixa reservada e profissão oculta no Dia 4; vinculá-lo ao final bom. |
 | IDX-D411 | [N] | Tião vivo, circulando e limpando a recepção no Dia 4, sem atendimento, fala ou interação. |
 | IDX-D501 | [A/N] | Dia 5 sem agenda, recepção vazia e luz vermelha/fraca, apagões, pensamentos, telefone piscando e chamada sem resposta. |
-| IDX-D502 | [N] | Controle físico em primeira pessoa, tutorial WASD/Shift, olhar pelo mouse, stamina 10 s / 15 s com recuperação parcial e colisões. |
+| IDX-D502 | [N] | Controle físico em primeira pessoa, tutorial WASD/Shift, olhar pelo mouse, stamina 3 s / 15 s com recuperação parcial e colisões. |
 | IDX-D503 | [A/N] | Interação E no E3, porta aberta até entrada, tremor, conexão de área com Subsolo e retorno. |
 | IDX-D504 | [N] | Corredor com uma curva, vestígios, mochila de Lucas condicional e sala principal com duas luzes, Godofredo preso, Rodolfo na cadeira, Marta, Boris e Tião; porta de serviço não interativa. |
 | IDX-D505 | [N] | Encenação e diálogos da revelação criminal; saída de Tião pela porta de serviço; libertação de Godofredo e caminho de fuga; pá, ação contextual pelas costas, Marta inconsciente. |
@@ -1906,7 +1906,7 @@ Pensamento: PRECISO CORRER! → voltar até o elevador
 >
 > Shift para correr
 
-**Controles [N]:** WASD para deslocamento, mouse para olhar em primeira pessoa e Shift para correr. A barra de stamina aparece ao correr. Com stamina cheia e corrida contínua, esvazia em **10 segundos**; sem correr, a recuperação completa de vazia a cheia demora **15 segundos**. É possível começar a correr com qualquer quantidade positiva recuperada, sem exigir barra cheia. O sprint gasta apenas a stamina disponível. Não acrescentar uma segunda barra, cooldown de recuperação total obrigatório ou penalidade de atendimento. Velocidades iniciais: caminhada 3 m/s, corrida 5 m/s; valores ajustáveis no Inspector. Aparência e posição exata do HUD serão calibradas na produção.
+**Controles [N]:** WASD para deslocamento, mouse para olhar em primeira pessoa e Shift para correr. A barra de stamina aparece ao correr. Com stamina cheia e corrida contínua, esvazia em **3 segundos**; sem correr, a recuperação completa de vazia a cheia demora **15 segundos**. É possível começar a correr com qualquer quantidade positiva recuperada, sem exigir barra cheia. O sprint gasta apenas a stamina disponível. Não acrescentar uma segunda barra, cooldown de recuperação total obrigatório ou penalidade de atendimento. Velocidades iniciais: caminhada 3 m/s, corrida 5 m/s; valores ajustáveis no Inspector. Aparência e posição exata do HUD serão calibradas na produção.
 
 **Colisões [N]:** chão, paredes e objetos sólidos impedem a passagem; as portas fechadas dos elevadores bloqueiam a protagonista. Uma vez abertas, permitem a passagem física pela abertura. Não reutilizar diretamente a câmera livre experimental que atravessa paredes. O modo de movimentação deve usar um corpo físico, respeitar o piso e a geometria da sala, sem atravessar paredes, balcão ou portas. O controle livre é exclusivo do Dia 5; preservar a rotação horizontal de recepcionista dos Dias 1–4.
 
@@ -2010,7 +2010,7 @@ Quando ela estiver ao alcance da porta, mostrar:
 
 **GODOFREDO — ferido e assustado:**
 
-> "Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!"
+> "Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós!"
 
 **Ação:** depois de liberto, Godofredo foge sozinho pelo corredor rumo ao E3 e sobe à recepção. Preservar a aparência ferida. Coordenar a saída de Godofredo e a disponibilidade do E3 para o retorno/final, sem bloquear a rota ou obrigar a jogadora a esperar. Ele não necessita de escolta. Não criar mecânica de carregar, proteger ou administrar vida de NPC; a libertação é o acontecimento obrigatório.
 
@@ -2037,7 +2037,7 @@ Boris percebe que Marta caiu. A jogadora recebe uma vantagem inicial de 2 segund
 | Caminhada da protagonista | 3 m/s |
 | Corrida da protagonista | 5 m/s |
 | Velocidade de Boris | 4 m/s |
-| Stamina cheia em corrida | 10 s |
+| Stamina cheia em corrida | 3 s |
 | Recuperação completa sem corrida | 15 s |
 | Vantagem inicial | 2 s |
 | Duração esperada da perseguição | 20–30 s |
@@ -2150,7 +2150,7 @@ Tião escapa em todos os desfechos; seu paradeiro nunca é revelado. A captura t
 - [ ] Parâmetros iniciais e vantagem de 2 s configuráveis; testar com playtest, garantir captura/fuga exclusiva.
 - [ ] Dia 5 começa sem visitantes, fila, atendimentos, ligações recebidas ou regras; luz fraca, avermelhada e apagões prolongados.
 - [ ] Pensamentos na ordem correta; telefone pisca, aceita clique, ninguém atende, libera controle após o último pensamento.
-- [ ] WASD e mouse operacionais, Shift somente para sprint, tutorial visível; stamina cheia permite 10 s de corrida contínua e vazia recupera em 15 s sem corrida, com recuperação parcial utilizável. Testar valores intermediários e diferentes FPS.
+- [ ] WASD e mouse operacionais, Shift somente para sprint, tutorial visível; stamina cheia permite 3 s de corrida contínua e vazia recupera em 15 s sem corrida, com recuperação parcial utilizável. Testar valores intermediários e diferentes FPS.
 - [ ] Colisões impedem atravessar cenário e porta fechada; E aparece no alcance correto; elevador abre, aguarda entrada e transiciona ao Subsolo com tremor; nenhuma regressão na câmera/controles dos Dias 1–4.
 - [ ] Corredor navegável nos dois sentidos, sala com duas luzes e posições corretas; diálogo aprovado dos três, saída de Tião pela porta de serviço, Rodolfo vivo na cadeira, Godofredo preso à direita. Nenhum elemento sobrenatural, corpo de Geraldo ou revelação adicional inventada.
 - [ ] Liberar a interação com Godofredo somente após a saída de Tião; libertá-lo antes de recolher a pá; fala e rota dele para a saída; golpe único por trás, Marta inconsciente, Boris inicia perseguição, pensamento em maiúsculas.

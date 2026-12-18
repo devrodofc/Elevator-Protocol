@@ -108,19 +108,37 @@ func _scenario() -> void:
 	var marta_back: Texture2D = (
 		room.marta.get_node("Sprite").paper_animations[0].frame(true, 0).texture
 	)
-	var boris_back: Texture2D = (
-		room.boris.get_node("Sprite").paper_animations[0].frame(true, 0).texture
+	var boris_front: Texture2D = (
+		room.boris.get_node("Sprite").paper_animations[0].frame(false, 0).texture
 	)
 	var tiao_front: Texture2D = (
 		room.tiao.get_node("Sprite").paper_animations[0].frame(false, 0).texture
 	)
 	_check(first[room.marta]["texture"] == marta_back, "Marta mostra o quadro de costas")
-	_check(first[room.boris]["texture"] == boris_back, "Boris mostra o quadro de costas (back/)")
+	# D5-AJUSTES: Boris de perfil/3/4 para Tião, com o quadro de frente (não de costas).
+	_check(first[room.boris]["texture"] == boris_front, "Boris mostra o quadro parado de frente")
 	_check(first[room.tiao]["texture"] == tiao_front, "Tião mostra o quadro parado de frente")
 	var marta_angle := _angle_to_door(room.marta)
 	_check(marta_angle > 120.0, "Plano de Marta de costas para a porta (%.1f°)" % marta_angle)
 	var boris_angle := _angle_to_door(room.boris)
-	_check(boris_angle > 120.0, "Plano de Boris de costas para a porta (%.1f°)" % boris_angle)
+	_check(
+		absf(boris_angle - room.boris_three_quarter_angle) < 1.0 and boris_angle < 90.0,
+		"Plano de Boris em 3/4, frente visível da porta (%.1f°)" % boris_angle
+	)
+	# Girado para o lado de Tião: a normal do plano fica mais perto da direção de Tião que a porta.
+	var boris_normal: Vector3 = room.boris.get_node("Sprite").global_basis.z
+	var to_tiao: Vector3 = room.tiao.global_position - room.boris.global_position
+	var to_door: Vector3 = scene.subsolo.to_global(room.ROOM_ENTRANCE) - room.boris.global_position
+	var normal_flat := Vector2(boris_normal.x, boris_normal.z).normalized()
+	var tiao_flat := Vector2(to_tiao.x, to_tiao.z).normalized()
+	var door_flat := Vector2(to_door.x, to_door.z).normalized()
+	_check(
+		normal_flat.dot(tiao_flat) > door_flat.dot(tiao_flat),
+		(
+			"Boris virado para o lado de Tião (%.1f° de Tião)"
+			% rad_to_deg(normal_flat.angle_to(tiao_flat))
+		)
+	)
 	# Godofredo: preso à parede do fundo (z 19,25), voltado para dentro da sala.
 	var wall_gap: float = 19.25 - room.godofredo.position.z
 	_check(wall_gap > 0.0 and wall_gap <= 0.22, "Godofredo junto à parede nova (%.2f m)" % wall_gap)

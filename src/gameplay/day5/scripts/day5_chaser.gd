@@ -7,6 +7,9 @@ extends Node
 ## D5-CENA: antes do golpe, se a jogadora chega perto demais de Boris, de Tião ou da frente de
 ## Marta (`alert_range`), Boris grita "EI VOCÊ!", corre até ela (travada) e a alcança: `captured`
 ## (Game Over). Não dispara antes de a jogadora entrar na sala, no golpe nem depois da perseguição.
+## D5-AJUSTES: depois do E aceito (`escaped`, sem captura possível), a encenação da fuga chama
+## `rush_to_door`: Boris segue até a frente do E3 gritando "NÃO!" a cada `shout_interval` e para a
+## `door_stop_distance` da porta. `stop_shouting` fecha o balão; `stop_rush` o para onde estiver.
 
 signal escaped
 signal captured
@@ -25,7 +28,7 @@ const SWEEP_HEIGHT := 0.9
 const MAX_TRAIL_CHECKS := 32
 
 @export_group("Perseguição")
-@export_range(0.5, 10.0, 0.1, "suffix:m/s") var speed: float = 4.0
+@export_range(0.5, 10.0, 0.1, "suffix:m/s") var speed: float = 4.3
 @export_range(0.0, 10.0, 0.1, "suffix:s") var head_start: float = 2.0
 ## Distância entre os centros de Boris e da jogadora em que ele a alcança.
 @export_range(0.5, 3.0, 0.05, "suffix:m") var capture_range: float = 1.2
@@ -40,6 +43,11 @@ const MAX_TRAIL_CHECKS := 32
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var alert_speed: float = 5.0
 ## Tempo do grito antes de ele correr.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var alert_delay: float = 0.6
+@export_group("Fuga")
+## Intervalo entre os balões "NÃO!" de Boris enquanto a porta do E3 abre e fecha.
+@export_range(0.2, 3.0, 0.05, "suffix:s") var shout_interval: float = 1.0
+## Distância (no chão) do ponto da porta do E3 em que Boris para, do lado de fora.
+@export_range(0.5, 3.0, 0.05, "suffix:m") var door_stop_distance: float = 1.0
 @export_group("Rota")
 @export_range(0.1, 1.0, 0.05, "suffix:m") var trail_spacing: float = 0.3
 ## Raio da varredura de passagem livre de Boris.
@@ -53,8 +61,14 @@ const MAX_TRAIL_CHECKS := 32
 var state: State = State.IDLE
 ## Segundos desde `start`, vantagem incluída.
 var elapsed: float = 0.0
+## Depois da fuga: Boris anda até a frente do E3 (sem captura).
+var rushing: bool = false
+## Balões "NÃO!" já mostrados nesta fuga.
+var shouts: int = 0
 
 var _player: CharacterBody3D
+var _shouting: bool = false
+var _shout_left: float = 0.0
 var _room: Node3D
 var _hud: CanvasLayer
 var _boris: Node3D
@@ -107,6 +121,37 @@ func escape() -> bool:
 	return true
 
 
+## Depois do E aceito: Boris segue até a frente do E3 gritando. Só vale depois da fuga.
+func rush_to_door() -> void:
+	if state != State.ESCAPED or rushing:
+		return
+	rushing = true
+	_shouting = true
+	_shout_left = 0.0
+
+
+## Fecha o balão do grito; Boris continua até parar na frente do E3.
+func stop_shouting() -> void:
+	if not _shouting:
+		return
+	_shouting = false
+	_hud.say("", "")
+
+
+## Para Boris onde estiver (final bom: os policiais saem da cabine).
+func stop_rush() -> void:
+	stop_shouting()
+	rushing = false
+	_room.boris_speed = 0.0
+
+
+## Onde Boris para na fuga, do lado de fora da porta do E3 (global).
+func door_stop_point() -> Vector3:
+	var point: Vector3 = _area().to_global(Vector3(E3_DOOR.x, 0.0, E3_DOOR.y + door_stop_distance))
+	point.y = _boris.global_position.y
+	return point
+
+
 ## Comprimento do caminho que Boris ainda faria até a jogadora: rastro visível e trecho final.
 func pursuit_distance() -> float:
 	var total: float = 0.0
@@ -128,6 +173,10 @@ func _physics_process(delta: float) -> void:
 		if elapsed >= alert_delay:
 			_advance(minf(delta, elapsed - alert_delay), alert_speed)
 		return
+	if state == State.ESCAPED:
+		if rushing:
+			_rush(delta)
+		return
 	if not is_active():
 		return
 	elapsed += delta
@@ -147,14 +196,34 @@ func _physics_process(delta: float) -> void:
 		_advance(delta)
 
 
-func _advance(time: float, pace: float = speed) -> void:
+## Fuga travada: Boris anda até `door_stop_point` (sem captura) e repete o grito.
+func _rush(delta: float) -> void:
+	if _shouting:
+		_shout_left -= delta
+		if _shout_left <= 0.0:
+			_shout_left += shout_interval
+			shouts += 1
+			# Fecha e reabre: o mesmo texto seguido não reiniciaria o balão.
+			_hud.say("", "")
+			_hud.say(Lines.speaker_name("BORIS"), Lines.NO, _boris)
+	var goal: Vector3 = door_stop_point()
+	if _flat_distance(_boris.global_position, goal) <= 0.0001:
+		_room.boris_speed = 0.0
+		var door: Vector3 = _area().to_global(Vector3(E3_DOOR.x, 0.0, E3_DOOR.y))
+		_boris.global_rotation.y = atan2(door.x - goal.x, door.z - goal.z)
+		return
+	_advance(delta, speed, goal)
+
+
+## `goal` nulo: persegue a jogadora e pode capturá-la. Com `goal`, só anda até ele.
+func _advance(time: float, pace: float = speed, goal: Variant = null) -> void:
 	var budget: float = pace * time
 	var moved: float = 0.0
 	for attempt in 8:
 		if budget <= 0.000001:
 			break
 		var here: Vector3 = _boris.global_position
-		var target: Vector3 = _next_target()
+		var target: Vector3 = _next_target(_player.global_position if goal == null else goal)
 		var offset := Vector3(target.x - here.x, 0.0, target.z - here.z)
 		var distance: float = offset.length()
 		if distance <= 0.000001:
@@ -167,19 +236,18 @@ func _advance(time: float, pace: float = speed) -> void:
 		_boris.global_rotation.y = atan2(offset.x, offset.z)
 		budget -= step
 		moved += step
-		if _check_capture():
+		if goal == null and _check_capture():
 			return
 	_room.boris_speed = moved / time if time > 0.0 else 0.0
 
 
-## Jogadora à vista: vai direto e o rastro recomeça nela. Senão, o ponto mais adiantado do
-## rastro com passagem livre; os anteriores ficam para trás.
-func _next_target() -> Vector3:
+## Alvo (`goal`: a jogadora ou, na fuga, a frente do E3) à vista: vai direto e o rastro recomeça
+## nele. Senão, o ponto mais adiantado do rastro com passagem livre; os anteriores ficam para trás.
+func _next_target(goal: Vector3) -> Vector3:
 	var here: Vector3 = _boris.global_position
-	var player_at: Vector3 = _player.global_position
-	if _clear(here, player_at):
-		_trail = [player_at]
-		return player_at
+	if _clear(here, goal):
+		_trail = [goal]
+		return goal
 	var farthest: int = 0
 	for index in range(1, mini(_trail.size(), MAX_TRAIL_CHECKS)):
 		if not _clear(here, _trail[index]):

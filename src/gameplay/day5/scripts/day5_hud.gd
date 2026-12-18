@@ -3,6 +3,8 @@ extends CanvasLayer
 ## pensamentos como legenda (estilo prologue_subtitles). Aparência provisória da barra.
 
 const Speech := preload("res://src/gameplay/day5/scripts/day5_speech.gd")
+## D5-AJUSTES: aviso na janela do E3 durante a perseguição.
+const ESCAPE_PROMPT := "[E] Entrar no elevador"
 
 @export var player_path: NodePath
 ## Tempo da dica "Shift · Correr" na tela, no início da perseguição, antes de sumir sozinha.
@@ -17,6 +19,8 @@ var _sprint_tween: Tween
 @onready var speech: Node = $Speech
 @onready var sprint_hint: Control = $SprintHint
 @onready var _player: Node = get_node(player_path)
+## Texto do prompt na cena ("Aperte E para interagir"), usado fora da janela do E3.
+@onready var _default_prompt: String = prompt.text
 
 
 func _process(_delta: float) -> void:
@@ -25,7 +29,9 @@ func _process(_delta: float) -> void:
 	bar.visible = _player.running or value < 1.0
 
 
-func set_prompt_visible(shown: bool) -> void:
+## `text` vazio usa o prompt padrão da cena.
+func set_prompt_visible(shown: bool, text: String = "") -> void:
+	prompt.text = text if not text.is_empty() else _default_prompt
 	prompt.visible = shown
 
 

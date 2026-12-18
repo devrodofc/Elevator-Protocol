@@ -177,13 +177,16 @@ func _scenario() -> void:
 	)
 	_key(KEY_W, false)
 
-	for point in INBOUND:
+	# D5-AJUSTES: a porta do E3 fechou quando ela saiu da cabine; a volta para diante dela.
+	for point in INBOUND.slice(0, INBOUND.size() - 1):
 		_check(await _walk_to(subsolo, point), "Volta: chega a %s" % point)
 		_check(
 			absf(player.global_position.y - subsolo.global_position.y) < 0.2,
 			"Volta: altura em %s" % point
 		)
+	_check(not await _walk_to(subsolo, INBOUND.back()), "Volta: porta fechada barra a cabine")
+	_check(subsolo.to_local(player.global_position).z > 0.1, "Volta: fica do lado de fora")
 	await _frames(60)
-	_check(scene.stage == scene.Stage.SUBSOLO, "Voltar à cabine não reinicia a viagem")
-	_check(scene.subsolo_door.is_open(), "E3 continua aberto no retorno")
+	_check(scene.stage == scene.Stage.SUBSOLO, "Voltar à porta não reinicia a viagem")
+	_check(scene.subsolo_door.is_closed(), "E3 fechado no retorno (fechou na saída)")
 	_finished = true

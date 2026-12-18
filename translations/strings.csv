@@ -36,7 +36,7 @@ Agora terminem o serviço. Amanhã teremos mais trabalho.,Now finish the job. To
 Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.,I'm going to take care of a few things. I hope everything is settled when I get back.,Vou resolver umas pendências. Espero que tudo esteja resolvido quando eu voltar.
 "Pode deixar, senhor.","You can count on it, sir.","Pode deixar, senhor."
 PRECISO CORRER!,I HAVE TO RUN!,PRECISO CORRER!
-"Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!","You shouldn't have come here, rookie. She's crazy! She'll kill us all!","Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!"
+"Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós!","You shouldn't have come here, rookie. They're crazy! They'll kill us all!","Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós!"
 %s: %s,%s: %s,%s: %s
 1º andar,1st floor,1º andar
 Nome da Empresa,Company Name,Nome da Empresa
@@ -912,3 +912,5 @@ Nenhuma recepcionista foi substituída durante a produção.,No receptionist was
 Vagas abertas.,Positions open.,Vagas abertas.
 Sempre.,Always.,Sempre.
 [Espaço] acelerar   [Esc] pular,[Space] speed up   [Esc] skip,[Espaço] acelerar   [Esc] pular
+[E] Entrar no elevador,[E] Enter the elevator,[E] Entrar no elevador
+NÃO!,NO!,NÃO!

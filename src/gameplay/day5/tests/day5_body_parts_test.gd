@@ -20,6 +20,13 @@ const PLAYER_PATH: Array[Vector2] = [
 	Vector2(19, 16.4),
 ]
 const PATH_CLEARANCE := 0.6
+## D5-AJUSTES: rotas da fuga em day5_chase_test.gd / day5_escape_test.gd (de trás de Marta até o
+## E3, pelo meio e cortando a curva) e a folga mínima das cabeças soltas ampliadas até elas.
+const CHASE_ROUTES: Array = [
+	[Vector2(17.8, 13.9), Vector2(13, 12.75), Vector2(0, 12.75), Vector2(0, 0.5)],
+	[Vector2(17.8, 13.9), Vector2(0.85, 11.95), Vector2(0, 0.5)],
+]
+const HEAD_ROUTE_CLEARANCE := 0.45
 const ACTOR_CLEARANCE := 0.5
 const BLOOD_CLEARANCE := 0.15
 const VIEW_POINTS: Array[Vector2] = [
@@ -90,6 +97,7 @@ func _scenario() -> void:
 	_pile()
 	_sprites()
 	_clearance()
+	_floor_heads()
 	await _static()
 
 
@@ -368,6 +376,53 @@ func _clearance() -> void:
 				% [marker.name, actor_gap, blood_gap]
 			)
 		)
+
+
+## D5-AJUSTES: cabeças soltas (2 no corredor, 1 na sala) a HEAD_FLOOR_SCALE (2,0), base no chão e
+## longe das rotas da fuga; a pilha e as demais peças na escala original.
+func _floor_heads() -> void:
+	var loader: GDScript = slots.get_script()
+	var scale: float = loader.HEAD_FLOOR_SCALE
+	_check(scale == 2.0, "HEAD_FLOOR_SCALE = 2,0")
+	var loose: Array[String] = []
+	var scaled_ok := true
+	var others_ok := true
+	for marker: Marker3D in slots.slots():
+		var sprite := _sprite(marker)
+		if sprite == null:
+			continue
+		var piece: String = marker.get_meta("piece", "")
+		var base: float = loader.PIECES[piece]["pixel_size"]
+		if piece == "head" and not _is_pile(marker):
+			loose.append(String(marker.name))
+			scaled_ok = scaled_ok and is_equal_approx(sprite.pixel_size, base * scale)
+			var bottom: float
+			if marker.get_meta("flat", false):
+				bottom = sprite.position.y - loader.FLAT_HEIGHT
+			else:
+				bottom = sprite.position.y - sprite.region_rect.size.y * sprite.pixel_size * 0.5
+			_check(absf(bottom) < 0.001, "%s com a base no chão (%.3f m)" % [marker.name, bottom])
+			var rect := _footprint(sprite)
+			for route: Array in CHASE_ROUTES:
+				var path: Array[Vector2] = []
+				path.assign(route)
+				var gap: float = _path_distance(rect, path)
+				_check(
+					gap >= HEAD_ROUTE_CLEARANCE,
+					(
+						"%s fora da rota da fuga (%.2f m ≥ %.2f)"
+						% [marker.name, gap, HEAD_ROUTE_CLEARANCE]
+					)
+				)
+		else:
+			others_ok = others_ok and is_equal_approx(sprite.pixel_size, base)
+	loose.sort()
+	_check(
+		loose == ["Corredor_Cabeca_01", "Corredor_Cabeca_02", "Sala_Cabeca_01"],
+		"Três cabeças soltas ampliadas: %s" % str(loose)
+	)
+	_check(scaled_ok, "Cabeças soltas a 200%")
+	_check(others_ok, "Pilha, braços e pernas na escala original")
 
 
 func _snapshot() -> Dictionary:
