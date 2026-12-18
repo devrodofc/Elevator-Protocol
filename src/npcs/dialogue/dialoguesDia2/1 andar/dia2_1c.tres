@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_fala")
-texto = "Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
+texto = "Refeitório, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
 andar_desejado = 1
 metadata/_custom_type_script = "uid://30jqbkcb4q5"
