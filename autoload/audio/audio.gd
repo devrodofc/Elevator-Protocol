@@ -41,6 +41,8 @@ const TRACK_START := {TRACK_PERSEGUICAO: 19.0}
 ## Fades de música, em segundos: troca de faixa = fade-out da atual e depois fade-in da nova.
 const FADE_OUT: float = 1.5
 const FADE_IN: float = 2.0
+## Fade-in só da primeira faixa da sessão (abrir o jogo): sem faixa anterior não há o que esperar.
+const FIRST_FADE_IN: float = 0.3
 ## Volume de "silêncio" no começo e no fim dos fades.
 const MUSIC_SILENT_DB: float = -60.0
 
@@ -104,6 +106,8 @@ var tracks: Dictionary = TRACKS.duplicate()
 var _track: StringName = &""
 ## A faixa atual está sumindo (fade_out_music) e vai parar.
 var _stopping: bool = false
+## Já tocou alguma faixa nesta sessão (a primeira entra com FIRST_FADE_IN).
+var _music_started: bool = false
 var _streams: Dictionary = {}
 var _game_sfx: Array[AudioStreamPlayer] = []
 var _ui_sfx: Array[AudioStreamPlayer] = []
@@ -126,6 +130,7 @@ func _ready() -> void:
 	var typing: AudioStreamMP3 = DIGITANDO
 	typing.loop = true
 	_apply_default_volumes()
+	_preload_first_track()
 	_music = _new_player(&"Music", MUSIC_VOLUME_DB)
 	_music.name = "Music"
 	_loop = _new_player(&"SFX", LOOP_VOLUME_DB)
@@ -247,13 +252,15 @@ func play_track(track: StringName, override: AudioStream = null) -> void:
 	_track = track
 	_stopping = false
 	var offset: float = TRACK_START.get(track, 0.0)
+	var fade_in := FADE_IN if (was_playing or _music_started) else FIRST_FADE_IN
+	_music_started = true
 	_music_fade = create_tween()
 	if was_playing:
 		_music_fade.tween_property(_music, "volume_db", MUSIC_SILENT_DB, FADE_OUT)
 		_music_fade.tween_callback(_start_stream.bind(stream, offset))
 	else:
 		_start_stream(stream, offset)
-	_music_fade.tween_property(_music, "volume_db", MUSIC_VOLUME_DB, FADE_IN)
+	_music_fade.tween_property(_music, "volume_db", MUSIC_VOLUME_DB, fade_in)
 
 
 ## Para na hora, sem fade (troca de cena forçada, testes).
@@ -292,6 +299,13 @@ func _kill_music_fade() -> void:
 	if _music_fade:
 		_music_fade.kill()
 		_music_fade = null
+
+
+## Pede em segundo plano o WAV do menu (~26 MB), para o primeiro play_track não carregar na hora.
+func _preload_first_track() -> void:
+	var path: String = tracks.get(TRACK_MENU, "")
+	if not path.is_empty() and ResourceLoader.exists(path):
+		ResourceLoader.load_threaded_request(path)
 
 
 ## Carrega a faixa uma vez e liga o loop. Ausente ou inválida: aviso e null (silêncio).
