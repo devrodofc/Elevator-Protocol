@@ -214,7 +214,7 @@ func _can_turn_desk_camera(camera: Camera3D) -> bool:
 		and not SceneTransition.is_busy() and not desk.picker.blocked
 		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
 		and not _is_desk_camera_narrative_locked() and not hud._report.visible
-		and not _is_tiao_interference_locked()
+		and not _is_tiao_framing_locked()
 	)
 
 
@@ -226,7 +226,7 @@ func _should_recenter_desk_camera() -> bool:
 	return (
 		not SceneTransition.is_busy()
 		and stage not in [Stage.CANCELLED, Stage.UNSUPPORTED, Stage.LEAVING_SCENE]
-		and (_is_desk_camera_narrative_locked() or _is_tiao_interference_locked())
+		and (_is_desk_camera_narrative_locked() or _is_tiao_framing_locked())
 	)
 
 
@@ -283,6 +283,13 @@ func _alarm_dialogue_active() -> bool:
 func _is_tiao_interference_locked() -> bool:
 	return session.day_number == 3 and visit_entry.get("evento") == "tiao_d3" \
 		and not (watch and watch.active_ride.get("event") == "boris_d3")
+
+
+## Roteiro v4.1 (D3-11): alarm/monitor interference stays locked for the whole visit, but
+## the desk view only holds Tião's framing during his arrival, his speech and the scene
+## after the decision. While S/X is pending, the view turns so the keypad stays reachable.
+func _is_tiao_framing_locked() -> bool:
+	return _is_tiao_interference_locked() and (stage != Stage.AT_SERVICE or desk._waiting_closing_line)
 
 
 func _has_elevator_occupant() -> bool:
@@ -454,14 +461,9 @@ func _announce_rule(rule: MartaRule) -> void:
 	await director.marta_incoming()
 	if not _still(generation):
 		return
-	var target: Marker3D
-	if session.day_number == 3 and session.served_count == 5:
-		var positions := $RoomViewport/Room/VisitorPositions
-		target = story._marker(positions, "TiaoInstructionSide", Vector3(1.35, 0.0, -1.9))
-	if not await marta.arrive_from_cabin(null, null, target):
+	# Roteiro v4.1 (D3-06/07): like Days 1–2, Marta stops centred in front of the counter.
+	if not await marta.arrive_from_cabin():
 		return
-	if target:
-		marta.orientation.face_when_idle(service_point)
 	for line in story.take_marta_comments():
 		if not await marta.speak("Marta", line):
 			return

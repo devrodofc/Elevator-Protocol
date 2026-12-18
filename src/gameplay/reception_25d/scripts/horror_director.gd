@@ -69,7 +69,6 @@ var _event_timer: float = 12.0
 var _clock_minutes: float = 8 * 60.0
 var _monitor_override: float = 0.0
 var _checked_ghost_visit: String = ""
-var _subliminal_visit: String = ""
 var _runtime_textures: Dictionary = {}
 var _walk_phase: Dictionary = {}
 var _breathing_gain: float = 1.0 if BREATHING_ENABLED else 0.0
@@ -824,14 +823,9 @@ func _watch_stage() -> void:
 	if stage == _last_stage:
 		return
 	_last_stage = stage
-	var id: String = presentation.visit_id
 	# Roteiro v4.1: whoever disappeared never comes back, not even as a figure in the boarding cabin.
-	if stage == presentation.Stage.AT_SERVICE and day >= 3 and id != _subliminal_visit:
-		_subliminal_visit = id
-		if _rng.randf() < 0.35:
-			await _wait(_rng.randf_range(2.5, 6.0))
-			if presentation.stage == presentation.Stage.AT_SERVICE and presentation.visit_id == id:
-				_maybe_subliminal()
+	# Roteiro v4.1 (D2-E, D3-E, D4-E): no apparitions of Marta in days 2–4, so her
+	# subliminal flash over the visitor at the counter (_maybe_subliminal) is not triggered.
 
 
 ## Keep the legacy bob for actors without PAPER frames.
