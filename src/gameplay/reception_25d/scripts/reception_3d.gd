@@ -654,8 +654,7 @@ func _on_decision_processed(result: Dictionary) -> void:
 		desk.paper.present(visit_entry, actor, visual, desk.picker.camera)
 		desk.paper.dialogue.display_dialogue(str(visit_entry.get("nome", "")), parting)
 		_close_parting_line(visit_id, session.generation)
-	var count_wrong_refusal := session.day_number == 1 and session.schedule_config.usa_marcos()
-	if not result.correct and (result.floor_code != RuleValidator.DENY_ACTION or count_wrong_refusal):
+	if not result.correct:
 		hud.set_wrong_dispatches(session.wrong_dispatches)
 		if session.wrong_dispatches >= 3:
 			_run_dispatch_failure()
