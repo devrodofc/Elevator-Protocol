@@ -15,6 +15,8 @@ var _pressed: Label
 var _owns_press := false
 var _focused := true
 var _mouse_inside := true
+## Último ponteiro veio do toque (mouse emulado): sem hover, a seta gira só com o dedo nela.
+var _touch := false
 
 
 func _ready() -> void:
@@ -72,6 +74,8 @@ func _process(_delta: float) -> void:
 
 
 func _hovered_arrow() -> Label:
+	if _touch:
+		return _pressed
 	if not _mouse_inside:
 		return null
 	var arrow := get_viewport().gui_get_hovered_control() as Label
@@ -95,6 +99,12 @@ func _arrow_at(point: Vector2) -> Label:
 
 
 func _input(event: InputEvent) -> void:
+	var pointer := event as InputEventMouse
+	if pointer:
+		_touch = pointer.device == InputEvent.DEVICE_ID_EMULATION
+		if _touch and _pressed and event is InputEventMouseMotion:
+			if _arrow_at(pointer.position) != _pressed:
+				_pressed = null
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
 		return
