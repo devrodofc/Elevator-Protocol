@@ -149,6 +149,7 @@ func _arrive() -> void:
 	subsolo_door.open()
 	closes_on_exit = true
 	ambience.play()
+	Audio.play_track(Audio.TRACK_SUBSOLO)
 	Audio.play_sfx(ARRIVAL_SOUND, Audio.ELEVADOR_VOLUME_DB)
 	arrived.emit()
 

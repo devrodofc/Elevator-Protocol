@@ -124,7 +124,11 @@ func _test() -> void:
 	_check(_run().slot == 1 and _run().checkpoint == "day_1"
 		and not current_scene.get("tutorial_mode"),
 		"Continuar abre diretamente o Dia 1")
-	_check(not root.get_node("MusicMenu").playing, "música do menu encerra ao continuar")
+	_check(
+		not root.get_node("MusicMenu").playing
+			and root.get_node("Audio").current_track() == root.get_node("Audio").TRACK_DIA1E2,
+		"música do menu encerra ao continuar (Dia 1 pede a sua faixa)"
+	)
 	await _play_day_one_opening()
 	await _return_to_urban()
 	for slot in [2, 3]:

@@ -274,7 +274,7 @@ func finish_tiao_trip(visit_id: String, texture: Texture2D, operation: int, gene
 	if not await deliver_essential_call("Marta", [line], generation, "tiao_reaction"):
 		return false
 	_outcomes["tiao"]["marta_reaction"] = "obedience" if _choices["tiao_d3"] == -1 else "disobedience"
-	Audio.stop_music()
+	Audio.fade_out_music()
 	await presentation.watch.start_ride(6, boris.default_sprite, "Boris", false, false, true, {
 		"visit_id": boris.passenger_id, "generation": generation, "event": "boris_d3",
 	}, operation, boris.cabin)
@@ -968,7 +968,7 @@ func run_custom_ending(generation: int) -> bool:
 					return false
 				marta.orientation.face_when_idle(marta.orientation.camera)
 			"desce":
-				Audio.fade_out_music(1.5)
+				Audio.fade_out_music()
 				operation = story_cabin.reserve([marta.passenger_id])
 				if operation == 0 or not await marta.leave_into_cabin(operation):
 					return false
@@ -1018,7 +1018,7 @@ func run_custom_ending(generation: int) -> bool:
 				if not await _pause(1.0, generation):
 					return false
 				marta.sprite.apply_visit_texture(marta.default_sprite)
-				Audio.play_music(Audio.MUSICA_GAMEPLAY)
+				Audio.play_track(Audio.track_for_day(p.session.day_number))
 				if not await marta.walk_to(p.service_point):
 					return false
 		if not p._still(generation):

@@ -160,12 +160,12 @@ autoload/
   dialogue/            Caixa de fala global (balão de fala, com páginas)
   scene_transition/    Fade + título entre cenas
   cheat_menu/          cheat_menu.gd (autoload CheatMenu: aberto por `/jump`)
-  audio/               audio.gd (autoload Audio: música do gameplay + efeitos sonoros, players de música e SFX)
+  audio/               audio.gd (autoload Audio: todas as músicas, com fades, + efeitos sonoros)
   campaign/            campaign_state.gd (autoload CampaignState: escolhas e relatórios da campanha, em memória)
 assets/fonts/          pixeloid_sans.ttf, pixeloid_sans_bold.ttf, pixeloid_mono.ttf
 sounds/
-  music/               music_menu.wav, music_gameplay.mp3, music_reverse.mp3 (a "errada", dia 3)
-	menu/              music_menu.tscn/.gd (autoload MusicMenu: toca music_menu.wav no bus Music)
+  music/               musica_*.wav/.mp3 (faixas por contexto); music_*.wav/.mp3 antigos, sem uso no código
+	menu/              music_menu.tscn/.gd (autoload MusicMenu: fachada da música do menu no Audio)
   sfx/                 BotãoPressionado.mp3, chegou_elevador.mp3, digitando.mp3, erro.mp3,
 					   sucess.mp3, passando_pagina.mp3, MartaSubsoloKetchup.mp3
 default_bus_layout.tres  buses Music e SFX
@@ -324,14 +324,29 @@ clareia; emite `finished`. Bloqueia cliques durante a troca.
 ### Áudio
 
 As músicas ficam em `sounds/music/`; os efeitos, incluindo `MartaSubsoloKetchup.mp3`, em `sounds/sfx/`.
-`MusicMenu` (autoload) toca `sounds/music/music_menu.wav` no menu; para ao apertar **Jogar** (`menu.gd`) e volta quando o
-menu abre de novo (o menu também para a música do gameplay). `Audio` (`autoload/audio/audio.gd`, registrado pelo
-caminho) tem um player de música, um de loop e seis vozes de efeito. A trilha do jogo passa por `MusicaGameplay` antes de `Music`. A tabela registra os pontos de chamada na recepção e no tutorial 2D.
+Toda a música passa pelo player único do `Audio` (`autoload/audio/audio.gd`, registrado pelo caminho), no bus
+`Music`: nunca duas faixas ao mesmo tempo. `play_track(faixa)` faz fade-out da atual (`FADE_OUT`, 1,5 s) e fade-in
+da nova (`FADE_IN`, 2,0 s); pedir a faixa que já toca não a reinicia (se ela estava sumindo, volta ao volume).
+`fade_out_music()` some e para. Arquivo ausente ou inválido: `push_warning` e silêncio. `MusicMenu` (autoload) é
+só uma fachada sem stream: `play_if_stopped()` pede `TRACK_MENU` e `stop_music()` some com ela. O `Audio` também
+tem um player de loop e seis vozes de efeito.
+
+| Faixa (`TRACK_*`) | Arquivo | Quando | Onde |
+|---|---|---|---|
+| `MENU` | `musica_inicio_1.wav` | Menu urbano e opções; volta ao fechar os créditos do menu | `menu_urban_interface._ready`, `_return_to_menu`; `menu.gd` |
+| `CREDITOS` | `musica_creditos_1.wav` | Créditos rolantes, painel de créditos do menu e créditos da `end_screen` | `credits_roll._ready`, `_open_credits`, `end_screen._rolar_creditos` |
+| `PROLOGO` | `musica_prologo_1.wav` | Prólogo, da abertura até cruzar a porta do prédio | `prologue_audio.reset` |
+| `DIA1E2` | `musica_dia1e2_1.wav` | Da porta do prédio, pelo tutorial, até o fim do Dia 2 | `prologue_audio` (`lobby_music`), `reception_3d._ready_tutorial`, `reception_presentation._ready` |
+| `DIA3E4` | `musica_dia3e4_1.wav` | Dias 3 e 4 | `reception_presentation._ready` (`track_for_day`) |
+| `DIA5` | `musica_dia5_1.wav` | Recepção do Dia 5, até entrar no elevador | `day5_reception._ready` / `_try_board` (fade-out) |
+| `SUBSOLO` | `musica_subsolo_2.mp3` | Chegada ao Subsolo até o golpe (`chase_ready`) | `day5._arrive` |
+| `PERSEGUICAO` | `musica_perseguicao_1.mp3` | Perseguição, começando e voltando (loop) a 19 s | `day5_chaser.start` / `_finish` (fade-out) |
+
+Fim do dia: `_close_day` faz fade-out antes do relatório; o dia seguinte faz fade-in. Loop: WAV com
+`edit/loop_mode=2` na importação; MP3 com `loop=true` (perseguição com `loop_offset=19.0`), religados em código.
 
 | Som | Quando | Onde |
 |---|---|---|
-| `music_gameplay` (`MUSICA_GAMEPLAY`) | Recepção, dias 1 e 2 (em loop) | `reception_manager._ready` |
-| `music_reverse` (`MUSICA_ERRADA`) | Recepção, a partir do dia 3 (em loop) | `reception_manager._ready` |
 | `BotãoPressionado` | Qualquer botão do painel do elevador (inclui X e Confirmar) | `elevator_button._gui_input` |
 | `chegou_elevador` | Porta do elevador abre estando fechada: -6 dB (50%); quando a Marta sai, volume normal e pitch 0,7 | `elevator._tocar_chegada` (`release(..., som_da_marta)`) |
 | `digitando` | Narração da intro (tutorial), enquanto o texto aparece | `tutorial._show_narration` |
@@ -339,18 +354,14 @@ caminho) tem um player de música, um de loop e seis vozes de efeito. A trilha d
 | `sucess` / `erro` | Acerto / erro do andar | `_process_success` / `fail` |
 | `MartaSubsoloKetchup` | Fim do dia 2, no escuro (`som_no_escuro` do `day2.tres`) | `_apagar_luzes` |
 
-Os MP3 foram importados sem loop: `audio.gd` liga `loop` em código nas músicas e no `digitando`.
-`play_music` não reinicia a mesma música (ao falhar e recarregar a cena ela continua).
+O MP3 do `digitando` foi importado sem loop: `audio.gd` liga `loop` em código.
 
 **Volumes (tudo no `audio.gd`):**
 - `DEFAULT_BUS_PERCENT`: volume inicial dos sliders em % (50 nos três). Em Master e SFX o ganho é
   `% × MAX_GAIN` (50% = 0 dB); em Music é `%` (50% = -6 dB). O menu urbano salva e restaura os valores em
   `user://menu_preferences.cfg`. O Master tem um limitador cujo teto desconta o ganho do próprio bus.
-- `MENU_MUSIC_VOLUME_DB` (-6): o `audio.gd` sobrescreve o `volume_db` do `MusicMenu` (o -33 do `music_menu.tscn`
-  não vale mais). `MUSIC_VOLUME_DB` (0), `SFX_VOLUME_DB`, `LOOP_VOLUME_DB`: **em dB, não em %**.
-- A música do gameplay veio ~17 dB mais baixa que a do menu (média -30,7 dBFS): passa pelo bus `MusicaGameplay`
-  (criado em código, manda para `Music`) com `AudioEffectHardLimiter` (+15 dB, teto -1 dB).
-- Medido com Música em 50%: menu ~-25,5 dBFS e gameplay ~-25,1 dBFS de média (antes o menu saía a -46,7).
+- `MUSIC_VOLUME_DB` (-6): o mesmo para todas as faixas. `SFX_VOLUME_DB`, `LOOP_VOLUME_DB`: **em dB, não em %**.
+  As faixas não foram normalizadas (loudness integrado de -11,4 a -28,5 LUFS).
 
 ### Menu de testes
 
@@ -379,7 +390,7 @@ Para tirar da build final: remover a linha `CheatMenu` de `[autoload]` no `proje
 - `src/ui/menus/scenes/menu.tscn`: menu legado preservado para abertura direta. Tem fundo
   animado com os 3 quadros `tela inicial do game N frame.jpg`
   (`AnimationPlayer`) e botões `TextureButton` (`Play`, `Options`, `Quit`, arte em `assets/buttons/`).
-  `menu.gd` chama `MusicMenu.play_if_stopped()`.
+  `menu.gd` chama `Audio.play_track(Audio.TRACK_MENU)`.
 - `options.tscn`, `credits.tscn` e `menu_qr_code.tscn` fazem parte da cadeia isolada do
   menu legado. As opções, os créditos e o QR do menu oficial ficam nos painéis urbanos.
 - `end_screen.tscn` + `scripts/end_screen.gd`: tela de fim de jogo. Epílogo em tela escura (const `EPILOGO`,

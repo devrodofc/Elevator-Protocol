@@ -123,6 +123,10 @@ func _ready() -> void:
 	# day5_player captura o mouse no _ready; sentada, a jogadora clica no telefone.
 	player.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	Campaign.enter(get_tree())
+	# Pela árvore, não pelo nome: os testes carregam esta cena antes dos autoloads.
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_track(audio.TRACK_DIA5)
 	_setup_view()
 	$ElevatorUI/Selection.hide()
 	player.position = SEAT_POSITION
@@ -417,6 +421,9 @@ func _try_board() -> void:
 	player.locked = true
 	prompt.hide()
 	tutorial.hide()
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.fade_out_music() # a música do Dia 5 acaba ao entrar no elevador
 	_set_stage(Stage.DESCENDING)
 
 

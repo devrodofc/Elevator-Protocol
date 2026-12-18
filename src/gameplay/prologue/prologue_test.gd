@@ -767,7 +767,7 @@ func _audio_hooks() -> void:
 	node.audio.hook_fired.connect(
 		func(event: String) -> void:
 			fired.append(event)
-			music_at[event] = audio._music.playing
+			music_at[event] = audio.current_track()
 	)
 	var frames := 0
 	while not node.finished and frames < 12000:
@@ -788,29 +788,40 @@ func _audio_hooks() -> void:
 	check(fired.find("door_open") < fired.find("lobby_music"), "porta abre antes da música")
 	check(fired.find("lobby_music") < fired.find("door_close"), "música entra antes de a porta fechar")
 	check(fired.find("steps_lobby") < fired.find("marta_appears"), "Marta depois da caminhada")
-	check(music_at.get("door_open") == false, "rua e porta sem música")
-	check(music_at.get("steps_stairs") == true, "música tocando depois da porta")
-	check(audio._music.stream == audio.MUSICA_GAMEPLAY, "música mapeada = MUSICA_GAMEPLAY")
+	check(music_at.get("street") == audio.TRACK_PROLOGO, "rua com a música do prólogo")
+	check(music_at.get("door_open") == audio.TRACK_PROLOGO, "porta ainda com a do prólogo")
+	check(music_at.get("steps_stairs") == audio.TRACK_DIA1E2, "dentro do prédio: a dos dias 1 e 2")
+	check(audio.current_track() == audio.TRACK_DIA1E2,
+		"música mapeada = dias 1 e 2 ao entregar ao tutorial")
 	check(not sounds["marta_sfx"], "nenhum SFX: passos, porta, celular e Marta silenciosos")
 	check(not audio._loop.playing, "nenhum loop de SFX")
+	frames = 0
+	while audio.is_music_fading() and frames < 600:
+		await process_frame
+		frames += 1
 	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "volume normal ao entregar ao tutorial")
 	node.queue_free()
 	await process_frame
-	# Volume conservador durante o prólogo, e restaurado pelo Esc.
+	# Mesmo volume para todas as faixas; o Esc não troca nem reinicia a música.
 	audio.stop_music()
 	var skipped := _spawn_manual()
 	await process_frame
 	skipped.audio.fire("lobby_music", 1000.0)
-	for i in 10:
+	frames = 0
+	while audio.is_music_fading() and frames < 600:
 		await process_frame
-	var soft: float = audio.MUSIC_VOLUME_DB + skipped.audio.SOFT_DB
-	check(is_equal_approx(audio._music.volume_db, soft), "música a -8 dB do volume do jogo")
+		frames += 1
+	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB),
+		"música no volume único do jogo")
+	var position: float = audio._music.get_playback_position()
 	skipped.skip()
 	frames = 0
 	while not skipped.finished and frames < 600:
 		await process_frame
 		frames += 1
-	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "Esc restaura o volume")
+	check(audio.current_track() == audio.TRACK_DIA1E2 and audio._music.playing, "Esc mantém a faixa")
+	check(not audio.is_music_stopping(), "Esc não some com a música")
+	check(audio._music.get_playback_position() >= position, "Esc não reinicia a faixa")
 	skipped.queue_free()
 	await process_frame
 	audio.stop_music()
@@ -951,7 +962,7 @@ func _phone_framing() -> void:
 func _music_players_on() -> int:
 	var count := 0
 	for player: AudioStreamPlayer in root.find_children("*", "AudioStreamPlayer", true, false):
-		if player.playing and player.bus in [&"Music", &"MusicaGameplay"]:
+		if player.playing and player.bus == &"Music":
 			count += 1
 	return count
 
@@ -959,13 +970,14 @@ func _music_players_on() -> int:
 func _single_music() -> void:
 	var audio: Node = root.get_node("Audio")
 	var menu: AudioStreamPlayer = root.get_node("MusicMenu")
-	menu.play()
-	audio.play_music(audio.MUSICA_ERRADA)
-	check(_music_players_on() == 2, "pré-condição: menu e outra música tocando")
+	menu.play_if_stopped()
+	check(audio.current_track() == audio.TRACK_MENU and _music_players_on() == 1,
+		"pré-condição: música do menu")
 	var node := _spawn()
 	node.time_scale = 20.0
-	check(_music_players_on() == 0, "ao iniciar, nenhuma música")
-	var state := {"door": false, "before": 0, "max": 0}
+	check(audio.current_track() == audio.TRACK_PROLOGO, "ao iniciar, pede a música do prólogo")
+	check(_music_players_on() == 1, "ao iniciar, a do menu ainda sumindo (uma só)")
+	var state := {"door": false, "before": [], "max": 0}
 	node.audio.hook_fired.connect(
 		func(event: String) -> void:
 			if event == "lobby_music":
@@ -977,24 +989,35 @@ func _single_music() -> void:
 		frames += 1
 		var on := _music_players_on()
 		state["max"] = maxi(state["max"], on)
-		if not state["door"]:
-			state["before"] = maxi(state["before"], on)
+		if not state["door"] and not state["before"].has(audio.current_track()):
+			state["before"].append(audio.current_track())
 	check(node.finished, "execução termina")
-	check(state["before"] == 0, "silêncio até cruzar a porta")
+	check(state["before"] == [audio.TRACK_PROLOGO],
+		"só a do prólogo até cruzar a porta: %s" % [state["before"]])
 	check(state["max"] == 1, "nunca duas músicas ao mesmo tempo")
-	check(not menu.playing, "música do menu parada no fim")
+	check(not menu.playing and audio.current_track() != audio.TRACK_MENU,
+		"música do menu parada no fim")
+	frames = 0
+	while audio.is_music_fading() and frames < 600:
+		await process_frame
+		frames += 1
 	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "volume restaurado no fim")
 	node.queue_free()
 	await process_frame
 	audio.stop_music()
-	menu.play()
+	menu.play_if_stopped()
 	var skipped := _spawn()
 	skipped.skip()
 	frames = 0
 	while not skipped.finished and frames < 600:
 		await process_frame
 		frames += 1
-	check(skipped.finished and _music_players_on() == 0, "Esc antes da porta: nenhuma música")
+	check(skipped.finished and _music_players_on() == 1, "Esc antes da porta: uma música só")
+	check(audio.current_track() == audio.TRACK_PROLOGO, "Esc antes da porta: segue a do prólogo")
+	frames = 0
+	while audio.is_music_fading() and frames < 600:
+		await process_frame
+		frames += 1
 	check(is_equal_approx(audio._music.volume_db, audio.MUSIC_VOLUME_DB), "Esc: volume normal")
 	skipped.queue_free()
 	await process_frame

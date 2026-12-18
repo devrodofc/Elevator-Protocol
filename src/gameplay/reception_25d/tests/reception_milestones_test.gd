@@ -389,8 +389,8 @@ func _day_three(retry: bool, rodolfo_choice := "", tiao_choice := -1) -> bool:
 				saw_boris_ascent = true
 				check(tiao_results.size() == 1 and tiao_rings == (2 if tiao_choice == 999 else 1)
 					and e3.floor == -1 and e3.occupants == [boris.passenger_id] and watch.alarm_locked
-					and not root.get_node("Audio")._music.playing,
-					"Boris leaves S alone after the full reaction, with music stopped")
+					and (not root.get_node("Audio")._music.playing or root.get_node("Audio").is_music_stopping()),
+					"Boris leaves S alone after the full reaction, with music stopped or fading out")
 			if not saw_boris_exit and watch.active_ride.get("event") == "boris_d3" and e3.floor == 6 and watch._exit_tween:
 				saw_boris_exit = true
 				check(not scene.hud._report.visible, "The floor indicator alone cannot open the report")
