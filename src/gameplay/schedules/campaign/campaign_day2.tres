@@ -127,6 +127,7 @@ sprite_marta_fim = ExtResource("9_marta")
 suspense_antes_do_fim = 3.0
 som_no_escuro = ExtResource("11_ketchup")
 regras_por_dia = 0
+banco_ampliado = true
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Lore_recepcionista"), SubResource("Lore_botao_s"), SubResource("Lore_contagem"), SubResource("Lore_telefone"), SubResource("Lore_caneta"), SubResource("Lore_musica"), SubResource("Lore_guarda_chuva")])
 marcos_regras = PackedInt32Array(0, 0, 6)
 marcos_telefone = PackedInt32Array(6)

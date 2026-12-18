@@ -366,12 +366,21 @@ Marta sai do elevador, caminha ao balcão e fala com a protagonista. A fila agua
 
 **MARTA — fala variável:** apresentar **uma** regra com efeito, sorteada do banco existente e compatível com o dia. Não fixar Marketing nem o segundo visitante como caso da regra.
 
-Banco de regras de atendimento elegíveis no Dia 1, baseado na recepção 3D (`story_lines.gd`, chaves em `RULES`):
+Banco de regras de atendimento elegíveis no Dia 1. Sorteio uniforme sobre o banco ampliado com a faixa A, sem reposição e sem encadeamento:
 
 | Regra candidata | Fala de Marta | Efeito |
 |---|---|---|
 | Marketing | "O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador." | Pedido 4 → negar |
 | RH | "O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada." | Pedido 2 → 5 |
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| A1 | "O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café." | Pedido 1 → 4 | 1º andar? Mande para o 4º. |
+| A2 | "O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos." | Pedido 2 → X | 2º andar: negar acesso. |
+| A3 | "A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º." | Pedido 3 → 1 | 3º andar? Mande para o 1º. |
+| A4 | "O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º." | Pedido 4 → 5 | 4º andar? Mande para o 5º. |
+| A5 | "O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º." | Pedido 5 → 1 | 5º andar? Mande para o 1º. |
+| A6 | "O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º." | Pedido 2 → 4 | 2º andar? Mande para o 4º. |
 
 **Complemento narrativo (opcional):** após comunicar a regra real, Marta pode acrescentar uma das falas de lore descritas em D1-05, quando combinar com o contexto. O complemento não conta como outra regra de atendimento.
 
@@ -383,7 +392,7 @@ Banco de regras de atendimento elegíveis no Dia 1, baseado na recepção 3D (`s
 
 **Continuidade — decisão definitiva:** as regras originais de redirecionamento 5º → S e 6º sem autorização → S ficam fora do sorteio, da fala e da ativação de regras do Dia 1. Preservar esses recursos para avaliação a partir do Dia 2, sem obrigar sua utilização nessa etapa futura. Sem autorização de Godofredo, o acesso ao sexto andar continua negado neste dia.
 
-Com o banco atual, as duas regras de gameplay elegíveis são RH (2º → 5º) e Marketing (4º → negar). Sortear a ordem sem reposição: a segunda intervenção apresenta a regra ainda não anunciada. Assim, as duas regras são úteis, diferentes e compatíveis; não inventar uma terceira regra nem fixar a ordem. Se futuramente houver novas regras aprovadas, o sorteio poderá usar esse banco ampliado, desde que não envolva o Subsolo no Dia 1.
+Sortear duas regras de gameplay do banco acima, com a mesma chance de inclusão para cada candidata. A segunda intervenção apresenta uma regra ainda não anunciada, com origem distinta e destino que não encadeia com a primeira.
 
 **Planejamento da fila:** garantir um caso para cada regra de atendimento depois da sua apresentação, preservando a preferência já existente de não colocar o caso imediatamente após o anúncio. Com cinco visitantes comuns, reservar uma visita elegível para a segunda regra (a quinta se mantida a exclusão da visita imediatamente seguinte), e uma visita posterior à primeira instrução, distinta da segunda. Os nomes, sprites e demais destinos continuam variáveis. As ligações não devem sobrescrever os casos reservados nem a visita fixa de Lucas.
 
@@ -415,7 +424,7 @@ Ao concluir o terceiro atendimento, a próxima pessoa aguarda a segunda interven
 
 > "Oi de novo! Só mais uma coisinha antes de continuar..."
 
-**MARTA — fala variável:** apresentar a segunda regra real de atendimento do banco elegível de D1-02, diferente da primeira. A ordem entre as duas é sorteada: se a primeira foi RH, a segunda será Marketing; se a primeira foi Marketing, a segunda será RH. Ambas alteram a gameplay.
+**MARTA — fala variável:** apresentar a segunda regra real de atendimento do banco elegível de D1-02, diferente da primeira. A ordem entre as duas é sorteada e a combinação respeita origem distinta e ausência de encadeamento. Ambas alteram a gameplay.
 
 **Efeito no jogo:** acrescentar a segunda regra à prancheta e ativá-la ao término do anúncio. A primeira permanece válida; a sessão e o validador aplicam as regras existentes, respeitando também as autorizações de Godofredo. Garantir um visitante comum posterior que permita aplicar a segunda regra, sem usar Lucas como caso.
 
@@ -964,7 +973,7 @@ Exibir o relatório do turno, reutilizando os dados existentes:
 
 ### D2-R — Banco das regras e composição das falas [A]
 
-As três regras de atendimento comuns são sorteadas do banco original do Dia 2, **sem reposição**. A cada anúncio, uma regra fica ativa; as anteriores permanecem registradas. Duas são anunciadas na mesma conversa de abertura, antes da fila, e a terceira por telefone após seis atendimentos. Não repetir a origem de um pedido entre regras do mesmo turno nem encadear destinos; aplicar a regra global de compatibilidade. A ordem muda entre partidas, e o sorteio não fixa os andares dos demais visitantes.
+As três regras de atendimento comuns são sorteadas **sem reposição** do banco original do Dia 2 e das faixas A e B. O sorteio uniforme sobre o banco ampliado dá a cada candidata a mesma chance de inclusão. A cada anúncio, uma regra fica ativa; as anteriores permanecem registradas. Duas são anunciadas na mesma conversa de abertura, antes da fila, e a terceira por telefone após seis atendimentos. Não repetir a origem de um pedido entre regras do mesmo turno nem encadear destinos; aplicar a regra global de compatibilidade. A ordem muda entre partidas, e o sorteio não fixa os andares dos demais visitantes.
 
 | Regra candidata | Fala original de Marta (recepção 3D) | Efeito |
 |---|---|---|
@@ -972,6 +981,14 @@ As três regras de atendimento comuns são sorteadas do banco original do Dia 2,
 | Refeitório | "O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo." | Pedido 1 → S |
 | Marketing | "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar." | Pedido 4 → 2 |
 | Arquivo | "O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação." | Pedido 5 → 2 |
+
+A faixa A está em D1-02. Acrescentar a faixa B abaixo.
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| B7 | "Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê." | Pedido 3 → S | 3º andar? Mande para o subsolo. |
+| B8 | "O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar." | Pedido 1 → 2 | 1º andar? Mande para o 2º. |
+| B9 | "O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada." | Pedido 5 → X | 5º andar: negar acesso. |
 
 A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. As regras do Arquivo e do Marketing têm origens distintas (5º e 4º) e encaminham ao RH (2º). A restrição nominal do sexto continua valendo para pedidos diretos ao 6º. Preservar autorizações telefônicas válidas.
 
@@ -1433,7 +1450,7 @@ Manter outras estatísticas já existentes quando aplicáveis. Se houver recusas
 
 **Regra persistente de Godofredo:** desde a abertura, manter a restrição do sexto andar e as autorizações nominais por telefone; o papel do sexto continua atribuindo essa autorização a Godofredo, não a Marta. Telefonemas em 1 e 7 atendimentos concluídos.
 
-**Regras de Marta:** duas regras comuns reais, sorteadas de forma distinta a partir do banco existente, anunciadas por telefone após os atendimentos 2 e 6. A instrução fixa sobre Tião é comunicada presencialmente após o atendimento 5. As regras entram em vigor somente depois da comunicação; atualizar a prancheta, não substituí-las por frases de lore isoladas.
+**Regras de Marta:** duas regras comuns reais, sorteadas sem reposição do banco existente e das faixas A, B e C, com a mesma chance de inclusão para cada candidata, anunciadas por telefone após os atendimentos 2 e 6. A instrução fixa sobre Tião é comunicada presencialmente após o atendimento 5. As regras entram em vigor somente depois da comunicação; atualizar a prancheta, não substituí-las por frases de lore isoladas.
 
 | Regra candidata existente | Núcleo da instrução | Efeito |
 |---|---|---|
@@ -1442,7 +1459,15 @@ Manter outras estatísticas já existentes quando aplicáveis. Se houver recusas
 | TI | Quem pedir o 3º, mande para o 5º. | Pedido 3 → 5 |
 | Refeitório | Negue quem pedir o 1º. | Pedido 1 → X |
 
-Esses são os efeitos disponíveis na build auditada, não uma ordem fixa. Preservar a precedência do validador, os casos garantidos posteriores e a compatibilidade com convidados do sexto e com o quarto atendimento obrigatório de Rodolfo. Sortear sem reposição e sem repetir origem do pedido; não encadear redirecionamentos, conforme regra global. Reutilizar as falas comuns existentes dos visitantes conforme os pedidos; revisar apenas as que ficarem incompatíveis com o novo contexto.
+Sorteio uniforme sobre o banco ampliado. As faixas A e B estão em D1-02 e D2-R. Acrescentar a faixa C abaixo.
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| C10 | "O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando." | Pedido 2 → S | 2º andar? Mande para o subsolo. |
+| C11 | "Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia." | Pedido 4 → 1 | 4º andar? Mande para o 1º. |
+| C12 | "Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado." | Pedido 5 → 3 | 5º andar? Mande para o 3º. |
+
+Preservar a precedência do validador, os casos garantidos posteriores e a compatibilidade com convidados do sexto e com o quarto atendimento obrigatório de Rodolfo. Sortear sem reposição e sem repetir origem do pedido; não encadear redirecionamentos, conforme regra global. Reutilizar as falas comuns existentes dos visitantes conforme os pedidos; revisar apenas as que ficarem incompatíveis com o novo contexto.
 
 **Complementos narrativos:** usar as duas falas aprovadas em D3-02 e D3-08, junto das respectivas regras reais. Não revelar assassinatos, nem antecipar os Dias 4–5. Não criar punição ou regra independente a partir dos complementos.
 
@@ -1771,7 +1796,7 @@ Marta sorri e segue para o E3. Boris permanece parado, olhando para a protagonis
 
 **Implementação:** reutilizar as estruturas de autorização, validação, prancheta, telefone e agenda. O destino S de uma autorização de Marta é um encaminhamento correto, não um erro. X é correto para pedido de 6º sem autorização. Não contar como desaparecido automaticamente quem foi encaminhado a S: preservar a distinção entre decisão, viagem efetiva e resultado narrativo. Atualizar também qualquer instrução de acesso ao sexto exibida no balcão para que o papel e a prancheta não se contradigam após D4-T0. Não carregar autorizações de turnos anteriores nem duplicar autorizações em reinícios. Registrar as decisões para a continuidade e futuros finais, sem criar mecânicas extras. As ligações indispensáveis só tornam a nova instrução válida após a comunicação; conservar a política de chamadas já prevista, sem ativar regras desconhecidas.
 
-**Banco aprovado de regras comuns do Dia 4:** reutilizar o banco habitual D3-R. Sortear sem reposição e sem repetir origem: RH 2→1, Marketing 4→S, TI 3→5, Refeitório 1→X. Duas regras são anunciadas presencialmente na abertura; uma após a visita 4 e outra após a visita 8, por telefone. A ligação após 1 muda a autorização nominal, sem quinta regra comum. Com o banco atual de quatro origens, todas aparecem uma vez em ordem variável. A primeira ligação não exige um novo visitante fixo; as três indicações continuam com nomes sorteados. Garantir casos reais posteriores aos anúncios sem conflitar com Geraldo e os visitantes indicados. Respeitar a regra global de não encadear destinos.
+**Banco aprovado de regras comuns do Dia 4:** reutilizar o banco habitual D3-R. Usar RH 2→1, Marketing 4→S, TI 3→5, Refeitório 1→X e as faixas A, B e C. Sorteio uniforme sobre o banco ampliado a cada escolha, entre candidatas que respeitam origem distinta, ausência de encadeamento e permitem completar os quatro sorteios. Duas regras são anunciadas presencialmente na abertura; uma após a visita 4 e outra após a visita 8, por telefone. A ligação após 1 muda a autorização nominal, sem quinta regra comum. As restrições de compatibilidade podem produzir frequências diferentes entre candidatas. A primeira ligação não exige um novo visitante fixo; as três indicações continuam com nomes sorteados. Garantir casos reais posteriores aos anúncios sem conflitar com Geraldo e os visitantes indicados. Respeitar a regra global de não encadear destinos.
 
 **Diálogos de visitantes indicados:** Marta comunica diretamente o destino S pelo nome nas três ligações (a primeira explica também o novo protocolo). O visitante continua pedindo o sexto andar e citando Godofredo; reutilizar as variações existentes no banco de convidados do jogo, sem criar um banco paralelo. Exemplo ilustrativo: "Bom dia! Tenho um compromisso com o senhor Godofredo. Poderia me encaminhar ao sexto andar, por favor?" Somente a autorização nominal transforma esse pedido em S; sem autorização, X. Os cinco questionamentos narrativos incluem depois o pedido normal sorteado. As falas de lore das ligações não criam outras regras ou punições.
 

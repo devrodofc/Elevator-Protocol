@@ -110,6 +110,7 @@ texto_prancheta = "Não corrija o relógio."
 script = ExtResource("2_1agin")
 proximo_dia = ExtResource("10_dia2")
 regras_por_dia = 0
+banco_ampliado = true
 regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras"), SubResource("Lore_elevador4"), SubResource("Lore_cafe"), SubResource("Lore_planta"), SubResource("Lore_relogio")])
 marcos_regras = PackedInt32Array(1, 3)
 marcos_telefone = null

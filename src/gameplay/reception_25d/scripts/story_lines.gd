@@ -57,6 +57,46 @@ const DAY_MESSAGES := {
 }
 
 ## Regras da Marta: texto original da prancheta (dayN.tres) -> [nova fala, novo texto no livro ("" = manter)].
+## Faixa e identificador, pedido, destino, fala e texto da prancheta.
+const NEW_RULES := [
+	["A1", 1, 4,
+		"O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café.",
+		"1º andar? Mande para o 4º."],
+	["A2", 2, 999,
+		"O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos.",
+		"2º andar: negar acesso."],
+	["A3", 3, 1,
+		"A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º.",
+		"3º andar? Mande para o 1º."],
+	["A4", 4, 5,
+		"O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º.",
+		"4º andar? Mande para o 5º."],
+	["A5", 5, 1,
+		"O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º.",
+		"5º andar? Mande para o 1º."],
+	["A6", 2, 4,
+		"O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º.",
+		"2º andar? Mande para o 4º."],
+	["B7", 3, -1,
+		"Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê.",
+		"3º andar? Mande para o subsolo."],
+	["B8", 1, 2,
+		"O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar.",
+		"1º andar? Mande para o 2º."],
+	["B9", 5, 999,
+		"O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada.",
+		"5º andar: negar acesso."],
+	["C10", 2, -1,
+		"O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando.",
+		"2º andar? Mande para o subsolo."],
+	["C11", 4, 1,
+		"Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia.",
+		"4º andar? Mande para o 1º."],
+	["C12", 5, 3,
+		"Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado.",
+		"5º andar? Mande para o 3º."],
+]
+
 const RULES := {
 	# Dia 1: tudo plausível, uma coisa ou outra estranha.
 	"Pediu o 5º andar? Mande para o subsolo.": ["O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo.", ""],

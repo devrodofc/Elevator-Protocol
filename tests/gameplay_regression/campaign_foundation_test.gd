@@ -155,6 +155,7 @@ func _check_effective_cases(built: Dictionary, day: DayScheduleConfig, guard: Re
 func _case_scarcity_checks() -> bool:
 	var run := root.get_node("CampaignRun")
 	var day: DayScheduleConfig = run.schedule_for_day(2).duplicate()
+	day.banco_ampliado = false
 	var viable := _rule(4, 2, "Valid")
 	var blocked := _rule(6, 2, "Masked by direct-access restriction")
 	day.marcos_regras = PackedInt32Array([8])
@@ -188,6 +189,7 @@ func _case_scarcity_checks() -> bool:
 
 	# A repeated milestone requests a second required announcement, not optional lore.
 	day = run.schedule_for_day(2).duplicate()
+	day.banco_ampliado = false
 	day.marcos_regras = PackedInt32Array([0, 0])
 	day.regras_marta = [viable]
 	var session := Session.new()
@@ -226,6 +228,7 @@ func _reserved_case_call_checks() -> bool:
 	var scene = load(RECEPTION_SCENE).instantiate()
 	root.add_child(scene)
 	var day: DayScheduleConfig = root.get_node("CampaignRun").schedule_for_day(1).duplicate()
+	day.banco_ampliado = false
 	day.marcos_regras = PackedInt32Array([3])
 	day.regras_marta = [day.regras_marta[0]]
 	for sample in [5, 17]:

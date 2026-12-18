@@ -279,11 +279,11 @@
         "day": 3,
         "rules": [
           {
-            "destino": -1,
-            "fala": "O Marketing está gravando uma campanha nova lá no subsolo. Quem pedir o 4º andar, mande lá para baixo. Eles vão adorar o cenário.",
-            "path": "res://src/gameplay/schedules/day3.tres::Regra_marketing",
-            "pedido": 4,
-            "texto_prancheta": "Pediu o 4º andar? Mande para o subsolo."
+            "destino": 4,
+            "fala": "O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º.",
+            "path": "",
+            "pedido": 2,
+            "texto_prancheta": "2º andar? Mande para o 4º."
           },
           {
             "destino": 999,
@@ -324,24 +324,24 @@
             "visitor_id": "001"
           },
           {
-            "andar": 2,
+            "andar": 5,
             "caso_regra": false,
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5b.tres",
             "fixo": false,
             "nome": "José",
             "sprite": "res://src/npcs/assets/npc_male_3/npc_male_3.png",
-            "texto": "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.",
+            "texto": "Pesquisa Avançada, por favor. Vim buscar os resultados do teste. Espero que tenha dado positivo. Ou negativo. Sei lá.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
           },
           {
             "andar": 2,
             "caso_regra": false,
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2a.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres",
             "fixo": true,
             "nome": "Rodolfo",
             "sprite": "res://src/npcs/assets/rodolfo/front/idle.png",
-            "texto": "Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.",
+            "texto": "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.",
             "visitor": "res://src/gameplay/schedules/day3.tres::Visitor_rodolfo",
             "visitor_id": "rodolfo"
           },
@@ -358,7 +358,7 @@
           },
           {
             "andar": 4,
-            "caso_regra": true,
+            "caso_regra": false,
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/4 andar/dia3_4b.tres",
             "fixo": false,
             "nome": "Marianne",
@@ -390,19 +390,19 @@
             "visitor_id": "001"
           },
           {
-            "andar": 5,
+            "andar": 2,
             "caso_regra": false,
-            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/5 andar/dia3_5c.tres",
+            "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2a.tres",
             "fixo": false,
             "nome": "Vinícius",
             "sprite": "res://src/npcs/assets/npc_male_2/npc_male_2 .png",
-            "texto": "Quinto andar. O arquivo morto pediu mais pastas. Pelo jeito ele está bem vivo.",
+            "texto": "Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.",
             "visitor": "res://src/npcs/resources/Day1/common_npc_male1.tres",
             "visitor_id": "001"
           },
           {
             "andar": 2,
-            "caso_regra": false,
+            "caso_regra": true,
             "dialogue": "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2c.tres",
             "fixo": false,
             "nome": "Lara",

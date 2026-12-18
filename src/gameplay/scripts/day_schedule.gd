@@ -1,6 +1,56 @@
 class_name DayScheduleConfig
 extends Resource
 
+const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+const PRIMEIRO_DIA_DA_FAIXA := {"A": 1, "B": 2, "C": 3}
+## Cada conjunto tem o mesmo peso. As candidatas aparecem o mesmo número de vezes
+## na tabela de seu dia. Índices em ordem de autoria: efeitos existentes, depois NEW_RULES.
+const COMBINACOES_EQUILIBRADAS := {
+	1: [
+		[0, 1],
+		[0, 5],
+		[1, 3],
+		[2, 3],
+		[2, 7],
+		[4, 5],
+		[4, 6],
+		[6, 7],
+	],
+	2: [
+		[0, 3, 11],
+		[0, 5, 8],
+		[0, 7, 11],
+		[1, 2, 3],
+		[1, 3, 10],
+		[1, 5, 7],
+		[2, 6, 8],
+		[2, 6, 12],
+		[4, 5, 12],
+		[4, 9, 10],
+		[4, 9, 12],
+		[6, 8, 9],
+		[7, 10, 11],
+	],
+	3: [
+		[0, 8],
+		[0, 14],
+		[1, 6],
+		[1, 11],
+		[2, 5],
+		[2, 13],
+		[3, 9],
+		[3, 15],
+		[4, 10],
+		[4, 13],
+		[5, 15],
+		[6, 7],
+		[7, 10],
+		[8, 9],
+		[11, 12],
+		[12, 14],
+	],
+}
+
 @export var dia_numero: int = 1
 ## Dia que começa quando este termina (depois da fala de fim da Marta). Vazio = último dia.
 @export var proximo_dia: DayScheduleConfig
@@ -28,6 +78,8 @@ extends Resource
 @export_range(0, 10) var regras_por_dia: int = 2
 ## Banco de regras do dia. Sem valor padrão "= []": com ele o editor descarta a lista salva.
 @export var regras_marta: Array[MartaRule]
+## Habilita o banco por faixas e o sorteio compatível nas agendas da campanha.
+@export var banco_ampliado: bool = false
 ## Regras ditas todo dia, além do sorteio (contam em regras_por_dia). Ex.: dia 2, entrega para a Marta.
 ## Com marcos_regras preenchido elas NÃO entram no sorteio: a história do dia as comunica.
 @export var regras_obrigatorias: Array[MartaRule]
@@ -63,6 +115,8 @@ extends Resource
 @export var garantir_sabotagem_inicial: bool = false
 ## Reserva os pedidos do sexto andar para o protocolo nominal de Marta no Dia 4.
 @export var autorizacoes_marta: bool = false
+
+var _regras_adicionais: Array[MartaRule] = []
 
 
 ## Monta a fila completa do dia: {"visitor", "dialogue", "nome", "sprite", "fixo"} por visitante.
@@ -126,7 +180,8 @@ func usa_marcos() -> bool:
 func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Array[int]) -> Dictionary:
 	var candidatas := _candidatas_por_marco(fila)
 	var opcoes := _opcoes_de_caso(fila, livres, candidatas)
-	var sorteio := _sortear_regras_por_marco(candidatas, fila.size())
+	var sorteio := _sortear_regras_ampliadas(candidatas) if banco_ampliado \
+		else _sortear_regras_por_marco(candidatas, fila.size())
 	var regras: Array[MartaRule] = sorteio["regras"]
 	var marcos: Array[int] = sorteio["marcos"]
 	plano.resize(livres.size())
@@ -134,7 +189,7 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 	var casos := _garantir_casos_por_marco(regras, marcos, tentativa, livres, opcoes)
 	if casos.size() == marcos_regras.size():
 		plano = tentativa
-	else:
+	elif not banco_ampliado:
 		var ajuste := _redistribuir_casos(livres, opcoes)
 		regras = ajuste["regras"]
 		marcos = ajuste["marcos"]
@@ -143,8 +198,15 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 			_reservar_andar(plano, j, casos[j], casos)
 	_evitar_origem_no_proximo(regras, marcos, plano, livres, casos)
 	_aplicar_falas(fila, livres, plano, casos)
-	var erro := _diagnosticar_marcos(marcos, fila.size(), livres, opcoes)
-	if erro.is_empty() and garantir_sabotagem_inicial and not _reservar_viagens_iniciais(fila, regras, marcos):
+	var confirmados: Array[int] = marcos
+	if banco_ampliado and casos.size() != regras.size():
+		confirmados = []
+		for k in regras.size():
+			if regras[k] in casos.values():
+				confirmados.append(marcos[k])
+	var erro := _diagnosticar_marcos(confirmados, fila.size(), livres, opcoes)
+	if erro.is_empty() and garantir_sabotagem_inicial \
+			and not _reservar_viagens_iniciais(fila, regras, marcos):
 		erro = "A abertura precisa de três viagens comuns elegíveis para sabotagem."
 	if dia_numero == 3 and not regras.is_empty() and erro.is_empty():
 		_preparar_visitantes_dia_3(fila, livres, regras[0])
@@ -165,7 +227,6 @@ func _montar_por_marcos(fila: Array[Dictionary], livres: Array[int], plano: Arra
 
 
 func _montar_dia_4(fila: Array[Dictionary], livres: Array[int]) -> Dictionary:
-	const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 	# Preserve these six-floor requests when reserving cases for the common rules.
 	var pedidos_sexto := [0, 2, 5, 10]
 	var falas_sexto: Array = Lines.GUEST_LINES.duplicate()
@@ -352,8 +413,72 @@ func _candidatas_por_marco(fila: Array[Dictionary]) -> Array[MartaRule]:
 	for regra in regras_marta:
 		if regra and regra.tem_efeito() and not andares_fixos.has(regra.andar_pedido):
 			candidatas.append(regra)
-	candidatas.shuffle()
+	if banco_ampliado:
+		if _regras_adicionais.is_empty():
+			for dados: Array in Lines.NEW_RULES:
+				var regra := MartaRule.new()
+				regra.set_meta("faixa", dados[0].left(1))
+				regra.andar_pedido = dados[1]
+				regra.andar_destino = dados[2]
+				regra.fala = dados[3]
+				regra.texto_prancheta = dados[4]
+				_regras_adicionais.append(regra)
+		for regra in _regras_adicionais:
+			var faixa: String = regra.get_meta("faixa")
+			if dia_numero >= PRIMEIRO_DIA_DA_FAIXA[faixa] and not andares_fixos.has(regra.andar_pedido):
+				candidatas.append(regra)
+	else:
+		candidatas.shuffle()
 	return candidatas
+
+
+func _sortear_regras_ampliadas(banco: Array[MartaRule]) -> Dictionary:
+	var regras: Array[MartaRule] = []
+	var equilibradas: Array = COMBINACOES_EQUILIBRADAS.get(dia_numero, [])
+	if equilibradas.size() == banco.size() and not equilibradas.is_empty() \
+			and equilibradas[0].size() == marcos_regras.size():
+		for indice: int in equilibradas.pick_random():
+			regras.append(banco[indice])
+		regras.shuffle()
+	else:
+		var combinacoes: Array[Array] = []
+		_completar_combinacoes(banco, 0, [], combinacoes)
+		while not combinacoes.is_empty() and regras.size() < marcos_regras.size():
+			var opcoes: Array[MartaRule] = []
+			for conjunto: Array in combinacoes:
+				for regra: MartaRule in conjunto:
+					if regra not in regras and regra not in opcoes:
+						opcoes.append(regra)
+			var escolhida: MartaRule = opcoes.pick_random()
+			regras.append(escolhida)
+			combinacoes = combinacoes.filter(func(conjunto: Array) -> bool:
+				return escolhida in conjunto
+			)
+	var marcos: Array[int] = []
+	for i in regras.size():
+		marcos.append(marcos_regras[i])
+	return {"regras": regras, "marcos": marcos}
+
+
+## Enumera somente combinações que podem completar o turno sem conflitos.
+func _completar_combinacoes(
+	banco: Array[MartaRule], inicio: int, parcial: Array[MartaRule], completas: Array[Array]
+) -> void:
+	if parcial.size() == marcos_regras.size():
+		completas.append(parcial.duplicate())
+		return
+	for i in range(inicio, banco.size()):
+		var regra := banco[i]
+		var compativel := true
+		for anterior in parcial:
+			if regra.andar_pedido in [anterior.andar_pedido, anterior.andar_destino] \
+					or regra.andar_destino == anterior.andar_pedido:
+				compativel = false
+				break
+		if compativel:
+			parcial.append(regra)
+			_completar_combinacoes(banco, i + 1, parcial, completas)
+			parcial.pop_back()
 
 
 ## Sorteio inicial preservado quando todos os marcos recebem um caso elegível.
@@ -408,12 +533,20 @@ func _garantir_casos_por_marco(
 	livres: Array[int], opcoes: Array[Array]
 ) -> Dictionary:
 	var casos: Dictionary = {}
-	for k in regras.size():
+	# Os marcos tardios têm menos vagas. Reserve-os primeiro com o banco ampliado.
+	var ordem := range(regras.size())
+	if banco_ampliado:
+		ordem.reverse()
+	for k: int in ordem:
 		var regra: MartaRule = regras[k]
 		var vagas: Array[int] = []
 		for j in mini(livres.size(), plano.size()):
 			if livres[j] > marcos[k] and not casos.has(j) and regra in opcoes[j]:
 				vagas.append(j)
+		if banco_ampliado:
+			var sem_anuncios := vagas.filter(func(j: int) -> bool: return livres[j] not in marcos)
+			if not sem_anuncios.is_empty():
+				vagas = sem_anuncios
 		if vagas.is_empty():
 			continue
 		var alvo: int = -1
