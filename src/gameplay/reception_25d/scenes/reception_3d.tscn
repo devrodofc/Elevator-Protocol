@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_woman_2/paper_animation.tres" id="13_woman_2"]
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_male_3/paper_animation.tres" id="14_male_3"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/reception_decor.tscn" id="15_decor"]
+[ext_resource type="Resource" path="res://src/npcs/assets/rodolfo/paper_animation.tres" id="16_rodolfo"]
 
 [node name="Reception3D" unique_id=2098443249 instance=ExtResource("1_base")]
 script = ExtResource("2_game")
@@ -29,7 +30,7 @@ fixed_paper = true
 
 [node name="TestVisitor" parent="RoomViewport/Room/VisitorGround" parent_id_path=PackedInt32Array(655563280) index="0" unique_id=1751512308]
 source_texture = null
-paper_animations = Array[ExtResource("4_paper")]([ExtResource("5_pilot"), ExtResource("6_lucas"), ExtResource("7_godofredo"), ExtResource("8_tiao"), ExtResource("9_marta"), ExtResource("10_male_1"), ExtResource("12_woman_1"), ExtResource("13_woman_2"), ExtResource("14_male_3")])
+paper_animations = Array[ExtResource("4_paper")]([ExtResource("5_pilot"), ExtResource("6_lucas"), ExtResource("7_godofredo"), ExtResource("8_tiao"), ExtResource("9_marta"), ExtResource("10_male_1"), ExtResource("12_woman_1"), ExtResource("13_woman_2"), ExtResource("14_male_3"), ExtResource("16_rodolfo")])
 
 [node name="VisitorMovement" parent="." index="2" unique_id=768934271]
 movement_speed = 3.6

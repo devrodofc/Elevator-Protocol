@@ -20,12 +20,13 @@ const ACTIVE := {
 	"npc_woman_1": "npc mulher 1.png",
 	"npc_woman_2": "npc_woman_2.png",
 	"npc_male_3": "npc_male_3.png",
+	"rodolfo": "front/idle.png",
 }
 ## The five random visitor looks: queue, extras, menu and Prologue.
 const COMMON := ["npc_male_1", "npc_male_2", "npc_male_3", "npc_woman_1", "npc_woman_2"]
 ## Placeholder copies of front/idle.png awaiting the artist's frames (same file names).
 const PLACEHOLDER_WALKS := {"npc_woman_1": ["front"]}
-const PREPARED := ["boris", "rodolfo", "geraldo/civilian", "geraldo/police",
+const PREPARED := ["boris", "geraldo/civilian", "geraldo/police",
 	"marta/states/with_bag", "tiao/states/sweeping"]
 const SPECIAL := {
 	"marta": {&"anger": "marta_anger.png", &"bloody": "marta_bloody.png"},
@@ -293,7 +294,7 @@ func _test_reception() -> void:
 		configured.append(profile.resource_path.get_base_dir().trim_prefix(ROOT))
 		_check(not by_texture.has(profile.base_texture), "Each texture selects exactly one PAPER profile")
 		by_texture[profile.base_texture] = profile
-	_check(configured == ACTIVE.keys(), "Production registers both common PAPER profiles")
+	_check(configured == ACTIVE.keys(), "Production registers the expected PAPER profiles")
 	var ambient_draws: Dictionary = {}
 	for draw in 64:
 		ambient_draws[game.ambient._choose_texture()] = true
