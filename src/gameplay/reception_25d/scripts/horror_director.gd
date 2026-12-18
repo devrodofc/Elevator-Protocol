@@ -85,6 +85,8 @@ var _last_stage: int = -1
 ## Heartbeat while Marta is in the room / during a scare (the louder one wins).
 var marta_heart: float = 0.0
 var event_heart: float = 0.0
+## The heartbeat only sounds in Day 2's bloody-Marta scene (set by the scene) and in Day 5's chase.
+var heartbeat_enabled: bool = false
 
 
 func setup(owner_scene: Node2D) -> void:
@@ -490,6 +492,7 @@ func marta_incoming() -> void:
 
 func marta_gone() -> void:
 	marta_heart = 0.0
+	heartbeat_enabled = false
 	if day == 1:
 		return
 	var cabin_name := _marta_cabin()
@@ -708,7 +711,7 @@ func _process(delta: float) -> void:
 		_animate(marta.sprite, marta.movement, delta)
 	_update_peripheral(delta)
 	_watch_stage()
-	ambience.heartbeat_level = maxf(marta_heart, event_heart)
+	ambience.heartbeat_level = maxf(marta_heart, event_heart) if heartbeat_enabled else 0.0
 	if presentation.stage in [presentation.Stage.AT_SERVICE, presentation.Stage.WALKING]:
 		_event_timer -= delta
 		if _event_timer <= 0.0:
