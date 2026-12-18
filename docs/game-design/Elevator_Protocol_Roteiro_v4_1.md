@@ -971,7 +971,7 @@ As três regras de atendimento comuns são sorteadas do banco original do Dia 2,
 | TI | "O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo." | Pedido 3 → negar |
 | Refeitório | "O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo." | Pedido 1 → S |
 | Marketing | "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar." | Pedido 4 → 2 |
-| Arquivo | "Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje" | Pedido 5 → 2 |
+| Arquivo | "O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação." | Pedido 5 → 2 |
 
 A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. As regras do Arquivo e do Marketing têm origens distintas (5º e 4º) e encaminham ao RH (2º). A restrição nominal do sexto continua valendo para pedidos diretos ao 6º. Preservar autorizações telefônicas válidas.
 

@@ -70,7 +70,7 @@ const RULES := {
 	"3º andar: negar acesso.": ["O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo.", ""],
 	"Pediu o 1º andar? Mande para o subsolo.": ["O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo.", ""],
 	"Pediu o 4º andar? Mande para o 2º.": ["O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar.", ""],
-	"Pediu o 5º andar? Mande para o 2º.": ["Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje", ""],
+	"Pediu o 5º andar? Mande para o 2º.": ["O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação.", ""],
 	"A recepcionista anterior foi promovida.": ["Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade.", "A recepcionista anterior foi transferida."],
 	"Botão S acendeu sozinho? Não aperte.": ["Se o botão S acender sozinho, não aperte. Ele faz isso às vezes.", ""],
 	"Se os números não baterem, fique quieto.": ["Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo.", "Se os números não baterem, fale só com a Marta."],
