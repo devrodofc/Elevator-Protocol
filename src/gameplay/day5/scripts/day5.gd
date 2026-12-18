@@ -26,6 +26,12 @@ const DOORWAY_OUTER_Z := 0.1
 const CABIN_INSIDE := Rect2(-1.1, -2.4, 2.2, 2.1)
 ## A cápsula da jogadora inteira já passou da face externa do vão (z local maior que isto).
 const CABIN_EXIT_Z := 0.45
+## D5-03 / IDX-D504: mochila de Lucas, só se ele foi enviado ao Subsolo (S) no Dia 2. Fica no
+## corredor, rente à parede oeste (fora da rota, sem colisão), voltada para quem chega do E3.
+const LUCAS_BACKPACK_TEXTURE := preload("res://src/gameplay/day5/assets/props/bloody_backpack.png")
+const LUCAS_BACKPACK_AT := Vector3(-1.45, 0.0, 7.1)
+const LUCAS_BACKPACK_YAW := PI + 0.35
+const LUCAS_BACKPACK_PIXEL_SIZE := 0.0028
 ## Godofredo foge para dentro da cabine: a porta abre quando ele chega a esta distância dela.
 const GODOFREDO_DOOR_RANGE := 4.0
 
@@ -53,6 +59,8 @@ var _door_for_godofredo: bool = false
 
 func _ready() -> void:
 	subsolo.visible = false
+	if lucas_was_sent_to_basement():
+		_place_lucas_backpack()
 	player.interact_pressed.connect(_on_interact)
 	room.setup(player, hud)
 	room.chase_ready.connect(chase_ready.emit)
@@ -66,6 +74,33 @@ func _ready() -> void:
 	# O wav é importado sem loop.
 	ambience.finished.connect(ambience.play)
 	hud.speech.clip_provider = balloon_clip
+
+
+## Lucas foi enviado ao Subsolo no Dia 2 (lucas_d2 == -1). Recusado (999) ou sem registro: não.
+static func lucas_was_sent_to_basement() -> bool:
+	var state: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("CampaignState")
+	if state == null or not state.has_method("get_choice"):
+		return false
+	var value: Variant = state.get_choice("lucas_d2")
+	return typeof(value) == TYPE_INT and value == -1
+
+
+## Sprite PAPER parado (sem billboard, colisão nem interação), sombreado na camada 1 como os props.
+func _place_lucas_backpack() -> void:
+	var sprite := Sprite3D.new()
+	sprite.name = "MochilaDeLucas"
+	sprite.texture = LUCAS_BACKPACK_TEXTURE
+	sprite.pixel_size = LUCAS_BACKPACK_PIXEL_SIZE
+	sprite.shaded = true
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sprite.position = (
+		LUCAS_BACKPACK_AT
+		+ Vector3.UP * (LUCAS_BACKPACK_TEXTURE.get_height() * LUCAS_BACKPACK_PIXEL_SIZE * 0.5)
+	)
+	sprite.rotation.y = LUCAS_BACKPACK_YAW
+	subsolo.add_child(sprite)
 
 
 func can_interact() -> bool:
