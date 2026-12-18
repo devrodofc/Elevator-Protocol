@@ -226,7 +226,7 @@ Pediu o 1º andar? Mande para o subsolo.,Asked for the 1st floor? Send them to t
 Pediu o 4º andar? Mande para o 2º.,Asked for the 4th floor? Send them to the 2nd.,Pediu o 4º andar? Mande para o 2º.
 "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar.","Marketing is short-staffed. Whoever asks for the 4th, send them to HR. They have some termination papers to sign.","O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar."
 Pediu o 5º andar? Mande para o 2º.,Asked for the 5th floor? Send them to the 2nd.,Pediu o 5º andar? Mande para o 2º.
-"Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje","Whoever asks for the Archive/5th floor today, send them to HR/2nd. They'll fill out the paperwork today","Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+"O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação.","The Archive is under audit. Whoever asks for the 5th, send them to HR, sweetheart. They're taking in all the paperwork.","O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação."
 A recepcionista anterior foi promovida.,The previous receptionist was promoted.,A recepcionista anterior foi promovida.
 "Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade.","If anyone asks about the previous receptionist, say she was transferred. To another unit.","Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade."
 A recepcionista anterior foi transferida.,The previous receptionist was transferred.,A recepcionista anterior foi transferida.
@@ -936,3 +936,27 @@ Final intermediário,Intermediate ending,Final intermediário
 Total,Total,Total
 ? Destino de Lucas no Dia 2 incerto.,? Lucas's fate on Day 2 is uncertain.,? Destino de Lucas no Dia 2 incerto.
 — Dado indisponível. Os totais somam os valores registrados.,— Data unavailable. Totals include recorded values.,— Dado indisponível. Os totais somam os valores registrados.
+"O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café.","The cafeteria is being renovated. Whoever asks for the 1st, send them to the 4th. The Marketing folks share their coffee.","O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café."
+"1º andar? Mande para o 4º.","1st floor? Send them to the 4th.","1º andar? Mande para o 4º."
+"O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos.","HR is in meetings all day. Whoever asks for the 2nd, you can turn them away, sweetheart. They hate being interrupted.","O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos."
+"2º andar: negar acesso.","2nd floor: deny access.","2º andar: negar acesso."
+"A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º.","IT is doing maintenance in the cafeteria. Whoever asks for the 3rd, send them to the 1st.","A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º."
+"3º andar? Mande para o 1º.","3rd floor? Send them to the 1st.","3º andar? Mande para o 1º."
+"O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º.","Marketing is using the Archive's meeting room. Whoever asks for the 4th, send them to the 5th.","O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º."
+"4º andar? Mande para o 5º.","4th floor? Send them to the 5th.","4º andar? Mande para o 5º."
+"O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º.","The Archive people are having lunch in the cafeteria today. Whoever asks for the 5th, send them to the 1st.","O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º."
+"5º andar? Mande para o 1º.","5th floor? Send them to the 1st.","5º andar? Mande para o 1º."
+"O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º.","HR is holding interviews in the Marketing room. Whoever asks for the 2nd, send them to the 4th.","O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º."
+"2º andar? Mande para o 4º.","2nd floor? Send them to the 4th.","2º andar? Mande para o 4º."
+"Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê.","The IT servers were moved to the Basement. Whoever asks for the 3rd, send them down there. No need to ask why.","Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê."
+"3º andar? Mande para o subsolo.","3rd floor? Send them to the Basement.","3º andar? Mande para o subsolo."
+"O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar.","The cafeteria only serves registered employees. Whoever asks for the 1st, send them to HR to register.","O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar."
+"1º andar? Mande para o 2º.","1st floor? Send them to the 2nd.","1º andar? Mande para o 2º."
+"O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada.","The Archive has been sealed since yesterday. Whoever asks for the 5th, turn them away. If they ask, it's the paperwork.","O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada."
+"5º andar: negar acesso.","5th floor: deny access.","5º andar: negar acesso."
+"O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando.","HR is entirely in the Basement today. Whoever asks for the 2nd, send them down. They're already waiting.","O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando."
+"2º andar? Mande para o subsolo.","2nd floor? Send them to the Basement.","2º andar? Mande para o subsolo."
+"Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia.","Whoever asks for the 4th, send them to get something to eat at the cafeteria. They'll need the energy.","Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia."
+"4º andar? Mande para o 1º.","4th floor? Send them to the 1st.","4º andar? Mande para o 1º."
+"Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado.","Whoever asks for the 5th, send them to IT. They'll erase whatever needs to be erased.","Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado."
+"5º andar? Mande para o 3º.","5th floor? Send them to the 3rd.","5º andar? Mande para o 3º."

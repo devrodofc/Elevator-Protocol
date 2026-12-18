@@ -219,7 +219,8 @@ func _scenario() -> bool:
 			if rule.tem_efeito():
 				origins.append(rule.andar_pedido)
 		origins.sort()
-		check(origins == [2, 4], "Day 1 rules are RH (2) and Marketing (4) (got %s)" % [origins])
+		check(origins.size() == 2 and origins[0] != origins[1],
+			"Day 1 rules use distinct origins (got %s)" % [origins])
 		var book_text: String = scene.desk.modal.left_page.get_parsed_text()
 		check(scene.story.guard != null and scene.story.guard.texto_prancheta in book_text,
 			"Godofredo's 6th-floor rule is in the book")

@@ -92,6 +92,7 @@ falas_caso = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"
 script = ExtResource("2_dia")
 dia_numero = 4
 cena_final = "res://src/gameplay/day5/scenes/day5_reception.tscn"
+banco_ampliado = true
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Regra_ti"), SubResource("Regra_refeitorio")])
 marcos_regras = PackedInt32Array(0, 0, 4, 8)
 marcos_telefone = PackedInt32Array(4, 8)

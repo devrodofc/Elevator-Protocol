@@ -131,6 +131,7 @@ mensagem_inicio = "Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah,
 mensagem_fim = "Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro."
 suspense_antes_do_fim = 2.0
 mensagem_falha = "Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo."
+banco_ampliado = true
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_cheiro"), SubResource("Regra_entregador"), SubResource("Regra_gaveta")])
 regras_obrigatorias = Array[ExtResource("4_rule")]([SubResource("Regra_tiao")])
 chance_complemento = 0.0

@@ -78,7 +78,7 @@ falas_caso = Array[ExtResource("1_fala")]([ExtResource("f4a"), ExtResource("f4b"
 
 [sub_resource type="Resource" id="Regra_arquivo"]
 script = ExtResource("4_rule")
-fala = "Quem pedir o Arquivo/5º andar hoje, mande para o RH/2º. Eles vão preencher a papelada hoje"
+fala = "O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação."
 texto_prancheta = "Pediu o 5º andar? Mande para o 2º."
 andar_pedido = 5
 andar_destino = 2
@@ -127,6 +127,7 @@ sprite_marta_fim = ExtResource("9_marta")
 suspense_antes_do_fim = 3.0
 som_no_escuro = ExtResource("11_ketchup")
 regras_por_dia = 0
+banco_ampliado = true
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_marketing"), SubResource("Regra_arquivo"), SubResource("Lore_recepcionista"), SubResource("Lore_botao_s"), SubResource("Lore_contagem"), SubResource("Lore_telefone"), SubResource("Lore_caneta"), SubResource("Lore_musica"), SubResource("Lore_guarda_chuva")])
 marcos_regras = PackedInt32Array(0, 0, 6)
 marcos_telefone = PackedInt32Array(6)

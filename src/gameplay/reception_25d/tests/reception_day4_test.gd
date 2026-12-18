@@ -39,7 +39,9 @@ func _check_agenda(seed_value: int) -> void:
 	var routes := {}
 	for rule: MartaRule in plan.regras:
 		routes[rule.andar_pedido] = rule.andar_destino
-	_check(routes == {2: 1, 4: -1, 3: 5, 1: 999}, "Four different original requests")
+	_check(routes.size() == 4 and routes.values().all(func(destination: int) -> bool:
+		return not routes.has(destination)
+	), "Four different original requests without chaining")
 	var names := {}
 	for i in queue.size():
 		var entry: Dictionary = queue[i]
