@@ -45,6 +45,8 @@ var travel_elapsed: float = 0.0
 var closes_on_exit: bool = false
 ## A porta abriu para a fuga de Godofredo e fecha quando ele some na cabine.
 var _door_for_godofredo: bool = false
+## B04 (descida ao Subsolo) da viagem em andamento; some com fade na chegada.
+var _descent_sound: Node
 
 @onready var player: CharacterBody3D = $Player
 @onready var hud: CanvasLayer = $HUD
@@ -58,6 +60,10 @@ var _door_for_godofredo: bool = false
 
 
 func _ready() -> void:
+	# Sprint 45.2: portas do E3 (térreo e Subsolo) com o som das portas do elevador.
+	for door in [lobby_door, subsolo_door]:
+		door.open_sound = &"B01"
+		door.close_sound = &"B02"
 	subsolo.visible = false
 	if lucas_was_sent_to_basement():
 		_place_lucas_backpack()
@@ -142,6 +148,7 @@ func _physics_process(delta: float) -> void:
 			elif lobby_door.is_closed():
 				stage = Stage.TRAVELING
 				travel_elapsed = 0.0
+				_descent_sound = Audio.play_id(&"B04")
 				player.global_position += subsolo.global_position - lobby.global_position
 				player.reset_physics_interpolation()
 		Stage.TRAVELING:
@@ -177,6 +184,9 @@ func _shake() -> void:
 
 func _arrive() -> void:
 	stage = Stage.SUBSOLO
+	if _descent_sound:
+		Audio.stop_sfx(_descent_sound, 0.8)
+	_descent_sound = null
 	player.camera.h_offset = 0.0
 	player.camera.v_offset = 0.0
 	lobby.visible = false
@@ -184,6 +194,10 @@ func _arrive() -> void:
 	subsolo_door.open()
 	closes_on_exit = true
 	ambience.play()
+	# Sprint 45.4: gotejamento (D13) e metal distante (C04) com pausas naturais, filhos do Subsolo.
+	if not subsolo.has_node("ScatterD13"):
+		Audio.start_sfx_scatter(&"D13", subsolo, 6.0, 14.0)
+		Audio.start_sfx_scatter(&"C04", subsolo, 25.0, 45.0, -4.0)
 	Audio.play_track(Audio.TRACK_SUBSOLO)
 	Audio.play_sfx(ARRIVAL_SOUND, Audio.ELEVADOR_VOLUME_DB)
 	arrived.emit()

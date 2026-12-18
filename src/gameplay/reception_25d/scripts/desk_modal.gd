@@ -183,6 +183,7 @@ func open(which: String) -> bool:
 			_reset_pose(_returning)
 		_returning = null
 	kind = which
+	_play(&"A05_ABRIR" if which == "book" else &"A04_PEGAR")
 	if which == "book":
 		# The rules label reflows and redraws after input. Keep the paper texture live during inspection.
 		var rules_view := left_page.get_viewport() as SubViewport
@@ -233,12 +234,21 @@ func close(immediate: bool = false) -> void:
 			_motion.kill()
 		_reset_pose(model)
 	else:
+		# Só o retorno animado soa; o imediato é cancelamento (troca de dia, reinício).
+		_play(&"A05_FECHAR" if model == book else &"A04_DEVOLVER")
 		_returning = model
 		var rest := _clipboard_rest_pose if model == clipboard else Transform3D.IDENTITY
 		_move(model, rest, return_seconds)
 		_motion.tween_callback(_finish_return)
 	_set_hinge()
 	changed.emit(false)
+
+
+## A04 prancheta / A05 livro de regras, quando o modelo começa a se mover.
+func _play(id: StringName) -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_id(id)
 
 
 func _finish_return() -> void:

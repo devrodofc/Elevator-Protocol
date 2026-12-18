@@ -38,6 +38,7 @@ func apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 	await pisca.finished
 	if version != _version:
 		return null
+	Audio.play_id(&"C02") # C02: a luz se apaga de vez
 	if som:
 		await get_tree().create_timer(1.0).timeout
 		if version != _version:

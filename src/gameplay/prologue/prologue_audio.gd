@@ -11,10 +11,22 @@ const Walk = preload("res://src/gameplay/prologue/prologue_walk.gd")
 ## Evento -> faixa do autoload Audio. Ao cruzar a porta do prédio entra a dos dias 1 e 2, que
 ## segue pelo tutorial; até ali toca a do prólogo (reset).
 const SOUNDS := {"lobby_music": &"dia1e2"}
+## Sprint 45.5: evento -> efeito do catálogo do Audio (porta de vidro do prédio, sentar).
+const EFFECTS := {
+	"door_open": &"D06_VIDRO_ABRIR", "door_close": &"D06_VIDRO_FECHAR", "sit_down": &"E04",
+}
+## Ganchos de passos -> piso: calçada e escada (E01), saguão (E02). Os passos só soam com a câmera
+## se deslocando acima de STEP_MIN_SPEED (m/s do tempo da cena): parada, pulo e fim = silêncio.
+const STEP_SURFACES := {
+	"steps_sidewalk": &"E01", "steps_stairs": &"E01", "steps_lobby": &"E02",
+}
+const STEP_MIN_SPEED := 0.2
 
 var _owner: Node
 var _timeline: Array[Dictionary] = []
 var _next := 0
+## Piso dos passos atuais (id do efeito); vazio antes do primeiro gancho de passos.
+var _surface: StringName = &""
 
 
 func _init(owner: Node, walk: Walk) -> void:
@@ -59,10 +71,35 @@ func update(t: float) -> void:
 ## `time_scale` fica na assinatura dos chamadores; os fades são os do Audio.
 func fire(event: String, _time_scale: float = 1.0) -> void:
 	hook_fired.emit(event)
+	_surface = STEP_SURFACES.get(event, _surface)
 	var audio := _audio()
+	if audio and EFFECTS.has(event):
+		audio.play_id(EFFECTS[event])
 	if audio == null or not SOUNDS.has(event):
 		return
 	audio.play_track(SOUNDS[event])
+
+
+## Passos da protagonista conforme a velocidade real da câmera neste quadro (0 = parada).
+func steps(speed: float) -> void:
+	var audio := _audio()
+	if audio == null:
+		return
+	var moving := speed > STEP_MIN_SPEED and not _surface.is_empty()
+	for id: StringName in [&"E01", &"E02"]:
+		var key := StringName("prologue_steps_%s" % id)
+		if moving and id == _surface:
+			audio.start_sfx_loop(key, id, _owner, 0.0, 0.08)
+		else:
+			audio.stop_sfx_loop(key, 0.12)
+
+
+func is_stepping() -> bool:
+	var audio := _audio()
+	return audio != null and (
+		audio.is_sfx_loop_playing(&"prologue_steps_E01")
+		or audio.is_sfx_loop_playing(&"prologue_steps_E02")
+	)
 
 
 ## Começo do prólogo: a música do prólogo entra com fade (a do menu sai pelo fade do Audio).
@@ -71,3 +108,5 @@ func reset() -> void:
 	if audio:
 		audio.play_track(audio.TRACK_PROLOGO)
 	_next = 0
+	_surface = &""
+	steps(0.0)

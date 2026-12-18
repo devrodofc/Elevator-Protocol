@@ -13,6 +13,11 @@ extends CanvasLayer
 ## Emitido quando o texto termina de aparecer.
 signal finished
 
+const SfxCatalog := preload("res://autoload/audio/sfx_catalog.gd")
+const BLIP_EVERY := 3
+const BLIP_GAP := 0.07
+const BLIP_PITCH_JITTER := 0.03
+
 ## Letras por segundo. 0 = o texto aparece inteiro na hora.
 @export var chars_per_second: float = 40.0
 ## Ação que acelera a fala (ui_accept = Espaço ou Enter).
@@ -30,6 +35,12 @@ var _dialogue_version: int = 0
 var _pages: PackedStringArray = []
 var _page: int = 0
 var _live_ratio := 1.0
+## Sprint 45.6: blip (G01) a cada BLIP_EVERY letras que a digitação revela, no máximo um a cada
+## BLIP_GAP s de digitação; pitch por personagem (catálogo), variação de ±3%. Só acompanha o texto.
+var _blip: AudioStreamPlayer
+var _blip_pitch := 1.0
+var _blip_chars := 0
+var _blip_time := -1.0
 
 @onready var _name_label: Label = %NameLabel
 @onready var _text_label: Label = %TextLabel
@@ -49,6 +60,7 @@ func display_dialogue(speaker: String, text: String, skippable: bool = false) ->
 	_name_label.visible = not speaker.is_empty()
 	visible = true
 	_typing_multiplier = 2.0 if speaker == "Marta" and text == "Bom, vamos começar?" else 1.0
+	_blip_pitch = SfxCatalog.BLIP_PITCH.get(speaker, 1.0)
 	# Traduz a fala inteira antes de paginar: as páginas são pedaços dela.
 	_pages = _paginate(tr(text))
 	_show_page(0)
@@ -186,6 +198,40 @@ func _set_live_ratio(ratio: float) -> void:
 	_live_ratio = ratio
 	if visible_page == _page:
 		_text_label.visible_ratio = ratio
+	_type_blip(ratio)
+
+
+## Só durante a digitação (0 < ratio < 1): completar o texto ou passar a página não soa.
+func _type_blip(ratio: float) -> void:
+	if ratio <= 0.0 or ratio >= 1.0 or visible_page != _page or _tween == null:
+		_blip_chars = 0
+		_blip_time = -1.0
+		return
+	var shown := int(ratio * _text_label.get_total_character_count())
+	if shown - _blip_chars < BLIP_EVERY:
+		return
+	_blip_chars = shown
+	# Tempo da própria digitação (para junto com a pausa), não o relógio.
+	var now := _tween.get_total_elapsed_time()
+	if _blip_time >= 0.0 and now - _blip_time < BLIP_GAP:
+		return
+	_blip_time = now
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio == null:
+		return
+	if _blip == null:
+		var stream: AudioStream = audio.sfx_stream(&"G01")
+		if stream == null:
+			return
+		_blip = AudioStreamPlayer.new()
+		_blip.name = "Blip"
+		_blip.bus = &"SFX"
+		_blip.stream = stream
+		_blip.volume_db = SfxCatalog.SFX[&"G01"]["db"]
+		add_child(_blip)
+	_blip.pitch_scale = _blip_pitch * randf_range(1.0 - BLIP_PITCH_JITTER, 1.0 + BLIP_PITCH_JITTER)
+	_blip.play()
+	audio.sfx_count[&"G01"] = int(audio.sfx_count.get(&"G01", 0)) + 1
 
 
 ## Slice the original string at verified line/page boundaries, including its whitespace.

@@ -2,6 +2,13 @@ extends Node3D
 
 enum State { CLOSED, OPENING, OPEN, CLOSING }
 
+## Som (Sprint 45.2): B01/B02 acompanham a animação das portas (cortados DOOR_TAIL s depois do fim);
+## B03 motor em loop enquanto a cabine viaja; depois de andar, MOTOR_IDLE s sem mudar de andar é a
+## parada num andar (motor para e soa B06, o tranco). B05 a cada andar do indicador em viagem.
+## end_travel com o motor ligado também soa B06; cancel_operation (soltar, reiniciar) só o para.
+const DOOR_TAIL := 0.3
+const MOTOR_IDLE := 0.7
+
 @export_range(0.05, 5.0, 0.05, "or_greater", "suffix:s") var opening_duration: float = 0.6
 @export_range(0.05, 5.0, 0.05, "or_greater", "suffix:s") var closing_duration: float = 0.6
 @export_range(0.1, 3.0, 0.05, "or_greater") var slide_distance: float = 1.1
@@ -9,7 +16,11 @@ enum State { CLOSED, OPENING, OPEN, CLOSING }
 @export_range(0.1, 3.0, 0.05, "or_greater") var passage_clearance: float = 1.0
 
 var state: State = State.CLOSED
-var floor: int = 0
+var floor: int = 0:
+	set(value):
+		if value != floor and moving:
+			_floor_step()
+		floor = value
 var moving: bool = false
 var occupants: Array[String]:
 	get: return _occupants.duplicate()
@@ -21,6 +32,10 @@ var _crossing: String = ""
 var _openness: float = 0.0
 var _tween: Tween
 var _closed_positions: Array[Vector3] = []
+var _door_sound: AudioStreamPlayer3D
+var _motor_idle: float = 0.0
+## A cabine já mudou de andar nesta viagem (sem isso, esperar não é parada).
+var _stepped: bool = false
 
 @onready var entry_point: Marker3D = $EntryPoint
 @onready var cabin_stop_point: Marker3D = $CabinStopPoint
@@ -32,6 +47,7 @@ func _ready() -> void:
 	for leaf in _leaves:
 		_closed_positions.append(leaf.position)
 	reset_closed()
+	set_process(false)
 
 
 func open() -> void:
@@ -113,11 +129,18 @@ func begin_travel(operation: int, empty_call: bool = false) -> bool:
 	if not all_aboard(operation) and not (empty_call and _occupants.is_empty()):
 		return false
 	moving = true
+	_motor_idle = 0.0
+	_stepped = false
+	_motor(true)
+	set_process(true)
 	return true
 
 
 func end_travel(operation: int) -> void:
 	if owns(operation):
+		if moving and motor_playing():
+			_play(&"B06")
+		_motor(false)
 		moving = false
 
 
@@ -128,6 +151,7 @@ func release(operation: int) -> void:
 
 func cancel_operation() -> void:
 	_operation = 0
+	_motor(false)
 	moving = false
 	_crossing = ""
 	_manifest.clear()
@@ -148,10 +172,15 @@ func has_exited_passage(world_position: Vector3) -> bool:
 func _animate_to(target: float, moving_state: State, final_state: State, duration: float) -> void:
 	_cancel_tween()
 	state = moving_state
+	var seconds := maxf(duration, 0.05) * absf(target - _openness)
 	_tween = create_tween()
 	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_method(_set_openness, _openness, target, maxf(duration, 0.05) * absf(target - _openness))
+	_tween.tween_method(_set_openness, _openness, target, seconds)
 	_tween.tween_callback(func() -> void: state = final_state)
+	_door_sound = _play(&"B01" if moving_state == State.OPENING else &"B02")
+	var audio := _audio()
+	if _door_sound and audio:
+		_tween.tween_callback(audio.stop_sfx.bind(_door_sound, DOOR_TAIL))
 
 
 func _set_openness(value: float) -> void:
@@ -165,3 +194,55 @@ func _cancel_tween() -> void:
 	if _tween != null:
 		_tween.kill()
 		_tween = null
+	var audio := _audio()
+	if audio and is_instance_valid(_door_sound):
+		audio.stop_sfx(_door_sound)
+	_door_sound = null
+
+
+func _process(delta: float) -> void:
+	if not moving:
+		set_process(false)
+		return
+	_motor_idle += delta
+	if _stepped and _motor_idle >= MOTOR_IDLE and motor_playing():
+		_motor(false)
+		_play(&"B06")
+
+
+## Indicador mudou de andar com a cabine em viagem: bipe e motor (de novo, se tinha parado).
+func _floor_step() -> void:
+	_motor_idle = 0.0
+	_stepped = true
+	_play(&"B05")
+	_motor(true)
+
+
+func _motor(on: bool) -> void:
+	var audio := _audio()
+	if audio == null:
+		return
+	if on:
+		audio.start_sfx_loop(_motor_key(), &"B03", self, 0.0, 0.25, true)
+	else:
+		audio.stop_sfx_loop(_motor_key(), 0.35)
+
+
+func motor_playing() -> bool:
+	var audio := _audio()
+	return audio != null and audio.is_sfx_loop_playing(_motor_key())
+
+
+func _motor_key() -> StringName:
+	return StringName("elevator_motor_%d" % get_instance_id())
+
+
+func _play(id: StringName) -> AudioStreamPlayer3D:
+	var audio := _audio()
+	if audio == null or not is_inside_tree():
+		return null
+	return audio.play_id_at(id, self)
+
+
+func _audio() -> Node:
+	return get_node_or_null(^"/root/Audio") if is_inside_tree() else null

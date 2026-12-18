@@ -40,6 +40,7 @@ func _ready() -> void:
 	options_pause.back_requested.connect(close_options)
 
 	continue_button.pressed.connect(resume_game)
+	continue_button.set_meta(&"sfx_press", false) # fechar o pause já soa (F04)
 	skip_button.pressed.connect(skip_scene)
 	options_button.pressed.connect(open_options)
 	main_menu_entry.pressed.connect(confirm_main_menu)
@@ -98,6 +99,7 @@ func pause_game() -> void:
 	overlay.show()
 	get_tree().paused = true
 	continue_button.grab_focus()
+	_play(&"F04_ABRIR")
 
 
 func resume_game() -> void:
@@ -107,8 +109,17 @@ func resume_game() -> void:
 	overlay.hide()
 	_release_focus()
 	get_tree().paused = false
+	if was_open:
+		_play(&"F04_FECHAR")
 	if was_open and Input.mouse_mode != _mouse_before:
 		Input.mouse_mode = _mouse_before
+
+
+## Sprint 45.6: abrir/fechar o pause (F04), pela voz da interface (toca com o jogo pausado).
+func _play(id: StringName) -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_id(id, 0.0, 1.0, true)
 
 
 ## Mostra (Prólogo) ou esconde o "Pular cena" do menu.

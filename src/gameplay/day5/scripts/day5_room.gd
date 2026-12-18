@@ -12,6 +12,10 @@ signal line_shown(speaker: String, text: String)
 enum Step { WAITING, DISCUSSION, TIAO_LEAVING, RESCUE, SHOVEL, APPROACH, STRIKING, DONE }
 
 const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
+## Sprint 45.4: o whoosh da pá (D08) soa nesta fração do golpe (a pá acelera no fim); o impacto
+## (D07) no fim do golpe e a queda do corpo (D09) BODY_FALL_DELAY s depois.
+const WHOOSH_AT := 0.55
+const BODY_FALL_DELAY := 0.25
 ## Interior da sala em XZ, local ao Subsolo. D5-CENA: alargada de 10 × 10 m para 11,5 × 13 m
 ## (paredes x 14–25,5, z 6,25–19,25); os atores ficam onde estavam.
 const AREA := Rect2(14.2, 6.25, 11.3, 13.0)
@@ -88,6 +92,8 @@ var _speaking: bool = false
 func setup(player: CharacterBody3D, hud: CanvasLayer) -> void:
 	_player = player
 	_hud = hud
+	service_door.open_sound = &"D05_ABRIR"
+	service_door.close_sound = &"D05_FECHAR"
 	_hud.speech.advanced.connect(_skip_line)
 
 
@@ -170,7 +176,10 @@ func _physics_process(delta: float) -> void:
 			if player_inside():
 				_walk_tiao(delta)
 		Step.STRIKING:
+			var before := _strike_elapsed
 			_strike_elapsed += delta
+			if before < strike_time * WHOOSH_AT and _strike_elapsed >= strike_time * WHOOSH_AT:
+				Audio.play_id(&"D08")
 			if _held_shovel:
 				var swing: float = minf(_strike_elapsed / strike_time, 1.0)
 				_held_shovel.rotation.x = lerpf(0.6, -1.3, swing * swing)
@@ -351,6 +360,7 @@ func _free_godofredo() -> void:
 	var sprite: Sprite3D = godofredo.get_node("Sprite")
 	sprite.apply_visit_texture(sprite.paper_animations[0].base_texture)
 	godofredo.get_node("Amarras").hide()
+	Audio.play_id_at(&"D12_CORRENTE", godofredo)
 	_godofredo_fleeing = true
 	var text: String = Lines.RESCUE["text"]
 	_rescue_line_left = line_base_time + text.length() / reading_speed
@@ -379,6 +389,11 @@ func _take_shovel() -> void:
 	_set_step(Step.APPROACH)
 
 
+func _body_fall() -> void:
+	if is_instance_valid(marta_down) and marta_down.is_inside_tree():
+		Audio.play_id_at(&"D09", marta_down)
+
+
 func _finish_strike() -> void:
 	if is_instance_valid(_held_shovel):
 		_held_shovel.queue_free()
@@ -389,5 +404,7 @@ func _finish_strike() -> void:
 	_face(boris, _player_local())
 	if strike_sound:
 		Audio.play_sfx(strike_sound)
+	Audio.play_id_at(&"D07", marta_down)
+	get_tree().create_timer(BODY_FALL_DELAY, false).timeout.connect(_body_fall)
 	_set_step(Step.DONE)
 	chase_ready.emit()

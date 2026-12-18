@@ -998,6 +998,7 @@ func _run_failure() -> void:
 		return
 	Audio.fade_out_music()
 	director.light_level = 0.0
+	Audio.play_id(&"C02") # apagão
 	director.ambience.hum_level = 0.0
 	director.ambience.crackle(1.3)
 	director.event_heart = 0.9
@@ -1132,6 +1133,8 @@ func _run_conclusion() -> void:
 		return
 	for i in closing.size():
 		var on_finished := first_line if i == 0 else Callable()
+		if ends_with_laugh(session.day_number, closing, i):
+			on_finished = _marta_laugh
 		if not await marta.speak("Marta", closing[i], 0.0, on_finished):
 			return
 	if session.day_number == 4:
@@ -1139,6 +1142,17 @@ func _run_conclusion() -> void:
 			return
 		Audio.fade_out_music()
 	await _close_day(generation, schedule)
+
+
+## D2-13 (roteiro v4.1): a fala do ketchup termina com a risada da Marta (C07),
+## só na última fala dela.
+static func ends_with_laugh(day: int, lines: Array, index: int) -> bool:
+	var ketchup: Array = Lines.END_LINES.get(2, [])
+	return day == 2 and not ketchup.is_empty() and index == lines.size() - 1 and lines == ketchup
+
+
+func _marta_laugh() -> void:
+	Audio.play_id(&"C07")
 
 
 ## After the closing speech: the remaining returns leave, the day report, then the next day (or the ending).
@@ -1208,6 +1222,7 @@ func _finale(generation: int) -> void:
 	director.scare_impact()
 	await get_tree().create_timer(0.35, false).timeout
 	director.light_level = 0.0
+	Audio.play_id(&"C02") # apagão
 	marta.ground.hide()
 	await get_tree().create_timer(1.2, false).timeout
 

@@ -145,8 +145,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var speed := 0.0
 	if _walking:
+		var before := walk.position_at(walk_time)
 		_step_walk(delta * time_scale)
+		var moved := walk.position_at(walk_time) - before
+		if delta > 0.0 and time_scale > 0.0:
+			speed = Vector2(moved.x, moved.z).length() / (delta * time_scale)
+	# Sprint 45.5: passos só com a câmera andando de fato (nada ao pular a cena ou no fim).
+	audio.steps(0.0 if _skipping or finished else speed)
 	if marta:
 		marta.update(delta, camera)
 	_tick_thought(delta * time_scale)

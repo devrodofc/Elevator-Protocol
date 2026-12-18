@@ -134,11 +134,18 @@ func _on_captured() -> void:
 	if not _begin(Selector.CAPTURED):
 		return
 	var boris: Node3D = _day5.room.boris
+	# Sprint 45.4: grunhido de Boris ao alcançá-la; o Game Over (D11) uma vez, quando a tela apaga.
+	# `_begin` só aceita o primeiro desfecho: uma captura = um Game Over.
+	var audio := _audio()
+	if audio:
+		audio.play_id_at(&"D04", boris)
 	await _turn_to(boris.global_position)
 	if not await _wait(hold_time):
 		return
 	if not await _fade_cover(1.0):
 		return
+	if audio:
+		audio.play_id_on(&"D11", self)
 	_show_screen(Selector.CAPTURED)
 
 
@@ -163,6 +170,9 @@ func _on_escaped() -> void:
 
 
 func _stage_police() -> void:
+	var audio := _audio()
+	if audio:
+		audio.play_id_on(&"D14_SIRENE", self) # sirene distante: a polícia chegou ao prédio
 	await _turn_to(_subsolo_point(Vector3(0.0, 1.2, -1.3)))
 	# Roteiro D5-FB: os policiais saem do elevador e Boris para de perseguir.
 	_day5.chaser.stop_rush()
@@ -183,8 +193,13 @@ func _stage_police() -> void:
 		# Param antes de Boris, sem atravessá-lo.
 		target.z = minf(target.z, maxf(boris_z - 1.0, 0.6))
 		_walking[police[i]] = target
+	# Passos dos policiais (D15) enquanto eles andam até Boris.
+	var steps: Node = audio.play_id_at(&"D15", police[0]) if audio and not police.is_empty() else null
 	await _turn_to(_day5.room.boris.global_position)
-	if not await _until(func() -> bool: return _walking.is_empty(), 8.0):
+	var arrived := await _until(func() -> bool: return _walking.is_empty(), 8.0)
+	if audio and is_instance_valid(steps):
+		audio.stop_sfx(steps, 0.3)
+	if not arrived:
 		return
 	for officer in police:
 		_face(officer, _local(_day5.room.boris.global_position))
@@ -351,6 +366,10 @@ func _until(condition: Callable, seconds: float) -> bool:
 
 
 ## O HUD pelo caminho: as @onready de day5.gd ainda não existem no _ready dos filhos.
+func _audio() -> Node:
+	return get_node_or_null(^"/root/Audio") if is_inside_tree() else null
+
+
 func _hud() -> CanvasLayer:
 	return _day5.get_node(^"HUD") as CanvasLayer
 

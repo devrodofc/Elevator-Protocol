@@ -37,6 +37,10 @@ func transition_to(scene_path: String, title: String = "") -> void:
 	await _tween_property(_fade, "color:a", 1.0, fade_time)
 
 	if not title.is_empty():
+		# Sprint 45.6: o título do dia (F05) entra com o texto.
+		var audio := get_node_or_null(^"/root/Audio")
+		if audio:
+			audio.play_id(&"F05", 0.0, 1.0, true)
 		await _tween_property(_title, "modulate:a", 1.0, fade_time)
 		await get_tree().create_timer(title_time).timeout
 		await _tween_property(_title, "modulate:a", 0.0, fade_time)

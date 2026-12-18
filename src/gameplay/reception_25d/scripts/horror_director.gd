@@ -448,6 +448,7 @@ func travel_story(floor_code: int, operation: int) -> Dictionary[String, Diction
 ## Someone just arrived where nobody goes.
 func basement_reached() -> void:
 	ambience.thump(0.9)
+	Audio.play_id(&"C04") # rangido metálico distante vindo do poço
 	shake(0.45, 2.0)
 	pulse_red(0.55)
 	flicker(0.5, 0.7, true)

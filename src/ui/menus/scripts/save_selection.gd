@@ -245,6 +245,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event.is_action_pressed("ui_cancel") or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.ui_cancel()
 	if _confirming:
 		_cancel_delete(_confirming.slot)
 	else:

@@ -5,6 +5,8 @@ extends CharacterBody3D
 signal interact_pressed
 
 const Stamina := preload("res://src/gameplay/day5/scripts/day5_stamina.gd")
+## Velocidade real (m/s) abaixo da qual não há passos (Sprint 45.4).
+const STEP_MIN_SPEED := 0.5
 const GROUP := &"day5_player"
 const TRACKED_KEYS: Array[Key] = [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT]
 ## Abaixo desta fração do deslocamento pedido, o tick conta como travado.
@@ -35,6 +37,8 @@ var stamina := Stamina.new()
 var running: bool = false
 ## Desfecho da perseguição: sem movimento, olhar nem interação.
 var locked: bool = false
+## Sprint 45.4: a stamina estava esgotada no quadro anterior (D03 toca na virada).
+var _was_exhausted: bool = false
 
 var _keys: Dictionary[Key, bool] = {}
 ## Último valor recebido de cada eixo e botões de correr apertados no controle.
@@ -162,6 +166,29 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	move_and_slide()
 	_round_corner(Vector3(direction.x, 0.0, direction.z), delta)
+	_update_steps()
+
+
+## Sprint 45.4: passos só com deslocamento real no chão: D01 correndo (stamina gasta), D02 andando.
+## Parada, travada, no ar, encostada na parede ou em pausa: silêncio. D03 quando a stamina esgota.
+func _update_steps() -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio == null:
+		return
+	var real := get_real_velocity()
+	var moving := not locked and is_on_floor() and Vector2(real.x, real.z).length() > STEP_MIN_SPEED
+	var run := moving and running
+	if run:
+		audio.start_sfx_loop(&"day5_steps_run", &"D01", self, 0.0, 0.05)
+	else:
+		audio.stop_sfx_loop(&"day5_steps_run", 0.08)
+	if moving and not run:
+		audio.start_sfx_loop(&"day5_steps_walk", &"D02", self, 0.0, 0.05)
+	else:
+		audio.stop_sfx_loop(&"day5_steps_walk", 0.08)
+	if stamina.exhausted and not _was_exhausted:
+		audio.play_id_on(&"D03", self)
+	_was_exhausted = stamina.exhausted
 
 
 ## Na mira exata a normal da quina é oposta ao movimento e não sobra componente para deslizar:

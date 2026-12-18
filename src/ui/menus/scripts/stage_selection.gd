@@ -76,4 +76,7 @@ func _request_stage(entry: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
+		var audio := get_node_or_null(^"/root/Audio")
+		if audio:
+			audio.ui_cancel()
 		back_requested.emit()

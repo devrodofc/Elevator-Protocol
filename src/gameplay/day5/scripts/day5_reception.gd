@@ -81,6 +81,8 @@ var colliders: StaticBody3D
 var desk_props: DeskProps
 ## Cadeira de balcão da protagonista (só visual): sob ela sentada, empurrada ao levantar.
 var chair: Node3D
+## B04 da descida em andamento (Sprint 45.2).
+var _descent_sound: Node
 
 var _elapsed: float = 0.0
 var _line: int = 0
@@ -390,6 +392,9 @@ func phone_at(view_point: Vector2) -> bool:
 func start_standing() -> void:
 	player.camera.make_current()
 	_set_stage(Stage.STANDING)
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_id(&"D12_CADEIRA") # a cadeira range ao ser empurrada
 
 
 func _update_standing() -> void:
@@ -434,12 +439,18 @@ func _try_board() -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio:
 		audio.fade_out_music() # a música do Dia 5 acaba ao entrar no elevador
+		# B04: a descida ao Subsolo, no escuro; some com fade na chegada (_enter_subsolo).
+		_descent_sound = audio.play_id(&"B04")
 	_set_stage(Stage.DESCENDING)
 
 
 ## Troca para day5.tscn já no Subsolo; a viagem aconteceu no escuro.
 func _enter_subsolo() -> void:
 	set_process(false)
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio and _descent_sound:
+		audio.stop_sfx(_descent_sound, 0.8)
+	_descent_sound = null
 	var next: Node = load(DAY5_SCENE_PATH).instantiate()
 	var tree := get_tree()
 	get_parent().add_child(next)
