@@ -10,6 +10,8 @@ const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd"
 const Desk = preload("res://src/gameplay/prologue/prologue_desk.gd")
 const DIRECTOR_SCRIPT := "res://src/gameplay/reception_25d/scripts/horror_director.gd"
 const BASE = preload("res://src/gameplay/reception_25d/scenes/reception.tscn")
+## A mesma decoração dos Dias 1–5 (plafons, sofá, mesa, cadeiras, plantas e pôsteres).
+const DECOR = preload("res://src/gameplay/reception_25d/scenes/reception_decor.tscn")
 
 # --- escada: da calçada (0,68 m) ao piso do saguão (0), em 4 degraus ---
 const STAIR_STEPS := 4
@@ -24,7 +26,8 @@ const STAIR_WIDTH := World.DOOR_WIDTH + 0.2
 const CHAIR_X := 0.0
 const CHAIR_TUCKED_Z := 2.45
 const CHAIR_PULLED_Z := 2.95
-## Luzes que o diretor do jogo mantém sem sombra (horror_director.gd: _setup_lights).
+## Luzes que o diretor do jogo mantém sem sombra (horror_director.gd: _setup_lights). O CeilingLight
+## e o RearLight já não existem com os plafons do Decor; o código aceita as duas formas.
 const SHADOWLESS_LIGHTS: Array[String] = ["CeilingLight", "RearLight"]
 
 
@@ -52,6 +55,9 @@ static func build(parent: Node3D, exterior: Node3D, owner: Node) -> Dictionary:
 	# Como no jogo (reception_3d.tscn): o túnel de saída fica oculto.
 	for part in ["ExitFloor", "ExitBackWall", "ExitLeftWall", "ExitRightWall"]:
 		room.get_node("Entrances/EntranceRight/" + part).visible = false
+	# Como no jogo (reception_3d.tscn): a decoração entra no Room; seus plafons tomam o lugar das
+	# luzes nuas CeilingLight e RearLight, removidas pelo próprio Decor ao entrar na árvore.
+	room.add_child(DECOR.instantiate())
 	parent.add_child(room)
 	exterior.reparent(room, false)  # no jogo, o exterior é filho do Room
 
@@ -79,7 +85,11 @@ static func _apply_game_look(room: Node3D) -> Environment:
 	var environment := holder.environment
 	holder.free()  # o mundo do prólogo tem o seu ambiente
 	for light_name in SHADOWLESS_LIGHTS:
-		(room.get_node(light_name) as Light3D).shadow_enabled = false
+		var light := room.get_node_or_null(light_name) as Light3D
+		if light:
+			light.shadow_enabled = false
+	for light: Light3D in room.get_node("Decor").panel_lights():
+		light.shadow_enabled = false
 	return environment
 
 
