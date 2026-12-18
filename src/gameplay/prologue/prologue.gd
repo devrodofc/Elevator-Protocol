@@ -70,6 +70,12 @@ var _lines: Array[Dictionary] = []
 var _line: int = 0
 var _seen: int = 0
 var _closing: bool = false
+## Quantas falas a linha do tempo já soltou (`_say`) e quantas ações ela já começou. `_lines`
+## pode estar à frente de `_said`: o clique puxa a fala seguinte (ver `_pull_next_line`).
+var _said: int = 0
+var _actions_started: int = 0
+## Falas do roteiro na ordem, com o número de ações que as precedem.
+var _plan: Array[Dictionary] = []
 ## Segundos (no tempo da cena) até a legenda de pensamento na tela sair sozinha; < 0: nenhuma.
 var _thought_left: float = -1.0
 
@@ -195,6 +201,9 @@ func play() -> void:
 	_lines.clear()
 	_line = 0
 	_seen = 0
+	_said = 0
+	_actions_started = 0
+	_plan = _build_plan()
 	_thought_left = -1.0
 	walk_time = 0.0
 	walk.t_marta = INF
@@ -215,6 +224,7 @@ func play() -> void:
 			if not _alive(generation):
 				return
 			if beat["kind"] == "action":
+				_actions_started += 1
 				await _perform(beat["text"])
 			else:
 				await _say(beat["text"], beat["kind"])
@@ -418,9 +428,12 @@ func _set_phone(amount: float) -> void:
 ## leitura). Se ainda há fala aberta, a nova espera na fila. A legenda de pensamento sai sozinha
 ## no tempo dela; o balão da Marta só o jogador troca.
 func _say(text: String, speaker: String = "thought") -> void:
-	_lines.append({"kind": speaker, "text": text})
-	if _line == _lines.size() - 1:
-		_show_line()
+	_said += 1
+	# Já solta pelo clique do jogador (_pull_next_line): só espera o tempo da linha do tempo.
+	if _said > _lines.size():
+		_lines.append({"kind": speaker, "text": text})
+		if _line == _lines.size() - 1:
+			_show_line()
 	await _wait(Lines.beat_seconds({"kind": speaker, "text": text}))
 
 
@@ -429,8 +442,32 @@ func _next_line() -> void:
 		return
 	if _lines[_line]["kind"] == Lines.MARTA and marta.next_page():
 		return
+	if _line + 1 >= _lines.size() and _waits_for_player(_line):
+		_pull_next_line()
 	_line += 1
 	_show_line()
+
+
+## O jogador dispensou uma fala que espera por ele e a linha do tempo ainda não soltou a seguinte:
+## solta-a já, sem esperar o `beat_seconds`, desde que nenhuma ação (câmera, Marta, tranco...)
+## anterior a ela ainda não tenha começado. Os instantes da linha do tempo não mudam.
+func _pull_next_line() -> void:
+	var index := _lines.size()
+	if index >= _plan.size() or _plan[index]["actions_before"] > _actions_started:
+		return
+	_lines.append({"kind": _plan[index]["kind"], "text": _plan[index]["text"]})
+
+
+static func _build_plan() -> Array[Dictionary]:
+	var plan: Array[Dictionary] = []
+	var actions := 0
+	for scene in Lines.SCENES:
+		for beat: Dictionary in scene["beats"]:
+			if beat["kind"] == "action":
+				actions += 1
+			else:
+				plan.append({"kind": beat["kind"], "text": beat["text"], "actions_before": actions})
+	return plan
 
 
 ## Volta uma página ou uma fala, inclusive à última dispensada. Antes da primeira, nada acontece.
