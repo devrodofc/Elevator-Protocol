@@ -180,9 +180,9 @@ focus_mode = 2
 
 [node name="Credits" type="LinkButton" parent="." unique_id=1845285801]
 layout_mode = 0
-offset_left = 274.0
+offset_left = 266.0
 offset_top = 219.0
-offset_right = 367.0
+offset_right = 380.0
 offset_bottom = 253.0
 focus_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
