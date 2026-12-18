@@ -775,9 +775,14 @@ func _resolve_rodolfo(result: Dictionary) -> void:
 func _run_rodolfo_sequence(generation: int) -> bool:
 	var escort: MartaActor = story.boris
 	var e3 := escort.cabin
-	while _still(generation) and (not watch.is_cabin_ready() or not e3.is_available() \
+	# After a retry E3 may be marked at the basement (marta_gone): call it back, as for Tião.
+	while _still(generation) and (not watch.is_cabin_ready() or not e3.is_available(false) \
 			or story.call_active or devices.ringing):
 		await get_tree().process_frame
+	if not _still(generation):
+		return false
+	if e3.floor != 0 and not await director.travel(e3.name, 0, false, 0, true):
+		return false
 	if not _still(generation):
 		return false
 	if not await _board_escorted_visit(generation):
