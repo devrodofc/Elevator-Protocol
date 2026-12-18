@@ -9,8 +9,12 @@ extends Node
 ## - Na recepção (Dias 1 a 4 e tutorial), que depende de clique, o analógico esquerdo move o
 ##   ponteiro do mouse e A, quando nenhuma tela usou o ui_accept, clica onde ele está. O analógico
 ##   direito (vertical) rola a página sob o ponteiro (livro de regras).
-## - Mexer o mouse ou o teclado devolve o controle ao mouse/teclado (`using_joypad` = false).
+## - O ponteiro ganha um cursor desenhado em gamepad_cursor.gd (só enquanto `pointer_active()`).
+## - Mexer o mouse, o teclado ou tocar na tela devolve o controle ao mouse/teclado
+##   (`using_joypad` = false).
 ## Pausa (Start/B) fica em pause.gd; andar, correr e olhar no Dia 5 ficam em day5_player.gd.
+
+const GamepadCursorScript := preload("res://autoload/gamepad/gamepad_cursor.gd")
 
 ## Cenas cuja jogabilidade é por clique: o analógico esquerdo vira ponteiro.
 const POINTER_SCENES: Array[String] = [
@@ -60,6 +64,7 @@ func _ready() -> void:
 				if event is InputEventJoypadMotion:
 					InputMap.action_erase_event(action, event)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	add_child(GamepadCursorScript.new())
 
 
 func _bind_button(action: StringName, button: JoyButton) -> void:
@@ -103,7 +108,12 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		if Time.get_ticks_msec() - _warped_at > WARP_ECHO_MSEC and event.relative != Vector2.ZERO:
 			_use_mouse()
-	elif event is InputEventMouseButton or (event is InputEventKey and event.pressed):
+	elif (
+		event is InputEventMouseButton
+		or event is InputEventScreenTouch
+		or event is InputEventScreenDrag
+		or (event is InputEventKey and event.pressed)
+	):
 		_use_mouse()
 
 
