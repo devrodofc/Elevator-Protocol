@@ -12,7 +12,7 @@ const EQUIPE := [
 		[
 			"Game Designer",
 			"Programador",
-			"Músico",
+			"Direção de Áudio",
 			"Efeitos Sonoros",
 			"Roteirista",
 			"Designer 3D e UI/UX"

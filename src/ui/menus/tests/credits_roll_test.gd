@@ -14,7 +14,7 @@ const Campaign := preload("res://src/gameplay/day5/scripts/day5_campaign.gd")
 const RollScript := preload("res://src/ui/menus/scripts/credits_roll.gd")
 
 const RODRIGO_ROLES := (
-	"Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, " + "Designer 3D e UI/UX"
+	"Game Designer, Programador, Direção de Áudio, Efeitos Sonoros, Roteirista, " + "Designer 3D e UI/UX"
 )
 
 var _checks := 0

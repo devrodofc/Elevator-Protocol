@@ -113,7 +113,7 @@ offset_right = 322.0
 offset_bottom = 260.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = SubResource("FontVariation_0iwbd")
-text = "Rodrigo - Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
+text = "Rodrigo - Game Designer, Programador, Direção de Áudio, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
 autowrap_mode = 3
 
 [node name="Team2" type="Label" parent="." unique_id=185301026]
