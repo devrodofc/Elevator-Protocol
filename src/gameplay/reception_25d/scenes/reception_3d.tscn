@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_woman_1/paper_animation.tres" id="12_woman_1"]
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_woman_2/paper_animation.tres" id="13_woman_2"]
 [ext_resource type="Resource" path="res://src/npcs/assets/npc_male_3/paper_animation.tres" id="14_male_3"]
+[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/reception_decor.tscn" id="15_decor"]
 
 [node name="Reception3D" unique_id=2098443249 instance=ExtResource("1_base")]
 script = ExtResource("2_game")
@@ -82,3 +83,44 @@ visible = false
 visible = false
 
 [node name="StreetExterior" parent="RoomViewport/Room" instance=ExtResource("11_street")]
+
+[node name="Chairs" parent="RoomViewport/Room/WaitingArea"]
+visible = false
+
+[node name="SittingPoint01" parent="RoomViewport/Room/WaitingArea/SittingPositions"]
+transform = Transform3D(0.121054, 0, 0.992646, 0, 1, 0, -0.992646, 0, 0.121054, -5.45, 0.56, -4.25)
+
+[node name="SittingPoint02" parent="RoomViewport/Room/WaitingArea/SittingPositions"]
+transform = Transform3D(-0.220351, 0, 0.975421, 0, 1, 0, -0.975421, 0, -0.220351, -6.72, 0.56, -5.5)
+
+[node name="SittingPoint03" parent="RoomViewport/Room/WaitingArea/SittingPositions"]
+transform = Transform3D(0.364611, 0, 0.93116, 0, 1, 0, -0.93116, 0, 0.364611, -6.72, 0.56, -7.4)
+
+[node name="SittingPoint04" parent="RoomViewport/Room/WaitingArea/SittingPositions"]
+transform = Transform3D(0.144799, 0, 0.989461, 0, 1, 0, -0.989461, 0, 0.144799, -5.45, 0.56, -8.65)
+
+[node name="Approach01" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.4, 0, -4)
+
+[node name="Interest01" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.9, 0, -4.18)
+
+[node name="Approach02" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.4, 0, -6.25)
+
+[node name="Interest02" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-6.1, 0, -5.5)
+
+[node name="Approach03" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.4, 0, -6.1)
+
+[node name="Interest03" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-6.1, 0, -7.4)
+
+[node name="Approach04" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.4, 0, -8.35)
+
+[node name="Interest04" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.91, 0, -8.57)
+
+[node name="Decor" parent="RoomViewport/Room" instance=ExtResource("15_decor")]

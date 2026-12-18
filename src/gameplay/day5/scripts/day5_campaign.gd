@@ -10,7 +10,7 @@ const RECEPTION_SCENE := "res://src/gameplay/day5/scenes/day5_reception.tscn"
 const SUBSOLO_SCENE := "res://src/gameplay/day5/scenes/day5.tscn"
 ## D5-CENA: epílogo dos finais de fuga na recepção (a jogadora sobe sozinha no E3).
 const EPILOGUE_SCENE := "res://src/gameplay/day5/scenes/day5_epilogue.tscn"
-## Destino dos finais de fuga até a sprint 43 (relatório e créditos definitivos).
+const REPORT_SCENE := "res://src/gameplay/day5/scenes/day5_report.tscn"
 const CREDITS_SCENE := "res://src/ui/menus/scenes/credits_roll.tscn"
 const SCENES: Array[String] = [RECEPTION_SCENE, SUBSOLO_SCENE, EPILOGUE_SCENE]
 const Selector := preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
@@ -66,7 +66,7 @@ static func retry_day5(tree: SceneTree) -> void:
 	_go(tree, RECEPTION_SCENE)
 
 
-## Final de fuga concluído: grava a conclusão e segue para os créditos (ou volta do replay).
+## Final de fuga concluído: grava a conclusão e abre o relatório (ou volta do replay).
 static func finish_day5(tree: SceneTree, ending: int) -> void:
 	var run := tree.root.get_node_or_null(^"CampaignRun")
 	if run:
@@ -76,7 +76,7 @@ static func finish_day5(tree: SceneTree, ending: int) -> void:
 		if run.is_replay():
 			run.return_from_replay()
 			return
-	_go(tree, CREDITS_SCENE)
+	_go(tree, REPORT_SCENE)
 
 
 static func _go(tree: SceneTree, path: String) -> void:

@@ -67,6 +67,20 @@ func _scenario() -> void:
 		"Inclinação da vista oficial"
 	)
 
+	var chair := scene.room.get_node_or_null("DeskChair") as Node3D
+	_check(chair != null and chair == scene.chair, "Cadeira de balcão da jogadora existe")
+	if chair == null:
+		return
+	_check(chair.get_parent() == scene.room, "Cadeira na sala, não presa à jogadora")
+	_check(absf(chair.position.x - seat.x) < 0.01, "Cadeira centrada sob a jogadora sentada")
+	_check(
+		chair.position.z > seat.z and chair.position.z - seat.z < 0.3,
+		"Assento sob a jogadora, encosto atrás dela (+z)"
+	)
+	_check(chair.position.z + 0.25 + 0.025 < 3.0, "Cadeira sentada não passa do recuo da jogadora")
+	_check(chair.find_children("*", "CollisionObject3D", true, false).is_empty(), "Cadeira só visual")
+	var chair_seated_z: float = chair.position.z
+
 	scene.start_standing()
 	await _frames(1)
 	_check(scene.stage == Day5Reception.Stage.STANDING, "Cutscene de levantar")
@@ -87,6 +101,10 @@ func _scenario() -> void:
 		"A meio caminho, a câmera está subindo"
 	)
 	_check(player.position.z > seat.z + 0.01, "A cadeira é empurrada: recua")
+	_check(
+		chair.position.z > chair_seated_z + 0.01 and chair.position.z < Day5Reception.CHAIR_PUSHED_Z,
+		"A cadeira recua junto, a meio caminho"
+	)
 	var pitch_mid: float = player.head.rotation_degrees.x
 	_check(
 		(
@@ -112,6 +130,11 @@ func _scenario() -> void:
 	)
 	_check(is_equal_approx(player.position.z, seat.z + Day5Reception.STAND_BACKOFF), "Recuo final")
 	_check(player.process_mode != Node.PROCESS_MODE_DISABLED, "Corpo ativo")
+	_check(is_equal_approx(chair.position.z, Day5Reception.CHAIR_PUSHED_Z), "Cadeira empurrada no fim")
+	_check(
+		chair.position.z - 0.25 >= player.position.z + 0.25,
+		"Cadeira empurrada fica atrás da jogadora, sem sobrepor a cápsula"
+	)
 	_check(scene.room.find_child("MartaGround", true, false) == null, "Nenhuma Marta na recepção")
 	await _frames(20)
 	_check(player.is_on_floor(), "Em pé no piso, fora da mesa")
@@ -129,4 +152,5 @@ func _scenario() -> void:
 	_key(KEY_D, false)
 	await _frames(2)
 	_check(not scene.tutorial.visible, "Tutorial some quando a jogadora se mexe")
+	_check(is_equal_approx(chair.position.z, Day5Reception.CHAIR_PUSHED_Z), "Cadeira fica empurrada")
 	_finished = true

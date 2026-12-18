@@ -218,8 +218,16 @@ func _ending() -> void:
 			% [scene.get_node("%Roll").position.y, scene._target_y, scene._rolling]
 		)
 	)
-	var back: LinkButton = scene.get_node("%Back")
+	var back: Button = scene.get_node("%Back")
 	_check(back.visible, "Voltar aparece no fim")
+	_check(back.has_focus(), "Voltar recebe foco ao terminar a rolagem")
+	_check(back.alignment == HORIZONTAL_ALIGNMENT_CENTER, "Voltar tem texto centralizado")
+	_check(
+		back.get_theme_color("font_focus_color") != back.get_theme_color("font_color"),
+		"Voltar indica o foco pela cor do texto"
+	)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		_check(back.get_theme_stylebox(state) is StyleBoxEmpty, "Voltar sem caixa em " + state)
 	var last: Label = scene.get_node("%Roll").get_child(
 		scene.get_node("%Roll").get_child_count() - 1
 	)
@@ -232,11 +240,12 @@ func _ending() -> void:
 	var pos: float = scene.get_node("%Roll").position.y
 	await _frames(5)
 	_check(scene.get_node("%Roll").position.y == pos, "para no fim")
-	back.pressed.emit()
+	_key(KEY_ENTER, true)
+	_key(KEY_ENTER, false)
 	await _settle()
 	_check(
 		current_scene.scene_file_path == root.get_node("CampaignRun").URBAN_MENU_SCENE,
-		"Voltar leva ao menu inicial"
+		"Enter no Voltar leva ao menu inicial"
 	)
 
 

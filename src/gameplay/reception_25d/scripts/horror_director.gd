@@ -19,8 +19,13 @@ const DAY_LOOK := [
 	{"light": 0.86, "fog": 0.02, "ambient": 0.38, "vignette": 0.45, "grain": 0.04, "aberration": 0.5, "events": 0.7, "hum": 0.75},
 	{"light": 0.72, "fog": 0.032, "ambient": 0.28, "vignette": 0.6, "grain": 0.06, "aberration": 1.1, "events": 1.0, "hum": 0.9},
 ]
+## With the Decor ceiling panels present (reception_decor.tscn), the old room lights are
+## dimmed by this factor so the total stays close to before.
+const LEGACY_LIGHT_SCALE_WITH_PANELS := 0.7
 ## Session days with no screen warp, at rest or during glitches: every gameplay day.
 const DISTORTION_OFF_DAYS: Array[int] = [1, 2, 3, 4]
+## Session days with no continuous grain or chromatic aberration.
+const CONTINUOUS_FILTER_OFF_DAYS: Array[int] = [4]
 ## Continuous camera sway (breathing) in the reception and the tutorial. Off by design: only the
 ## Prologue walk sways. Every path that sets `breathing` is clamped by this constant.
 const BREATHING_ENABLED := false
@@ -89,6 +94,10 @@ func setup(owner_scene: Node2D) -> void:
 	camera = room.get_node("ReceptionCamera")
 	day = clampi(presentation.session.day_number, 1, 3)
 	look = DAY_LOOK[day - 1]
+	if presentation.session.day_number in CONTINUOUS_FILTER_OFF_DAYS:
+		look = look.duplicate()
+		look.grain = 0.0
+		look.aberration = 0.0
 	_rng.randomize()
 	_setup_environment()
 	_setup_lights()
@@ -142,19 +151,40 @@ func _setup_environment() -> void:
 			pane.material_override = mat
 
 
+## Ceiling panels (Decor) by light; the general lights that fall and return with the room.
+var panel_set: Dictionary = {}
+
+
+func _is_main_light(light: Light3D) -> bool:
+	return light.name in ["CeilingLight", "RearLight", "DeskLamp"] or panel_set.has(light)
+
+
 func _setup_lights() -> void:
 	for path in ["CeilingLight", "RearLight", "ReceptionDesk/DeskLamp", "ReceptionDesk/FaceFill"]:
 		var light := room.get_node_or_null(path) as Light3D
-		if light:
+		# CeilingLight and RearLight are removed when the Decor panels exist (reception_decor.gd).
+		if light and not light.is_queued_for_deletion():
 			lights.append(light)
 	for cabin in room.get_node("Elevators").get_children():
 		var inner := cabin.get_node_or_null("Cabin/Light") as Light3D
 		if inner:
 			lights.append(inner)
+	panel_set.clear()
+	var panels: Array[Light3D] = []
+	var decor := room.get_node_or_null("Decor")
+	if decor and decor.is_visible_in_tree() and decor.has_method("panel_lights"):
+		panels = decor.panel_lights()
+	# The panels lead the opening and the scares: they come first in the list (lights_on goes in order).
+	for i in panels.size():
+		lights.insert(i, panels[i])
+	for panel in panels:
+		panel_set[panel] = true
 	for light in lights:
 		var strength: float = light.light_energy
-		if light.name in ["CeilingLight", "RearLight"]:
+		if _is_main_light(light) and light.name != "DeskLamp":
 			strength *= look.light
+			if light.name in ["CeilingLight", "RearLight"] and not panels.is_empty():
+				strength *= LEGACY_LIGHT_SCALE_WITH_PANELS
 			light.shadow_enabled = false
 		_base_energy[light] = strength
 		_flick[light] = 1.0
@@ -303,7 +333,7 @@ func flicker(duration: float = 0.6, strength: float = 0.8, only_main: bool = fal
 	var version := _version
 	var targets: Array[Light3D] = []
 	for light in lights:
-		if not only_main or light.name in ["CeilingLight", "RearLight", "DeskLamp"]:
+		if not only_main or _is_main_light(light):
 			targets.append(light)
 	var end := _t + duration
 	while _t < end and version == _version:
@@ -331,7 +361,7 @@ func room_brightness() -> float:
 	var total := 0.0
 	var count := 0
 	for light in lights:
-		if light.name in ["CeilingLight", "RearLight"]:
+		if _is_main_light(light) and light.name != "DeskLamp":
 			total += _flick[light]
 			count += 1
 	return light_level * (total / maxf(count, 1))
@@ -693,6 +723,11 @@ func _update_lights() -> void:
 			# The desk lamp never goes fully dark: the player always sees the counter.
 			energy = maxf(energy, _base_energy[light] * 0.12)
 		light.light_energy = energy
+		if light.has_meta("diffuser"):
+			# Decor ceiling panel: the emissive lens follows its light (flicker, blackout).
+			var lens := light.get_meta("diffuser") as StandardMaterial3D
+			lens.emission_energy_multiplier = float(light.get_meta("diffuser_energy")) \
+				* _flick[light] * light_level
 	if is_instance_valid(env):
 		env.ambient_light_energy = look.ambient * lerpf(0.15, 1.0, room_brightness())
 

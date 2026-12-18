@@ -24,11 +24,15 @@ const DeskPages := preload("res://src/gameplay/reception_25d/scripts/desk_modal.
 const PANEL_CODES: Array[int] = [5, 6, 3, 4, 1, 2, -1, 999]
 const Dressing := preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const Devices := preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
+const PanelFlicker := preload("res://src/gameplay/day5/scripts/day5_panel_flicker.gd")
+const PrologueWorld := preload("res://src/gameplay/prologue/prologue_world.gd")
+const PrologueLobby := preload("res://src/gameplay/prologue/prologue_lobby.gd")
 const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
 const PHONE_VOLUME_DB := -20.0
 ## Grupos da sala cujas malhas viram colisores (AABB de cada MeshInstance3D visível).
 const COLLIDER_ROOTS: Array[NodePath] = [
-	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances"
+	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances",
+	^"Decor/Seating", ^"Decor/Plants", ^"EntryStairs",
 ]
 const MIN_THICKNESS := 0.06
 ## Folga em volta da caixa de clique do telefone.
@@ -44,6 +48,11 @@ const STANDING_HEAD := 1.6
 ## Ao levantar, a cadeira é empurrada para trás e a protagonista recua junto, até sair da
 ## superfície de trabalho (z até 2,65) com a cápsula de 0,25 m.
 const STAND_BACKOFF := 0.6
+## Cadeira de balcão (mesmo desenho e tamanho do DeskChair do Prólogo), só visual, sem colisor.
+## Sentada: sob a protagonista (assento atrás da cabeça, encosto atrás, voltada ao balcão).
+## Empurrada: 1,0 m além da posição sentada, para trás de quem se levantou, fora das rotas.
+const CHAIR_SEATED_Z := 2.5
+const CHAIR_PUSHED_Z := 3.6
 
 const INTRO_LINES: Array[String] = [
 	"O dia está tão calmo... Pra onde será que foi todo mundo?",
@@ -70,6 +79,8 @@ var phone_box: AABB
 var colliders: StaticBody3D
 ## Itens da mesa oficial, estáticos no Dia 5 (sem o fluxo do dia não há o que consultar).
 var desk_props: DeskProps
+## Cadeira de balcão da protagonista (só visual): sob ela sentada, empurrada ao levantar.
+var chair: Node3D
 
 var _elapsed: float = 0.0
 var _line: int = 0
@@ -100,6 +111,12 @@ class DeskProps:
 	var panel_highlight := 0.0
 
 
+## Controlador do pisca dos plafons (nulo se a cena não tiver a decoração).
+var panel_flicker: Node
+## Porta de entrada do Prólogo (folhas, batentes, verga, rodapé e calçada), fechada.
+var front_door: Node3D
+
+
 func _ready() -> void:
 	# Depois do DeskDevices: o LED do telefone piscando aqui não é sobrescrito no mesmo quadro.
 	process_priority = 1
@@ -115,6 +132,9 @@ func _ready() -> void:
 	player.camera.fov = seated_camera.fov
 	player.interact_pressed.connect(_try_board)
 	_furnish_desk()
+	_start_panel_flicker()
+	chair = _build_chair()
+	front_door = _build_front_door()
 	colliders = build_colliders()
 	phone_audio.stream = PHONE_SOUND
 	phone_audio.volume_db = PHONE_VOLUME_DB
@@ -123,6 +143,22 @@ func _ready() -> void:
 	prompt.hide()
 	fade.color.a = 0.0
 	_show_thought(INTRO_LINES[0])
+
+
+## A porta de entrada do Prólogo (vidro de duas folhas na parede esquerda, em z = DOOR_Z, com
+## batentes, verga, soleira e escada), reaproveitando os construtores do Prólogo. Fechada e
+## estática: o vão fica tapado pelas folhas e a parede continua sendo o colisor.
+func _build_front_door() -> Node3D:
+	var wall_cut := room.get_node_or_null("Structure/WindowWall")
+	if wall_cut != null:
+		wall_cut.free()  # refeito abaixo, com a porta além das janelas
+	PrologueLobby._open_left_wall(room, room.get_node("StreetExterior"))
+	PrologueLobby._build_entry(room)
+	var facade := Node3D.new()
+	facade.name = "FrontDoor"
+	room.add_child(facade)
+	PrologueWorld._build_facade(facade)
+	return facade
 
 
 ## Vista de mesa oficial (reception_3d._setup_view), com a câmera fixa.
@@ -178,6 +214,33 @@ func _furnish_desk() -> void:
 	phone_box = (room.global_transform.affine_inverse() * shape.global_transform * local).grow(
 		PHONE_HITBOX_MARGIN
 	)
+
+
+## Cadeira de balcão por primitivas (o DeskChair do Prólogo, sem acoplar o Dia 5 a ele):
+## encosto em +z, voltada ao balcão (-z).
+func _build_chair() -> Node3D:
+	var node := Node3D.new()
+	node.name = "DeskChair"
+	node.position = Vector3(SEAT_POSITION.x, 0.0, CHAIR_SEATED_Z)
+	room.add_child(node)
+	var tone := Color(0.16, 0.17, 0.19)
+	var metal := Color(0.3, 0.3, 0.32)
+	Models.box(node, Vector3(0.5, 0.06, 0.5), Vector3(0.0, 0.46, 0.0), tone)  # assento
+	Models.box(node, Vector3(0.5, 0.5, 0.05), Vector3(0.0, 0.76, 0.225), tone)  # encosto
+	Models.box(node, Vector3(0.06, 0.43, 0.06), Vector3(0.0, 0.215, 0.0), metal)  # coluna
+	Models.box(node, Vector3(0.5, 0.04, 0.5), Vector3(0.0, 0.02, 0.0), metal)  # base
+	return node
+
+
+## Os plafons do teto piscam em quedas curtas e esparsas (day5_panel_flicker.gd). Não roda na pausa.
+func _start_panel_flicker(seed_value: int = -1) -> void:
+	var decor := room.get_node_or_null("Decor")
+	if decor == null or not decor.has_method("panel_lights"):
+		return
+	panel_flicker = PanelFlicker.new()
+	panel_flicker.name = "PanelFlicker"
+	add_child(panel_flicker)
+	panel_flicker.setup(decor.panel_lights(), seed_value)
 
 
 ## Painel de andares apagado, como fica fora de um atendimento (desk_service._build_panel).
@@ -319,6 +382,7 @@ func _update_standing() -> void:
 	var t: float = minf(_elapsed / stand_time, 1.0)
 	var eased: float = smoothstep(0.0, 1.0, t)
 	player.position = SEAT_POSITION + Vector3.BACK * STAND_BACKOFF * eased
+	chair.position.z = lerpf(CHAIR_SEATED_Z, CHAIR_PUSHED_Z, eased)
 	player.head.position.y = lerpf(SEATED_HEAD, STANDING_HEAD, eased)
 	player.head.rotation_degrees.x = lerpf(SEATED_PITCH_DEG, STANDING_PITCH_DEG, eased)
 	if t >= 1.0:

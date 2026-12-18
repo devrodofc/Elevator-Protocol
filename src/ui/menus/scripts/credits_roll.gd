@@ -70,7 +70,7 @@ var _leaving: bool = false
 
 @onready var _roll: VBoxContainer = %Roll
 @onready var _hint: Label = %Hint
-@onready var _back: LinkButton = %Back
+@onready var _back: Button = %Back
 
 
 func _ready() -> void:

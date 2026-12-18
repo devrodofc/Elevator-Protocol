@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/reception_decor.gd" id="1_decor"]
+
+[node name="Decor" type="Node3D"]
+script = ExtResource("1_decor")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Seating" type="Node3D" parent="."]
+
+[node name="Plants" type="Node3D" parent="."]
+
+[node name="Posters" type="Node3D" parent="."]
