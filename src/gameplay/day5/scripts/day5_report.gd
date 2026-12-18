@@ -24,6 +24,10 @@ var _leaving := false
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# A faixa do Dia 5 segue do epílogo sem reiniciar; os créditos trocam com fade.
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_track(audio.TRACK_DIA5)
 	%Heading.text = tr("RELATÓRIO FINAL")
 	_next.text = tr("Créditos")
 	%Controls.text = tr("[Espaço] avançar   [Esc] pular")
