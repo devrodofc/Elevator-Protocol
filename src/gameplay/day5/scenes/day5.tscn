@@ -151,6 +151,12 @@ operation = 2
 size = Vector3(11.5, 3.5, 13)
 material = SubResource("Material_subsolo")
 
+[node name="ServiceDoorway" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 1.1, 10)
+operation = 2
+size = Vector3(0.7, 2.2, 1.2)
+material = SubResource("Material_subsolo")
+
 [node name="E3Door" type="AnimatableBody3D" parent="Subsolo"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.1)
 sync_to_physics = false
