@@ -7,6 +7,7 @@ const Orientation = preload("res://src/gameplay/reception_25d/scripts/visitor_or
 const RECEPTION := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const PILOT := preload("res://src/npcs/assets/npc_male_2/paper_animation.tres")
 const MARTA := preload("res://src/npcs/assets/marta/paper_animation.tres")
+const MARTA_ANGER := preload("res://src/npcs/assets/marta/states/anger_paper_animation.tres")
 const VISITOR_TEXTURES := preload("res://src/npcs/resources/Day1/common_npc_male1.tres")
 const WOMAN_VISITORS := preload("res://src/npcs/resources/Day1/common_npc_female1.tres")
 const ROOT := "res://src/npcs/assets/"
@@ -366,14 +367,17 @@ func _test_marta_states(sprite: Paper) -> void:
 		var art: Texture2D = load(ROOT.path_join("marta").path_join(SPECIAL["marta"][pose]))
 		_check(sprite.apply_visit_texture(art) and sprite.has_paper_animation(),
 			"Marta's %s appearance has a directional profile" % pose)
-		_check_frame_art(art, false, "Marta's %s front idle" % pose, sprite)
+		# The angry state has its own front idle and 2-frame walk; the bloody pose stays static.
+		var front_idle: Texture2D = MARTA_ANGER.front_idle if pose == &"anger" else art
+		var front_walk: Texture2D = MARTA_ANGER.front_walk_02 if pose == &"anger" else art
+		_check_frame_art(front_idle, false, "Marta's %s front idle" % pose, sprite)
 		for index in rear_art.size():
 			sprite.update_paper_animation(0.0 if index == 0 else stride, -1.0, 3.0)
 			_check_frame_art(rear_art[index], true, "Marta's %s rear frame %d" % [pose, index], sprite)
 			var height: float = MARTA.frame(true, index).bottom_offset * sprite.pixel_size * sprite.scale.y
 			_check(is_equal_approx(sprite.position.y, height), "Marta's rear frame rests on the floor")
 		sprite.update_paper_animation(0.0, 1.0, 3.0)
-		_check_frame_art(art, false, "Marta's %s front art holds while walking" % pose, sprite)
+		_check_frame_art(front_walk, false, "Marta's %s front art holds while walking" % pose, sprite)
 		var before_override := sprite.texture
 		sprite.texture = PILOT.base_texture
 		sprite.update_paper_animation(0.0, -1.0, 3.0)
