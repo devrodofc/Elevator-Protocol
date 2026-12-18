@@ -55,6 +55,7 @@ var _beat_rec: float = 0.0
 var _beat_rec_phase: float = 0.0
 var _static_rec: float = 0.0
 var _last_flicker: int = -100000
+var _scene_silenced: bool = false
 
 
 func _ready() -> void:
@@ -114,6 +115,7 @@ func thump(strength: float = 1.0) -> void:
 
 
 func _process(delta: float) -> void:
+	_follow_scene_silence()
 	if recorded:
 		_update_recorded(delta)
 	if _playback == null:
@@ -206,6 +208,16 @@ func stop() -> void:
 		_static_rec = 0.0
 		_audio.stop_sfx_loop(_key("hum"), 0.2)
 		_audio.stop_sfx_loop(_key("static"), 0.1)
+
+
+## Silêncio de cena do Audio (Dia 2, Marta ensanguentada): o gerador (estalos, impacto, batimento
+## sintético, zumbido) também cala; as camadas gravadas já são bloqueadas pelo próprio Audio.
+func _follow_scene_silence() -> void:
+	var silenced: bool = _audio != null and _audio.get(&"sfx_silenced") == true
+	if silenced == _scene_silenced or _player == null:
+		return
+	_scene_silenced = silenced
+	_player.volume_db = -80.0 if silenced else volume_db
 
 
 ## Recorded layers, per frame (independent of the generator buffer).

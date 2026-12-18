@@ -51,6 +51,7 @@ antes do lançamento.
 | `sounds/music/musica_dia5_1.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Dia 5, até entrar no elevador |
 | `sounds/music/musica_subsolo_2.mp3` | autor e licença: A CONFIRMAR PELO USUÁRIO | Subsolo, até a perseguição |
 | `sounds/music/musica_perseguicao_1.mp3` | autor e licença: A CONFIRMAR PELO USUÁRIO | Perseguição do Dia 5 (a partir de 19 s) |
+| `sounds/music/musica_marta_sangrenta.wav` | autor e licença: A CONFIRMAR PELO USUÁRIO | Fim do Dia 2, cena da Marta ensanguentada (do apagão ao fim da cena) |
 
 ## Efeitos sonoros
 

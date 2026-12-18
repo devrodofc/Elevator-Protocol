@@ -26,6 +26,7 @@ const TRACK_DIA3E4 := &"dia3e4"
 const TRACK_DIA5 := &"dia5"
 const TRACK_SUBSOLO := &"subsolo"
 const TRACK_PERSEGUICAO := &"perseguicao"
+const TRACK_MARTA_SANGRENTA := &"marta_sangrenta"
 const TRACKS := {
 	TRACK_MENU: "res://sounds/music/musica_inicio_1.wav",
 	TRACK_CREDITOS: "res://sounds/music/musica_creditos_1.wav",
@@ -35,7 +36,10 @@ const TRACKS := {
 	TRACK_DIA5: "res://sounds/music/musica_dia5_1.wav",
 	TRACK_SUBSOLO: "res://sounds/music/musica_subsolo_2.mp3",
 	TRACK_PERSEGUICAO: "res://sounds/music/musica_perseguicao_1.mp3",
+	TRACK_MARTA_SANGRENTA: "res://sounds/music/musica_marta_sangrenta.wav",
 }
+## Faixas que tocam uma vez só: o arquivo já termina em silêncio, sem loop (sem aviso na importação).
+const TRACKS_ONE_SHOT: Array[StringName] = [TRACK_MARTA_SANGRENTA]
 ## Segundo do arquivo em que a faixa começa; nos MP3 o loop também volta a ele (loop_offset).
 const TRACK_START := {TRACK_PERSEGUICAO: 19.0}
 ## Fades de música, em segundos: troca de faixa = fade-out da atual e depois fade-in da nova.
@@ -43,6 +47,8 @@ const FADE_OUT: float = 1.5
 const FADE_IN: float = 2.0
 ## Fade-in só da primeira faixa da sessão (abrir o jogo): sem faixa anterior não há o que esperar.
 const FIRST_FADE_IN: float = 0.3
+## Fade-in de play_track_cut (entrada junto de um corte de cena, ex.: o apagão).
+const CUT_FADE_IN: float = 0.3
 ## Volume de "silêncio" no começo e no fim dos fades.
 const MUSIC_SILENT_DB: float = -60.0
 
@@ -108,6 +114,11 @@ var _track: StringName = &""
 var _stopping: bool = false
 ## Já tocou alguma faixa nesta sessão (a primeira entra com FIRST_FADE_IN).
 var _music_started: bool = false
+## Silêncio de cena: enquanto ligado, nenhum efeito de jogo toca (só interface `ui` e o blip do
+## diálogo, que tem player próprio). Ligado por silence_sfx; a cena desliga ao entrar e ao sair.
+var sfx_silenced: bool = false
+## Efeitos 3D/filhos de cena em andamento (para cortá-los em silence_sfx).
+var _scene_players: Array = []
 var _streams: Dictionary = {}
 var _game_sfx: Array[AudioStreamPlayer] = []
 var _ui_sfx: Array[AudioStreamPlayer] = []
@@ -203,6 +214,8 @@ func ui_cancel() -> void:
 
 ## volume_db é somado ao volume padrão dos efeitos; pitch < 1 deixa o som mais grave (e mais lento).
 func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	if sfx_silenced:
+		return
 	var player: AudioStreamPlayer = _sfx[_next_sfx]
 	_next_sfx = (_next_sfx + 1) % _sfx.size()
 	player.stream = stream
@@ -261,6 +274,40 @@ func play_track(track: StringName, override: AudioStream = null) -> void:
 	else:
 		_start_stream(stream, offset)
 	_music_fade.tween_property(_music, "volume_db", MUSIC_VOLUME_DB, fade_in)
+
+
+## Corta a faixa atual na hora (sem fade-out, sem esperar) e entra com a nova em `fade_in` s.
+## Para o apagão do Dia 2: a música tem de soar junto da escuridão, não depois do fade antigo.
+func play_track_cut(track: StringName, fade_in: float = CUT_FADE_IN) -> void:
+	var stream: AudioStream = _stream_for(track)
+	if stream == null:
+		stop_music()
+		return
+	_kill_music_fade()
+	_music.stop()
+	_track = track
+	_stopping = false
+	_music_started = true
+	_start_stream(stream, TRACK_START.get(track, 0.0))
+	_music_fade = create_tween()
+	_music_fade.tween_property(_music, "volume_db", MUSIC_VOLUME_DB, fade_in)
+
+
+## Liga/desliga o silêncio de cena dos efeitos. Ligar corta o que já toca (efeitos, loops, 3D).
+func silence_sfx(on: bool) -> void:
+	if sfx_silenced == on:
+		return
+	sfx_silenced = on
+	if not on:
+		return
+	for key: StringName in _sfx_loops.keys():
+		stop_sfx_loop(key, 0.05)
+	for player: AudioStreamPlayer in _sfx + _game_sfx:
+		stop_sfx(player, 0.05)
+	for player in _scene_players:
+		if is_instance_valid(player):
+			stop_sfx(player, 0.05)
+	_scene_players.clear()
 
 
 ## Para na hora, sem fade (troca de cena forçada, testes).
@@ -323,7 +370,8 @@ func _stream_for(track: StringName) -> AudioStream:
 	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
 		stream.loop = true
 		stream.loop_offset = TRACK_START.get(track, 0.0)
-	elif stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+	elif stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED \
+			and track not in TRACKS_ONE_SHOT:
 		push_warning("Música sem loop na importação (%s): %s" % [track, path])
 	if stream:
 		_streams[track] = stream
@@ -377,6 +425,8 @@ func sfx_stream(id: StringName) -> AudioStream:
 func play_id(
 	id: StringName, volume_db: float = 0.0, pitch: float = 1.0, ui: bool = false
 ) -> AudioStreamPlayer:
+	if sfx_silenced and not ui:
+		return null
 	var stream := sfx_stream(id)
 	if stream == null:
 		return null
@@ -395,13 +445,14 @@ func play_id(
 func play_id_at(
 	id: StringName, parent: Node3D, volume_db: float = 0.0, pitch: float = 1.0
 ) -> AudioStreamPlayer3D:
-	if not is_instance_valid(parent) or not parent.is_inside_tree():
+	if sfx_silenced or not is_instance_valid(parent) or not parent.is_inside_tree():
 		return null
 	var stream := sfx_stream(id)
 	if stream == null:
 		return null
 	var player := _new_player_3d(parent)
 	player.name = "Sfx%s" % id
+	_track_scene_player(player)
 	_start(player, id, stream, volume_db, pitch, true)
 	return player
 
@@ -410,7 +461,7 @@ func play_id_at(
 func play_id_on(
 	id: StringName, parent: Node, volume_db: float = 0.0, pitch: float = 1.0
 ) -> AudioStreamPlayer:
-	if not is_instance_valid(parent) or not parent.is_inside_tree():
+	if sfx_silenced or not is_instance_valid(parent) or not parent.is_inside_tree():
 		return null
 	var stream := sfx_stream(id)
 	if stream == null:
@@ -419,6 +470,7 @@ func play_id_on(
 	player.bus = &"SFX"
 	player.name = "Sfx%s" % id
 	parent.add_child(player)
+	_track_scene_player(player)
 	_start(player, id, stream, volume_db, pitch, true)
 	return player
 
@@ -461,6 +513,8 @@ func start_sfx_loop(
 	key: StringName, id: StringName, parent: Node, volume_db: float = 0.0, fade: float = 0.15,
 	positional: bool = false, from: float = 0.0
 ) -> Node:
+	if sfx_silenced:
+		return null
 	var player: Node = _loop_player(key)
 	var target_db := float(SfxCatalog.SFX.get(id, {}).get("db", 0.0)) + volume_db
 	if not is_instance_valid(player) or player.get_parent() != parent:
@@ -567,6 +621,11 @@ func _start(
 		player.set_meta(&"clip_tween", tween)
 	sfx_count[id] = int(sfx_count.get(id, 0)) + 1
 	last_sfx[id] = {"player": player, "from": from, "volume_db": player.volume_db, "pitch": pitch}
+
+
+func _track_scene_player(player: Node) -> void:
+	_scene_players = _scene_players.filter(func(p: Variant) -> bool: return is_instance_valid(p))
+	_scene_players.append(player)
 
 
 func _kill_clip_tween(player: Node) -> void:
