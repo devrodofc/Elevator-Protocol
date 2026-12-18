@@ -961,7 +961,7 @@ horizontal_alignment = 1
 [node name="Roles" type="Label" parent="Credits/Content/Team/Rodrigo"]
 layout_mode = 2
 theme_type_variation = &"ModalText"
-text = "Game Designer, Programador, Músico, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
+text = "Game Designer, Programador, Direção de Áudio, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
 autowrap_mode = 3
 horizontal_alignment = 1
 
