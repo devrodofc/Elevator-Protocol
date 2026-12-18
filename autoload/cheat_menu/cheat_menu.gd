@@ -126,6 +126,15 @@ func go_to_day5_scene_with_geraldo(choice: String) -> void:
 	go_to_day5_scene()
 
 
+## Homologação da mochila de Lucas: grava a escolha dele no Dia 2 (lucas_d2: "S" = -1, "X" = 999)
+## e abre o Dia 5 (cena), sem jogar o Dia 2.
+func go_to_day5_scene_with_lucas(choice: String) -> void:
+	if not _can_use() or choice not in ["S", "X"]:
+		return
+	CampaignState.set_choice(CampaignState.LUCAS_D2, -1 if choice == "S" else 999)
+	go_to_day5_scene()
+
+
 func _finish_departure() -> void:
 	_switching = true
 	_root.hide()
@@ -188,6 +197,8 @@ func _build_ui() -> void:
 	_add_button(lista, "Dia 5 (cena)", go_to_day5_scene)
 	_add_button(lista, tr("Dia 5 · Geraldo S"), go_to_day5_scene_with_geraldo.bind("S"))
 	_add_button(lista, tr("Dia 5 · Geraldo X"), go_to_day5_scene_with_geraldo.bind("X"))
+	_add_button(lista, "Dia 5 · Lucas S", go_to_day5_scene_with_lucas.bind("S"))
+	_add_button(lista, "Dia 5 · Lucas X", go_to_day5_scene_with_lucas.bind("X"))
 	_add_button(lista, "Menu inicial", go_to_menu)
 
 	var dica := Label.new()
