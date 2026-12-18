@@ -35,6 +35,12 @@ var tail_tip: Vector2 = Vector2.INF
 ## SubViewport para a interface. Sem câmera, vale a do próprio viewport, sem mapa.
 var view_camera: Camera3D
 var view_to_screen := Transform2D.IDENTITY
+## D5-AJUSTES: recorte opcional (coordenadas da interface) do que o balão pode mostrar, para ele
+## ficar "atrás" de algo da cena (a porta do E3, day5.gd). Devolve Rect2 (vazio: nada aparece) ou
+## null (sem recorte). Avaliado a cada quadro.
+var clip_provider: Callable
+## Parte do balão (corpo e ponta) visível depois do recorte; igual ao balão inteiro sem recorte.
+var visible_rect: Rect2
 var _hint_used: bool = false
 var _owns_balloon: bool = false
 var _saved: Dictionary = {}
@@ -148,17 +154,31 @@ func layout() -> void:
 	var name_height := _line_height(name_label) if name_label.visible else 0.0
 	var text_height := _lines_height(text_label, lines)
 	var hint_height := _line_height(hint) if _balloon().show_continue_hint else 0.0
-	name_label.position = PADDING
-	name_label.size = Vector2(width, name_height)
-	text_label.position = PADDING + Vector2(0.0, name_height)
-	text_label.size = Vector2(width, text_height)
-	hint.position = PADDING + Vector2(0.0, name_height + text_height)
-	hint.size = Vector2(width, hint_height)
 	var size := Vector2(width, name_height + text_height + hint_height) + PADDING * 2.0
 	_place(size)
-	board.position = body_rect.position
-	board.size = body_rect.size
+	# Com recorte, o Board vira a janela visível (clip_contents) e o conteúdo é deslocado por
+	# `offset` para continuar no mesmo lugar da tela.
+	var clip: Variant = clip_provider.call() if clip_provider.is_valid() else null
+	var content := body_rect
+	if tail_tip != Vector2.INF:
+		content = content.expand(tail_tip)
+	visible_rect = content
+	if clip is Rect2:
+		visible_rect = content.intersection(clip) if content.intersects(clip) else Rect2()
+	var window := visible_rect if clip is Rect2 else body_rect
+	var offset := body_rect.position - window.position
+	board.clip_contents = clip is Rect2 or _board_saved["clip_contents"]
+	board.visible = visible_rect.has_area()
+	name_label.position = PADDING + offset
+	name_label.size = Vector2(width, name_height)
+	text_label.position = PADDING + Vector2(0.0, name_height) + offset
+	text_label.size = Vector2(width, text_height)
+	hint.position = PADDING + Vector2(0.0, name_height + text_height) + offset
+	hint.size = Vector2(width, hint_height)
+	board.position = window.position
+	board.size = window.size
 	var tip := tail_tip - body_rect.position if tail_tip != Vector2.INF else Vector2.INF
+	_shape.position = offset
 	_shape.outline = _outline(Rect2(Vector2.ZERO, body_rect.size), tip)
 	_shape.queue_redraw()
 
@@ -309,7 +329,13 @@ func _lines_height(label: Label, lines: int) -> float:
 func _restyle_board() -> void:
 	var board := _board()
 	if _board_saved.is_empty():
-		_board_saved = {"texture": board.texture, "position": board.position, "size": board.size}
+		_board_saved = {
+			"texture": board.texture,
+			"position": board.position,
+			"size": board.size,
+			"clip_contents": board.clip_contents,
+			"visible": board.visible,
+		}
 		for path in ["NameLabel", "TextLabel", "SkipHint"]:
 			var label: Label = board.get_node(path)
 			_board_saved[path] = Rect2(label.position, label.size)
@@ -333,6 +359,8 @@ func _restore_board() -> void:
 	board.texture = _board_saved["texture"]
 	board.position = _board_saved["position"]
 	board.size = _board_saved["size"]
+	board.clip_contents = _board_saved["clip_contents"]
+	board.visible = _board_saved["visible"]
 	for path in ["NameLabel", "TextLabel", "SkipHint"]:
 		var label: Label = board.get_node(path)
 		var rect: Rect2 = _board_saved[path]

@@ -19,6 +19,11 @@ const PIECES: Dictionary = {
 	"leg": {"region": Rect2(56, 200, 176, 48), "pixel_size": 0.0055},
 }
 const FLAT_HEIGHT := 0.02
+## D5-AJUSTES: cabeças soltas no chão (corredor e sala) a 200%; a pilha ao fundo ("Pilha_*") e as
+## demais peças ficam na escala de PIECES. Em pé, a base continua no chão (altura pela escala).
+const HEAD_FLOOR_SCALE := 2.0
+## Prefixo (minúsculo) dos marcadores da pilha ao fundo da sala ("Pilha_01" etc.).
+const PILE_PREFIX := "pilha"
 
 @export_dir var directory: String = "res://src/gameplay/day5/props/body_parts"
 @export_dir var pieces_directory: String = "res://src/gameplay/day5/assets/props/body_parts"
@@ -60,6 +65,13 @@ func file_for(marker: Marker3D) -> String:
 	return ""
 
 
+## Escala da peça do marcador: HEAD_FLOOR_SCALE para cabeça solta no chão, 1 para o resto.
+static func piece_scale(marker: Marker3D) -> float:
+	var piece: String = marker.get_meta("piece", "")
+	var in_pile: bool = String(marker.name).to_lower().begins_with(PILE_PREFIX)
+	return HEAD_FLOOR_SCALE if piece == "head" and not in_pile else 1.0
+
+
 func _make(path: String, marker: Marker3D) -> Node3D:
 	var resource := load(path)
 	if resource is PackedScene:
@@ -80,7 +92,7 @@ func _make(path: String, marker: Marker3D) -> Node3D:
 		sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		sprite.region_enabled = true
 		sprite.region_rect = region
-		sprite.pixel_size = spec["pixel_size"]
+		sprite.pixel_size = spec["pixel_size"] * piece_scale(marker)
 		var lift: float = marker.get_meta("lift", 0.0)
 		if marker.get_meta("flat", false):
 			sprite.rotation.x = -PI * 0.5

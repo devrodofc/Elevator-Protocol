@@ -15,7 +15,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.73, 0, 4.4)
 metadata/piece = "arm"
 
 [node name="Corredor_Cabeca_01" type="Marker3D" parent="."]
-transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 1.2, 0, 8.3)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, 8.3)
 metadata/piece = "head"
 metadata/flat = true
 

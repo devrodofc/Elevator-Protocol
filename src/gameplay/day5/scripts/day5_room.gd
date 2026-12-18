@@ -46,9 +46,11 @@ const ROOM_ENTRANCE := Vector3(14.2, 0, 12.75)
 @export_range(15.0, 90.0, 1.0, "suffix:°") var strike_half_angle: float = 60.0
 @export_group("Poses fixas")
 ## Não há quadros de perfil nem 3/4: Tião usa o quadro de frente parado, com o plano girado por
-## este ângulo em relação à porta da sala (90° = de lado puro, invisível de lá). Boris fica de
-## costas para a porta (quadros `back`), como Marta.
+## este ângulo em relação à porta da sala (90° = de lado puro, invisível de lá).
 @export_range(0.0, 85.0, 1.0, "suffix:°") var tiao_three_quarter_angle: float = 45.0
+## D5-AJUSTES: Boris também usa o quadro de frente parado, com o plano girado por este ângulo da
+## porta para o lado de Tião: de perfil/3/4, olhando para ele, sem ficar de costas para a jogadora.
+@export_range(0.0, 85.0, 1.0, "suffix:°") var boris_three_quarter_angle: float = 55.0
 
 var step: Step = Step.WAITING
 ## Velocidade de Boris na perseguição, para a animação de passos.
@@ -215,20 +217,26 @@ func is_static(actor: Node3D) -> bool:
 ## Guinada fixa do plano do sprite e se mostra o quadro de costas, no espaço do Subsolo.
 ## Marta: o plano olha para onde ela olha (para longe da porta), de costas para quem entra.
 ## Godofredo: preso à parede do fundo, o plano olha para onde ele olha (para dentro da sala).
-## Boris: de costas para a porta (o plano olha para longe dela, quadro `back`).
+## Boris: quadro de frente, girado `boris_three_quarter_angle` da porta para o lado de Tião (onde
+## Tião está, ou por onde saiu).
 ## Tião: de frente para a porta, girado `tiao_three_quarter_angle` para o lado de Rodolfo.
 func static_pose(actor: Node3D) -> Dictionary:
 	if actor == marta:
 		return {"yaw": marta.rotation.y, "back": true}
 	if actor == godofredo:
 		return {"yaw": godofredo.rotation.y, "back": false}
+	if actor == boris:
+		return {"yaw": _turned_yaw(boris, tiao.position, boris_three_quarter_angle), "back": false}
+	return {"yaw": _turned_yaw(tiao, rodolfo.position, tiao_three_quarter_angle), "back": false}
+
+
+## Guinada do plano voltado para a porta da sala, girado `degrees` para o lado de `target`.
+func _turned_yaw(actor: Node3D, target: Vector3, degrees: float) -> float:
 	var to_door: Vector3 = ROOM_ENTRANCE - actor.position
 	var door_yaw: float = atan2(to_door.x, to_door.z)
-	if actor == boris:
-		return {"yaw": door_yaw + PI, "back": true}
-	var to_target: Vector3 = rodolfo.position - actor.position
+	var to_target: Vector3 = target - actor.position
 	var turn: float = signf(wrapf(atan2(to_target.x, to_target.z) - door_yaw, -PI, PI))
-	return {"yaw": door_yaw + turn * deg_to_rad(tiao_three_quarter_angle), "back": false}
+	return door_yaw + turn * deg_to_rad(degrees)
 
 
 func _hold_pose(actor: Node3D, sprite: Sprite3D) -> void:

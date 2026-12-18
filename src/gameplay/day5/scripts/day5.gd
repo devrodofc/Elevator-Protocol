@@ -2,6 +2,9 @@ extends Node3D
 ## Base jogável isolada do Dia 5 (F6). Entrada mínima → viagem no E3 → Subsolo.
 ## O Subsolo é filho desta cena: a viagem desloca a jogadora entre duas cabines iguais
 ## com as portas fechadas, sem troca de cena.
+## D5-AJUSTES: a porta do E3 no Subsolo fecha quando a jogadora sai da cabine na chegada. Na fuga,
+## o E na janela abre a porta e a encenação (day5_finale.gd) a leva para dentro e a fecha. Balão de
+## quem está fora da cabine, visto de dentro dela, só aparece pela fresta da porta (`balloon_clip`).
 
 signal arrived
 ## A sala terminou (Marta caiu). A perseguição começa neste sinal.
@@ -13,6 +16,18 @@ signal captured
 enum Stage { WAITING, BOARDING, CLOSING, TRAVELING, SUBSOLO }
 
 const ARRIVAL_SOUND := preload("res://sounds/sfx/chegou_elevador.mp3")
+## Vão da porta do E3 (local ao Subsolo, como o Doorway do blockout): meia largura, altura e as
+## faces interna e externa da parede. A folha desliza no plano do E3Door.
+const DOORWAY_HALF_WIDTH := 0.7
+const DOORWAY_HEIGHT := 2.2
+const DOORWAY_INNER_Z := -0.3
+const DOORWAY_OUTER_Z := 0.1
+## Interior da cabine (local, XZ), sem o vão da porta.
+const CABIN_INSIDE := Rect2(-1.1, -2.4, 2.2, 2.1)
+## A cápsula da jogadora inteira já passou da face externa do vão (z local maior que isto).
+const CABIN_EXIT_Z := 0.45
+## Godofredo foge para dentro da cabine: a porta abre quando ele chega a esta distância dela.
+const GODOFREDO_DOOR_RANGE := 4.0
 
 @export_range(1.0, 15.0, 0.5, "suffix:s") var travel_time: float = 5.0
 @export_range(0.0, 0.2, 0.005, "suffix:m") var shake_strength: float = 0.035
@@ -20,6 +35,10 @@ const ARRIVAL_SOUND := preload("res://sounds/sfx/chegou_elevador.mp3")
 
 var stage: Stage = Stage.WAITING
 var travel_elapsed: float = 0.0
+## Chegou ao Subsolo e ainda não saiu da cabine: a porta fecha quando ela sair.
+var closes_on_exit: bool = false
+## A porta abriu para a fuga de Godofredo e fecha quando ele some na cabine.
+var _door_for_godofredo: bool = false
 
 @onready var player: CharacterBody3D = $Player
 @onready var hud: CanvasLayer = $HUD
@@ -46,6 +65,7 @@ func _ready() -> void:
 	chaser.captured.connect(hud.hide_sprint_hint)
 	# O wav é importado sem loop.
 	ambience.finished.connect(ambience.play)
+	hud.speech.clip_provider = balloon_clip
 
 
 func can_interact() -> bool:
@@ -70,8 +90,10 @@ func is_player_inside_cabin() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	var escape_window: bool = stage == Stage.SUBSOLO and chaser.can_escape()
 	hud.set_prompt_visible(
-		can_interact() or (stage == Stage.SUBSOLO and (room.can_interact() or chaser.can_escape()))
+		can_interact() or escape_window or (stage == Stage.SUBSOLO and room.can_interact()),
+		hud.ESCAPE_PROMPT if escape_window else ""
 	)
 	match stage:
 		Stage.BOARDING:
@@ -93,6 +115,11 @@ func _physics_process(delta: float) -> void:
 				_arrive()
 			else:
 				_shake()
+		Stage.SUBSOLO:
+			_godofredo_door()
+			if closes_on_exit and subsolo.to_local(player.global_position).z > CABIN_EXIT_Z:
+				closes_on_exit = false
+				subsolo_door.close()
 
 
 ## Entrada pela recepção do Dia 5 (day5_reception): a viagem já aconteceu lá, no escuro.
@@ -120,6 +147,80 @@ func _arrive() -> void:
 	lobby.visible = false
 	subsolo.visible = true
 	subsolo_door.open()
+	closes_on_exit = true
 	ambience.play()
 	Audio.play_sfx(ARRIVAL_SOUND, Audio.ELEVADOR_VOLUME_DB)
 	arrived.emit()
+
+
+## Godofredo foge até dentro da cabine do E3 (day5_room.gd): a porta abre quando ele se aproxima e,
+## depois que ele some lá dentro, fecha assim que a jogadora estiver fora da cabine.
+func _godofredo_door() -> void:
+	var godofredo: Node3D = room.godofredo
+	if not _door_for_godofredo:
+		if godofredo.visible and not room.is_static(godofredo):
+			var local: Vector3 = godofredo.position
+			if Vector2(local.x, local.z).distance_to(Vector2(0.0, -0.1)) <= GODOFREDO_DOOR_RANGE:
+				_door_for_godofredo = true
+				subsolo_door.open()
+		return
+	if not godofredo.visible and chaser.state != chaser.State.ESCAPED:
+		_door_for_godofredo = false
+		closes_on_exit = true
+
+
+## Ponto (global) dentro da cabine do E3 no Subsolo.
+func is_in_subsolo_cabin(point: Vector3) -> bool:
+	var local: Vector3 = subsolo.to_local(point)
+	return CABIN_INSIDE.has_point(Vector2(local.x, local.z))
+
+
+## Recorte do balão (coordenadas da interface): a câmera dentro da cabine e quem fala fora dela
+## veem o balão só pela fresta da porta (vazio com a porta fechada). null: sem recorte.
+func balloon_clip() -> Variant:
+	var speaker: Node3D = hud.speech.actor
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if stage != Stage.SUBSOLO or camera == null or speaker == null:
+		return null
+	if not is_instance_valid(speaker) or not is_in_subsolo_cabin(camera.global_position):
+		return null
+	if is_in_subsolo_cabin(speaker.global_position):
+		return null
+	return door_gap_on_screen(camera, hud.speech.view_to_screen)
+
+
+## Fresta visível da porta do E3 do Subsolo projetada na tela: interseção dos três planos do vão
+## (face interna, folha e face externa). Rect2() se a folha cobre o vão ou o vão sai da vista.
+func door_gap_on_screen(camera: Camera3D, to_screen: Transform2D = Transform2D.IDENTITY) -> Rect2:
+	var leaf: BoxShape3D = subsolo_door.get_node("CollisionShape3D").shape
+	var leaf_edge: float = subsolo_door.position.x - leaf.size.x * 0.5
+	var gap_end: float = minf(DOORWAY_HALF_WIDTH, leaf_edge)
+	if gap_end <= -DOORWAY_HALF_WIDTH:
+		return Rect2()
+	var planes: Array[Vector2] = [
+		Vector2(DOORWAY_INNER_Z, DOORWAY_HALF_WIDTH),
+		Vector2(subsolo_door.position.z, gap_end),
+		Vector2(DOORWAY_OUTER_Z, DOORWAY_HALF_WIDTH),
+	]
+	var result := Rect2()
+	for index in planes.size():
+		var z: float = planes[index].x
+		var right: float = planes[index].y
+		var corners: Array[Vector2] = [
+			Vector2(-DOORWAY_HALF_WIDTH, 0.0),
+			Vector2(right, 0.0),
+			Vector2(-DOORWAY_HALF_WIDTH, DOORWAY_HEIGHT),
+			Vector2(right, DOORWAY_HEIGHT),
+		]
+		var rect := Rect2()
+		for corner_index in corners.size():
+			var corner: Vector2 = corners[corner_index]
+			var point: Vector3 = subsolo.to_global(Vector3(corner.x, corner.y, z))
+			if camera.is_position_behind(point):
+				return Rect2()
+			var on_screen: Vector2 = to_screen * camera.unproject_position(point)
+			rect = Rect2(on_screen, Vector2.ZERO) if corner_index == 0 else rect.expand(on_screen)
+		result = rect if index == 0 else result.intersection(rect)
+		if not result.has_area():
+			return Rect2()
+	return result

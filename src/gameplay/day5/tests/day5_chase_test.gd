@@ -20,6 +20,8 @@ const CENTER_ROUTE: Array[Vector2] = [Vector2(13, 12.75), Vector2(0, 12.75), Vec
 const TIGHT_ROUTE: Array[Vector2] = [Vector2(0.85, 11.95), Vector2(0, 0.5)]
 const WAYPOINT_REACHED := 0.2
 const E3_DOOR := Vector2(0, -0.1)
+## D5-AJUSTES: velocidade de Boris na perseguição (equilíbrio com a barra de 3 s).
+const BORIS_SPEED := 4.3
 
 var failures: int = 0
 var checks: int = 0
@@ -100,10 +102,15 @@ func _scenario() -> void:
 			ticks, "corre, reação 0,5 s", CENTER_ROUTE, 0.5, true, 1.0
 		)
 		_check(runner["outcome"] == "escaped", "Correndo, foge @%d" % ticks)
+		# D5-AJUSTES: com a barra de 3 s, um só uso tem pouca folga; 1 s de reação a mais custa a
+		# fuga (os 2 usos estão em day5_escape_test.gd).
 		var late: Dictionary = await _flee(
 			ticks, "corre, reação 1,0 s", CENTER_ROUTE, 1.0, true, 1.0
 		)
-		_check(late["outcome"] == "escaped", "Correndo com 1 s de reação, foge @%d" % ticks)
+		_check(
+			late["outcome"] == "captured",
+			"Um só uso com 1 s de reação é pega (pouca folga) @%d" % ticks
+		)
 		var walker: Dictionary = await _flee(
 			ticks, "só anda, sem reação", TIGHT_ROUTE, 0.0, false, 1.0
 		)
@@ -123,7 +130,8 @@ func _scenario() -> void:
 				)
 		await _exclusive(ticks)
 	_check(
-		max_step <= 4.0 / 30.0 + 0.0001, "Boris nunca anda mais que 4 m/s × tick: %.4f" % max_step
+		max_step <= BORIS_SPEED / 30.0 + 0.0001,
+		"Boris nunca anda mais que %.1f m/s × tick: %.4f" % [BORIS_SPEED, max_step]
 	)
 	_check(wall_hits == 0, "Boris nunca entra em parede ou obstáculo (%d)" % wall_hits)
 	_finished = true
@@ -354,7 +362,7 @@ func _head_start(ticks: int) -> void:
 			first_move = chaser.elapsed
 			var moved: float = room.boris.global_position.distance_to(origin)
 			_check(
-				absf(moved - 4.0 * (chaser.elapsed - 2.0)) < 0.0001,
+				absf(moved - BORIS_SPEED * (chaser.elapsed - 2.0)) < 0.0001,
 				"No tick da largada só anda o que passou dos 2 s @%d" % ticks
 			)
 	_check(still_at <= 2.000001 and still_at > 2.0 - dt - 0.0001, "Parado até 2 s @%d" % ticks)
@@ -363,9 +371,13 @@ func _head_start(ticks: int) -> void:
 	_check(chaser.state == chaser.State.CHASING, "Persegue depois da vantagem @%d" % ticks)
 	var moved_by_3: float = room.boris.global_position.distance_to(origin)
 	_check(
-		absf(moved_by_3 - 4.0 * (chaser.elapsed - 2.0)) < 0.0001, "4 m/s em linha reta @%d" % ticks
+		absf(moved_by_3 - BORIS_SPEED * (chaser.elapsed - 2.0)) < 0.0001,
+		"%.1f m/s em linha reta @%d" % [BORIS_SPEED, ticks]
 	)
-	_check(absf(room.boris_speed - 4.0) < 0.001, "Animação recebe 4 m/s @%d" % ticks)
+	_check(
+		absf(room.boris_speed - BORIS_SPEED) < 0.001,
+		"Animação recebe %.1f m/s @%d" % [BORIS_SPEED, ticks]
+	)
 	print(
 		(
 			"CHASE_METRIC ticks=%d vantagem: parado até %.4f s, anda a partir de %.4f s"
@@ -420,11 +432,14 @@ func _full_flow() -> void:
 		),
 		"Slots de som vazios"
 	)
-	_check(chaser.speed == 4.0 and chaser.head_start == 2.0, "Valores do roteiro: 4 m/s e 2 s")
+	_check(
+		chaser.speed == BORIS_SPEED and chaser.head_start == 2.0,
+		"Boris a 4,3 m/s (D5-AJUSTES) e vantagem de 2 s do roteiro"
+	)
 	_check(player.walk_speed == 3.0 and player.run_speed == 5.0, "Jogadora a 3 e 5 m/s")
 	_check(
-		player.stamina.drain_time == 5.0 and player.stamina.recover_time == 15.0,
-		"Sprint contínuo de 5 s e recarga de 15 s (D5-AJUSTES)"
+		player.stamina.drain_time == 3.0 and player.stamina.recover_time == 15.0,
+		"Sprint contínuo de 3 s e recarga de 15 s (D5-AJUSTES)"
 	)
 	room.line_base_time = 0.1
 	room.reading_speed = 500.0
