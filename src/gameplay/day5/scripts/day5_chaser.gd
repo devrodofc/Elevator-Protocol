@@ -20,6 +20,8 @@ signal alerted
 enum State { IDLE, HEAD_START, CHASING, ESCAPED, CAPTURED, ALERTED }
 
 const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
+const HEARTBEAT_BPM := 110.0
+const HEARTBEAT_DB := -4.0
 ## Interior da cabine do E3 e ponto da porta, em XZ local ao Subsolo.
 const CABIN := Rect2(-1.1, -2.4, 2.2, 2.3)
 const E3_DOOR := Vector2(0.0, -0.1)
@@ -67,6 +69,7 @@ var rushing: bool = false
 ## Balões "NÃO!" já mostrados nesta fuga.
 var shouts: int = 0
 
+var _heart_phase: float = 0.0
 var _player: CharacterBody3D
 var _shouting: bool = false
 var _shout_left: float = 0.0
@@ -96,6 +99,7 @@ func is_active() -> bool:
 func start() -> void:
 	if state != State.IDLE:
 		return
+	_heart_phase = 0.95 # o primeiro batimento vem logo após o início
 	elapsed = 0.0
 	_trail = [_player.global_position]
 	_set_state(State.HEAD_START)
@@ -180,6 +184,7 @@ func _physics_process(delta: float) -> void:
 	if not is_active():
 		return
 	elapsed += delta
+	_pulse_heartbeat(delta)
 	_record_trail()
 	if elapsed >= thought_time:
 		_hud.set_thought("")
@@ -279,6 +284,14 @@ func _clear(from: Vector3, to: Vector3) -> bool:
 	_query.motion = Vector3(to.x - from.x, 0.0, to.z - from.z)
 	var space: PhysicsDirectSpaceState3D = _boris.get_world_3d().direct_space_state
 	return space.cast_motion(_query)[0] >= 1.0
+
+
+## Batimento (C05) só durante a perseguição: um pulso por ciclo de HEARTBEAT_BPM.
+func _pulse_heartbeat(delta: float) -> void:
+	_heart_phase += delta * HEARTBEAT_BPM / 60.0
+	if _heart_phase >= 1.0:
+		_heart_phase = fmod(_heart_phase, 1.0)
+		Audio.play_id(&"C05", HEARTBEAT_DB)
 
 
 func _finish(outcome: State) -> void:

@@ -1103,6 +1103,8 @@ func _run_conclusion() -> void:
 		if not _still(generation):
 			return
 		director.light_level = 0.35
+	# Batimento só na cena da Marta ensanguentada do Dia 2 (a recusa do Lucas sai antes, no final próprio).
+	director.heartbeat_enabled = session.day_number == 2
 	await director.marta_incoming()
 	if not _still(generation):
 		return
@@ -1137,6 +1139,8 @@ func _run_conclusion() -> void:
 			on_finished = _marta_laugh
 		if not await marta.speak("Marta", closing[i], 0.0, on_finished):
 			return
+	director.heartbeat_enabled = false
+	director.marta_heart = 0.0
 	if session.day_number == 4:
 		if not await marta.leave_into_cabin():
 			return
