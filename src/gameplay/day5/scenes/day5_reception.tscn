@@ -33,6 +33,11 @@ visible = false
 [node name="ReceptionCamera" parent="RoomViewport/Room"]
 process_mode = 4
 
+[node name="Decor" parent="RoomViewport/Room"]
+panels_enabled = true
+panel_energy = 2.1
+panel_range = 11.0
+
 [node name="Player" type="CharacterBody3D" parent="RoomViewport/Room"]
 process_mode = 4
 script = ExtResource("3_player")
