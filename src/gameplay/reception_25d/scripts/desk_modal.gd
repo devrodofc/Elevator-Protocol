@@ -320,6 +320,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed("ui_cancel"):
 			close()
+	elif event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		# Controle: B fecha como o Esc (o A segue para o clique do ponteiro, em GamepadSupport).
+		get_viewport().set_input_as_handled()
+		close()
 	elif click:
 		get_viewport().set_input_as_handled()
 		if not click.pressed:

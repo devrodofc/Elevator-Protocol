@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GamepadSupport="*res://autoload/gamepad/gamepad_support.gd"
 Locale="*res://autoload/locale/locale.gd"
 Dialogue="*res://autoload/dialogue/dialogue.tscn"
 SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
