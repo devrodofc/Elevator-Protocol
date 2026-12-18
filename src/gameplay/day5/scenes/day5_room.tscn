@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/idle.png" id="15_back_idle"]
 [ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/walk_01.png" id="16_back_walk1"]
 [ext_resource type="Texture2D" path="res://src/npcs/assets/manfredo/states/bloody/back/walk_02.png" id="17_back_walk2"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_door.gd" id="18_door"]
 
 [sub_resource type="Resource" id="Paper_godofredo"]
 script = ExtResource("3_paper")
@@ -78,6 +79,21 @@ size = Vector3(0.08, 1.05, 0.5)
 [sub_resource type="BoxMesh" id="Mesh_service_door"]
 material = SubResource("Material_door")
 size = Vector3(0.06, 2.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_service_door"]
+size = Vector3(0.06, 2.2, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Material_frame"]
+albedo_color = Color(0.12, 0.12, 0.11, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_frame_top"]
+material = SubResource("Material_frame")
+size = Vector3(0.05, 0.12, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_frame_side"]
+material = SubResource("Material_frame")
+size = Vector3(0.05, 2.2, 0.1)
 
 [sub_resource type="BoxMesh" id="Mesh_rope"]
 material = SubResource("Material_rope")
@@ -183,9 +199,33 @@ mesh = SubResource("Mesh_seat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.525, 0)
 mesh = SubResource("Mesh_backrest")
 
-[node name="PortaDeServico" type="MeshInstance3D" parent="."]
+[node name="PortaDeServico" type="AnimatableBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.47, 1.1, 10)
+sync_to_physics = false
+script = ExtResource("18_door")
+slide = Vector3(0, 0, 1.25)
+travel_time = 0.8
+
+[node name="Colisao" type="CollisionShape3D" parent="PortaDeServico"]
+shape = SubResource("Shape_service_door")
+
+[node name="Folha" type="MeshInstance3D" parent="PortaDeServico"]
 mesh = SubResource("Mesh_service_door")
+
+[node name="Batente" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.47, 1.1, 10)
+
+[node name="Verga" type="MeshInstance3D" parent="Batente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.16, 0)
+mesh = SubResource("Mesh_frame_top")
+
+[node name="Lado1" type="MeshInstance3D" parent="Batente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.65)
+mesh = SubResource("Mesh_frame_side")
+
+[node name="Lado2" type="MeshInstance3D" parent="Batente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.65)
+mesh = SubResource("Mesh_frame_side")
 
 [node name="Godofredo" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19, 0, 19.04)

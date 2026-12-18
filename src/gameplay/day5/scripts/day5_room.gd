@@ -24,7 +24,10 @@ const ESCAPE_ROUTE: Array[Vector3] = [
 	Vector3(0, 0, 1),
 	Vector3(0, 0, -1.6),
 ]
-const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(25.2, 0, 10)]
+## O último ponto fica dentro do vão da porta de serviço (parede x 25,5): Tião passa por ela.
+const TIAO_ROUTE: Array[Vector3] = [Vector3(22.6, 0, 11.3), Vector3(25.85, 0, 10)]
+## A porta de serviço começa a abrir quando Tião chega a esta distância (no chão) dela.
+const SERVICE_DOOR_OPEN_RANGE := 1.7
 ## Porta da sala (por onde a jogadora entra), local ao Subsolo: referência das poses fixas.
 const ROOM_ENTRANCE := Vector3(14.2, 0, 12.75)
 
@@ -33,7 +36,8 @@ const ROOM_ENTRANCE := Vector3(14.2, 0, 12.75)
 @export_range(0.0, 5.0, 0.1, "suffix:s") var line_base_time: float = 1.2
 @export_range(0.01, 2.0, 0.01) var pause_scale: float = 1.0
 @export_group("Encenação")
-@export_range(0.5, 5.0, 0.1, "suffix:m/s") var tiao_speed: float = 1.6
+## 1,723 m/s: a rota até dentro da porta ficou mais longa; a duração (4,82 s) é a de antes.
+@export_range(0.5, 5.0, 0.001, "suffix:m/s") var tiao_speed: float = 1.723
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var godofredo_speed: float = 4.0
 @export_range(0.2, 3.0, 0.1, "suffix:s") var strike_time: float = 0.9
 ## Sem arquivo ainda: o som do golpe está pendente de produção.
@@ -78,6 +82,7 @@ var _speaking: bool = false
 @onready var godofredo: Node3D = $Godofredo
 @onready var shovel: Node3D = $Pa
 @onready var marta_down: Node3D = $MartaCaida
+@onready var service_door: AnimatableBody3D = $PortaDeServico
 
 
 func setup(player: CharacterBody3D, hud: CanvasLayer) -> void:
@@ -326,12 +331,20 @@ func _walk_tiao(delta: float) -> void:
 	var target: Vector3 = TIAO_ROUTE[_tiao_waypoint]
 	_face(tiao, target)
 	tiao.position = tiao.position.move_toward(target, tiao_speed * delta)
+	if _flat_to_door(tiao.position) <= SERVICE_DOOR_OPEN_RANGE:
+		service_door.open()
 	if not tiao.position.is_equal_approx(target):
 		return
 	_tiao_waypoint += 1
 	if _tiao_waypoint == TIAO_ROUTE.size():
+		# Tião já passou pela porta (aberta ao se aproximar): some no vão e ela fecha atrás dele.
 		tiao.hide()
+		service_door.close()
 		_set_step(Step.RESCUE)
+
+
+func _flat_to_door(point: Vector3) -> float:
+	return Vector2(point.x - service_door.position.x, point.z - service_door.position.z).length()
 
 
 func _free_godofredo() -> void:
