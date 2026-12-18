@@ -116,6 +116,7 @@ func _scenario() -> void:
 		)
 		_check(absf(here.y) < 0.2, "%s: continua no piso (y = %.2f)" % [entry[0], here.y])
 	_decor_checks()
+	_chair_checks()
 	_finished = true
 
 
@@ -186,6 +187,44 @@ func _decor_checks() -> void:
 				nearest = minf(nearest, _segment_distance(route[k], route[k + 1],
 					Rect2(paper.position.x, paper.position.z, paper.size.x, paper.size.z)))
 		_check(nearest >= 0.4, "%s fora do caminho (%.2f m da parede)" % [poster.name, nearest])
+
+
+## Cadeira de balcão (só visual): fora das rotas a pé, sem tapar o balcão na vista sentada.
+func _chair_checks() -> void:
+	var chair := scene.chair as Node3D
+	_check(chair != null, "Cadeira de balcão existe")
+	if chair == null:
+		return
+	var routes: Array = PLAYER_ROUTES.duplicate()
+	routes.append([_flat(Epilogue.CABIN_SPOT), _flat(Epilogue.CABIN_EXIT), _flat(Epilogue.TALK_SPOT)])
+	routes.append(
+		[_flat(Epilogue.GODOFREDO_SPOT), _flat(Epilogue.DOOR_APPROACH), _flat(Epilogue.DOOR)]
+	)
+	# Pose final (a da jogadora livre): caixa 0,5 x 0,5 em volta do centro, encosto até +0,25.
+	var rect := Rect2(chair.position.x - 0.25, chair.position.z - 0.25, 0.5, 0.5 + 0.025)
+	var nearest := INF
+	for route: Array in routes:
+		for k in range(route.size() - 1):
+			nearest = minf(nearest, _segment_distance(route[k], route[k + 1], rect))
+	_check(nearest >= PLAYER_CLEARANCE, "Cadeira empurrada fora das rotas (%.2f m)" % nearest)
+	# Pose sentada: nenhum canto da cadeira dentro do frustum da câmera de mesa.
+	var seated_camera := Camera3D.new()
+	scene.room.add_child(seated_camera)
+	seated_camera.position = scene.DESK_CAMERA_POSITION
+	seated_camera.rotation = Vector3(deg_to_rad(scene.SEATED_PITCH_DEG), 0.0, 0.0)
+	seated_camera.fov = scene.player.camera.fov
+	seated_camera.near = 0.05
+	seated_camera.far = 80.0
+	var seen := 0
+	var seat_z: float = scene.CHAIR_SEATED_Z
+	for dx in [-0.25, 0.25]:
+		for dz in [-0.25, 0.25]:
+			for y in [0.0, 0.49, 0.76, 1.01]:
+				var corner := Vector3(chair.position.x + dx, y, seat_z + dz)
+				if seated_camera.is_position_in_frustum(scene.room.to_global(corner)):
+					seen += 1
+	_check(seen == 0, "Cadeira fora da imagem da câmera sentada (%d cantos visíveis)" % seen)
+	seated_camera.free()
 
 
 func _flat(at: Vector3) -> Vector2:
