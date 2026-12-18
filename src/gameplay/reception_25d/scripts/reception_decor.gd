@@ -17,8 +17,10 @@ const PANELS := [
 ]
 const PANEL_SIZE := Vector3(0.24, 0.05, 1.2)
 const PANEL_LIGHT_COLOR := Color(0.86, 0.92, 1.0)
-const PANEL_LIGHT_ENERGY := 0.7
-const PANEL_LIGHT_RANGE := 6.5
+## Each panel light also stands in for the old, fixtureless CeilingLight (removed when the panels
+## exist): energy and range were raised so the counter and the room keep about the same light.
+const PANEL_LIGHT_ENERGY := 2.2
+const PANEL_LIGHT_RANGE := 8.5
 const PANEL_EMISSION := 0.9
 
 ## Waiting set along the left wall, between Marta's two peripheral spots (horror_director.gd).
@@ -87,8 +89,12 @@ const INK := Color("1d1b22")
 const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 const RED_INK := Color("b3202a")
 
-## Ceiling LED panels and their lights. The Day 5 reception turns them off to keep its dark mood.
+## Ceiling LED panels and their lights. With them on, the base room's fixtureless CeilingLight is
+## removed (the panels replace it).
 @export var panels_enabled: bool = true
+## Energy of each panel light. Day 5 sets a lower value: its old lights were never dimmed by the
+## horror director (no 0.7 factor), so it needs less to stay as dark as before.
+@export var panel_energy: float = PANEL_LIGHT_ENERGY
 
 var _materials: Dictionary = {}
 var _papers: Dictionary = {}
@@ -97,6 +103,7 @@ var _papers: Dictionary = {}
 func _ready() -> void:
 	if panels_enabled:
 		_build_lights(get_node("Lights"))
+		_remove_legacy_ceiling_light()
 	_build_seating(get_node("Seating"))
 	_build_plants(get_node("Plants"))
 	_build_posters(get_node("Posters"))
@@ -117,6 +124,15 @@ func panel_lights() -> Array[Light3D]:
 
 
 # --- lights -----------------------------------------------------------------------------------
+
+## The base scene (reception.tscn, also the Prologue lobby) has a bare OmniLight3D in the middle of
+## the ceiling, with no fixture. Scenes with the panels drop it; queue_free keeps the Prologue,
+## which does not use Decor, as it was. The horror director skips nodes queued for deletion.
+func _remove_legacy_ceiling_light() -> void:
+	var legacy := get_parent().get_node_or_null("CeilingLight")
+	if legacy:
+		legacy.queue_free()
+
 
 func _build_lights(group: Node3D) -> void:
 	for entry: Dictionary in PANELS:
@@ -140,7 +156,7 @@ func _build_lights(group: Node3D) -> void:
 		light.name = "Light"
 		light.position = Vector3(0, -0.25, 0)
 		light.light_color = PANEL_LIGHT_COLOR
-		light.light_energy = PANEL_LIGHT_ENERGY
+		light.light_energy = panel_energy
 		light.omni_range = PANEL_LIGHT_RANGE
 		light.shadow_enabled = false
 		light.set_meta("diffuser", diffuser)

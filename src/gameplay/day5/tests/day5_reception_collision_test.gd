@@ -126,9 +126,14 @@ func _decor_checks() -> void:
 	_check(decor != null and decor.is_visible_in_tree(), "Decoração visível no Dia 5")
 	if decor == null:
 		return
-	_check(decor.get_node("Lights").get_child_count() == 0, "Sem plafons na decoração do Dia 5")
-	_check(room.find_children("*", "OmniLight3D", true, false).all(
-		func(light: Node) -> bool: return not decor.is_ancestor_of(light)), "Sem luz da decoração")
+	# Decisão LUZES: o Dia 5 tem os plafons acesos e piscando, sem sombra e sem colisor.
+	_check(decor.get_node("Lights").get_child_count() == 2, "Dois plafons na decoração do Dia 5")
+	var decor_lights := room.find_children("*", "OmniLight3D", true, false).filter(
+		func(light: Node) -> bool: return decor.is_ancestor_of(light))
+	_check(decor_lights.size() == 2 and decor_lights.all(
+		func(light: OmniLight3D) -> bool: return not light.shadow_enabled), "Luz dos plafons, sem sombra")
+	_check(decor.get_node("Lights").find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"Plafons sem colisor")
 	_check(not room.get_node("WaitingArea/Chairs").visible, "Cadeiras antigas desligadas")
 	var to_room := room.global_transform.affine_inverse()
 	var routes: Array = PLAYER_ROUTES.duplicate()

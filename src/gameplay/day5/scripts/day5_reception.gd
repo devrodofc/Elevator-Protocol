@@ -24,6 +24,7 @@ const DeskPages := preload("res://src/gameplay/reception_25d/scripts/desk_modal.
 const PANEL_CODES: Array[int] = [5, 6, 3, 4, 1, 2, -1, 999]
 const Dressing := preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const Devices := preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
+const PanelFlicker := preload("res://src/gameplay/day5/scripts/day5_panel_flicker.gd")
 const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
 const PHONE_VOLUME_DB := -20.0
 ## Grupos da sala cujas malhas viram colisores (AABB de cada MeshInstance3D visível).
@@ -108,6 +109,10 @@ class DeskProps:
 	var panel_highlight := 0.0
 
 
+## Controlador do pisca dos plafons (nulo se a cena não tiver a decoração).
+var panel_flicker: Node
+
+
 func _ready() -> void:
 	# Depois do DeskDevices: o LED do telefone piscando aqui não é sobrescrito no mesmo quadro.
 	process_priority = 1
@@ -123,6 +128,7 @@ func _ready() -> void:
 	player.camera.fov = seated_camera.fov
 	player.interact_pressed.connect(_try_board)
 	_furnish_desk()
+	_start_panel_flicker()
 	chair = _build_chair()
 	colliders = build_colliders()
 	phone_audio.stream = PHONE_SOUND
@@ -203,6 +209,17 @@ func _build_chair() -> Node3D:
 	Models.box(node, Vector3(0.06, 0.43, 0.06), Vector3(0.0, 0.215, 0.0), metal)  # coluna
 	Models.box(node, Vector3(0.5, 0.04, 0.5), Vector3(0.0, 0.02, 0.0), metal)  # base
 	return node
+
+
+## Os plafons do teto piscam em quedas curtas e esparsas (day5_panel_flicker.gd). Não roda na pausa.
+func _start_panel_flicker(seed_value: int = -1) -> void:
+	var decor := room.get_node_or_null("Decor")
+	if decor == null or not decor.has_method("panel_lights"):
+		return
+	panel_flicker = PanelFlicker.new()
+	panel_flicker.name = "PanelFlicker"
+	add_child(panel_flicker)
+	panel_flicker.setup(decor.panel_lights(), seed_value)
 
 
 ## Painel de andares apagado, como fica fora de um atendimento (desk_service._build_panel).

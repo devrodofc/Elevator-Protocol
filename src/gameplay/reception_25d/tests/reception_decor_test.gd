@@ -85,8 +85,8 @@ func _lights(decor: Node3D) -> void:
 		var housing := _room_aabb(panel.get_node("Housing") as MeshInstance3D)
 		parallel = parallel and housing.size.z > 3.0 * housing.size.x
 		var light := panel.get_node("Light") as OmniLight3D
-		_check(light != null and not light.shadow_enabled and light.light_energy <= 1.0,
-			"%s: shadowless, low-energy light" % panel.name)
+		_check(light != null and not light.shadow_enabled and light.light_energy <= 2.5,
+			"%s: shadowless light (energy raised to stand in for the removed CeilingLight)" % panel.name)
 	_check(parallel, "Panels are long along the door→desk (Z) axis")
 	var director = current_scene.director
 	var driven := true

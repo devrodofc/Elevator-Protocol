@@ -145,23 +145,35 @@ func _setup_environment() -> void:
 			pane.material_override = mat
 
 
+## Ceiling panels (Decor) by light; the general lights that fall and return with the room.
+var panel_set: Dictionary = {}
+
+
+func _is_main_light(light: Light3D) -> bool:
+	return light.name in ["CeilingLight", "RearLight", "DeskLamp"] or panel_set.has(light)
+
+
 func _setup_lights() -> void:
 	for path in ["CeilingLight", "RearLight", "ReceptionDesk/DeskLamp", "ReceptionDesk/FaceFill"]:
 		var light := room.get_node_or_null(path) as Light3D
-		if light:
+		# CeilingLight is removed when the Decor panels exist (reception_decor.gd).
+		if light and not light.is_queued_for_deletion():
 			lights.append(light)
 	for cabin in room.get_node("Elevators").get_children():
 		var inner := cabin.get_node_or_null("Cabin/Light") as Light3D
 		if inner:
 			lights.append(inner)
+	panel_set.clear()
 	var panels: Array[Light3D] = []
 	var decor := room.get_node_or_null("Decor")
 	if decor and decor.is_visible_in_tree() and decor.has_method("panel_lights"):
 		panels = decor.panel_lights()
 	lights.append_array(panels)
+	for panel in panels:
+		panel_set[panel] = true
 	for light in lights:
 		var strength: float = light.light_energy
-		if light.name in ["CeilingLight", "RearLight"] or light in panels:
+		if _is_main_light(light) and light.name != "DeskLamp":
 			strength *= look.light
 			if light.name in ["CeilingLight", "RearLight"] and not panels.is_empty():
 				strength *= LEGACY_LIGHT_SCALE_WITH_PANELS
@@ -313,7 +325,7 @@ func flicker(duration: float = 0.6, strength: float = 0.8, only_main: bool = fal
 	var version := _version
 	var targets: Array[Light3D] = []
 	for light in lights:
-		if not only_main or light.name in ["CeilingLight", "RearLight", "DeskLamp"]:
+		if not only_main or _is_main_light(light):
 			targets.append(light)
 	var end := _t + duration
 	while _t < end and version == _version:
@@ -341,7 +353,7 @@ func room_brightness() -> float:
 	var total := 0.0
 	var count := 0
 	for light in lights:
-		if light.name in ["CeilingLight", "RearLight"]:
+		if _is_main_light(light) and light.name != "DeskLamp":
 			total += _flick[light]
 			count += 1
 	return light_level * (total / maxf(count, 1))
