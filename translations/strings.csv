@@ -84,7 +84,7 @@ Elevador 1,Elevator 1,Elevador 1
 Elevador 2,Elevator 2,Elevador 2
 Elevador 3,Elevator 3,Elevador 3
 ALARME,ALARM,ALARME
-%s — Refeitório,%s — Cafeteria / Common Area,%s — Refeitório
+%s — Refeitório,%s — Cafeteria,%s — Refeitório
 %s — %s,%s — %s,%s — %s
 ANDARES,FLOORS,ANDARES
 [b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s,[b]Permanent rules[/b]\n%s\n\n[b]Temporary rules[/b]\n%s,[b]Regras permanentes[/b]\n%s\n\n[b]Regras temporárias[/b]\n%s
@@ -366,7 +366,7 @@ Sou da auditoria. O diretor pediu para eu subir assim que chegasse.,I'm from the
 "Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe.","I brought the presentation for the board. If I'm late, he'll fire me from afar.","Trouxe a apresentação para a diretoria. Se eu me atrasar, ele me demite de longe."
 Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.,Meeting on the sixth with the big boss. This time I even brought a tie.,Reunião no sexto com o chefão. Dessa vez eu até trouxe gravata.
 "Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar.","Documents for the director, hand-delivered. He was very clear. Sixth floor.","Documentos para o diretor, em mãos. Ele foi bem claro. Sexto andar."
-Área Comum,Common Area,Área Comum
+Refeitório,Cafeteria,Refeitório
 "Refeitório, descanso, entregas e pedidos.","Cafeteria, lounge, deliveries and orders.","Refeitório, descanso, entregas e pedidos."
 Recursos Humanos & Contabilidade,Human Resources (HR) & Accounting,Recursos Humanos & Contabilidade
 "Admissões, papelada, rescisões e assinaturas de contratos.","Hiring, paperwork, terminations and contract signings.","Admissões, papelada, rescisões e assinaturas de contratos."
@@ -529,7 +529,7 @@ Me leva ao último andar? Tenho reunião com a diretoria e acabei de perceber qu
 Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.,Top floor! I'm here to install the board's new coffee machine. It has more buttons than this elevator's panel.,Último andar! Vim instalar a cafeteira nova da diretoria. Ela tem mais botões que o painel desse elevador.
 "Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe.","First floor! They said there's birthday cake in the cafeteria. I don't know whose birthday it is, but that's a detail.","Primeiro andar! Disseram que tem bolo de aniversário no refeitório. Não sei de quem é o aniversário, mas isso é detalhe."
 "Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo.","I came to pick up an order on the 1st floor. I asked for no onions. If it comes with onions, I'll be back down here.","Vim buscar um pedido no 1º andar. Pedi sem cebola. Se vier com cebola, eu volto aqui embaixo."
-"Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta.","Common area, please. I need five minutes of rest. Or fifty.","Área comum, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
+"Refeitório, por favor. Preciso de cinco minutos de descanso. Ou cinquenta.","Cafeteria, please. I need five minutes of rest. Or fifty.","Refeitório, por favor. Preciso de cinco minutos de descanso. Ou cinquenta."
 "RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?","HR, please. I came to turn in the doctor's note... from last week. Better late than never, right?","RH, por favor. Vim entregar o atestado... da semana passada. Antes tarde do que nunca, né?"
 Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.,Second floor. Accounting says my taxi reimbursement 'doesn't add up'. I'm going to close that account in person.,Segundo andar. A contabilidade diz que meu reembolso de táxi 'não fecha'. Vou fechar essa conta pessoalmente.
 Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.,Human Resources. I want to know if 'pajama day' is official or if they fooled me again.,Recursos Humanos. Quero saber se o 'dia do pijama' é oficial ou se me enganaram de novo.
@@ -547,7 +547,7 @@ Sexto andar. Fui chamado na sala do diretor. Deve ser elogio. Com certeza é elo
 "Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números.","Board, please. I brought the quarterly report. Only the numbers part is missing.","Diretoria, por favor. Trouxe o relatório trimestral. Só falta a parte dos números."
 Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.,First floor. Someone left a pot of feijoada in the fridge since Monday. I came to negotiate peace.,Primeiro andar. Alguém deixou um pote de feijoada na geladeira desde segunda. Vim negociar a paz.
 "Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito.","Cafeteria, please. Today is pudding day and I came early on purpose.","Refeitório, por favor. Hoje é dia de pudim e eu cheguei cedo de propósito."
-Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.,Common area. I'm going to get my lunch before someone 'mistakes' it for theirs again.,Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.
+Refeitório. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.,Cafeteria. I'm going to get my lunch before someone 'mistakes' it for theirs again.,Refeitório. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo.
 Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.,Second floor. I came to ask if the meal voucher lands today or if it's just a rumor.,Segundo andar. Vim perguntar se o vale-refeição cai hoje ou se é só boato.
 "RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito.","HR, please. I want to update my record photo. In this one I look like a suspect.","RH, por favor. Quero atualizar a foto do meu cadastro. Nessa eu pareço um suspeito."
 Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.,Human Resources. I've been scheduled for the 'workplace well-being' talk. At seven in the morning.,Recursos Humanos. Fui escalado para a palestra de 'bem-estar no trabalho'. Às sete da manhã.
