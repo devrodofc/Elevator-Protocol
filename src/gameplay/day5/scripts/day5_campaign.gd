@@ -11,7 +11,7 @@ const SUBSOLO_SCENE := "res://src/gameplay/day5/scenes/day5.tscn"
 ## D5-CENA: epílogo dos finais de fuga na recepção (a jogadora sobe sozinha no E3).
 const EPILOGUE_SCENE := "res://src/gameplay/day5/scenes/day5_epilogue.tscn"
 ## Destino dos finais de fuga até a sprint 43 (relatório e créditos definitivos).
-const CREDITS_SCENE := "res://src/ui/menus/scenes/credits.tscn"
+const CREDITS_SCENE := "res://src/ui/menus/scenes/credits_roll.tscn"
 const SCENES: Array[String] = [RECEPTION_SCENE, SUBSOLO_SCENE, EPILOGUE_SCENE]
 const Selector := preload("res://src/gameplay/day5/endings/day5_ending_selector.gd")
 const ENDING_NAMES := {
