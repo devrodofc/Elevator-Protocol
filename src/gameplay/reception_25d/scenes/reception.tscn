@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://b2yh2kdexnnxo" path="res://src/gameplay/reception_25d/scripts/test_sprite.gd" id="3_sprite"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/elevator_shell.tscn" id="4_elevator"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/entrance_shell.tscn" id="5_entrance"]
-[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/waiting_chair.tscn" id="6_chair"]
 [ext_resource type="Script" uid="uid://8m7rioaxw0ch" path="res://src/gameplay/reception_25d/scripts/visitor_movement.gd" id="7_movement"]
 [ext_resource type="Script" uid="uid://dfkyi1jf3tdui" path="res://src/gameplay/reception_25d/scripts/visitor_movement_test.gd" id="8_movement_test"]
 [ext_resource type="Script" uid="uid://c5xgo8bade26h" path="res://src/gameplay/reception_25d/scripts/visitor_orientation.gd" id="9_orientation"]
@@ -365,18 +364,6 @@ outline_size = 4
 [node name="WaitingArea" type="Node3D" parent="RoomViewport/Room" unique_id=395163120]
 
 [node name="Chairs" type="Node3D" parent="RoomViewport/Room/WaitingArea" unique_id=283386598]
-
-[node name="Chair01" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=195508959 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -1.8)
-
-[node name="Chair02" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=414084464 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -4)
-
-[node name="Chair03" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=810934159 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -6.2)
-
-[node name="Chair04" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=2018297675 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -8.4)
 
 [node name="Windows" type="Node3D" parent="RoomViewport/Room/WaitingArea" unique_id=1896830244]
 
