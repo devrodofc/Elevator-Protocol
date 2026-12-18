@@ -4,7 +4,7 @@ extends SceneTree
 ## D5-FINAL, Parte D: o Dia 5 na campanha, com um save sintético em "day_5" (Dias 1–4 concluídos,
 ## Geraldo X) num diretório temporário. Continuar abre a recepção do Dia 5; o reinício do Dia 5
 ## mantém campanha, escolhas e arquivo; a captura não conclui; a fuga conclui a campanha e segue
-## aos créditos; o replay oferece o estágio day_5; o Dia 4 segue indisponível; StoryDirector vai
+## ao relatório; o replay oferece o estágio day_5; o Dia 4 segue indisponível; StoryDirector vai
 ## até o Dia 5.
 
 const Campaign = preload("res://src/gameplay/day5/scripts/day5_campaign.gd")
@@ -113,7 +113,7 @@ func _test() -> void:
 	await _frames(3)
 	_check(_run.is_active(), "Subsolo mantém a campanha")
 
-	# Fuga + X: conclui a campanha e segue aos créditos.
+	# Fuga + X: conclui a campanha e abre o relatório.
 	Campaign.finish_day5(self, Selector.Ending.GOOD)
 	var saved: Dictionary = _store.load_slot(1)
 	_check(saved.error == OK and saved.data.completed, "Fuga conclui a campanha")
@@ -121,8 +121,8 @@ func _test() -> void:
 	var last: Dictionary = saved.data.day_results[4]
 	_check(last.story.pursuit == "escaped" and last.story.ending == "good", "Resultado do Dia 5")
 	await _settle()
-	_check(current_scene.scene_file_path == Campaign.CREDITS_SCENE, "Créditos depois da fuga")
-	_check(not _run.is_active(), "Campanha encerrada nos créditos")
+	_check(current_scene.scene_file_path == Campaign.REPORT_SCENE, "Relatório depois da fuga")
+	_check(not _run.is_active(), "Campanha encerrada no relatório")
 
 	# Replay do estágio day_5 a partir do save concluído.
 	var stages: Dictionary = _run.replay_stages(1, _store)
