@@ -41,6 +41,8 @@ const SCROLL_INTERVAL := 0.08
 const SYNTHETIC_DEVICE := 0x6a70
 ## Movimento real logo após um warp_mouse é o eco do próprio warp.
 const WARP_ECHO_MSEC := 120
+## Intervalo do log do analógico esquerdo, em segundos (só com ELEVATOR_PAD_DEBUG=1).
+const DEBUG_STICK_INTERVAL := 2.0
 
 ## Último dispositivo usado foi o controle.
 var using_joypad := false
@@ -52,6 +54,10 @@ var _nav_pressed: Dictionary[int, StringName] = {}
 var _clicking := false
 var _scroll_wait := 0.0
 var _warped_at := -WARP_ECHO_MSEC
+## Diagnóstico: ELEVATOR_PAD_DEBUG=1 imprime botões, cliques e cursor. Desligado, não custa nada.
+var _debug := OS.get_environment("ELEVATOR_PAD_DEBUG") == "1"
+var _debug_unseen := -1
+var _debug_stick_wait := 0.0
 
 
 func _ready() -> void:
@@ -97,6 +103,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventJoypadButton:
 		using_joypad = true
+		if _debug:
+			_debug_unseen = event.button_index
+			_debug_log("botao", "index=%d pressed=%s" % [event.button_index, event.pressed])
 		if not event.pressed and event.button_index == JOY_BUTTON_A and _clicking:
 			_clicking = false
 			_send_click(false)
@@ -119,15 +128,23 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventJoypadButton
+	if _debug and button != null:
+		_debug_unseen = -1
+		var detail := "index=%d pressed=%s" % [button.button_index, button.pressed]
+		_debug_log("_unhandled_input RECEBEU", detail)
 	if button == null or not button.pressed or button.button_index != JOY_BUTTON_A:
 		return
 	if not pointer_active() or _clicking:
+		if _debug:
+			_debug_log("clique NAO enviado", "_clicking=%s" % _clicking)
 		return
 	# Nenhuma tela usou o A como ui_accept (balão, narração, relatório): vira clique.
 	if cursor.x < 0.0:
 		cursor = _real_mouse(Vector2(get_tree().root.size))
 	_clicking = true
 	_send_click(true)
+	if _debug:
+		_debug_log("clique sintetico ENVIADO", "")
 	get_viewport().set_input_as_handled()
 
 
@@ -175,6 +192,8 @@ func _send_action(action: StringName, pressed: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _debug:
+		_debug_tick(delta)
 	if not pointer_active():
 		_scroll_wait = 0.0
 		return
@@ -197,6 +216,32 @@ func _process(delta: float) -> void:
 		var wheel := MOUSE_BUTTON_WHEEL_DOWN if scroll > 0.0 else MOUSE_BUTTON_WHEEL_UP
 		_send_mouse_button(wheel, true, absf(scroll))
 		_send_mouse_button(wheel, false, absf(scroll))
+
+
+## Diagnóstico: botão que não chegou a _unhandled_input foi consumido antes; e o cursor a cada 2 s.
+func _debug_tick(delta: float) -> void:
+	if _debug_unseen >= 0:
+		_debug_log("_unhandled_input NAO recebeu (consumido antes)", "index=%d" % _debug_unseen)
+		_debug_unseen = -1
+	_debug_stick_wait -= delta
+	if _debug_stick_wait <= 0.0 and _stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y) != Vector2.ZERO:
+		_debug_stick_wait = DEBUG_STICK_INTERVAL
+		_debug_log("analogico", "")
+
+
+func _debug_log(what: String, extra: String) -> void:
+	var scene := get_tree().current_scene
+	var path := scene.scene_file_path if scene else "<nenhuma>"
+	var state := (
+		"using_joypad=%s paused=%s mouse_mode=%d"
+		% [using_joypad, get_tree().paused, Input.mouse_mode]
+	)
+	print(
+		(
+			"[PAD] %s %s | %s cena=%s pointer_active=%s cursor=%s"
+			% [what, extra, state, path, pointer_active(), cursor]
+		)
+	)
 
 
 ## Vetor do analógico com zona morta radial; zero sem entrada.
