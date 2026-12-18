@@ -25,12 +25,14 @@ const PANEL_CODES: Array[int] = [5, 6, 3, 4, 1, 2, -1, 999]
 const Dressing := preload("res://src/gameplay/reception_25d/scripts/desk_dressing.gd")
 const Devices := preload("res://src/gameplay/reception_25d/scripts/desk_devices.gd")
 const PanelFlicker := preload("res://src/gameplay/day5/scripts/day5_panel_flicker.gd")
+const PrologueWorld := preload("res://src/gameplay/prologue/prologue_world.gd")
+const PrologueLobby := preload("res://src/gameplay/prologue/prologue_lobby.gd")
 const PHONE_SOUND := preload("res://sounds/sfx/telephone/telephone_ring.wav")
 const PHONE_VOLUME_DB := -20.0
 ## Grupos da sala cujas malhas viram colisores (AABB de cada MeshInstance3D visível).
 const COLLIDER_ROOTS: Array[NodePath] = [
 	^"Structure", ^"ReceptionDesk", ^"WaitingArea", ^"Elevators", ^"Entrances",
-	^"Decor/Seating", ^"Decor/Plants",
+	^"Decor/Seating", ^"Decor/Plants", ^"EntryStairs",
 ]
 const MIN_THICKNESS := 0.06
 ## Folga em volta da caixa de clique do telefone.
@@ -111,6 +113,8 @@ class DeskProps:
 
 ## Controlador do pisca dos plafons (nulo se a cena não tiver a decoração).
 var panel_flicker: Node
+## Porta de entrada do Prólogo (folhas, batentes, verga, rodapé e calçada), fechada.
+var front_door: Node3D
 
 
 func _ready() -> void:
@@ -130,6 +134,7 @@ func _ready() -> void:
 	_furnish_desk()
 	_start_panel_flicker()
 	chair = _build_chair()
+	front_door = _build_front_door()
 	colliders = build_colliders()
 	phone_audio.stream = PHONE_SOUND
 	phone_audio.volume_db = PHONE_VOLUME_DB
@@ -138,6 +143,22 @@ func _ready() -> void:
 	prompt.hide()
 	fade.color.a = 0.0
 	_show_thought(INTRO_LINES[0])
+
+
+## A porta de entrada do Prólogo (vidro de duas folhas na parede esquerda, em z = DOOR_Z, com
+## batentes, verga, soleira e escada), reaproveitando os construtores do Prólogo. Fechada e
+## estática: o vão fica tapado pelas folhas e a parede continua sendo o colisor.
+func _build_front_door() -> Node3D:
+	var wall_cut := room.get_node_or_null("Structure/WindowWall")
+	if wall_cut != null:
+		wall_cut.free()  # refeito abaixo, com a porta além das janelas
+	PrologueLobby._open_left_wall(room, room.get_node("StreetExterior"))
+	PrologueLobby._build_entry(room)
+	var facade := Node3D.new()
+	facade.name = "FrontDoor"
+	room.add_child(facade)
+	PrologueWorld._build_facade(facade)
+	return facade
 
 
 ## Vista de mesa oficial (reception_3d._setup_view), com a câmera fixa.
