@@ -20,7 +20,7 @@ static func andar_esperado(visitor: VisitorData, dialogo: NPCDialogue, dia: int,
 	var andar_pedido: int = dialogo.andar_desejado if dialogo != null else 1
 	var andar_correto: int = andar_pedido
 
-	# REGRA DO DIA 2+: Entregadores sempre vão para o 1º Andar (Área Comum)
+	# REGRA DO DIA 2+: Entregadores sempre vão para o 1º Andar (Refeitório)
 	if dia >= 2 and (visitor.has_tag("delivery") or visitor.has_tag("generic_delivery")):
 		andar_correto = 1
 

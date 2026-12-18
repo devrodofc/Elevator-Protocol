@@ -27,7 +27,7 @@ O subsolo é um "pavimento não atribuído" que oficialmente não existe.
 | Andar | Setor | O que é |
 |---|---|---|
 | Subsolo (-1) | Pavimento Não Atribuído | "Acesso desativado para circulação regular. Não apertar sem autorização superior." |
-| 1º | Área Comum | Refeitório, descanso, entregas e pedidos |
+| 1º | Refeitório | Refeitório, descanso, entregas e pedidos |
 | 2º | Recursos Humanos & Contabilidade | Admissões, papelada, rescisões, contratos |
 | 3º | Tecnologia & Desenvolvimento | Servidores, suporte, programação, infraestrutura |
 | 4º | Marketing & Relações Públicas | Comunicação visual, publicidade, imprensa |
