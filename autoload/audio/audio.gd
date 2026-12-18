@@ -63,6 +63,36 @@ const ELEVADOR_MARTA_PITCH: float = 0.7
 ## Quantos efeitos podem tocar ao mesmo tempo
 const SFX_VOICES: int = 6
 
+## Efeitos por id (Sprint 45): catálogo em sfx_catalog.gd, todos no bus SFX (slider de efeitos).
+##   Audio.play_id(&"A01")                       # jogo: pausa com a árvore
+##   Audio.play_id(&"F02", 0.0, 1.0, true)       # interface: toca com o jogo pausado
+##   Audio.play_id_at(&"B01", porta)              # 3D, filho do nó (some com a cena)
+##   Audio.start_sfx_loop(&"passos", &"D02", dono) / Audio.stop_sfx_loop(&"passos")
+const SfxCatalog := preload("res://autoload/audio/sfx_catalog.gd")
+## Vozes dos efeitos de jogo (pausáveis) e de interface (sempre).
+const GAME_SFX_VOICES: int = 8
+const UI_SFX_VOICES: int = 3
+## Fade curto no fim de um recorte e ao parar loops (evita estalo).
+const CLIP_FADE: float = 0.06
+## 3D: distância (m) de volume pleno, e máxima (0 = sem limite).
+const SFX_3D_UNIT_SIZE: float = 6.0
+const SFX_3D_MAX_DISTANCE: float = 40.0
+## Sprint 45.6: interface. Nomes de botões de voltar/cancelar (F03), ações de navegação que fazem o
+## foco soar e intervalos contra repetição.
+const CANCEL_BUTTON_NAMES: PackedStringArray = [
+	"back", "voltar", "no", "cancel", "cancelar", "confirmcancel",
+]
+const UI_NAVIGATION: Array[StringName] = [
+	&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev",
+]
+const UI_HOVER_GAP_MSEC := 60
+const UI_NAV_WINDOW_MSEC := 150
+
+## Último efeito tocado por id (testes e diagnóstico): id -> {player, from, volume_db, pitch}.
+var last_sfx: Dictionary = {}
+## Contagem de disparos por id desde o início (testes: Game Over uma vez por captura etc.).
+var sfx_count: Dictionary = {}
+
 var _music: AudioStreamPlayer
 var _loop: AudioStreamPlayer
 var _sfx: Array[AudioStreamPlayer] = []
@@ -75,6 +105,18 @@ var _track: StringName = &""
 ## A faixa atual está sumindo (fade_out_music) e vai parar.
 var _stopping: bool = false
 var _streams: Dictionary = {}
+var _game_sfx: Array[AudioStreamPlayer] = []
+var _ui_sfx: Array[AudioStreamPlayer] = []
+var _next_game_sfx: int = 0
+var _next_ui_sfx: int = 0
+## Recursos de efeito já carregados (caminho -> AudioStream) e última variação de cada id.
+var _sfx_streams: Dictionary = {}
+var _last_variation: Dictionary = {}
+## Loops nomeados ativos: chave -> AudioStreamPlayer.
+var _sfx_loops: Dictionary = {}
+## Sprint 45.6: último hover (F01) e última navegação por teclado/controle (ms).
+var _hover_msec: int = -1000
+var _nav_msec: int = -1000
 
 
 func _ready() -> void:
@@ -89,6 +131,69 @@ func _ready() -> void:
 	_loop = _new_player(&"SFX", LOOP_VOLUME_DB)
 	for i in SFX_VOICES:
 		_sfx.append(_new_player(&"SFX", SFX_VOLUME_DB))
+	for i in GAME_SFX_VOICES:
+		var player := _new_player(&"SFX", 0.0)
+		player.name = "GameSfx%d" % i
+		# Efeitos do jogo param com o menu de pausa; os da interface (abaixo) não.
+		player.process_mode = Node.PROCESS_MODE_PAUSABLE
+		_game_sfx.append(player)
+	for i in UI_SFX_VOICES:
+		var player := _new_player(&"SFX", 0.0)
+		player.name = "UiSfx%d" % i
+		_ui_sfx.append(player)
+	# Sprint 45.6: todo botão que entrar na árvore ganha hover (F01) e clique (F02/F03).
+	get_tree().node_added.connect(_on_node_added)
+
+
+## Navegação por teclado/controle: o foco que vier logo depois soa como hover.
+func _input(event: InputEvent) -> void:
+	for action: StringName in UI_NAVIGATION:
+		if event.is_action_pressed(action, true):
+			_nav_msec = Time.get_ticks_msec()
+			return
+
+
+func _on_node_added(node: Node) -> void:
+	var button := node as BaseButton
+	if button == null:
+		return
+	button.mouse_entered.connect(_ui_hover.bind(button))
+	button.focus_entered.connect(_ui_focus.bind(button))
+	# button_down (não `pressed`): o pressed é contrato das cenas (botões desligados sem conexões).
+	button.button_down.connect(_ui_pressed.bind(button))
+
+
+func _ui_hover(button: BaseButton) -> void:
+	if button.disabled or not button.is_visible_in_tree():
+		return
+	var now := Time.get_ticks_msec()
+	if now - _hover_msec < UI_HOVER_GAP_MSEC:
+		return
+	_hover_msec = now
+	play_id(&"F01", 0.0, 1.0, true)
+
+
+## Foco vindo de grab_focus() (abrir um menu) não soa; só o que a navegação provocou.
+func _ui_focus(button: BaseButton) -> void:
+	if Time.get_ticks_msec() - _nav_msec <= UI_NAV_WINDOW_MSEC:
+		_ui_hover(button)
+
+
+## Voltar/Não/Cancelar = F03; o resto = F02. Meta `sfx_press` = false cala o clique (o efeito do
+## próprio gesto já soa, ex.: Continuar do pause fecha o menu com F04).
+func _ui_pressed(button: BaseButton) -> void:
+	if not button.get_meta(&"sfx_press", true):
+		return
+	play_id(&"F03" if is_cancel_button(button) else &"F02", 0.0, 1.0, true)
+
+
+static func is_cancel_button(button: Node) -> bool:
+	return String(button.name).to_lower() in CANCEL_BUTTON_NAMES
+
+
+## Som de voltar para os atalhos de teclado (Esc) que fecham um painel.
+func ui_cancel() -> void:
+	play_id(&"F03", 0.0, 1.0, true)
 
 
 ## volume_db é somado ao volume padrão dos efeitos; pitch < 1 deixa o som mais grave (e mais lento).
@@ -220,6 +325,266 @@ func start_loop(stream: AudioStream) -> void:
 
 func stop_loop() -> void:
 	_loop.stop()
+
+
+# --- efeitos por id (Sprint 45) ------------------------------------------------------------------
+
+func _has_sfx(id: StringName) -> bool:
+	return SfxCatalog.SFX.has(id)
+
+
+## Uma variação do id (sorteada sem repetir a anterior), já com o loop do catálogo. Ausente: null.
+func sfx_stream(id: StringName) -> AudioStream:
+	var entry: Dictionary = SfxCatalog.SFX.get(id, {})
+	if entry.is_empty():
+		push_warning("Efeito sem cadastro: %s" % id)
+		return null
+	var files: Array = entry["files"]
+	var path: String = SfxCatalog.DIR + str(files[_pick(String(id), files.size())])
+	if _sfx_streams.has(path):
+		return _sfx_streams[path]
+	if not ResourceLoader.exists(path):
+		push_warning("Efeito ausente (%s): %s" % [id, path])
+		return null
+	var stream := load(path) as AudioStream
+	if stream == null:
+		push_warning("Efeito não carregou (%s): %s" % [id, path])
+		return null
+	if entry.get("loop", false):
+		if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+			stream.loop = true
+		else:
+			push_warning("Loop pedido em arquivo que não é OGG/MP3 (%s): %s" % [id, path])
+	_sfx_streams[path] = stream
+	return stream
+
+
+## Toca o efeito (recorte e volume do catálogo; volume_db soma). `ui`: não pausa com o jogo.
+func play_id(
+	id: StringName, volume_db: float = 0.0, pitch: float = 1.0, ui: bool = false
+) -> AudioStreamPlayer:
+	var stream := sfx_stream(id)
+	if stream == null:
+		return null
+	var player: AudioStreamPlayer
+	if ui:
+		player = _ui_sfx[_next_ui_sfx]
+		_next_ui_sfx = (_next_ui_sfx + 1) % _ui_sfx.size()
+	else:
+		player = _game_sfx[_next_game_sfx]
+		_next_game_sfx = (_next_game_sfx + 1) % _game_sfx.size()
+	_start(player, id, stream, volume_db, pitch, false)
+	return player
+
+
+## Efeito 3D, posicionado no nó (filho dele: pausa e some com a cena). Liberado ao terminar.
+func play_id_at(
+	id: StringName, parent: Node3D, volume_db: float = 0.0, pitch: float = 1.0
+) -> AudioStreamPlayer3D:
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var stream := sfx_stream(id)
+	if stream == null:
+		return null
+	var player := _new_player_3d(parent)
+	player.name = "Sfx%s" % id
+	_start(player, id, stream, volume_db, pitch, true)
+	return player
+
+
+## Efeito não posicional filho de `parent` (pausa e some com a cena). Liberado ao terminar.
+func play_id_on(
+	id: StringName, parent: Node, volume_db: float = 0.0, pitch: float = 1.0
+) -> AudioStreamPlayer:
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var stream := sfx_stream(id)
+	if stream == null:
+		return null
+	var player := AudioStreamPlayer.new()
+	player.bus = &"SFX"
+	player.name = "Sfx%s" % id
+	parent.add_child(player)
+	_start(player, id, stream, volume_db, pitch, true)
+	return player
+
+
+## Ambiente com pausas naturais: toca o efeito, espera o fim dele mais min_gap a max_gap s, repete.
+## Timer e sons são filhos de `parent` (pausam e somem com a cena). Devolve o Timer.
+func start_sfx_scatter(
+	id: StringName, parent: Node, min_gap: float, max_gap: float, volume_db: float = 0.0
+) -> Timer:
+	if not is_instance_valid(parent) or not _has_sfx(id):
+		return null
+	var timer := Timer.new()
+	timer.name = "Scatter%s" % id
+	timer.one_shot = true
+	parent.add_child(timer)
+	timer.timeout.connect(func() -> void:
+		var player := play_id_on(id, parent, volume_db)
+		var length := 0.0
+		if player:
+			length = _clip_length(id, player.stream)
+		timer.start(length + randf_range(min_gap, max_gap))
+	)
+	timer.start(randf_range(1.0, maxf(min_gap, 1.0)))
+	return timer
+
+
+## Duração tocada pelo id: o recorte mais longo do catálogo ou o arquivo inteiro.
+func _clip_length(id: StringName, stream: AudioStream) -> float:
+	var longest := 0.0
+	for clip: Array in SfxCatalog.SFX.get(id, {}).get("clips", []):
+		longest = maxf(longest, clip[1])
+	if longest > 0.0:
+		return longest
+	return stream.get_length() if stream else 0.0
+
+
+## Loop nomeado (passos, motor, zumbido), filho de `parent`: pausa com ele e some com a cena.
+## Repetir a chave retoma o mesmo player (de onde parou). `positional`: 3D no nó (Node3D).
+func start_sfx_loop(
+	key: StringName, id: StringName, parent: Node, volume_db: float = 0.0, fade: float = 0.15,
+	positional: bool = false, from: float = 0.0
+) -> Node:
+	var player: Node = _loop_player(key)
+	var target_db := float(SfxCatalog.SFX.get(id, {}).get("db", 0.0)) + volume_db
+	if not is_instance_valid(player) or player.get_parent() != parent:
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return null
+		var stream := sfx_stream(id)
+		if stream == null:
+			return null
+		if positional and parent is Node3D:
+			player = _new_player_3d(parent)
+		else:
+			player = AudioStreamPlayer.new()
+			player.bus = &"SFX"
+			parent.add_child(player)
+		player.name = "Loop%s" % key
+		player.stream = stream
+		player.set_meta(&"sfx_id", id)
+		player.set_meta(&"resume_at", from)
+		_sfx_loops[key] = player
+	if player.playing and not player.has_meta(&"stopping"):
+		return player
+	_kill_clip_tween(player)
+	player.remove_meta(&"stopping")
+	player.volume_db = target_db if fade <= 0.0 else MUSIC_SILENT_DB
+	player.play(float(player.get_meta(&"resume_at", 0.0)))
+	if fade > 0.0:
+		var tween := player.create_tween()
+		tween.tween_property(player, "volume_db", target_db, fade)
+		player.set_meta(&"clip_tween", tween)
+	sfx_count[id] = int(sfx_count.get(id, 0)) + 1
+	last_sfx[id] = {"player": player, "from": player.get_meta(&"resume_at"), "volume_db": target_db}
+	return player
+
+
+## Para o loop (com fade curto) guardando a posição: start_sfx_loop retoma dali.
+func stop_sfx_loop(key: StringName, fade: float = CLIP_FADE) -> void:
+	var player: Node = _loop_player(key)
+	if not is_instance_valid(player) or not player.playing or player.has_meta(&"stopping"):
+		return
+	player.set_meta(&"resume_at", player.get_playback_position())
+	stop_sfx(player, fade)
+	player.set_meta(&"stopping", true)
+
+
+func is_sfx_loop_playing(key: StringName) -> bool:
+	var player: Node = _loop_player(key)
+	return is_instance_valid(player) and player.playing and not player.has_meta(&"stopping")
+
+
+func sfx_loop(key: StringName) -> Node:
+	return _loop_player(key)
+
+
+## Player do loop nomeado; liberado junto com o dono = esquecido.
+func _loop_player(key: StringName) -> Node:
+	var value: Variant = _sfx_loops.get(key)
+	if is_instance_valid(value):
+		return value
+	_sfx_loops.erase(key)
+	return null
+
+
+## Corta um efeito em andamento com fade (porta que terminou de abrir, loop parando).
+func stop_sfx(player: Node, fade: float = CLIP_FADE) -> void:
+	if not is_instance_valid(player) or not player.playing:
+		return
+	_kill_clip_tween(player)
+	var tween := player.create_tween()
+	tween.tween_property(player, "volume_db", MUSIC_SILENT_DB, maxf(fade, 0.01))
+	tween.tween_callback(player.stop)
+	if player.has_meta(&"free_at_end"):
+		tween.tween_callback(player.queue_free)
+	player.set_meta(&"clip_tween", tween)
+
+
+func _start(
+	player: Node, id: StringName, stream: AudioStream, volume_db: float, pitch: float,
+	free_at_end: bool
+) -> void:
+	var entry: Dictionary = SfxCatalog.SFX[id]
+	_kill_clip_tween(player)
+	var from := 0.0
+	var length := stream.get_length()
+	var clips: Array = entry.get("clips", [])
+	if not clips.is_empty():
+		var clip: Array = clips[_pick(String(id) + "#clip", clips.size())]
+		from = clip[0]
+		length = clip[1]
+	player.stream = stream
+	player.volume_db = float(entry.get("db", 0.0)) + volume_db
+	player.pitch_scale = pitch
+	player.play(from)
+	var seconds := length / maxf(pitch, 0.01)
+	if not clips.is_empty() or free_at_end:
+		var tween := player.create_tween()
+		tween.tween_interval(maxf(seconds - CLIP_FADE, 0.0))
+		if not clips.is_empty():
+			tween.tween_property(player, "volume_db", MUSIC_SILENT_DB, CLIP_FADE)
+			tween.tween_callback(player.stop)
+		if free_at_end:
+			player.set_meta(&"free_at_end", true)
+			tween.tween_interval(0.1)
+			tween.tween_callback(player.queue_free)
+		player.set_meta(&"clip_tween", tween)
+	sfx_count[id] = int(sfx_count.get(id, 0)) + 1
+	last_sfx[id] = {"player": player, "from": from, "volume_db": player.volume_db, "pitch": pitch}
+
+
+func _kill_clip_tween(player: Node) -> void:
+	if not player.has_meta(&"clip_tween"):
+		return
+	var tween: Tween = player.get_meta(&"clip_tween")
+	if tween and tween.is_valid():
+		tween.kill()
+	player.remove_meta(&"clip_tween")
+
+
+## Sorteia de 0 a count-1 sem repetir o último sorteio da chave.
+func _pick(key: String, count: int) -> int:
+	if count <= 1:
+		return 0
+	var last: int = _last_variation.get(key, -1)
+	var index := randi() % count
+	if last >= 0:
+		index = randi() % (count - 1)
+		if index >= last:
+			index += 1
+	_last_variation[key] = index
+	return index
+
+
+func _new_player_3d(parent: Node3D) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.bus = &"SFX"
+	player.unit_size = SFX_3D_UNIT_SIZE
+	player.max_distance = SFX_3D_MAX_DISTANCE
+	parent.add_child(player)
+	return player
 
 
 ## Só na abertura do jogo: depois quem manda são os sliders das opções (o volume não é salvo).

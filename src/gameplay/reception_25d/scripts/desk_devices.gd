@@ -192,6 +192,11 @@ func set_ringing(value: bool) -> void:
 
 
 func set_off_hook(value: bool) -> void:
+	if value != off_hook:
+		# A06 atender (fone fora do gancho) / A07 desligar: toda ligação passa por aqui.
+		var audio := get_node_or_null(^"/root/Audio")
+		if audio:
+			audio.play_id(&"A06" if value else &"A07")
 	off_hook = value
 
 

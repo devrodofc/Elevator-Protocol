@@ -593,8 +593,8 @@ func _answer() -> void:
 	call_active = true
 	if call.get("kind") not in ["guest", "essential"]:
 		heard[_call_key(call)] = true
+	# O som de atender (A06) é do próprio telefone (desk_devices.set_off_hook).
 	presentation.devices.set_off_hook(true)
-	Audio.play_sfx(Audio.BOTAO, -4.0, 0.6)
 	var lines: Array = call.get("lines", [])
 	var caller: String = call.get("caller", "")
 	var session = presentation.session

@@ -2,8 +2,17 @@ extends Node
 ## Procedural ambience of the 3D reception (no audio files): fluorescent hum, crackles when the lights
 ## flicker, heartbeat while Marta is around, knocks in the elevator shaft and a low drone on the last day.
 ## Everything is synthesized into an AudioStreamGenerator on the SFX bus.
+## Sprint 45.3: with the Audio autoload present, recorded layers replace the equivalent synthesized
+## ones, with the same triggers and levels: hum (C01 loop following hum_level), heartbeat (C05, one
+## recorded beat per heartbeat_bpm cycle, volume by heartbeat_level), shaft knocks (C03 variations),
+## static (C06 loop for the requested seconds) and lamp failures (C01 clicks over the synthesized
+## crackle, at most one per FLICKER_GAP_MSEC). Drone, alarm, phone ring and thump stay synthesized.
 
+const Catalog := preload("res://autoload/audio/sfx_catalog.gd")
 const MIX_RATE: float = 22050.0
+const FLICKER_GAP_MSEC := 150
+## Seconds for the recorded hum/heartbeat volume to follow its level (like the sample smoothing).
+const LEVEL_SMOOTHING := 0.5
 
 ## 0..1 levels, changed by the horror director (smoothed per sample).
 var hum_level: float = 0.0
@@ -16,6 +25,9 @@ var volume_db: float = -8.0:
 		volume_db = value
 		if _player:
 			_player.volume_db = value
+
+## Recorded layers (Sprint 45.3); false without the Audio autoload (synthesized only).
+var recorded: bool = false
 
 var _player: AudioStreamPlayer
 var _playback: AudioStreamGeneratorPlayback
@@ -37,6 +49,12 @@ var _ring_t: float = 0.0
 var _alarm: float = 0.0
 var _static: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var _audio: Node
+var _hum_rec: float = 0.0
+var _beat_rec: float = 0.0
+var _beat_rec_phase: float = 0.0
+var _static_rec: float = 0.0
+var _last_flicker: int = -100000
 
 
 func _ready() -> void:
@@ -51,16 +69,26 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_playback = _player.get_stream_playback()
+	_audio = get_node_or_null(^"/root/Audio")
+	recorded = _audio != null and _audio.has_method("play_id")
 
 
 ## Short electric crackle (lights flickering).
 func crackle(strength: float = 1.0) -> void:
 	_crackle = maxf(_crackle, clampf(strength, 0.0, 1.5))
+	var now := Time.get_ticks_msec()
+	if recorded and now - _last_flicker >= FLICKER_GAP_MSEC:
+		_last_flicker = now
+		_audio.play_id(&"C01_FLICKER", linear_to_db(clampf(strength, 0.2, 1.2)))
 
 
 ## Muffled knocks from inside the shaft.
 func knock(count: int = 3, spacing: float = 0.42) -> void:
 	_knocks.clear()
+	if recorded:
+		# Each recording already has its own sequence of knocks.
+		_audio.play_id(&"C03")
+		return
 	for i in count:
 		_knocks.append(i * spacing + _rng.randf_range(-0.04, 0.06))
 
@@ -72,6 +100,10 @@ func alarm(seconds: float = 1.6) -> void:
 
 ## Burst of TV static (the elevator camera losing signal).
 func static_burst(seconds: float = 0.6) -> void:
+	if recorded:
+		_static_rec = maxf(_static_rec, seconds)
+		_audio.start_sfx_loop(_key("static"), &"C06", self, 0.0, 0.05)
+		return
 	_static = maxf(_static, seconds)
 
 
@@ -81,7 +113,9 @@ func thump(strength: float = 1.0) -> void:
 	_thump_t = 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if recorded:
+		_update_recorded(delta)
 	if _playback == null:
 		return
 	var frames := _playback.get_frames_available()
@@ -93,7 +127,7 @@ func _process(_delta: float) -> void:
 		_beat = lerpf(_beat, heartbeat_level, 0.0003)
 		var s := 0.0
 		# Fluorescent hum: 60 Hz and harmonics, with a slow wobble.
-		if _hum > 0.001:
+		if _hum > 0.001 and not recorded:
 			var wobble := 1.0 + 0.15 * sin(TAU * 0.31 * _t)
 			s += _hum * wobble * (0.05 * sin(TAU * 60.0 * _t) + 0.03 * sin(TAU * 120.0 * _t) \
 				+ 0.018 * sin(TAU * 180.0 * _t + 0.4) + 0.008 * sin(TAU * 240.0 * _t))
@@ -113,7 +147,8 @@ func _process(_delta: float) -> void:
 			_beat_phase += dt * heartbeat_bpm / 60.0
 			if _beat_phase >= 1.0:
 				_beat_phase -= 1.0
-			s += _beat * (_heart(_beat_phase) + 0.6 * _heart(_beat_phase - 0.16))
+			if not recorded:
+				s += _beat * (_heart(_beat_phase) + 0.6 * _heart(_beat_phase - 0.16))
 		# Shaft knocks.
 		for k in _knocks.size():
 			_knocks[k] -= dt
@@ -165,3 +200,38 @@ func stop() -> void:
 	_knocks.clear()
 	if _player:
 		_player.stop()
+	if recorded:
+		_hum_rec = 0.0
+		_beat_rec = 0.0
+		_static_rec = 0.0
+		_audio.stop_sfx_loop(_key("hum"), 0.2)
+		_audio.stop_sfx_loop(_key("static"), 0.1)
+
+
+## Recorded layers, per frame (independent of the generator buffer).
+func _update_recorded(delta: float) -> void:
+	var follow := clampf(delta / LEVEL_SMOOTHING, 0.0, 1.0)
+	_hum_rec = lerpf(_hum_rec, hum_level, follow)
+	_beat_rec = lerpf(_beat_rec, heartbeat_level, follow)
+	var hum_key := _key("hum")
+	if _hum_rec > 0.01:
+		var hum: Node = _audio.start_sfx_loop(hum_key, &"C01_HUM", self, 0.0, 0.0)
+		if hum:
+			hum.volume_db = float(Catalog.SFX[&"C01_HUM"]["db"]) + linear_to_db(_hum_rec)
+	elif _audio.is_sfx_loop_playing(hum_key):
+		_audio.stop_sfx_loop(hum_key, 0.2)
+	if _beat_rec > 0.02:
+		_beat_rec_phase += delta * heartbeat_bpm / 60.0
+		if _beat_rec_phase >= 1.0:
+			_beat_rec_phase = fmod(_beat_rec_phase, 1.0)
+			_audio.play_id(&"C05", linear_to_db(clampf(_beat_rec, 0.0, 1.0)))
+	else:
+		_beat_rec_phase = 0.95 # the first beat comes right after the level rises
+	if _static_rec > 0.0:
+		_static_rec -= delta
+		if _static_rec <= 0.0:
+			_audio.stop_sfx_loop(_key("static"), 0.15)
+
+
+func _key(layer: String) -> StringName:
+	return StringName("ambience_%s_%d" % [layer, get_instance_id()])

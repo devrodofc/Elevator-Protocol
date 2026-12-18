@@ -305,6 +305,10 @@ func show_report(text: String) -> void:
 	_report_text.text = "\n".join(lines)
 	_report.modulate.a = 0.0
 	_report.show()
+	# A08: o carimbo do relatório do turno.
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_id(&"A08")
 	_report_done = false
 	var fade := create_tween()
 	fade.tween_property(_report, "modulate:a", 1.0, 0.5)

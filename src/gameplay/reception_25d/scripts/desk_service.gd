@@ -121,7 +121,13 @@ func _press_key(button: StaticBody3D) -> void:
 	travel.tween_interval(0.055)
 	travel.tween_property(button, "position:y", Models.PANEL_KEY_HEIGHT, 0.12)
 	travel.tween_callback(func() -> void: _key_travel.erase(button))
-	Audio.play_sfx(Audio.BOTAO)
+	# A02 confirmar, A03 recusar (X), A01 teclas de andar (1-6 e S).
+	if button == confirm:
+		Audio.play_id(&"A02")
+	elif button == buttons.get(999):
+		Audio.play_id(&"A03")
+	else:
+		Audio.play_id(&"A01")
 
 
 func _paint_panel() -> void:

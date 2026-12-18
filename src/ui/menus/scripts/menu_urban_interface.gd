@@ -95,6 +95,9 @@ func _input(event: InputEvent) -> void:
 	if _panels.visible:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
+			var audio := get_node_or_null(^"/root/Audio")
+			if audio:
+				audio.ui_cancel()
 			if not _panels.cancel_dropdown():
 				_panels.request_back()
 		return
