@@ -16,6 +16,11 @@ const Lines := preload("res://src/gameplay/day5/scripts/day5_lines.gd")
 ## (D07) no fim do golpe e a queda do corpo (D09) BODY_FALL_DELAY s depois.
 const WHOOSH_AT := 0.55
 const BODY_FALL_DELAY := 0.25
+## Marta caída: o quadro de idle normal do perfil PAPER dela, deitado de costas no piso (sem
+## billboard nem colisão), a 0,02 m do chão como as peças deitadas de body_parts_loader.gd.
+const PaperAnimation := preload("res://src/gameplay/reception_25d/scripts/paper_animation.gd")
+const MARTA_PAPER := preload("res://src/npcs/assets/marta/paper_animation.tres")
+const MARTA_FLAT_HEIGHT := 0.02
 ## Interior da sala em XZ, local ao Subsolo. D5-CENA: alargada de 10 × 10 m para 11,5 × 13 m
 ## (paredes x 14–25,5, z 6,25–19,25); os atores ficam onde estavam.
 const AREA := Rect2(14.2, 6.25, 11.3, 13.0)
@@ -87,6 +92,10 @@ var _speaking: bool = false
 @onready var shovel: Node3D = $Pa
 @onready var marta_down: Node3D = $MartaCaida
 @onready var service_door: AnimatableBody3D = $PortaDeServico
+
+
+func _ready() -> void:
+	_build_marta_down()
 
 
 func setup(player: CharacterBody3D, hud: CanvasLayer) -> void:
@@ -389,6 +398,33 @@ func _take_shovel() -> void:
 	_set_step(Step.APPROACH)
 
 
+## Sprite deitado de Marta em `marta_down`. A âncora fica nos pés de Marta, girada para que o -Z
+## dela (para onde a cabeça aponta ao deitar, -90° em X) seja a frente de Marta: ela cai para
+## frente, golpeada por trás, com a cabeça no sentido da queda.
+func _build_marta_down() -> void:
+	var frame: PaperAnimation.Frame = MARTA_PAPER.frame(false, 0)
+	if frame == null:
+		return
+	var sprite := Sprite3D.new()
+	sprite.name = "Sprite"
+	sprite.texture = frame.texture
+	sprite.pixel_size = 0.0075
+	sprite.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sprite.shaded = true
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.rotation.x = -PI * 0.5
+	# Deitado, a base visível do quadro (os pés) fica na origem e o corpo se estende para -Z.
+	sprite.position = Vector3(0.0, MARTA_FLAT_HEIGHT, -frame.bottom_offset * sprite.pixel_size)
+	marta_down.add_child(sprite)
+
+
+func _lay_marta_down() -> void:
+	marta_down.position = marta.position
+	marta_down.rotation = Vector3(0.0, marta.rotation.y + PI, 0.0)
+	marta_down.show()
+
+
 func _body_fall() -> void:
 	if is_instance_valid(marta_down) and marta_down.is_inside_tree():
 		Audio.play_id_at(&"D09", marta_down)
@@ -400,7 +436,7 @@ func _finish_strike() -> void:
 	_held_shovel = null
 	marta.hide()
 	marta.get_node("Body/CollisionShape3D").disabled = true
-	marta_down.show()
+	_lay_marta_down()
 	_face(boris, _player_local())
 	if strike_sound:
 		Audio.play_sfx(strike_sound)
