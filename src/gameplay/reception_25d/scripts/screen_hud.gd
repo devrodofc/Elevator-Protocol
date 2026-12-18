@@ -23,6 +23,7 @@ var narration: ColorRect
 var narration_label: Label
 var narration_hint: Label
 var _status_box: PanelContainer
+var _phone_prompt := false
 var _tooltip_box: PanelContainer
 var _narration_tween: Tween
 var _narration_done: bool = false
@@ -156,7 +157,13 @@ func _label(font: Font, size: int, color: Color) -> Label:
 	return label
 
 
-func set_status(text: String, show_service_help: bool = true) -> void:
+func set_status(text: String, show_service_help: bool = true, phone_prompt: bool = false) -> void:
+	if _phone_prompt != phone_prompt:
+		_phone_prompt = phone_prompt
+		status_label.add_theme_font_override("font", FONT_BOLD if phone_prompt else FONT)
+		status_label.add_theme_color_override(
+			"font_color", Color(1.0, 0.92, 0.6) if phone_prompt else Color(0.93, 0.9, 0.82)
+		)
 	var shown: String = STATUS.get(text, text)
 	var confirming := text.begins_with("Confirmar ")
 	if not show_service_help and (text == "Escolha · X: recusar · OK" or confirming):
@@ -181,7 +188,10 @@ func set_tooltip(text: String) -> void:
 func _process(delta: float) -> void:
 	var rect := get_viewport().get_visible_rect()
 	_status_box.reset_size()
-	_status_box.position = Vector2((rect.size.x - _status_box.size.x) * 0.5, rect.size.y - _status_box.size.y - 6)
+	if _phone_prompt:
+		_status_box.position = _call_box.position
+	else:
+		_status_box.position = Vector2((rect.size.x - _status_box.size.x) * 0.5, rect.size.y - _status_box.size.y - 6)
 	if _tooltip_box.visible:
 		_tooltip_box.reset_size()
 		var mouse := get_viewport().get_mouse_position()

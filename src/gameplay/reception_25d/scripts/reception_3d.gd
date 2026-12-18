@@ -323,6 +323,7 @@ func _process(delta: float) -> void:
 	if tutorial_mode:
 		return
 	var status: String = desk.status.text
+	var phone_prompt := false
 	if stage == Stage.LEAVING_SCENE or (desk._marta_present and not marta.ground.visible and not story.godofredo.ground.visible):
 		status = ""
 	if desk._marta_present and story.godofredo.ground.visible and not marta.ground.visible:
@@ -337,8 +338,10 @@ func _process(delta: float) -> void:
 				else "Elevador descendo ao subsolo  ·  ALARME para impedir"
 	elif devices.ringing:
 		status = "O telefone está tocando  ·  clique nele para atender"
+		phone_prompt = session.day_number == 1 and story.call.get("at") == 1 \
+			and story.call.get("kind") == "guest"
 	_service_help_done = _service_help_done or session.served_count > 0 or session.day_number > 1
-	hud.set_status(status, not _service_help_done)
+	hud.set_status(status, not _service_help_done, phone_prompt)
 	hud.set_warnings(story.warnings, story.MAX_WARNINGS)
 	hud.set_wrong_dispatches(session.wrong_dispatches)
 	hud.set_day(tr("DIA %d   ·   Atendidos %d/%d") % [session.day_number, session.served_count, _day_total])
