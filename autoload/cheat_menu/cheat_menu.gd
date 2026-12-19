@@ -16,7 +16,7 @@ var _was_paused: bool = false
 func _ready() -> void:
 	layer = 100 # acima do pause (10) e da transição (50)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if not OS.is_debug_build():
+	if not DevGate.enabled():
 		set_process_input(false)
 		set_process_unhandled_key_input(false)
 		return
@@ -37,7 +37,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _can_use() -> bool:
-	if not OS.is_debug_build() or _switching or CampaignRun.is_replay() or SceneTransition.is_busy():
+	if not DevGate.enabled() or _switching or CampaignRun.is_replay() or SceneTransition.is_busy():
 		return false
 	var scene := get_tree().current_scene
 	if scene == null:

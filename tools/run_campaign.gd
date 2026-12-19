@@ -11,7 +11,7 @@ func _initialize() -> void:
 
 func _launch() -> void:
 	var args := OS.get_cmdline_user_args()
-	if not OS.is_debug_build() or args.size() != 2 or not args[1].is_valid_int():
+	if not DevGate.enabled() or args.size() != 2 or not args[1].is_valid_int():
 		printerr("Uso: -s res://tools/run_campaign.gd -- create|tutorial|continue SLOT")
 		quit(2)
 		return

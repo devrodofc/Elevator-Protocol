@@ -4,7 +4,7 @@ extends CanvasLayer
 ## O console se mantém como último filho de root: a Godot entrega _input em ordem inversa da
 ## árvore, então sem isso a cena veria as teclas digitadas antes dele.
 
-## Desligue antes de exportar uma build que não deve ter o console.
+## Desliga o console em qualquer build. No release, sem "--dev", ele já fica inerte (DevGate).
 const CONSOLE_ENABLED := true
 const LINGER_SECONDS := 5.0
 const FADE_SECONDS := 1.0
@@ -67,7 +67,7 @@ var _fps: Label
 
 
 func _ready() -> void:
-	if not CONSOLE_ENABLED:
+	if not _enabled():
 		set_process(false)
 		set_process_input(false)
 		return
@@ -88,8 +88,12 @@ func is_open() -> bool:
 	return _open
 
 
+static func _enabled() -> bool:
+	return CONSOLE_ENABLED and DevGate.enabled()
+
+
 func open() -> void:
-	if _open:
+	if _open or not _enabled():
 		return
 	_open = true
 	text = ""
@@ -122,6 +126,8 @@ static func parse(line: String) -> String:
 
 
 func execute(line: String) -> void:
+	if not _enabled():
+		return
 	var clean := line.strip_edges()
 	close()
 	# "/" sozinho é o campo recém-aberto: vale como Enter vazio.
@@ -182,8 +188,8 @@ func _jump() -> String:
 
 
 func _extra(line: String) -> String:
-	if not CONSOLE_ENABLED or not OS.is_debug_build():
-		return "/extra disponível apenas em debug."
+	if not _enabled():
+		return "/extra disponível apenas em debug ou com --dev."
 	var args := line.replace("\t", " ").split(" ", false)
 	if args.size() > 2 or (args.size() == 2 and not EXTRA_TEXTURES.has(args[1].to_lower())):
 		return "Uso: /extra [male_1|male_2|male_3|woman_1|woman_2]"
@@ -197,6 +203,8 @@ func _extra(line: String) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if not _enabled():
+		return
 	var button := event as InputEventMouseButton
 	if button and _open:
 		if button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

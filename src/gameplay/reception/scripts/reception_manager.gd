@@ -406,6 +406,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo or tecla.keycode != TECLA_PULAR_DIA:
 		return
+	if not DevGate.enabled():
+		return
 	var transicao = get_node_or_null("/root/SceneTransition")
 	if transicao and transicao.has_method("is_busy") and transicao.is_busy():
 		return
