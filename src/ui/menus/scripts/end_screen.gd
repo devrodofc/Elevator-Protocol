@@ -35,6 +35,13 @@ const CREDITOS := [
 	["nome", "Gustavo"],
 	["nome", "Rodrigo"],
 	["espaco", ""],
+	["secao", "Texturas"],
+	# CC0 1.0 (https://docs.ambientcg.com/license/), arquivos em assets/external/ambientcg/:
+	# floor_*   https://ambientcg.com/a/Terrazzo003
+	# wall_*    https://ambientcg.com/a/PaintedPlaster017
+	# ceiling_* https://ambientcg.com/a/OfficeCeiling001
+	["nome", "ambientCG (CC0 1.0)"],
+	["espaco", ""],
 	["secao", "Feito para a"],
 	["nome", "GameJamPlus 2026/27"],
 	["nome", "Tema: Something's Off"],
@@ -80,7 +87,7 @@ func _ready() -> void:
 		dialogo.clear_dialogue()
 	var audio = get_node_or_null("/root/Audio")
 	if audio:
-		audio.fade_out_music(2.0)
+		audio.fade_out_music()
 		audio.stop_loop()
 
 	_narracao.text = ""
@@ -104,6 +111,7 @@ func _rodar() -> void:
 
 ## Uma tela de narração: digita o texto; Espaço completa e depois avança.
 func _narrar(texto: String) -> void:
+	texto = tr(texto)
 	_na_narracao = true
 	_avancar = false
 	_narracao.text = texto
@@ -134,9 +142,9 @@ func _mostrar_fim() -> void:
 
 func _rolar_creditos() -> void:
 	_nos_creditos = true
-	var musica = get_node_or_null("/root/MusicMenu")
-	if musica and musica.has_method("play_if_stopped"):
-		musica.play_if_stopped()
+	var audio = get_node_or_null("/root/Audio")
+	if audio:
+		audio.play_track(audio.TRACK_CREDITOS)
 	_dica.text = "[Esc] pular"
 	# Começa logo abaixo da tela e sobe até "Obrigado por jogar!" ficar no meio
 	await get_tree().process_frame

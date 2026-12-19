@@ -116,7 +116,7 @@ func _presentation(entry: Dictionary, state: int, checkpoint: String) -> Diction
 				label.detail = "Etapa indisponível"
 			if state == CampaignSaveStore.Status.RECOVERED:
 				if completed:
-					label.detail = "%s · Backup recuperado" % stage
+					label.detail = tr("%s · Backup recuperado") % tr(stage)
 				else:
 					label.detail = "Backup recuperado" if available else "Etapa indisponível · backup"
 		_:
@@ -147,7 +147,13 @@ func _input(event: InputEvent) -> void:
 				_hover_slot = card.slot
 				break
 		_refresh_opening()
-	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+	elif (
+		event is InputEventKey
+		or event is InputEventJoypadButton
+		or event is InputEventJoypadMotion
+		# O analógico chega como ação (GamepadSupport).
+		or event is InputEventAction
+	):
 		for action in NAVIGATION:
 			if event.is_action_pressed(action, true):
 				_use_keyboard()
@@ -239,6 +245,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not event.is_action_pressed("ui_cancel") or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.ui_cancel()
 	if _confirming:
 		_cancel_delete(_confirming.slot)
 	else:

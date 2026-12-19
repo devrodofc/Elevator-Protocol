@@ -1,0 +1,347 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5.gd" id="1_day5"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_player.gd" id="2_player"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_door.gd" id="4_door"]
+[ext_resource type="AudioStream" uid="uid://u87iy2ki7qj0" path="res://sounds/ambience/ambience_basement.wav" id="5_ambience"]
+[ext_resource type="PackedScene" path="res://src/gameplay/day5/scenes/day5_room.tscn" id="6_room"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_chaser.gd" id="7_chaser"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_speech.gd" id="8_speech"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_finale.gd" id="10_finale"]
+[ext_resource type="FontFile" uid="uid://bx0yeia6d4qwe" path="res://assets/fonts/pixeloid_sans.ttf" id="9_thought_font"]
+[ext_resource type="Script" path="res://src/gameplay/day5/scripts/day5_subsolo_dressing.gd" id="11_dressing"]
+[ext_resource type="PackedScene" path="res://src/gameplay/day5/props/body_parts_slots.tscn" id="12_body_parts"]
+[ext_resource type="PackedScene" uid="uid://btagpc2oh1ho6" path="res://src/ui/menus/scenes/pause.tscn" id="13_pause"]
+
+[sub_resource type="Environment" id="Environment_day5"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.29, 0.3, 1)
+ambient_light_energy = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Material_lobby"]
+albedo_color = Color(0.35, 0.3, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_subsolo"]
+albedo_color = Color(0.27, 0.28, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_door"]
+albedo_color = Color(0.42, 0.43, 0.45, 1)
+metallic = 0.4
+roughness = 0.6
+
+[sub_resource type="BoxShape3D" id="Shape_door"]
+size = Vector3(1.5, 2.25, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_door"]
+material = SubResource("Material_door")
+size = Vector3(1.5, 2.25, 0.1)
+
+[sub_resource type="StyleBoxFlat" id="Style_key"]
+bg_color = Color(0.92, 0.89, 0.8, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.15, 0.13, 0.12, 1)
+
+[sub_resource type="CapsuleShape3D" id="Shape_player"]
+radius = 0.3
+height = 1.7
+
+[node name="Day5" type="Node3D"]
+script = ExtResource("1_day5")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_day5")
+
+[node name="Entrada" type="Node3D" parent="."]
+
+[node name="Blockout" type="CSGCombiner3D" parent="Entrada"]
+use_collision = true
+
+[node name="Solid" type="CSGBox3D" parent="Entrada/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3)
+size = Vector3(9, 4, 12)
+material = SubResource("Material_lobby")
+
+[node name="Hall" type="CSGBox3D" parent="Entrada/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+operation = 2
+size = Vector3(8, 3, 8)
+material = SubResource("Material_lobby")
+
+[node name="Cabin" type="CSGBox3D" parent="Entrada/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.3)
+operation = 2
+size = Vector3(2.2, 2.6, 2.2)
+material = SubResource("Material_lobby")
+
+[node name="Doorway" type="CSGBox3D" parent="Entrada/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.1)
+operation = 2
+size = Vector3(1.4, 2.2, 0.4)
+material = SubResource("Material_lobby")
+
+[node name="E3Door" type="AnimatableBody3D" parent="Entrada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.1)
+sync_to_physics = false
+script = ExtResource("4_door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Entrada/E3Door"]
+shape = SubResource("Shape_door")
+
+[node name="Mesh" type="MeshInstance3D" parent="Entrada/E3Door"]
+mesh = SubResource("Mesh_door")
+
+[node name="HallLight" type="OmniLight3D" parent="Entrada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 3.5)
+light_color = Color(0.85, 0.5, 0.45, 1)
+light_energy = 0.7
+omni_range = 7.0
+
+[node name="CabinLight" type="OmniLight3D" parent="Entrada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -1.3)
+light_color = Color(0.9, 0.82, 0.65, 1)
+light_energy = 0.5
+omni_range = 3.0
+
+[node name="Subsolo" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
+
+[node name="Blockout" type="CSGCombiner3D" parent="Subsolo"]
+use_collision = true
+
+[node name="Solid" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.75, 8.25)
+size = Vector3(28.5, 4.5, 23.5)
+material = SubResource("Material_subsolo")
+
+[node name="Cabin" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.3)
+operation = 2
+size = Vector3(2.2, 2.6, 2.2)
+material = SubResource("Material_subsolo")
+
+[node name="Doorway" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.1)
+operation = 2
+size = Vector3(1.4, 2.2, 0.4)
+material = SubResource("Material_subsolo")
+
+[node name="CorridorStart" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 7)
+operation = 2
+size = Vector3(3.5, 2.7, 14)
+material = SubResource("Material_subsolo")
+
+[node name="CorridorDark" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 1.35, 12.75)
+operation = 2
+size = Vector3(16, 2.7, 3.5)
+material = SubResource("Material_subsolo")
+
+[node name="Room" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.75, 1.75, 12.75)
+operation = 2
+size = Vector3(11.5, 3.5, 13)
+material = SubResource("Material_subsolo")
+
+[node name="ServiceDoorway" type="CSGBox3D" parent="Subsolo/Blockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 1.1, 10)
+operation = 2
+size = Vector3(0.7, 2.2, 1.2)
+material = SubResource("Material_subsolo")
+
+[node name="E3Door" type="AnimatableBody3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.1)
+sync_to_physics = false
+script = ExtResource("4_door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Subsolo/E3Door"]
+shape = SubResource("Shape_door")
+
+[node name="Mesh" type="MeshInstance3D" parent="Subsolo/E3Door"]
+mesh = SubResource("Mesh_door")
+
+[node name="CabinLight" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -1.3)
+light_color = Color(0.9, 0.82, 0.65, 1)
+light_energy = 0.5
+omni_range = 3.0
+
+[node name="CorridorLight" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 4)
+light_color = Color(0.75, 0.72, 0.6, 1)
+light_energy = 0.55
+omni_range = 6.0
+
+[node name="CurveLight" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.4, 12.5)
+light_color = Color(0.7, 0.55, 0.45, 1)
+light_energy = 0.6
+omni_range = 5.5
+
+[node name="DarkCorridorLight" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 12.75)
+light_color = Color(0.65, 0.35, 0.3, 1)
+light_energy = 0.35
+omni_range = 5.5
+
+[node name="RoomLightCenter" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 3.1, 12.75)
+light_color = Color(0.85, 0.65, 0.5, 1)
+light_energy = 0.9
+omni_range = 5.5
+
+[node name="RoomLightRightWall" type="OmniLight3D" parent="Subsolo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2.6, 17)
+light_color = Color(0.8, 0.55, 0.45, 1)
+light_energy = 0.7
+omni_range = 4.5
+
+[node name="Ambience" type="AudioStreamPlayer" parent="Subsolo"]
+stream = ExtResource("5_ambience")
+volume_db = -8.0
+bus = &"SFX"
+
+[node name="Ambiente" type="Node3D" parent="Subsolo"]
+script = ExtResource("11_dressing")
+
+[node name="PedacosDeNPC" parent="Subsolo" instance=ExtResource("12_body_parts")]
+
+[node name="Sala" parent="Subsolo" instance=ExtResource("6_room")]
+
+[node name="Perseguicao" type="Node" parent="Subsolo"]
+script = ExtResource("7_chaser")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 6)
+script = ExtResource("2_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Shape_player")
+
+[node name="Head" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 70.0
+near = 0.03
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+player_path = NodePath("../Player")
+
+[node name="StaminaBar" type="ProgressBar" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = -26.0
+offset_right = 70.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="Prompt" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -54.0
+offset_right = 140.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 12
+text = "Aperte E para interagir"
+horizontal_alignment = 1
+
+[node name="SprintHint" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -112.0
+offset_right = 50.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="KeyShift" type="Label" parent="HUD/SprintHint"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 24.0
+offset_right = 76.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.15, 0.13, 0.12, 1)
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("Style_key")
+text = "Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SprintLabel" type="Label" parent="HUD/SprintHint"]
+layout_mode = 0
+offset_top = 28.0
+offset_right = 100.0
+offset_bottom = 48.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 12
+text = "Correr"
+horizontal_alignment = 1
+
+[node name="Speech" type="Node" parent="HUD"]
+script = ExtResource("8_speech")
+
+[node name="Thought" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 70.0
+offset_right = 200.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("9_thought_font")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Finale" type="Node" parent="."]
+script = ExtResource("10_finale")
+
+[node name="Pause" parent="." instance=ExtResource("13_pause")]

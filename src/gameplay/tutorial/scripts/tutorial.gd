@@ -61,6 +61,7 @@ func _run() -> void:
 func _show_narration(text: String) -> void:
 	_narration.visible = true
 	_narration.modulate.a = 1.0
+	text = tr(text)
 	_narration_label.text = text
 	_narration_hint.text = "[Espaço] acelerar"
 	_narration_active = true
@@ -151,8 +152,6 @@ func _highlight_target(destaque: int) -> Control:
 			return %ReceptionHUD.get_node_or_null("CompanyBook")
 		TutorialStep.Destaque.REGRAS:
 			return %ReceptionHUD.get_node_or_null("RulesBoard")
-		TutorialStep.Destaque.CRACHA:
-			return %ReceptionHUD.get_node_or_null("Badge")
 		TutorialStep.Destaque.PAINEL:
 			return _elevator_panel.get_node_or_null("Panel")
 	return null

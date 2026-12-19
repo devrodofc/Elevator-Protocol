@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/reception_25d/scripts/paper_animation.gd" id="1"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/marta/marta_bloody.png" id="2"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/marta/back/idle.png" id="3"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/marta/back/walk_01.png" id="4"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/marta/back/walk_02.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+base_texture = ExtResource("2")
+front_idle = ExtResource("2")
+back_idle = ExtResource("3")
+back_walk_01 = ExtResource("4")
+back_walk_02 = ExtResource("5")

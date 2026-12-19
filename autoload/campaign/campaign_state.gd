@@ -69,15 +69,21 @@ func facts_for_day(day: int) -> Dictionary:
 
 
 func _publish_choices(day: int, story: Dictionary) -> void:
+	var geraldo: Variant = story.get(GERALDO_D4)
+	if day == 4 and geraldo in ["S", "X"]:
+		set_choice(GERALDO_D4, 999 if geraldo == "X" else -1)
 	var recorded: Variant = story.get("choices", {})
 	if not recorded is Dictionary:
 		recorded = {}
 	for key: String in recorded:
+		if key == GERALDO_D4 and day == 4 and geraldo in ["S", "X"]:
+			continue
 		if not CHOICE_ORIGINS.has(key) or CHOICE_ORIGINS[key].day == day:
 			_publish_choice(key, recorded[key])
 	for key: String in CHOICE_ORIGINS:
 		var origin: Dictionary = CHOICE_ORIGINS[key]
-		if origin.day != day or recorded.has(key):
+		if origin.day != day or recorded.has(key) \
+				or (key == GERALDO_D4 and geraldo in ["S", "X"]):
 			continue
 		# Versão 1 também aceitava uma decisão explícita no registro do personagem.
 		var fact: Variant = story.get(origin.character)

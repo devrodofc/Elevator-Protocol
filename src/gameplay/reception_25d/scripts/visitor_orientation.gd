@@ -1,8 +1,10 @@
 extends Node
 
-const VisitorMovement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
-
 enum Mode { BILLBOARD, PAPER }
+
+const VisitorMovement = preload("res://src/gameplay/reception_25d/scripts/visitor_movement.gd")
+const PaperSprite = preload("res://src/gameplay/reception_25d/scripts/test_sprite.gd")
+
 
 @export var orientation_mode: Mode = Mode.PAPER
 @export_range(1.0, 720.0, 1.0, "or_greater", "suffix:°/s") var rotation_speed: float = 180.0
@@ -12,6 +14,9 @@ enum Mode { BILLBOARD, PAPER }
 @export var camera: Camera3D
 ## P toggles BILLBOARD/PAPER (experiment). Off in the 3D game scene, where P is the cheat menu.
 @export var allow_mode_key: bool = true
+
+var paper_height_scale := 1.0
+var idle_yaw_offset := 0.0
 
 var _previous_position: Vector3
 var _target_yaw: float
@@ -27,6 +32,7 @@ func _ready() -> void:
 	_original_rotation = sprite.rotation
 	_original_global_scale = sprite.global_basis.get_scale()
 	_previous_position = movement.visitor.global_position
+	movement.movement_reset.connect(_on_movement_reset)
 	_apply_mode()
 
 
@@ -35,7 +41,7 @@ func _input(event: InputEvent) -> void:
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
 	var key: Key = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-	if key == KEY_P and allow_mode_key:
+	if key == KEY_P and allow_mode_key and DevGate.enabled():
 		# Consume P locally before the global cheat menu; other scenes keep their shortcut.
 		orientation_mode = Mode.PAPER if orientation_mode == Mode.BILLBOARD else Mode.BILLBOARD
 		_apply_mode()
@@ -62,10 +68,22 @@ func _process(delta: float) -> void:
 		if is_instance_valid(target):
 			var facing := target.global_position - position
 			if Vector2(facing.x, facing.z).length_squared() > 0.000001:
-				_target_yaw = atan2(facing.x, facing.z)
-	# Rotate only the visual around world Y; its height and the ground anchor stay untouched.
+				_target_yaw = atan2(facing.x, facing.z) + idle_yaw_offset
+	# Apply the turn to the sprite while keeping the ground anchor fixed.
 	var yaw := rotate_toward(sprite.global_rotation.y, _target_yaw, deg_to_rad(rotation_speed) * delta)
 	_set_visual_yaw(yaw)
+	var paper := sprite as PaperSprite
+	if paper and paper.has_paper_animation():
+		var speed := 0.0
+		if delta > 0.0 and movement.visitor.is_visible_in_tree() and movement.is_processing():
+			speed = direction.length() / delta
+		paper.update_paper_animation(delta, paper.facing_camera(camera), speed)
+
+
+func _on_movement_reset() -> void:
+	var paper := sprite as PaperSprite
+	if paper and paper.has_paper_animation():
+		_previous_position = movement.visitor.global_position
 
 
 func face_when_idle(target: Node3D) -> void:
@@ -74,13 +92,17 @@ func face_when_idle(target: Node3D) -> void:
 
 func _set_visual_yaw(yaw: float) -> void:
 	# Rebuild from the saved scale instead of accumulating basis decomposition error.
-	sprite.global_basis = Basis(Vector3.UP, yaw).scaled(_original_global_scale)
+	var visual_scale := _original_global_scale * Vector3(1.0, paper_height_scale, 1.0)
+	sprite.global_basis = Basis(Vector3.UP, yaw).scaled(visual_scale)
 
 
 func _apply_mode() -> void:
 	if orientation_mode == Mode.BILLBOARD:
 		sprite.billboard = _original_billboard
 		sprite.rotation = _original_rotation
+		var paper := sprite as PaperSprite
+		if paper and paper.has_paper_animation():
+			paper.reset_paper_animation()
 	else:
 		# Start at the fixed-Y billboard's current camera-facing angle to avoid a visual snap.
 		var facing := camera.global_basis.z

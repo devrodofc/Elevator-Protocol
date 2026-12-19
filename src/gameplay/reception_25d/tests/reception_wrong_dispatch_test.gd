@@ -50,7 +50,9 @@ func run() -> void:
 		id = session.current_visit_id
 		session.service_reached(id)
 		session.submit_decision(id, 999)
-		check(session.wrong_dispatches == 0, "Refusal never counts")
+		# D3-X-CONTAGEM: with errors allowed (3D game) a wrong refusal counts like a wrong floor.
+		check(session.wrong_dispatches == (1 if mode else 0),
+			"A wrong refusal counts only when routing errors are allowed")
 		session.start_dispatch_preview(day)
 		entry = session.request_next_visit(session.generation)
 		id = session.current_visit_id
@@ -68,34 +70,47 @@ func run() -> void:
 		check(session.wrong_dispatches == 0, "New day resets counter")
 	session.queue_free()
 
-	var scene = load(GAME).instantiate()
 	var args := OS.get_cmdline_user_args()
 	var selected_day := int(args[0]) if not args.is_empty() else 1
-	scene.test_day = selected_day
-	root.add_child(scene)
-	current_scene = scene
+	var scene: Node
+	if selected_day == 1:
+		var run: Node = root.get_node("CampaignRun")
+		var store := CampaignSaveStore.new("user://qa_wrong_dispatch_%d" % Time.get_ticks_usec())
+		var checkpoint: String = CampaignSaveStore.CHECKPOINTS[CampaignSaveStore.Format.FIRST_DAY_INDEX]
+		if store.create_campaign(1, true).error != OK \
+				or store.register_checkpoint(1, checkpoint).error != OK \
+				or run.continue_slot(1, store).error != OK:
+			check(false, "Open an isolated Day 1 campaign checkpoint")
+			quit(1)
+			return
+		await scene_changed
+		scene = current_scene
+	else:
+		scene = load(GAME).instantiate()
+		scene.test_day = selected_day
+		root.add_child(scene)
+		current_scene = scene
 	scene.story.set_process(false)
 	var rules := [0]
 	scene.rule_announced.connect(func(_rule): rules[0] += 1)
 	for count in [1, 2, 3]:
 		for frame in 12000:
-			if scene.desk.badge.available and scene.stage == scene.Stage.AT_SERVICE:
+			if scene.desk._can_choose() and scene.stage == scene.Stage.AT_SERVICE:
 				break
 			if frame % 3 == 0:
 				advance(scene)
 			await process_frame
 		check(scene.stage == scene.Stage.AT_SERVICE, "Visitor reaches service")
 		var entry: Dictionary = scene.session.current_entry
-		var wrong := -1
-		if validator.validar_decisao(
-			entry.visitor,
-			entry.dialogue,
-			wrong,
-			scene.session.day_number,
-			scene.session.active_rules,
-			entry
-		):
-			wrong = 6
+		# Day 1 disables S for common visits, so the wrong destination is a regular floor.
+		var wrong := 6
+		for candidate in [6, 5, 4, 3, 2, 1]:
+			wrong = candidate
+			if not validator.validar_decisao(
+				entry.visitor, entry.dialogue, wrong, scene.session.day_number,
+				scene.session.active_rules, entry
+			):
+				break
 		scene.desk.select_floor(wrong)
 		check(scene.session.wrong_dispatches == count - 1, "Selection alone does not count")
 		scene.desk.confirm_selection()
@@ -139,8 +154,73 @@ func run() -> void:
 	check(current_scene.get_instance_id() != original_id, "Last complaint page reloads scene")
 	check(current_scene.session.day_number == selected_day, "Same day restarted")
 	check(current_scene.session.wrong_dispatches == 0, "Retry resets counter")
+	if selected_day == 1:
+		await process_frame
+		check(current_scene.retrying and current_scene.story.guard != null,
+			"Day 1 retry keeps the announced sixth-floor rule and skips the opening")
+		var calls: Array = current_scene.story._calls
+		var call_milestones := calls.map(func(call: Dictionary): return call.at)
+		check(call_milestones == [1, 4], "Both authorization calls are scheduled again after retry")
+	check(
+		(
+			current_scene.watch.active_ride.is_empty()
+			and current_scene.watch.is_cabin_ready()
+			and current_scene.returns.is_idle()
+			and current_scene.returns.pending.is_empty()
+		),
+		"Retry starts with a free cabin and no pending ride or return"
+	)
+	await check_incorrect_refusal(validator, selected_day)
 	current_scene.queue_free()
 	current_scene = null
 	await process_frame
 	print("WRONG_DISPATCH_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
+
+
+func check_incorrect_refusal(validator: GDScript, selected_day: int) -> void:
+	var scene := current_scene
+	scene.story.set_process(false)
+	var deny: int = validator.DENY_ACTION
+	var visit_id := ""
+	var found_eligible := false
+	for frame in 12000:
+		if frame % 3 == 0:
+			advance(scene)
+		if scene.session.state == scene.session.State.SERVING and scene.visit_id != visit_id:
+			visit_id = scene.visit_id
+			var entry: Dictionary = scene.session.current_entry
+			var expected: int = validator.andar_esperado(
+				entry.visitor, entry.dialogue, selected_day, scene.session.active_rules, entry
+			)
+			if not entry.get("fixo", false) and expected != deny:
+				found_eligible = true
+				break
+			scene.desk.select_floor(expected)
+			scene.desk.confirm_selection()
+		await process_frame
+	check(found_eligible, "A visitor with a valid destination reaches the desk")
+	if not found_eligible:
+		return
+
+	var served: int = scene.session.served_count
+	var refusals: int = scene.story.day_result().report.refusals
+	var errors: int = scene.session.wrong_dispatches
+	var warnings: int = scene.story.warnings
+	scene.desk.select_floor(deny)
+	scene.desk.confirm_selection()
+	for frame in 12:
+		await process_frame
+	check(
+		scene.desk.result.get("floor_code") == deny and not scene.desk.result.get("correct", true),
+		"Desk confirms an incorrect refusal"
+	)
+	# D3-X-CONTAGEM: a wrong refusal is a normal routing error on every day (only the third restarts).
+	check(scene.session.wrong_dispatches == errors + 1 and scene.story.warnings == warnings,
+		"A wrong refusal counts as a single routing error")
+	check(scene.session.state != scene.session.State.FAILED and scene.stage != scene.Stage.FAILING,
+		"A single wrong refusal does not fail the day")
+	check(scene.session.served_count == served + 1
+		and scene.story.day_result().report.refusals == refusals,
+		"The incorrectly refused visitor is counted once, without a successful refusal")
+	check(scene.session.submit_decision(visit_id, deny).is_empty(), "Duplicate refusal rejected")

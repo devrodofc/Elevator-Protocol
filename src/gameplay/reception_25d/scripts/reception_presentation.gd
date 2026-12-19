@@ -18,7 +18,7 @@ const DAYS: Array[DayScheduleConfig] = [
 ]
 
 signal visit_reached_service(visit_id: String)
-## I4: the actor physically freed the passage (cabin closed or exit door closed), exactly once per visit.
+## I4: the actor physically freed the passage, exactly once per visit.
 signal visit_departed(visit_id: String)
 signal presentation_failed(reason: String)
 ## I5: emitted once the rule is active, i.e. after the last Space of Marta's speech.
@@ -27,7 +27,7 @@ signal rule_announced(rule: MartaRule)
 enum Stage {
 	IDLE, WAITING_FOR_DOOR, WALKING, AT_SERVICE, CANCELLED, UNSUPPORTED,
 	TO_CABIN, WAITING_FOR_CABIN, ENTERING_CABIN, TO_EXIT, EXITING, CLOSING_EXIT, FAILED, DAY_DONE,
-	MARTA, FAILING, CONCLUDING, LEAVING_SCENE,
+	MARTA, FAILING, CONCLUDING, LEAVING_SCENE, WAITING_FOR_QUEUE,
 }
 
 ## Day carried across reloads/transitions of this scene (I6). Null: use Test Day.
@@ -41,13 +41,24 @@ static var dia_em_andamento: DayScheduleConfig = null
 ## World-space dialogue without camera-facing rotation (final game only).
 @export var fixed_paper: bool = false
 
-@export_range(1, 3, 1) var test_day: int = 1
+@export_range(1, 4, 1) var test_day: int = 1
 @export_enum("Esquerda", "Direita") var initial_entrance: int = 0
 ## Roteiro v4.1 (G04): visitors enter by the left door and always leave by the right one. Off = the entrance
 ## they used is also their exit (I4 fixtures).
 @export var exit_right: bool = false
 ## Roteiro v4.1 (G06): cabin used by Marta (story characters use the farthest one). Empty = MartaActor default.
 @export var story_cabin: String = ""
+
+@export_group("Consultas no balcão")
+## Poses em metros, relativas à câmera. A distância se ajusta se a janela for estreita.
+@export var book_view_offset := Vector3(0, 0, -0.78)
+@export var clipboard_view_offset := Vector3(0, 0, -0.67)
+@export_range(0.05, 2.0, 0.01, "suffix:s") var book_open_seconds := 0.30
+@export_range(0.05, 2.0, 0.01, "suffix:s") var consultation_approach_seconds := 0.38
+@export_range(0.05, 2.0, 0.01, "suffix:s") var consultation_return_seconds := 0.30
+
+var _exit_approach: Marker3D
+var _corridor_passenger: Node3D
 
 @onready var session: Session = $ReceptionSession
 @onready var movement: Movement = $VisitorMovement
@@ -77,11 +88,12 @@ var _exit_door: Door
 var _exit_entrance: Marker3D
 var _issuing_route: bool = false
 var _incoming_transition: bool = false
-## Accepted correct result waiting for the badge to return before the actor leaves.
+## Accepted result waiting for physical departure.
 var _pending_result: Dictionary = {}
 
 
 func _ready() -> void:
+	Audio.silence_sfx(false)
 	MusicMenu.stop_music()
 	_incoming_transition = SceneTransition.is_busy()
 	actor.hide()
@@ -97,6 +109,9 @@ func _ready() -> void:
 		session.start_service_preview(day)
 	else:
 		session.start_arrival_preview(day)
+	if not session.agenda_error.is_empty():
+		_reject_day_plan()
+		return
 	_session_generation = session.generation
 	var side: String = "EntranceLeft" if initial_entrance == 0 else "EntranceRight"
 	_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
@@ -107,7 +122,7 @@ func _ready() -> void:
 	if _marta_mode():
 		_create_desk()
 		Dialogue.clear_dialogue() # nothing from the previous scene stays on screen
-		Audio.play_music(Audio.MUSICA_ERRADA if day.dia_numero >= 3 else Audio.MUSICA_GAMEPLAY)
+		Audio.play_track(Audio.track_for_day(day.dia_numero))
 		marta = MartaActor.new()
 		marta.name = "Marta"
 		if not story_cabin.is_empty():
@@ -131,10 +146,30 @@ func _first_day() -> DayScheduleConfig:
 	return DAYS[clampi(test_day, 1, 3) - 1]
 
 
+func is_closing_visit() -> bool:
+	return false
+
+
 func _set_exit() -> void:
 	var side: String = "EntranceRight" if exit_right else String(_door.name)
 	_exit_door = get_node("RoomViewport/Room/Entrances/" + side) as Door
 	_exit_entrance = get_node("RoomViewport/Room/VisitorPositions/" + side) as Marker3D
+	_exit_approach = (
+		$RoomViewport/Room/VisitorPositions/ExitFromDesk if exit_right else _exit_entrance
+	)
+
+
+## E2 and E3 share the aisle alongside the cabins. Each door keeps its own reservation.
+func begin_corridor_passage(passenger: Node3D) -> bool:
+	if is_instance_valid(_corridor_passenger) and _corridor_passenger != passenger:
+		return false
+	_corridor_passenger = passenger
+	return true
+
+
+func end_corridor_passage(passenger: Node3D) -> void:
+	if _corridor_passenger == passenger:
+		_corridor_passenger = null
 
 
 func _create_desk() -> void:
@@ -181,10 +216,7 @@ func _run_failure() -> void:
 		return
 	effects.fade_red()
 	# Same exit route as a refusal; its release finds the session FAILED and never calls the next visitor.
-	stage = Stage.TO_EXIT
-	orientation.face_when_idle(null)
-	_door.open()
-	_follow([$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _entrance])
+	_start_exit()
 	var retreat_z: float = ($RoomViewport/Room/ElevatorRoutes/RetreatPoint as Marker3D).global_position.z
 	while actor.visible and actor.global_position.z > retreat_z - 0.5:
 		await get_tree().process_frame
@@ -237,10 +269,10 @@ func _run_conclusion() -> void:
 	stage = Stage.LEAVING_SCENE
 	session.begin_transition()
 	SceneTransition.transition_to(scene_file_path if proximo else schedule.cena_final,
-		"Dia %d" % proximo.dia_numero if proximo else "")
+		tr("Dia %d") % proximo.dia_numero if proximo else "")
 
 
-## I5: the rule only becomes active after the last Space; the clipboard opens by itself while she leaves.
+## I5: the rule only becomes active after the last Space; the rule book opens by itself while she leaves.
 func _announce_rule(rule: MartaRule) -> void:
 	var generation: int = session.generation
 	stage = Stage.MARTA
@@ -261,7 +293,7 @@ func _announce_rule(rule: MartaRule) -> void:
 	_begin_visit()
 
 
-## Takes the next visit from the session and walks it in. Serial pilot: only after the previous one departed.
+## Takes the next visit only after the previous one departed or the story interval has ended.
 func _begin_visit() -> bool:
 	_run += 1
 	var entry: Dictionary = session.request_next_visit(_session_generation)
@@ -278,31 +310,60 @@ func _begin_visit() -> bool:
 		_reject_presentation("A agenda não forneceu uma visita para a prévia I2.")
 		return false
 	visit_id = session.current_visit_id
+	var waiting_actor := _take_waiting_actor(visit_id)
+	if waiting_actor:
+		_adopt_waiting_actor(waiting_actor)
 	actor.set_meta("visit_id", visit_id)
 	actor.set_meta("visit_entry", entry)
-	if not _apply_appearance(entry):
+	if not waiting_actor and not _apply_appearance(entry):
 		return false
 	if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
 		movement.arrived.disconnect(_arrival_callback)
 	_arrival_callback = _on_arrived.bind(_run, _session_generation, visit_id)
 	movement.arrived.connect(_arrival_callback)
-	_issuing_route = true
-	movement.reset_at(_door.spawn_point)
-	_issuing_route = false
 	orientation.face_when_idle(null)
-	actor.show()
+	if waiting_actor:
+		stage = Stage.WALKING
+		_follow([service_point])
+		return true
+	_issuing_route = true
+	movement.reset_at(_door.arrival_point())
+	_issuing_route = false
 	stage = Stage.WAITING_FOR_DOOR
-	_door.open()
+	if _door.begin_passage(actor):
+		actor.show()
 	return true
 
 
-func _apply_appearance(entry: Dictionary) -> bool:
+func _take_waiting_actor(_id: String) -> Node3D:
+	return null
+
+
+func _adopt_waiting_actor(waiting_actor: Node3D) -> void:
+	var previous := actor
+	if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
+		movement.arrived.disconnect(_arrival_callback)
+	movement.movement_reset.disconnect(_on_movement_reset)
+	movement.route_started.disconnect(_on_route_started)
+	actor = waiting_actor
+	visual = actor.get_node("TestVisitor")
+	movement = actor.get_node("Movement")
+	orientation = actor.get_node("Orientation")
+	movement.movement_reset.connect(_on_movement_reset)
+	movement.route_started.connect(_on_route_started)
+	desk.attach_actor(actor)
+	if previous != $RoomViewport/Room/VisitorGround:
+		previous.queue_free()
+
+
+func _apply_appearance(entry: Dictionary, sprite: VisitSprite = null) -> bool:
 	var data: VisitorData = entry["visitor"]
 	# The 2D renderer prioritizes data.cena. Never substitute a random sprite for it.
 	if data.cena != null:
 		_reject_presentation("I2 não apresenta cenas visuais 2D: " + data.cena.resource_path)
 		return false
-	if not visual.apply_visit_texture(entry.get("sprite")):
+	var target := sprite if sprite else visual
+	if not target.apply_visit_texture(entry.get("sprite")):
 		_reject_presentation("I2 requer uma textura de visita com pixels visíveis: " + data.resource_path)
 		return false
 	return true
@@ -319,15 +380,18 @@ func _process(_delta: float) -> void:
 	if session.generation != _session_generation or session.current_visit_id != visit_id:
 		cancel_preview()
 		return
-	if stage == Stage.WAITING_FOR_DOOR and _door.state == Door.State.OPEN:
+	if stage == Stage.WAITING_FOR_DOOR and _door.begin_passage(actor):
+		actor.show()
+		if _door.state != Door.State.OPEN:
+			return
 		var join_point: Marker3D = $RoomViewport/Room/VisitorPositions/QueueJoinPoint
 		var route: Array[Marker3D] = [_entrance, join_point, service_point]
 		stage = Stage.WALKING
 		_issuing_route = true
-		movement.start_from(_door.spawn_point, route)
+		movement.start_from(_door.arrival_point(), _door.arrival_route(route))
 		_issuing_route = false
 	if stage in [Stage.WALKING, Stage.AT_SERVICE] and _door.has_cleared_passage(actor.global_position):
-		_door.close()
+		_door.end_passage(actor)
 	_advance_departure()
 
 
@@ -335,7 +399,7 @@ func _process(_delta: float) -> void:
 func _advance_departure() -> void:
 	match stage:
 		Stage.AT_SERVICE:
-			if not _pending_result.is_empty() and not desk.transfer.collecting:
+			if not _pending_result.is_empty():
 				_start_departure()
 		Stage.TO_CABIN:
 			if _route_finished(cabin.get_node("ApproachPoint") as Marker3D):
@@ -352,21 +416,32 @@ func _advance_departure() -> void:
 				cabin.close()
 			# Closing started is not closing finished: wait for both the stop point and CLOSED.
 			if _route_finished(cabin.cabin_stop_point):
+				end_corridor_passage(actor)
 				orientation.face_when_idle(cabin.cabin_facing_target)
 				if cabin.state == Cabin.State.CLOSED:
 					_release()
 		Stage.TO_EXIT:
-			if _route_finished(_exit_entrance) and _exit_door.state == Door.State.OPEN:
+			if _route_finished(_exit_approach) and _exit_door.begin_passage(actor) \
+					and _exit_door.state == Door.State.OPEN:
 				stage = Stage.EXITING
-				_follow([_exit_door.spawn_point])
+				_follow(_exit_door.departure_route(_exit_entrance))
 		Stage.EXITING:
-			if _route_finished(_exit_door.spawn_point):
+			var reached_end := _route_finished(_exit_door.departure_point())
+			if _exit_door.exit_hidden:
+				_exit_door.update_departure(actor, reached_end)
+				if reached_end:
+					stage = Stage.CLOSING_EXIT
+			elif reached_end:
 				# Hidden in the vestibule before the leaves close, so they never close over the sprite.
 				actor.hide()
 				stage = Stage.CLOSING_EXIT
-				_exit_door.close()
+				_exit_door.end_passage(actor)
 		Stage.CLOSING_EXIT:
-			if _exit_door.state == Door.State.CLOSED:
+			if _exit_door.exit_hidden:
+				if _exit_door.update_departure(actor, true):
+					_exit_door.end_passage(actor)
+					_release()
+			elif _exit_door.state == Door.State.CLOSED or _exit_door.has_passage():
 				_release()
 
 
@@ -390,20 +465,37 @@ func _on_decision_processed(result: Dictionary) -> void:
 
 func _start_departure() -> void:
 	var refused: bool = _pending_result.floor_code == RuleValidator.DENY_ACTION
+	if exit_right and not refused and not begin_corridor_passage(actor):
+		return
 	_pending_result = {}
-	orientation.face_when_idle(null)
-	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
-	var route: Array[Marker3D] = []
 	if refused:
-		# Refused visitors leave through the exit door (their entrance without exit_right), never a cabin.
-		stage = Stage.TO_EXIT
+		_start_exit()
+		return
+	orientation.face_when_idle(null)
+	stage = Stage.TO_CABIN
+	var routes: Node3D = $RoomViewport/Room/ElevatorRoutes
+	_follow([
+		desk_retreat_point(),
+		routes.get_node("CorridorEntry"),
+		routes.get_node(PILOT_CABIN + "TurnPoint"),
+		cabin.get_node("ApproachPoint"),
+	])
+
+
+func desk_retreat_point() -> Marker3D:
+	return $RoomViewport/Room/ElevatorRoutes/RetreatPoint
+
+
+func _start_exit() -> void:
+	stage = Stage.TO_EXIT
+	orientation.face_when_idle(null)
+	if not exit_right:
 		_exit_door.open()
-		route = [$RoomViewport/Room/VisitorPositions/QueueJoinPoint as Marker3D, _exit_entrance]
-	else:
-		stage = Stage.TO_CABIN
-		route = [routes.get_node("RetreatPoint") as Marker3D, routes.get_node("CorridorEntry") as Marker3D,
-			routes.get_node(PILOT_CABIN + "TurnPoint") as Marker3D, cabin.get_node("ApproachPoint") as Marker3D]
-	_follow(route)
+	_follow(_exit_route())
+
+
+func _exit_route() -> Array[Marker3D]:
+	return [$RoomViewport/Room/VisitorPositions/QueueJoinPoint, _exit_approach]
 
 
 func _release() -> void:
@@ -462,6 +554,21 @@ func _on_route_started() -> void:
 		cancel_preview()
 
 
+func _reject_day_plan() -> void:
+	_reject_presentation(session.agenda_error)
+	var dialog := AcceptDialog.new()
+	dialog.name = "AgendaError"
+	dialog.title = "Agenda incompatível"
+	dialog.dialog_text = presentation_error
+	dialog.ok_button_text = "Voltar ao menu"
+	add_child(dialog)
+	var return_to_menu := func() -> void:
+		get_tree().change_scene_to_file(CampaignRun.URBAN_MENU_SCENE)
+	dialog.confirmed.connect(return_to_menu)
+	dialog.canceled.connect(return_to_menu)
+	dialog.popup_centered.call_deferred()
+
+
 func _reject_presentation(reason: String) -> void:
 	cancel_preview()
 	stage = Stage.UNSUPPORTED
@@ -476,14 +583,13 @@ func cancel_preview() -> void:
 		_run += 1
 		stage = Stage.CANCELLED
 	if is_instance_valid(movement):
-		movement.set_process(false)
 		if _arrival_callback.is_valid() and movement.arrived.is_connected(_arrival_callback):
 			movement.arrived.disconnect(_arrival_callback)
-	if is_instance_valid(actor):
-		actor.hide()
+	_cancel_visitor_movement()
+	_corridor_passenger = null
 	if is_instance_valid(_door):
 		_door.reset_closed()
-	if is_instance_valid(_exit_door):
+	if is_instance_valid(_exit_door) and _exit_door != _door:
 		_exit_door.reset_closed()
 	if is_instance_valid(cabin):
 		cabin.reset_closed()
@@ -496,5 +602,17 @@ func cancel_preview() -> void:
 		session.close()
 
 
+func _cancel_visitor_movement() -> void:
+	if is_instance_valid(movement):
+		movement.stop()
+	if is_instance_valid(actor):
+		actor.hide()
+		if is_instance_valid(_door):
+			_door.end_passage(actor)
+		if is_instance_valid(_exit_door):
+			_exit_door.end_passage(actor)
+
+
 func _exit_tree() -> void:
 	cancel_preview()
+	Audio.silence_sfx(false) # o silêncio de cena do apagão não passa para a próxima cena

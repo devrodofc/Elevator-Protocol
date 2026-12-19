@@ -1,7 +1,13 @@
 extends SceneTree
 ## Menu urbano real com arquivos de campanha criados em diretório temporário.
 
+enum Intro { AFTER_PROLOGUE, RESUMED }
+
+const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
+const Session = preload("res://src/gameplay/scripts/reception_session.gd")
 const URBAN := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
+const PROLOGUE := "res://src/gameplay/prologue/prologue.tscn"
+const TUTORIAL := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
 const SCRIPT := "res://tests/campaign_saves/urban_save_integration_test.gd"
 
 class PendingCleanupStore extends CampaignSaveStore:
@@ -19,6 +25,9 @@ var _failures := 0
 
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	call_deferred("_test")
 
 
@@ -60,8 +69,11 @@ func _test() -> void:
 	await process_frame
 	await _create_in_ui(1)
 	_check(DirAccess.make_dir_absolute(temp_save) == OK, "bloqueia o avanço do tutorial")
-	_key(KEY_ESCAPE)
-	var save_error := current_scene.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	var tutorial := current_scene
+	_check(_run().checkpoint == "tutorial" and tutorial.tutorial_mode,
+		"pular o Prólogo grava o checkpoint e começa o tutorial")
+	await _play_tutorial(Intro.AFTER_PROLOGUE)
+	var save_error := tutorial.get_node_or_null("CampaignSaveError") as ConfirmationDialog
 	_check(save_error != null, "avanço bloqueado oferece voltar ao menu")
 	if save_error == null:
 		_finish()
@@ -76,10 +88,34 @@ func _test() -> void:
 	_open_selection()
 	_select(1)
 	await scene_changed
-	var tutorial := current_scene
+	_check(DirAccess.make_dir_absolute(temp_save) == OK, "bloqueia o avanço do tutorial retomado")
+	tutorial = current_scene
 	_key(KEY_ESCAPE)
-	_check(current_scene == tutorial and _run().checkpoint == "day_1",
-		"tutorial grava Dia 1 na mesma cena")
+	_check(_run().checkpoint == "tutorial" and tutorial.tutorial_mode,
+		"retomar preserva o checkpoint e começa o tutorial")
+	await _play_tutorial(Intro.RESUMED)
+	save_error = tutorial.get_node_or_null("CampaignSaveError") as ConfirmationDialog
+	_check(save_error != null, "avanço bloqueado do tutorial retomado oferece voltar ao menu")
+	if save_error == null:
+		_finish()
+		return
+	save_error.canceled.emit()
+	await scene_changed
+	_check(current_scene.scene_file_path == URBAN and not _run().is_active()
+		and _bytes(1) == before, "cancelar de novo volta ao menu e preserva o tutorial")
+	_check(DirAccess.remove_absolute(temp_save) == OK, "restaura escrita antes de concluir")
+	await _bind_menu()
+	_open_selection()
+	_select(1)
+	await scene_changed
+	tutorial = current_scene
+	var viewport := tutorial.get_node("RoomViewport")
+	var camera := viewport.get_node("Room/ReceptionCamera")
+	await _play_tutorial(Intro.RESUMED)
+	_check(current_scene == tutorial and tutorial.get_node("RoomViewport") == viewport
+		and viewport.get_node("Room/ReceptionCamera") == camera and _run().checkpoint == "day_1",
+		"tutorial grava Dia 1 na mesma cena, viewport e câmera")
+	await _play_day_one_opening()
 	await _return_to_urban()
 	_open_selection()
 	_check(_caption(1) == "Dia 1", "reabertura lê o checkpoint real")
@@ -88,7 +124,12 @@ func _test() -> void:
 	_check(_run().slot == 1 and _run().checkpoint == "day_1"
 		and not current_scene.get("tutorial_mode"),
 		"Continuar abre diretamente o Dia 1")
-	_check(not root.get_node("MusicMenu").playing, "música do menu encerra ao continuar")
+	_check(
+		not root.get_node("MusicMenu").playing
+			and root.get_node("Audio").current_track() == root.get_node("Audio").TRACK_DIA1E2,
+		"música do menu encerra ao continuar (Dia 1 pede a sua faixa)"
+	)
+	await _play_day_one_opening()
 	await _return_to_urban()
 	for slot in [2, 3]:
 		_open_selection()
@@ -124,6 +165,84 @@ func _bind_menu() -> void:
 	_check(false, "menu terminou de carregar")
 
 
+func _play_tutorial(intro: Intro) -> void:
+	var game := current_scene
+	var narration: Array[String] = []
+	var speeches: Array[String] = []
+	var was_visible := false
+	var appearances := 0
+	var departures := 0
+	var started_at_desk := false
+	var boarded_e3 := false
+	var opened_entrance := false
+	var saved_early := false
+	var marta = game.marta
+	for frame in 3600:
+		var narration_text: String = game.hud.narration_label.text
+		if not narration_text.is_empty() and not narration.has(narration_text):
+			narration.append(narration_text)
+		var visible_now: bool = marta.ground.visible
+		if visible_now and not was_visible:
+			appearances += 1
+			started_at_desk = marta.ground.global_position.is_equal_approx(
+				game.service_point.global_position
+			) and not marta.movement.is_processing()
+		if was_visible and not visible_now:
+			departures += 1
+			boarded_e3 = marta.cabin.name == "Elevator03" \
+				and marta.is_in_cabin() \
+				and marta.passenger_id in marta.cabin.occupants
+		was_visible = visible_now
+		if not game.tutorial_mode or game.has_node("CampaignSaveError"):
+			break
+		opened_entrance = opened_entrance or game._door.has_passage()
+		saved_early = saved_early or _run().checkpoint != "tutorial"
+		if marta.paper.visible:
+			var line: String = "".join(marta.paper.dialogue._pages)
+			if not line.is_empty() and (speeches.is_empty() or speeches.back() != line):
+				speeches.append(line)
+		if frame % 8 == 0:
+			_key(KEY_SPACE)
+		await process_frame
+	match intro:
+		Intro.AFTER_PROLOGUE:
+			_check(narration.is_empty(), "depois do Prólogo não há narração provisória")
+		Intro.RESUMED:
+			_check(narration.is_empty(), "retomada do tutorial não repete a narração provisória")
+	# As duas primeiras falas já foram ditas pela Marta no Prólogo; a retomada abre a mesma variante.
+	var first_step := 2
+	var expected := Lines.TUTORIAL.slice(first_step).map(func(step): return step[1])
+	expected.append_array(Lines.DAY1_FAREWELL)
+	_check(speeches == expected, "Marta apresenta todas as falas e a despedida em ordem: %s" % [speeches])
+	_check(appearances == 1 and started_at_desk and not opened_entrance,
+		"Marta aparece uma vez, já parada diante do balcão, sem passar pela entrada")
+	_check(departures == 1 and boarded_e3 and marta.cabin.state == marta.cabin.State.CLOSED,
+		"Marta embarca uma vez no E3 e a cabine fecha antes de concluir o tutorial")
+	_check(not saved_early and game.find_child("BadgeRest", true, false) == null,
+		"tutorial não publica progresso antecipado nem repõe o crachá")
+
+
+func _play_day_one_opening() -> void:
+	var game := current_scene
+	var marta_reappeared := false
+	var godofredo_spoke := false
+	var queue_formed_during_intro := false
+	var first_service := false
+	for frame in 3600:
+		marta_reappeared = marta_reappeared or game.marta.ground.visible
+		if game.story.godofredo.paper.visible:
+			godofredo_spoke = true
+			queue_formed_during_intro = queue_formed_during_intro or game.waiting_line.front_is_ready()
+		if game.session.state == Session.State.SERVING:
+			first_service = true
+			break
+		if frame % 8 == 0:
+			_key(KEY_SPACE)
+		await process_frame
+	_check(not marta_reappeared and godofredo_spoke and queue_formed_during_intro and first_service,
+		"fila se forma durante a fala de Godofredo e primeiro atendimento começa sem reentrada de Marta")
+
+
 func _return_to_urban() -> void:
 	current_scene.get_node("Pause").go_to_main_menu()
 	await scene_changed
@@ -143,12 +262,27 @@ func _create_in_ui(slot: int) -> void:
 	panel.slot_requested.emit(slot % 3 + 1)
 	await scene_changed
 	var data: Dictionary = _store.load_slot(slot).data
-	_check(_run().slot == slot and data.checkpoint == "tutorial" and data.snapshots.size() == 2,
-		"slot %d abre tutorial com os dois snapshots publicados" % slot)
+	_check(current_scene.scene_file_path == PROLOGUE and _run().slot == slot
+		and data.checkpoint == "prologue" and data.snapshots.size() == 1,
+		"slot %d nasce no prólogo e abre o Prólogo" % slot)
 	_check(_store.load_slot(slot).data.day_results.is_empty(), "campanha nova sem histórico")
 	if slot == 1:
 		_check(_store.load_slot(2).status == CampaignSaveStore.Status.EMPTY,
 			"duplo acionamento e clique em outro slot não criam um segundo save")
+	for frame in 10:
+		await process_frame
+	_check(_run().slot == slot, "a campanha não é apagada ao entrar no Prólogo")
+	# PAUSA-2: Esc abre o menu de pausa; o pulo é o "Pular cena".
+	_key(KEY_ESCAPE)
+	current_scene.get_node("Pause").skip_button.pressed.emit()
+	for frame in 600:
+		if current_scene and current_scene.scene_file_path == TUTORIAL:
+			break
+		await process_frame
+	data = _store.load_slot(slot).data
+	_check(current_scene != null and current_scene.scene_file_path == TUTORIAL
+		and _run().slot == slot and data.checkpoint == "tutorial" and data.snapshots.size() == 2,
+		"slot %d abre tutorial com os dois snapshots publicados" % slot)
 
 
 func _delete_in_ui() -> void:
@@ -197,14 +331,33 @@ func _special_states() -> void:
 	await process_frame
 	_menu._store = _store
 	_check(_store.delete_slot(2).error == OK, "retoma limpeza do marcador")
-	_check(_store.create_campaign(2).error == OK, "prepara prólogo indisponível")
+	_check(_store.create_campaign(2).error == OK, "prepara save no prólogo")
+	_key(KEY_ESCAPE)
+	_open_selection()
+	_check(_caption(2) == "Prólogo" and _detail(2).is_empty(), "save no prólogo é jogável")
+	var prologue_bytes := _bytes(2)
+	_select(2)
+	await scene_changed
+	_check(current_scene.scene_file_path == PROLOGUE and _run().slot == 2
+		and _run().checkpoint == "prologue" and _bytes(2) == prologue_bytes,
+		"continuar um save no prólogo reabre o Prólogo")
+	change_scene_to_file(URBAN)
+	await scene_changed
+	_check(not _run().is_active() and _bytes(2) == prologue_bytes,
+		"sair do Prólogo libera o slot e preserva o save")
+	await _bind_menu()
+	_check(_store.delete_slot(2).error == OK and _store.create_campaign(2, true).error == OK,
+		"prepara etapa indisponível")
+	for day in range(1, 5):
+		var result := {} if day == 1 else {"day": day - 1}
+		_check(_store.register_checkpoint(2, "day_%d" % day, result).error == OK,
+			"avança o slot indisponível até o Dia %d" % day)
 	_write(1, "{")
 	_write(3, '{"version":2}')
-	_key(KEY_ESCAPE)
 	_open_selection()
 	_check(_caption(1) == "Tutorial" and _detail(1) == "Backup recuperado",
 		"backup jogável tem aviso no card")
-	_check(_caption(2) == "Prólogo" and _detail(2) == "Etapa indisponível"
+	_check(_caption(2) == "Dia 4" and _detail(2) == "Etapa indisponível"
 		and _caption(3) == "Versão incompatível", "distingue etapa indisponível e versão")
 	_select(2)
 	_select(3)
@@ -215,6 +368,9 @@ func _special_states() -> void:
 	_check(_run().slot == 1 and _run().checkpoint == "tutorial",
 		"continua usando checkpoint do backup")
 	await _return_to_urban()
+	# A criação pelo Prólogo faz duas gravações, então o slot já tem backup.
+	DirAccess.remove_absolute(_slot_path(3) + ".bak")
+	_check(not FileAccess.file_exists(_slot_path(3) + ".bak"), "prepara slot sem backup")
 	_write(3, "{")
 	_open_selection()
 	_check(_caption(3) == "Save corrompido", "corrupção sem backup aparece no card")

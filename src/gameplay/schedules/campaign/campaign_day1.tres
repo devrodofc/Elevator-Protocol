@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayScheduleConfig" format=3]
+[gd_resource type="Resource" script_class="DayScheduleConfig" format=3 uid="uid://cfuqipfijp2mq"]
 
 [ext_resource type="Script" uid="uid://30jqbkcb4q5" path="res://src/npcs/dialogue/npc_dialogue.gd" id="1_7wgci"]
 [ext_resource type="Script" uid="uid://c8k1xw7vuahns" path="res://src/npcs/resources/scripts/visitor_data.gd" id="1_ha2se"]
@@ -9,7 +9,7 @@
 [ext_resource type="Resource" uid="uid://cqu76s68bvugf" path="res://src/npcs/resources/Day1/common_npc_male1.tres" id="4_3djo4"]
 [ext_resource type="Resource" uid="uid://ylajsyngiss5" path="res://src/npcs/resources/Day1/common_npc_female1.tres" id="5_3djo4"]
 [ext_resource type="Script" uid="uid://dvpyfvnwc78bh" path="res://src/gameplay/scripts/marta_rule.gd" id="9_rule"]
-[ext_resource type="Resource" path="res://src/gameplay/schedules/campaign/campaign_day2.tres" id="10_dia2"]
+[ext_resource type="Resource" uid="uid://crpvaiyyov1k6" path="res://src/gameplay/schedules/campaign/campaign_day2.tres" id="10_dia2"]
 [ext_resource type="Resource" uid="uid://b5qa6blw8wptq" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4a.tres" id="d4a"]
 [ext_resource type="Resource" uid="uid://cruf2n81kiwg0" path="res://src/npcs/dialogue/dialoguesCommon/4 andar/common4b.tres" id="d4b"]
 [ext_resource type="Resource" uid="uid://g184fibsps7x" path="res://src/npcs/dialogue/dialoguesCommon/5 andar/common5a.tres" id="d5a"]
@@ -38,6 +38,7 @@
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
 repeticoes = 5
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_lucas"]
 script = ExtResource("1_7wgci")
@@ -55,13 +56,6 @@ alarme_bloqueado = true
 evento = "lucas_d1"
 fala_saida = "Valeu! É rapidinho."
 
-[sub_resource type="Resource" id="Regra_marketing"]
-script = ExtResource("9_rule")
-fala = "O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador."
-texto_prancheta = "Pediu o 4º andar? Negar acesso."
-andar_pedido = 4
-falas_caso = Array[ExtResource("1_7wgci")]([ExtResource("d4a"), ExtResource("d4b"), ExtResource("fc_common4c"), ExtResource("fc_common4d")])
-
 [sub_resource type="Resource" id="Regra_rh"]
 script = ExtResource("9_rule")
 fala = "O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada."
@@ -69,6 +63,13 @@ texto_prancheta = "Pediu o 2º andar? Mande para o 5º."
 andar_pedido = 2
 andar_destino = 5
 falas_caso = Array[ExtResource("1_7wgci")]([ExtResource("fc_common2a"), ExtResource("fc_common2b"), ExtResource("fc_common2c"), ExtResource("fc_common2d")])
+
+[sub_resource type="Resource" id="Regra_marketing"]
+script = ExtResource("9_rule")
+fala = "O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador."
+texto_prancheta = "Pediu o 4º andar? Negar acesso."
+andar_pedido = 4
+falas_caso = Array[ExtResource("1_7wgci")]([ExtResource("d4a"), ExtResource("d4b"), ExtResource("fc_common4c"), ExtResource("fc_common4d")])
 
 [sub_resource type="Resource" id="Lore_rogerio"]
 script = ExtResource("9_rule")
@@ -85,12 +86,35 @@ script = ExtResource("9_rule")
 fala = "E sorria de vez em quando! As câmeras gravam a recepção, e o seu Godofredo adora reclamar de cara feia."
 texto_prancheta = "Sorria. As câmeras gravam a recepção."
 
+[sub_resource type="Resource" id="Lore_elevador4"]
+script = ExtResource("9_rule")
+fala = "Se alguém perguntar pelo elevador 4, diga que está em manutenção. Nunca existiu elevador 4, mas o povo insiste."
+texto_prancheta = "Elevador 4? Está em manutenção."
+
+[sub_resource type="Resource" id="Lore_cafe"]
+script = ExtResource("9_rule")
+fala = "O café da recepção é só para funcionários. Se algum visitante pedir, diga que acabou. Acabou em 2019."
+texto_prancheta = "Café: acabou."
+
+[sub_resource type="Resource" id="Lore_planta"]
+script = ExtResource("9_rule")
+fala = "Não regue a planta do saguão. Ela é de plástico, mas o seu Godofredo ainda não percebeu."
+texto_prancheta = "Não regue a planta."
+
+[sub_resource type="Resource" id="Lore_relogio"]
+script = ExtResource("9_rule")
+fala = "O relógio da parede está atrasado. Não corrija. Ele sempre foi assim e a gente já se acostumou."
+texto_prancheta = "Não corrija o relógio."
+
 [resource]
 script = ExtResource("2_1agin")
 proximo_dia = ExtResource("10_dia2")
 regras_por_dia = 0
-regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras")])
+banco_ampliado = true
+regras_marta = Array[ExtResource("9_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Lore_rogerio"), SubResource("Lore_batidas"), SubResource("Lore_cameras"), SubResource("Lore_elevador4"), SubResource("Lore_cafe"), SubResource("Lore_planta"), SubResource("Lore_relogio")])
 marcos_regras = PackedInt32Array(1, 3)
+marcos_telefone = null
 pool_padrao = Array[ExtResource("1_ha2se")]([ExtResource("4_3djo4"), ExtResource("5_3djo4")])
 interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_lucas")])
+andares_do_dia = null
 falas_comuns = Array[ExtResource("1_7wgci")]([ExtResource("fc_common1a"), ExtResource("fc_common1b"), ExtResource("fc_common1c"), ExtResource("fc_common1d"), ExtResource("fc_common2a"), ExtResource("fc_common2b"), ExtResource("fc_common2c"), ExtResource("fc_common2d"), ExtResource("fc_common3a"), ExtResource("fc_common3b"), ExtResource("fc_common3c"), ExtResource("fc_common3d"), ExtResource("d4a"), ExtResource("d4b"), ExtResource("fc_common4c"), ExtResource("fc_common4d"), ExtResource("d5a"), ExtResource("d5b"), ExtResource("fc_common5c"), ExtResource("fc_common6a"), ExtResource("fc_common6b"), ExtResource("fc_common6c"), ExtResource("fc_common5d"), ExtResource("fc_common6d")])

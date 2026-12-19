@@ -2,6 +2,10 @@
 
 Os números abaixo são os mesmos do registro original. Os relatos descrevem o ambiente, o código e os dados da época. Compare os sintomas com o checkout e com os procedimentos de [testes](TESTING.md) antes de concluir que um incidente se repetiu.
 
+## Dependência da Sprint 41
+
+- **Tião no Dia 4.** O recurso PAPER `src/npcs/assets/tiao/states/sweeping/paper_animation.tres` reúne os quadros de varrição nas duas direções. Na Sprint 41, alternar entre a caminhada normal durante os deslocamentos e a sequência de varrição com Tião parado em pontos fora das rotas. Usar a identidade existente, fora da fila e dos contadores, sem diálogo, interação ou reserva permanente de passagem (D4-00).
+
 ## 18 incidentes do registro original
 
 1. **`@export var x: PackedStringArray = []` apaga dados no editor.**
@@ -92,14 +96,13 @@ Os números abaixo são os mesmos do registro original. Os relatos descrevem o a
   existe mas não está ligado.
 - Código/recursos sem uso: `phrase_set.gd` + `standard_phrases.tres` (frases padrão antigas),
   `src/npcs/level_day_config/day_config.gd` (`DayConfig`, substituído por `DayScheduleConfig`),
-  `src/npcs/resources/visitors/common_npc_male1.tres` (o usado é o de `Day1/`), ações `hack_level1/2`,
+  `src/npcs/resources/visitors/common_npc_male1.tres` (o usado é o de `Day1/`),
   arquivos `.bak` em `src/ui/menus/` e `autoload/cheat_menu/`.
 - `day2.tres` e `day3.tres` têm `andares_do_dia = null` (regravados pelo editor no commit 4c42c42). Funciona:
   ao carregar, o campo fica com o padrão 1–6 (conferido com `montar_dia()`).
 - Ao criar um dia novo, preencher `falas_comuns` (senão andares sem fala ficam sem visitante).
 - O tutorial destaca o "painel" e diz "escolher o andar no painel do elevador, ou negar o acesso";
   se a mecânica mudar, conferir `tutorial_intro.tres` no 2D e `story_lines.gd` no 3D.
-- Na HUD 2D, a prancheta de regras aberta cobre o crachá.
 - Os efeitos sonoros vieram baixos nos arquivos (ex.: `sucess` -46 dBFS de média, `passando_pagina` -61):
   se ficarem enterrados sob a música, subir `SFX_VOLUME_DB` (até ~+6) ou reexportar os arquivos.
 - **Campanha 3D em andamento (plano F0–F9):** os Dias 1 e 2 usam as agendas da campanha do

@@ -14,8 +14,7 @@ func _ready() -> void:
 	play_button.pressed.connect(_on_play_pressed)
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
-	Audio.stop_music() # voltando do jogo (pause → menu principal)
-	MusicMenu.play_if_stopped()
+	Audio.play_track(Audio.TRACK_MENU) # voltando do jogo (pause → menu principal): troca com fade
 	await Preferences.new().restore_once(get_tree())
 
 func _on_play_pressed() -> void:

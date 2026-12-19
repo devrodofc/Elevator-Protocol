@@ -49,13 +49,13 @@ func _test() -> bool:
 	var campaign_before := FileAccess.get_file_as_bytes(path)
 
 	_open_settings()
+	var vsync_before: int = _panel._vsync.selected
 	_edit_unconfirmed()
 	_check(not FileAccess.file_exists(_prefs.PATH),
 		"edições ainda não confirmadas ficam no formulário")
 	_back()
 	_open_settings()
-	_check(_panel._fps.get_selected_id() == _prefs.defaults_video().fps,
-		"reabrir descarta FPS pendente")
+	_check(_panel._vsync.selected == vsync_before, "reabrir descarta vídeo pendente")
 	_check(_panel._quality.get_selected_id() == _prefs.Quality.HIGH,
 		"reabrir descarta preset pendente")
 	_check(_grain().button_pressed, "reabrir descarta efeito pendente")
@@ -66,7 +66,7 @@ func _test() -> bool:
 		return false
 	var config := _read_config()
 	_check(config.get_value("meta", "version", 0) == 1, "formato de preferências v1")
-	_check(config.get_value("video", "fps", 0) == 45, "Aplicar confirma vídeo")
+	_check(config.has_section_key("video", "vsync"), "Aplicar confirma vídeo")
 	_check(config.get_value("graphics", "scale", 0) == 85, "Aplicar confirma preset")
 	_check(config.get_value("effects", "grain_enabled", true) == false, "Aplicar confirma efeito")
 	_check(root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA
@@ -81,7 +81,7 @@ func _test() -> bool:
 	config = _read_config()
 	_check(is_equal_approx(float(config.get_value("audio", "Music", 0)), 37.0),
 		"Voltar confirma áudio que ainda aguardava o timer")
-	_check(config.get_value("video", "fps", 0) == 45
+	_check(config.has_section_key("video", "vsync")
 		and config.get_value("graphics", "scale", 0) == 85
 		and not config.get_value("effects", "grain_enabled", true),
 		"gravação de áudio preserva vídeo, gráficos e efeitos")
@@ -124,17 +124,16 @@ func _reopen(mode: String) -> bool:
 		"--confirmed", "--backup":
 			var volume: float = 37.0 if mode == "--confirmed" else _prefs.defaults_audio().Music
 			_check(is_equal_approx(audio.Music, volume), "restaura o áudio da cópia selecionada")
-			_check(Engine.max_fps == 45 and _panel._fps.get_selected_id() == 45, "restaura FPS")
 			_check(graphics.scale == 85
 				and _panel._quality.get_selected_id() == _prefs.Quality.MEDIUM,
 				"restaura preset")
 			_check(not effects.grain_enabled and not _grain().button_pressed, "restaura efeito")
 		"--future":
-			_check(Engine.max_fps == _prefs.defaults_video().fps, "ignora configurações futuras")
+			_check(Engine.max_fps == _prefs.MAX_FPS, "ignora configurações futuras")
 			_check(_prefs.save() == ERR_UNAVAILABLE, "gravação protege preferência futura")
 		"--invalid-fields":
 			_check(is_equal_approx(audio.Music, 100.0), "volume numérico é limitado a 100%")
-			_check(Engine.max_fps == _prefs.defaults_video().fps, "FPS inválido usa padrão")
+			_check(Engine.max_fps == _prefs.MAX_FPS, "FPS salvo não é aplicado")
 			_check(graphics.scale == 100, "escala com tipo incorreto usa padrão")
 			_check(effects.grain_enabled and effects.grain_percent == 100, "efeito inválido usa padrão")
 		_:
@@ -172,9 +171,9 @@ func _back() -> void:
 
 
 func _edit_unconfirmed() -> void:
-	var fps: OptionButton = _panel._fps
-	fps.select(fps.get_item_index(45))
-	fps.item_selected.emit(fps.selected)
+	var vsync: OptionButton = _panel._vsync
+	vsync.select(1 - vsync.selected)
+	vsync.item_selected.emit(vsync.selected)
 	var quality: OptionButton = _panel._quality
 	quality.select(quality.get_item_index(_prefs.Quality.MEDIUM))
 	quality.item_selected.emit(quality.selected)

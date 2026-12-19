@@ -27,7 +27,7 @@ func add_rule(text: String) -> void:
 	_rules.append(text)
 	var linhas: PackedStringArray = []
 	for regra in _rules:
-		linhas.append("• " + regra)
+		linhas.append("• " + tr(regra))
 	%RulesText.text = "\n".join(linhas)
 
 

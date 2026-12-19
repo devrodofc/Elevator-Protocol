@@ -1,12 +1,17 @@
 extends SceneTree
 ## Real I3 objects, physics, modal input and session decisions. No fixture rewrites.
+const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
 const SCENE = "res://src/gameplay/reception_25d/tests/reception_service_fixture.tscn"
 const Session = preload("res://src/gameplay/scripts/reception_session.gd")
+const PhoneRule = preload("res://src/gameplay/scripts/phone_rule.gd")
 const Validator = preload("res://src/shared/scripts/rule_validator.gd")
 var checks: int = 0
 var failures: int = 0
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	create_timer(600).timeout.connect(func(): quit(1))
 	call_deferred("_run")
 
@@ -78,6 +83,7 @@ func _run() -> void:
 	await _session_contract()
 	for day in [1, 2, 3]:
 		seed(4200 + day)
+		var remaining_visits := 11 if day == 3 else 6
 		var scene = load(SCENE).instantiate()
 		scene.enable_departure = false
 		scene.test_day = day
@@ -85,16 +91,15 @@ func _run() -> void:
 		root.add_child(scene)
 		var desk = scene.get_node("DeskService")
 		var entry: Dictionary = scene.session.current_entry
-		check(not desk.badge.available and not desk.confirm.available, "No badge/panel input before arrival")
+		check(not desk._can_choose() and not desk.confirm.available, "No panel input before arrival")
 		check(desk.result.is_empty() and scene.session.active_rules.is_empty(), "Empty rules and no result at startup")
-		await until(func(): return desk.transfer.delivering)
-		check(not desk.badge.available and desk.badge.visible, "Badge cannot be clicked in flight")
+		await until(func(): return desk._can_choose())
+		check(not entry.has("cracha") and scene.find_child("BadgeRest", true, false) == null,
+			"Service starts without badge data or a badge object")
 		check(desk.paper.visible and not root.get_node("Dialogue").visible, "Only PAPER dialogue visible")
 		check(desk.paper.dialogue._name_label.text == entry.nome, "Real visitor name")
 		check(" ".join(desk.paper.dialogue._pages) == entry.dialogue.texto, "Real snapshot speech with original pagination")
 		check(desk.paper.paper.billboard == BaseMaterial3D.BILLBOARD_ENABLED, "Paper remains readable independently of NPC yaw")
-		await until(func(): return desk.badge.available)
-		check(desk.badge.global_position.is_equal_approx(desk.transfer.target.global_position), "Badge rests on configured marker")
 		check(not scene.movement.is_processing() and scene.actor.global_position.is_equal_approx(scene.service_point.global_position), "Visitor remains at counter")
 		if day == 1:
 			await _interaction_checks(scene, desk, entry)
@@ -109,12 +114,8 @@ func _run() -> void:
 		await frames(15)
 		check(not desk.result.is_empty() and desk.result.floor_code == code, "Result available for I4")
 		check(desk.result.correct == Validator.validar_decisao(entry.visitor, entry.dialogue, code, day, []), "Correct/incorrect outcome from shared validator")
-		check(not desk.badge.available and not desk.paper.visible, "Confirmation closes speech and disables badge")
-		await frames(80)
-		check(not desk.badge.visible and not desk.transfer.collecting, "Badge collected exactly once")
-		desk._open("badge")
-		check(desk.modal.kind.is_empty(), "Collected badge cannot reopen")
-		check(scene.session.served_count == 0 and scene.session.queue_data.size() == 6 and scene.session.current_entry == snapshot_before, "No count, clear, next visitor, or artificial completion")
+		check(not desk.paper.visible and not desk._can_choose(), "Confirmation closes speech and disables the panel")
+		check(scene.session.served_count == 0 and scene.session.queue_data.size() == remaining_visits and scene.session.current_entry == snapshot_before, "No count, clear, next visitor, or artificial completion")
 		check(scene.actor.global_position == position_before and not scene.movement.is_processing(), "No physical departure after result")
 		for elevator in scene.get_node("RoomViewport/Room/Elevators").get_children():
 			check(elevator.state == 0, "No cabin opens after decision")
@@ -122,11 +123,61 @@ func _run() -> void:
 		scene.queue_free()
 		await frames(2)
 	await _cancel_checks()
+	for language in ["pt_BR", "en"]:
+		TranslationServer.set_locale(language)
+		for day in [3, 4]:
+			await _book_scroll(day, language)
+	TranslationServer.set_locale("pt_BR")
 	print("I3_DESK_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)
 
+func _book_scroll(day: int, language: String) -> void:
+	var scene: Node = load(SCENE).instantiate()
+	scene.enable_departure = false
+	scene.test_day = day
+	root.add_child(scene)
+	var desk: Node = scene.get_node("DeskService")
+	for rule: MartaRule in scene.session.schedule_config.regras_marta:
+		scene.session.add_extra_rule(rule)
+	var guard := PhoneRule.guarda(
+		"6º andar: autorização nominal de Marta → Subsolo. Sem autorização: negar." if day == 4
+		else "6º andar: só sobe quem o Godofredo ligar avisando. Os outros: negar."
+	)
+	scene.session.add_extra_rule(guard)
+	var extra := MartaRule.new()
+	extra.texto_prancheta = (tr("Nenhuma instrução registrada.") + " ").repeat(36).strip_edges()
+	scene.session.add_extra_rule(extra)
+	desk._open("book")
+	await frames(35)
+	var page: RichTextLabel = desk.modal.left_page
+	var bar := page.get_v_scroll_bar()
+	var model: Node3D = desk.book.visual_root
+	var scroll := InputEventMouseButton.new()
+	scroll.position = screen_point(scene, model.to_global(Vector3(-0.2, 0.04, 0)))
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scroll.pressed = true
+	var title := "%s · Dia %d" % [language, day]
+	check(page.get_content_height() > page.size.y and tr(guard.texto_prancheta) in page.get_parsed_text(),
+		title + " includes the permanent rule and overflowing rule text")
+	for step in 40:
+		root.push_input(scroll, true)
+	await frames(2)
+	check(bar.value > 0 and is_equal_approx(bar.value, bar.max_value - bar.page)
+		and page.get_parsed_text().contains(extra.texto_prancheta), title + " can reach the last line")
+	check(desk.modal.right_page.get_v_scroll_bar().value == 0 and desk.selected_floor == 0,
+		title + " keeps scrolling local to the rules page")
+	desk.modal.close(true)
+	desk._open("book")
+	await frames(30)
+	check(bar.value == 0, title + " reopens at the start of the rules")
+	scene.queue_free()
+	await frames(2)
+
+
 func _interaction_checks(scene, desk, entry: Dictionary) -> void:
+	var clipboard_rest: Transform3D = desk.clipboard.visual_root.transform
 	var picker = desk.picker
+	check(is_equal_approx(desk.modal.hinge.rotation.z, -PI), "Book rests closed")
 	var view: Sprite2D = scene.get_node("RoomView")
 	var original_transform := view.transform
 	var sample := Vector2(123, 81)
@@ -152,7 +203,7 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	await frames(2)
 	for yaw in [-0.3, 0.0, 0.3]:
 		picker.camera.rotation.y = yaw
-		check(picker.pick(screen_point(scene, desk.badge.global_position)) == desk.badge, "Picking follows horizontal camera yaw")
+		check(picker.pick(screen_point(scene, desk.book.global_position)) == desk.book, "Picking follows horizontal camera yaw")
 	picker.camera.rotation.y = 0
 	for code in desk.buttons:
 		check(picker.pick(screen_point(scene, desk.buttons[code].global_position)) == desk.buttons[code], "Independent ray region for every floor")
@@ -167,11 +218,14 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	# Disable automatic hover for deterministic material/Tween observations; pick remains real physics.
 	picker.set_physics_process(false)
 	await physics_frame
-	for item in [desk.badge, desk.book, desk.clipboard]:
+	for item in [desk.book, desk.clipboard]:
 		var point := screen_point(scene, item.global_position)
 		check(picker.pick(point) == item, "Real ray hits nearest desk object")
 		item.set_hover(true)
 		await frames(20)
+		check(item.visual_root.position.is_equal_approx(Vector3.ZERO), "Hover never lifts either object")
+		if item == desk.book:
+			check(is_zero_approx(desk.modal.hinge.rotation.z), "Book opens on its hinge on hover")
 		var initial: float = item.glow
 		await frames(35)
 		check(item.glow != initial and item.glow > 0, "Continuous gentle pulse")
@@ -187,20 +241,19 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 		desk.clipboard.set_hover(false)
 		await frames(2)
 	await frames(20)
-	check(desk.clipboard.visual_root.position.is_equal_approx(Vector3.ZERO), "Interrupted slides do not accumulate")
+	check(desk.clipboard.visual_root.position.is_equal_approx(Vector3.ZERO), "Interrupted hovers keep the clipboard at rest")
 	desk.clipboard.set_hover(true)
 	await frames(25)
-	check(desk.clipboard.visual_root.position.is_equal_approx(desk.clipboard.slide_offset), "Clipboard slides in local desk coordinates")
+	check(desk.clipboard.visual_root.transform.is_equal_approx(clipboard_rest),
+		"Clipboard stays flat and still under sustained hover")
+	check(is_equal_approx(desk.modal.hinge.rotation.z, -PI), "Book closes when hover ends")
 	desk.clipboard.set_hover(false)
 	picker.set_physics_process(true)
 	# Actual mouse input -> physics query -> modal.
-	click(screen_point(scene, desk.badge.global_position))
+	click(screen_point(scene, desk.book.global_position))
 	await frames(4)
-	check(desk.modal.kind == "badge" and picker.blocked, "Raycast click opens one blocking modal")
-	check(desk.modal.get_viewport() == root and desk.modal.badge._photo.texture == entry.sprite, "Badge main viewport and matching physical sprite")
-	check(desk.modal.badge._name.text == entry.nome and desk.modal.badge._age.text == str(entry.cracha.idade), "Frozen badge data")
-	check(desk.modal.badge._sex.text == entry.cracha.sexo and desk.modal.badge._occupation.text == entry.cracha.ocupacao, "Real sex and occupation")
-	check(desk.modal.badge.get_node("Card/CardBackground").texture.resource_path.ends_with("cracha_ab_semnada.png"), "Exact original badge art")
+	check(desk.modal.kind == "book" and picker.blocked, "Raycast click opens one blocking modal")
+	check(desk.modal.get_viewport() == root, "Consultation stays in the main viewport")
 	var camera: Camera3D = picker.camera
 	var camera_before := camera.transform
 	key(KEY_F)
@@ -216,21 +269,84 @@ func _interaction_checks(scene, desk, entry: Dictionary) -> void:
 	click(Vector2(4, 4))
 	await frames(4)
 	check(desk.modal.kind.is_empty() and not picker.blocked and camera.process_mode != Node.PROCESS_MODE_DISABLED, "Outside click closes without passing through and restores camera")
-	desk._open("badge")
-	check(desk.modal.badge._name.text == entry.nome and scene.session.current_entry == entry, "Reopening never rerolls snapshot")
+	desk._open("book")
+	check(desk.modal.kind == "book" and scene.session.current_entry == entry, "Reopening never rerolls snapshot")
 	key(KEY_ESCAPE)
 	check(desk.modal.kind.is_empty(), "Escape closes inspection")
 	desk._open("book")
-	var directory: CompanyDirectory = desk.modal.book.directory
-	for i in desk.modal.book.page_count():
-		for column in desk.modal.book._columns:
-			check(column.get_node("Description").text.is_empty() and not column.get_node("Description").visible, "2.5D never exposes detailed descriptions")
-		desk.modal.book.next_page()
-	check(desk.modal.book._page == 0 and not directory.empresas[0].descricao.is_empty(), "Original cyclic pages and unmodified directory")
-	desk.modal.close()
-	desk._open("rules")
-	check(desk.modal.rules._rules.is_empty() and desk.modal.rules.get_node("RulesText").text == "Nenhuma regra extra.", "No fictitious Marta rules")
-	desk.modal.close()
+	var floor_text: String = desk.modal.floors.get_parsed_text()
+	var floor_lines := PackedStringArray([
+		"ANDARES",
+		"6º andar — Presidência / Diretoria Executiva",
+		"5º andar — Arquivo Morto & Pesquisa Avançada",
+		"4º andar — Marketing & Relações Públicas",
+		"3º andar — Tecnologia & Desenvolvimento",
+		"2º andar — Recursos Humanos & Contabilidade",
+		"1º andar — Refeitório",
+		"Subsolo",
+	])
+	check(floor_text.split("\n", false) == floor_lines, "Clipboard shows only the fixed directory, in descending floor order")
+	check(desk.modal.floors.get_content_height() <= desk.modal.floors.size.y,
+		"All floors fit on the physical sheet (%s / %s)" % [
+			desk.modal.floors.get_content_height(), desk.modal.floors.size.y])
+	check(entry.nome in desk.modal.right_page.get_parsed_text(), "Current visitor is on the right page")
+	var guard := PhoneRule.guarda("6º andar: autorização de Godofredo.")
+	scene.session.add_extra_rule(guard)
+	scene.session.add_extra_rule(PhoneRule.convidado(guard, "Visitante de Teste", ""))
+	var extra := MartaRule.new()
+	extra.texto_prancheta = "Regra temporária de teste."
+	scene.session.add_extra_rule(extra)
+	await frames(30)
+	var enlarged: Node3D = desk.book.visual_root
+	check(enlarged.global_position.distance_to(camera.global_position) < 1.0
+		and is_zero_approx(desk.modal.hinge.rotation.z), "The open book moves to the camera")
+	check(guard.texto_prancheta in desk.modal.left_page.get_parsed_text()
+		and extra.texto_prancheta in desk.modal.left_page.get_parsed_text()
+		and "Visitante de Teste" in desk.modal.right_page.get_parsed_text(),
+		"An open book updates both pages from active rules and authorized visitors")
+	var center: Vector2 = picker.main_position(camera.unproject_position(enlarged.global_position))
+	click(center)
+	await frames(2)
+	check(desk.modal.kind == "book" and desk.selected_floor == 0, "Clicks on the paper stay in the consultation")
+	extra.texto_prancheta = ("Regra longa de teste. ").repeat(36)
+	await frames(3)
+	var scroll := InputEventMouseButton.new()
+	scroll.position = picker.main_position(camera.unproject_position(
+		enlarged.to_global(Vector3(-0.2, 0.04, 0))))
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scroll.pressed = true
+	root.push_input(scroll, true)
+	check(desk.modal.left_page.get_v_scroll_bar().value > 0
+		and extra.texto_prancheta in desk.modal.left_page.get_parsed_text(),
+		"Overflow stays available by scrolling the physical page")
+	var close_uv: Vector2 = desk.modal.close_mark.get_rect().get_center() / Vector2(450, 700)
+	var close_offset := (close_uv - Vector2(0.5, 0.5)) * Models.BOOK_PAGE_SIZE
+	var close_world := enlarged.to_global(Models.BOOK_RIGHT_PAGE_CENTER
+		+ Vector3(close_offset.x, 0, close_offset.y))
+	var close_point: Vector2 = picker.main_position(camera.unproject_position(close_world))
+	check(desk.modal.close_mark.get_theme_color("font_color") == Color.BLACK, "X is black at rest")
+	var motion := InputEventMouseMotion.new()
+	motion.position = close_point
+	root.push_input(motion, true)
+	await frames(2)
+	check(desk.modal.close_mark.get_theme_color("font_color") == Color("#FFD700"),
+		"X turns gold on hover")
+	click(close_point)
+	await frames(42)
+	check(desk.modal.kind.is_empty() and enlarged.transform.is_equal_approx(Transform3D.IDENTITY)
+		and is_equal_approx(desk.modal.hinge.rotation.z, -PI), "X closes and the book returns and folds")
+	click(screen_point(scene, desk.clipboard.global_position))
+	await frames(30)
+	check(desk.modal.kind == "clipboard" and desk.clipboard.visual_root.position.length() > 0.1,
+		"Clipboard opens through a real ray click and approaches the camera")
+	check(desk.modal.floors.get_parsed_text() == floor_text, "Rules never change the clipboard")
+	var panel_point := screen_point(scene, desk.buttons[1].global_position)
+	check(desk.modal._paper_hit(panel_point) == null, "A floor button is visible beyond the clipboard")
+	click(panel_point)
+	await frames(25)
+	check(desk.modal.kind.is_empty() and desk.selected_floor == 0
+		and desk.clipboard.visual_root.transform.is_equal_approx(clipboard_rest),
+		"Outside click returns the clipboard without activating the panel")
 	key(KEY_F)
 	check(scene.get_node("DebugFreeCamera").active, "Free exploration still available outside modal")
 	desk._open("book")
@@ -266,12 +382,12 @@ func _cancel_checks() -> void:
 	scene.enable_departure = false
 	root.add_child(scene)
 	var desk = scene.get_node("DeskService")
-	await until(func(): return desk.badge.available)
+	await until(func(): return desk._can_choose())
 	desk.select_floor(1)
 	desk.confirm_selection()
 	scene.cancel_preview()
 	await frames(20)
-	check(desk.result.is_empty() and not desk.badge.visible, "Cancellation invalidates pending confirmation and badge Tween")
+	check(desk.result.is_empty() and not desk.confirm.available, "Cancellation invalidates pending confirmation")
 	check(not desk.paper.visible and desk.modal.kind.is_empty(), "Cancellation cleans dialogue and modals")
 	scene.queue_free()
 	await frames(3)
@@ -280,8 +396,8 @@ func _cancel_checks() -> void:
 	replacement.enable_departure = false
 	root.add_child(replacement)
 	var next_desk = replacement.get_node("DeskService")
-	await until(func(): return next_desk.badge.available)
-	next_desk._open("badge")
+	await until(func(): return next_desk._can_choose())
+	next_desk._open("book")
 	var old_camera: WeakRef = weakref(next_desk.picker.camera)
 	replacement.queue_free()
 	await frames(3)

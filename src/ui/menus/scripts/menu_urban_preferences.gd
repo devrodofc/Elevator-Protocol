@@ -9,7 +9,11 @@ const PATH := "user://menu_preferences.cfg"
 const BACKUP := PATH + ".bak"
 const VERSION := 1
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
-const FPS_LIMITS: Array[int] = [0, 30, 45, 60, 90, 120, 144, 165, 240]
+## Versão da escala dos sliders Geral e SFX. Sem a chave, o valor salvo é da escala antiga.
+const AUDIO_GAIN_VERSION := 2
+## Limite fixo, sem controle no menu: 0 (sem limite), o padrão da Godot que o projeto não altera.
+## Um "video/fps" salvo por versões anteriores não é aplicado.
+const MAX_FPS := 0
 const GRAPHICS_OPTIONS := {
 	"shadows": {Quality.LOW: "Baixa", Quality.MEDIUM: "Média", Quality.HIGH: "Alta"},
 	"antialiasing": {
@@ -62,10 +66,24 @@ func _load_config() -> ConfigFile:
 		config.clear()
 		if config.load(BACKUP) != OK or config.get_value("meta", "version", 0) != VERSION:
 			config.clear()
+	_migrate_audio(config)
 	return config
 
 
+static func _migrate_audio(config: ConfigFile) -> void:
+	if not config.has_section("audio") or config.has_section_key("audio", "gain_version"):
+		return
+	for bus: StringName in Audio.GAIN_BUSES:
+		if not config.has_section_key("audio", bus):
+			continue
+		var stored: Variant = config.get_value("audio", bus)
+		if (stored is float or stored is int) and is_finite(float(stored)):
+			config.set_value("audio", bus, clampf(float(stored), 0.0, 100.0) / Audio.MAX_GAIN)
+	config.set_value("audio", "gain_version", AUDIO_GAIN_VERSION)
+
+
 func restore(tree: SceneTree) -> void:
+	Engine.max_fps = MAX_FPS
 	var config := _load_config()
 	if _graphics.is_empty():
 		_read_graphics_config(config)
@@ -86,15 +104,12 @@ func restore(tree: SceneTree) -> void:
 	var fullscreen: Variant = config.get_value("video", "fullscreen", video.fullscreen)
 	var size: Variant = config.get_value("video", "size", video.size)
 	var vsync: Variant = config.get_value("video", "vsync", video.vsync)
-	var fps: Variant = config.get_value("video", "fps", video.fps)
 	if fullscreen is bool:
 		video.fullscreen = fullscreen
 	if size is Vector2i and size.x >= 640 and size.y >= 360:
 		video.size = fit_size(size)
 	if vsync is int and vsync in [DisplayServer.VSYNC_DISABLED, DisplayServer.VSYNC_ENABLED]:
 		video.vsync = vsync
-	if fps is int and FPS_LIMITS.has(fps):
-		video.fps = fps
 	var previous := read_video()
 	if not await apply_video(tree, video):
 		await apply_video(tree, previous, true)
@@ -109,11 +124,14 @@ func save(
 	if newer_file:
 		return ERR_UNAVAILABLE
 	config.set_value("meta", "version", VERSION)
+	config.set_value("audio", "gain_version", AUDIO_GAIN_VERSION)
+	if config.has_section_key("video", "fps"):
+		config.erase_section_key("video", "fps")
 	var audio := read_audio()
 	for bus in BUSES:
 		config.set_value("audio", bus, audio[bus])
 	if not confirmed_video.is_empty():
-		for key in ["fullscreen", "size", "vsync", "fps"]:
+		for key in ["fullscreen", "size", "vsync"]:
 			config.set_value("video", key, confirmed_video[key])
 	if not confirmed_graphics.is_empty():
 		for key in confirmed_graphics:
@@ -269,7 +287,6 @@ func read_video() -> Dictionary:
 		"fullscreen": fullscreen,
 		"size": size,
 		"vsync": DisplayServer.window_get_vsync_mode(),
-		"fps": Engine.max_fps,
 		"position": DisplayServer.window_get_position(),
 	}
 
@@ -277,7 +294,7 @@ func read_video() -> Dictionary:
 func apply_video(tree: SceneTree, video: Dictionary, restore_position := false) -> bool:
 	var requested := fit_size(video.size)
 	if DisplayServer.get_name() == "headless":
-		Engine.max_fps = video.fps
+		Engine.max_fps = MAX_FPS
 		windowed_size = requested
 		return true
 	var applied := true
@@ -294,13 +311,13 @@ func apply_video(tree: SceneTree, video: Dictionary, restore_position := false) 
 		DisplayServer.window_set_vsync_mode(video.vsync)
 		# O renderer pode negociar outro modo ao recriar a swapchain.
 		await tree.create_timer(0.15, true).timeout
-	Engine.max_fps = video.fps
+	Engine.max_fps = MAX_FPS
 	windowed_size = requested if video.fullscreen else DisplayServer.window_get_size()
 	if restore_position and not video.fullscreen and DisplayServer.get_name() != "Wayland":
 		var screen := DisplayMode.usable_rect()
 		var max_position := (screen.end - requested).max(screen.position)
 		tree.root.position = video.position.clamp(screen.position, max_position)
-	return Engine.max_fps == int(video.fps)
+	return true
 
 
 static func available_sizes(current: Vector2i) -> Array[Vector2i]:
@@ -338,7 +355,6 @@ static func defaults_video() -> Dictionary:
 			ProjectSettings.get_setting("display/window/size/window_height_override", 720)
 		)),
 		"vsync": ProjectSettings.get_setting("display/window/vsync/vsync_mode", 1),
-		"fps": ProjectSettings.get_setting("application/run/max_fps", 0),
 	}
 
 
@@ -349,10 +365,8 @@ static func defaults_audio() -> Dictionary:
 static func read_audio() -> Dictionary:
 	var audio := defaults_audio()
 	for bus in BUSES:
-		var index := AudioServer.get_bus_index(bus)
-		if index >= 0:
-			var volume := AudioServer.get_bus_volume_linear(index) * 100.0
-			audio[bus] = 0.0 if AudioServer.is_bus_mute(index) else clampf(volume, 0.0, 100.0)
+		if AudioServer.get_bus_index(bus) >= 0:
+			audio[bus] = Audio.bus_percent(bus)
 	return audio
 
 
@@ -362,9 +376,4 @@ static func apply_audio(audio: Dictionary) -> void:
 
 
 static func apply_bus_volume(bus: StringName, percent: float) -> void:
-	var index := AudioServer.get_bus_index(bus)
-	if index < 0:
-		return
-	AudioServer.set_bus_mute(index, percent <= 0.0)
-	if percent > 0.0:
-		AudioServer.set_bus_volume_linear(index, percent / 100.0)
+	Audio.set_bus_percent(bus, percent)

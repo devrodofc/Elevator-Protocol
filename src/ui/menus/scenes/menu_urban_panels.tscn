@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/menus/scripts/menu_urban_panels.gd" id="1_panels"]
+[ext_resource type="Script" path="res://src/ui/menus/scripts/controls_reference.gd" id="2_controls"]
 
 [ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_left.png" id="icon_mouse_left"]
 [ext_resource type="Texture2D" path="res://src/shared/ui/icons/controls/mouse_look_left.png" id="icon_mouse_look_left"]
@@ -18,9 +19,7 @@
 
 [ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/rodrigo.png" id="portrait_rodrigo"]
 [ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/gustavo.png" id="portrait_gustavo"]
-[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/daniel.png" id="portrait_daniel"]
 [ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/clara.png" id="portrait_clara"]
-[ext_resource type="Texture2D" path="res://src/ui/menus/assets/credits/mari.png" id="portrait_mari"]
 
 [ext_resource type="Texture2D" path="res://src/ui/menus/assets/qr_code_beige.png" id="team_qr"]
 
@@ -34,18 +33,8 @@ atlas = ExtResource("portrait_gustavo")
 region = Rect2(40, 0, 160, 256)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Portrait_daniel"]
-atlas = ExtResource("portrait_daniel")
-region = Rect2(40, 0, 160, 256)
-filter_clip = true
-
 [sub_resource type="AtlasTexture" id="Portrait_clara"]
 atlas = ExtResource("portrait_clara")
-region = Rect2(40, 0, 160, 256)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Portrait_mari"]
-atlas = ExtResource("portrait_mari")
 region = Rect2(40, 0, 160, 256)
 filter_clip = true
 
@@ -239,17 +228,18 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 
-[node name="FPS" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
+[node name="Language" type="HBoxContainer" parent="Settings/Content/Tabs/Vídeo/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/FPS"]
+[node name="Name" type="Label" parent="Settings/Content/Tabs/Vídeo/Rows/Language"]
+auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"ModalText"
-text = "Limite de FPS"
+text = "Idioma / Language"
 custom_minimum_size = Vector2(154, 0)
 
-[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/FPS"]
+[node name="Value" type="OptionButton" parent="Settings/Content/Tabs/Vídeo/Rows/Language"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -730,7 +720,7 @@ theme_override_constants/separation = 6
 [node name="Use" type="Label" parent="Settings/Content/Tabs/Teclado/Pages/Second/Command4"]
 layout_mode = 2
 theme_type_variation = &"ModalMuted"
-text = "Fechar, pausar ou pular o tutorial"
+text = "Fechar, pausar ou pular a introdução"
 size_flags_horizontal = 3
 vertical_alignment = 1
 autowrap_mode = 2
@@ -868,20 +858,12 @@ flat = true
 
 [node name="Controles" type="MarginContainer" parent="Settings/Content/Tabs"]
 layout_mode = 2
+script = ExtResource("2_controls")
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 metadata/_tab_index = 4
-
-[node name="ComingSoon" type="Label" parent="Settings/Content/Tabs/Controles"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Em breve"
-horizontal_alignment = 1
-vertical_alignment = 1
-size_flags_horizontal = 3
-size_flags_vertical = 3
 
 [node name="Status" type="Label" parent="Settings/Content"]
 layout_mode = 2
@@ -931,8 +913,8 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -280.0
 offset_right = 280.0
-offset_top = -116.0
-offset_bottom = 116.0
+offset_top = -136.0
+offset_bottom = 136.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("CreditsBackdrop")
@@ -955,6 +937,7 @@ theme_override_constants/separation = 8
 [node name="Rodrigo" type="VBoxContainer" parent="Credits/Content/Team"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
 theme_override_constants/separation = 3
 
 [node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Rodrigo"]
@@ -978,8 +961,8 @@ horizontal_alignment = 1
 [node name="Roles" type="Label" parent="Credits/Content/Team/Rodrigo"]
 layout_mode = 2
 theme_type_variation = &"ModalText"
-text = "Game Designer
-e Programador"
+text = "Game Designer, Programador, Direção de Áudio, Efeitos Sonoros, Roteirista, Designer 3D e UI/UX"
+autowrap_mode = 3
 horizontal_alignment = 1
 
 [node name="Gustavo" type="VBoxContainer" parent="Credits/Content/Team"]
@@ -1011,36 +994,6 @@ theme_type_variation = &"ModalText"
 text = "Programador"
 horizontal_alignment = 1
 
-[node name="Daniel" type="VBoxContainer" parent="Credits/Content/Team"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Daniel"]
-custom_minimum_size = Vector2(64, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-texture_filter = 1
-texture = SubResource("Portrait_daniel")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="Credits/Content/Team/Daniel"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
-theme_override_font_sizes/font_size = 13
-text = "Daniel"
-horizontal_alignment = 1
-
-[node name="Roles" type="Label" parent="Credits/Content/Team/Daniel"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "Programador,
-Músico e SFX"
-horizontal_alignment = 1
-
 [node name="Clara" type="VBoxContainer" parent="Credits/Content/Team"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1068,36 +1021,6 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"ModalText"
 text = "Artista 2D"
-horizontal_alignment = 1
-
-[node name="Mari" type="VBoxContainer" parent="Credits/Content/Team"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
-[node name="Sprite" type="TextureRect" parent="Credits/Content/Team/Mari"]
-custom_minimum_size = Vector2(64, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-texture_filter = 1
-texture = SubResource("Portrait_mari")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="Credits/Content/Team/Mari"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-theme_override_colors/font_color = Color(0.909804, 0.772549, 0.278431, 1)
-theme_override_font_sizes/font_size = 13
-text = "Mari"
-horizontal_alignment = 1
-
-[node name="Roles" type="Label" parent="Credits/Content/Team/Mari"]
-layout_mode = 2
-theme_type_variation = &"ModalText"
-text = "UI/UX e
-3D Designer"
 horizontal_alignment = 1
 
 [node name="Footer" type="HBoxContainer" parent="Credits/Content"]

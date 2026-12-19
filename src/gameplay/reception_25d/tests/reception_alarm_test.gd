@@ -9,7 +9,8 @@ var activations: int = 0
 
 
 func _initialize() -> void:
-	create_timer(60.0).timeout.connect(
+	# Include the delayed cancellation check after the existing ride scenarios.
+	create_timer(70.0).timeout.connect(
 		func():
 			push_error("Alarm test timed out")
 			quit(1)
@@ -247,20 +248,160 @@ func ride_alarm(scene: Node) -> void:
 	scene.story.day = 3
 	await frames(2)
 	devices.alarm.activate()
-	var day3_alarms: int = scene.story._day3_alarms
 	for i in 20:
 		devices.alarm.activate()
 		devices.alarm.activated.emit()
 	check(
-		scene.story.warnings == warnings_before + 1 and day3_alarms == 1,
-		"Day 3 consequence still runs once"
+		scene.story.warnings == warnings_before + 1,
+		"Repeated clicks during cooldown count just one false alarm on day 3"
 	)
-	check(
-		scene.story._day3_alarms == day3_alarms,
-		"Repeated clicks cannot duplicate day 3 consequences"
-	)
+	await create_timer(5.4).timeout
+	scene.watch.start_ride(6, texture, "Comum do Dia 3", true)
+	for i in 600:
+		if scene.watch.alarm_open:
+			break
+		await process_frame
+	check(scene.watch.alarm_open and devices.alarm.available, "Day 3 common ride exposes a rescue window")
+	devices.alarm.activate()
+	check(scene.watch._alarm_hit and not scene.watch.alarm_open, "Day 3 alarm stops the sabotage")
+	check(scene.story.warnings == warnings_before + 1, "Day 3 valid rescue adds no warning")
 	devices.alarm_clicked.disconnect(scene.story._on_alarm_clicked)
 	await create_timer(5.4).timeout
+
+
+func ride_lifecycle() -> bool:
+	var scene: Node = isolated_game()
+	var watch: Node = scene.watch
+	var results: Array[Dictionary] = []
+	watch.ride_resolved.connect(results.append)
+	var visit := {"visit_id": "first", "character_id": "model", "requested_floor": 4}
+	watch.start_ride(6, TEXTURE, "Primeiro", true, false, false, visit)
+	scene.stage = scene.Stage.TO_CABIN
+	scene.actor.global_position = scene.cabin.get_node("ApproachPoint").global_position
+	scene._advance_departure()
+	check(
+		scene.stage == scene.Stage.TO_CABIN and watch.riding and results.is_empty(),
+		"The next visitor waits at the cabin without terminating the ride"
+	)
+	watch.start_ride(2, TEXTURE, "Outro", false)
+	check(
+		watch.active_ride.visit_id == "first" and watch.active_ride.passenger == "Primeiro",
+		"An occupied cabin keeps the original visit"
+	)
+	watch.finish_now()
+	watch.finish_now()
+	watch.start_ride(6, TEXTURE, "Primeiro", true, false, false, visit)
+	check(
+		not watch.riding and results.size() == 1 and scene.story.taken == 1,
+		"Completing or attempting to board the same visit again cannot duplicate a disappearance"
+	)
+	check(
+		(
+			results.back().outcome == "taken"
+			and results.back().effective_floor == -1
+			and results.back().dispatched_floor == 6
+			and results.back().requested_floor == 4
+		),
+		"Skipping a planned sabotage before the alarm window retains its destination and disappearance"
+	)
+
+	var lucas := {
+		"visit_id": "lucas",
+		"story_character": "lucas",
+		"event": "lucas_d2",
+	}
+	watch.start_ride(-1, TEXTURE, "Lucas", false, false, true, lucas)
+	watch.finish_now()
+	check(
+		(
+			results.back().outcome == "uncertain"
+			and results.back().ride_outcome == "basement"
+			and scene.story.basement == 1
+			and scene.story.taken == 1
+		),
+		"A locked scripted descent retains its physical result and uncertain fate"
+	)
+	watch.start_ride(-1, TEXTURE, "Tião", false, true)
+	watch.finish_now()
+	check(
+		results.back().outcome == "cleaner" and scene.story.basement == 1,
+		"Finishing a cleaner's descent early retains its distinct outcome"
+	)
+
+	watch.start_ride(-1, TEXTURE, "Resgate", false)
+	for i in 120:
+		if watch.alarm_open:
+			break
+		await process_frame
+	check(watch.press_alarm() and not watch.press_alarm(), "A ride accepts only one rescue")
+	watch.finish_now()
+	check(
+		results.back().outcome == "saved_basement" and results.back().effective_floor == 0,
+		"Finishing an interrupted descent returns the rescued visitor to the ground floor"
+	)
+
+	scene.story.day = 2
+	watch.start_ride(6, TEXTURE, "Resgate durante a espera", true)
+	scene.story.run_beat(scene.session.generation)
+	for i in 180:
+		if watch.alarm_open:
+			break
+		await process_frame
+	check(watch.press_alarm(), "The confrontation leaves the current rescue window open")
+	for i in 600:
+		if not watch.riding:
+			break
+		await process_frame
+	check(
+		(
+			results.back().outcome == "saved"
+			and results.back().effective_floor == 6
+			and scene.story._sabotage_alarmed
+		),
+		"The arriving rescue reaches its destination and selects the alarm dialogue"
+	)
+
+	for i in 180:
+		if watch.is_cabin_ready():
+			break
+		await process_frame
+	watch.start_ride(5, TEXTURE, "Pendente", true, false, false, {"visit_id": "pending"})
+	scene.cancel_preview()
+	watch.finish_now()
+	await create_timer(6.0).timeout
+	check(
+		(
+			results.size() == 6
+			and results.back().visit_id == "pending"
+			and results.back().outcome == "cancelled"
+			and results.back().effective_floor == null
+		),
+		"Abandoning the shift resolves its pending ride once without a physical destination"
+	)
+	check(
+		(
+			watch.active_ride.is_empty()
+			and watch.is_cabin_ready()
+			and not watch.alarm_open
+			and not watch.has_passenger()
+			and not watch.screen.visible
+			and scene.returns.is_idle()
+		),
+		"Abandoning the shift releases the cabin, alarm and pending returns"
+	)
+	check(
+		(
+			scene.story.saved == 2
+			and scene.story.taken == 1
+			and scene.story.basement == 1
+			and scene.story.warnings == 0
+			and scene.session.served_count == 0
+		),
+		"Only completed rides affect their counters, independently of attendance and warnings"
+	)
+	scene.queue_free()
+	await frames(3)
+	return true
 
 
 func dialogue_lock(scene: Node) -> void:
@@ -366,6 +507,32 @@ func teardown(scene: Node) -> void:
 	await frames(3)
 
 
+func accompanied_cancel(event := "rodolfo_d3") -> bool:
+	var scene = isolated_game()
+	var watch = scene.watch
+	var e3 = scene.get_node("RoomViewport/Room/Elevators/Elevator03")
+	var results: Array[Dictionary] = []
+	watch.ride_resolved.connect(results.append)
+	var passengers: Array[String] = ["rodolfo", "boris"]
+	var operation: int = e3.reserve(passengers, true, true)
+	watch.start_ride(-1, TEXTURE, "Rodolfo", false, false, true,
+		{"visit_id": "rodolfo", "event": event}, operation, e3, TEXTURE)
+	check(watch.riding and e3.moving and e3.floor == 0, "Accompanied journey begins with the E3 manifest")
+	watch.finish_now()
+	check(watch.riding and results.is_empty(), "Skipping cannot confirm an accompanied disappearance")
+	scene.cancel_preview()
+	await frames(120)
+	var result: Dictionary = results.front() if not results.is_empty() else {}
+	check(results.size() == 1 and result.get("outcome") == "cancelled"
+		and result.get("effective_floor") == null and scene.story.taken == 0,
+		"Abandoning the descent emits only a cancellation")
+	check(e3.is_available() and e3.occupants.is_empty() and watch.cabin == scene.cabin,
+		"Cancellation frees E3 and restores the E1 monitor")
+	scene.queue_free()
+	await frames(3)
+	return true
+
+
 func _run() -> void:
 	var scene = isolated_game()
 	await boarding(scene)
@@ -374,5 +541,8 @@ func _run() -> void:
 	await ride_alarm(scene)
 	await dialogue_lock(scene)
 	await teardown(scene)
+	check(await ride_lifecycle(), "Ride lifecycle scenario ran to completion")
+	check(await accompanied_cancel(), "Rodolfo cancellation scenario ran to completion")
+	check(await accompanied_cancel("tiao_d3"), "Tião cancellation scenario ran to completion")
 	print("ALARM_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

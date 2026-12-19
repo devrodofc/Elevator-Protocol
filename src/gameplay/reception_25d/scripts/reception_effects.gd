@@ -24,7 +24,7 @@ func fade_red() -> ColorRect:
 ## End-of-day suspense: music fades, lights flicker and go out; with a sound, it plays in the dark with a shake.
 func apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 	var version := _version
-	Audio.fade_out_music(1.2)
+	Audio.fade_out_music()
 	await get_tree().create_timer(1.4 if som else 0.6).timeout
 	if version != _version:
 		return null
@@ -38,6 +38,12 @@ func apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 	await pisca.finished
 	if version != _version:
 		return null
+	if som:
+		# Dia 2, Marta ensanguentada: do apagão ao fim da cena só a música nova toca. Nenhum SFX
+		# (C02, o som do subsolo, batimento, risada), só o blip das falas e a interface.
+		Audio.silence_sfx(true)
+		Audio.play_track_cut(Audio.TRACK_MARTA_SANGRENTA)
+	Audio.play_id(&"C02") # C02: a luz se apaga de vez (calado pelo silêncio de cena, se ligado)
 	if som:
 		await get_tree().create_timer(1.0).timeout
 		if version != _version:

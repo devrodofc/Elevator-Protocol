@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func show_stages(slot: int, problems: Dictionary, focus_stage: String) -> void:
-	_elevator.text = "ELEVADOR %02d" % slot
+	_elevator.text = tr("ELEVADOR %02d") % slot
 	set_feedback("")
 	var focus_order: Array[Button] = []
 	for entry in _buttons:
@@ -76,4 +76,7 @@ func _request_stage(entry: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
+		var audio := get_node_or_null(^"/root/Audio")
+		if audio:
+			audio.ui_cancel()
 		back_requested.emit()

@@ -17,6 +17,9 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GamepadSupport="*res://autoload/gamepad/gamepad_support.gd"
+TouchSupport="*res://autoload/touch/touch_support.gd"
+Locale="*res://autoload/locale/locale.gd"
 Dialogue="*res://autoload/dialogue/dialogue.tscn"
 SceneTransition="*res://autoload/scene_transition/scene_transition.tscn"
 CampaignRun="*res://src/gameplay/saves/campaign_run.gd"
@@ -24,6 +27,7 @@ MusicMenu="*res://sounds/music/menu/music_menu.tscn"
 Audio="*res://autoload/audio/audio.gd"
 CheatMenu="*res://autoload/cheat_menu/cheat_menu.gd"
 CampaignState="*res://autoload/campaign/campaign_state.gd"
+DevConsole="*res://src/ui/dev_console/dev_console.gd"
 
 [display]
 
@@ -40,15 +44,14 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [input]
 
-hack_level1={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":49,"key_label":0,"unicode":49,"location":0,"echo":false,"script":null)
-]
-}
 hack_level2={
 "deadzone": 0.2,
 "events": []
 }
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.pt_BR.translation")
 
 [rendering]
 

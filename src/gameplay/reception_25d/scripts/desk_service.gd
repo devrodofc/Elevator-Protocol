@@ -1,18 +1,16 @@
 extends Node
 ## I3 presentation: physical consultation + one logical result. The departure belongs to the presentation (I4).
 signal decision_processed(result: Dictionary)
+signal closing_line_finished(visit_id: String)
 const Models = preload("res://src/gameplay/reception_25d/scripts/desk_models.gd")
 const Picker = preload("res://src/gameplay/reception_25d/scripts/desk_picker.gd")
 const Modal = preload("res://src/gameplay/reception_25d/scripts/desk_modal.gd")
 const Paper = preload("res://src/gameplay/reception_25d/scripts/paper_dialogue.gd")
-const Transfer = preload("res://src/gameplay/reception_25d/scripts/badge_transfer.gd")
 const Session = preload("res://src/gameplay/scripts/reception_session.gd")
 var presentation: Node2D
 var picker: Picker
 var modal: Modal
 var paper: Paper
-var transfer: Transfer
-var badge: StaticBody3D
 var book: StaticBody3D
 var clipboard: StaticBody3D
 var buttons: Dictionary = {}
@@ -31,55 +29,67 @@ var _cancelled: bool = false
 var _marta_present: bool = false
 ## Bumped on every modal open/close, so an automatic flash only closes its own opening.
 var _modal_serial: int = 0
+var _waiting_closing_line: bool = false
+var panel_highlight := 0.0
+var _panel_caps: Dictionary[StaticBody3D, StandardMaterial3D] = {}
+var _key_travel: Dictionary[StaticBody3D, Tween] = {}
 var status: Label3D
+var _book_notice: Tween
 
 
 func _ready() -> void:
 	presentation = get_parent()
 	var room: Node3D = presentation.get_node("RoomViewport/Room")
 	var anchors: Node3D = room.get_node("ReceptionDesk/ServiceObjects")
-	badge = Models.object_at(anchors.get_node("BadgeRest"), "Badge", Vector3(0.28, 0.018, 0.4))
-	book = Models.object_at(anchors.get_node("BookRest"), "Book", Vector3(0.55, 0.065, 0.62))
-	clipboard = Models.object_at(anchors.get_node("ClipboardRest"), "Clipboard", Vector3(0.48, 0.028, 0.57))
-	badge.hide()
-	badge.set_available(false)
 	picker = Picker.new()
 	picker.room_view = presentation.get_node("RoomView")
 	picker.room_viewport = presentation.get_node("RoomViewport")
 	picker.camera = room.get_node("ReceptionCamera")
 	add_child(picker)
 	modal = Modal.new()
+	modal.picker = picker
+	modal.hinge_seconds = presentation.book_open_seconds
+	modal.travel_seconds = presentation.consultation_approach_seconds
+	modal.return_seconds = presentation.consultation_return_seconds
+	modal.book_offset = presentation.book_view_offset
+	modal.clipboard_offset = presentation.clipboard_view_offset
 	add_child(modal)
+	book = Models.book_at(anchors.get_node("BookRest"), modal.left_page, modal.right_page)
+	clipboard = Models.clipboard_at(anchors.get_node("ClipboardRest"), modal.floors)
+	modal.book = book.visual_root
+	modal.clipboard = clipboard.visual_root
+	modal.hinge = modal.book.get_node("Hinge")
 	modal.changed.connect(_modal_changed)
-	badge.activated.connect(func(): _open("badge"))
+	book.hover_changed.connect(modal.set_book_hover)
 	book.activated.connect(func(): _open("book"))
-	clipboard.activated.connect(func(): _open("rules"))
+	clipboard.activated.connect(func(): _open("clipboard"))
+	_refresh_book()
 	paper = Paper.new()
 	paper.fixed_to_actor = presentation.fixed_paper
 	presentation.actor.add_child(paper)
-	transfer = Transfer.new()
-	transfer.badge = badge
-	transfer.target = anchors.get_node("BadgeRest")
-	transfer.actor = presentation.actor
-	add_child(transfer)
+	paper.dialogue.finished.connect(_on_line_finished)
 	_build_panel(anchors.get_node("PanelRest"))
 	presentation.visit_reached_service.connect(_arrived)
 	presentation.get_node("ElevatorUI/Selection").hide()
 
 
+func attach_actor(ground: Node3D) -> void:
+	paper.reparent(ground, false)
+
+
 func _build_panel(anchor: Node3D) -> void:
-	Models.box(anchor, Vector3(1.08, 0.82, 0.065), Vector3.ZERO, Color("303c43"))
+	Models.panel_case(anchor)
 	var codes := [5, 6, 3, 4, 1, 2, -1, 999]
 	for i in codes.size():
 		var code: int = codes[i]
-		var title := str(code) if code > 0 and code < 999 else ("-1" if code == -1 else "X")
-		var button = Models.button(anchor, title, Vector3(-0.32 + (i % 2) * 0.32, 0.28 - (i / 2) * 0.16, 0.055), Vector3(0.27, 0.135, 0.04))
-		button.set_available(false)
+		var title := str(code) if code > 0 and code < 999 else ("S" if code == -1 else "X")
+		var at := Vector2(-0.086 + (i % 2) * 0.172, -0.196 + floori(i * 0.5) * 0.104)
+		var button := _panel_key(anchor, title, at, Vector2(0.145, 0.080))
 		button.activated.connect(select_floor.bind(code))
 		buttons[code] = button
-	confirm = Models.button(anchor, "OK", Vector3(0.34, 0.0, 0.06), Vector3(0.27, 0.28, 0.045))
-	confirm.set_available(false)
+	confirm = _panel_key(anchor, "CONFIRMAR", Vector2(0, 0.218), Vector2(0.32, 0.065))
 	confirm.activated.connect(confirm_selection)
+	# The game HUD already exposes this status. The preview fixture still shows it in 3D.
 	status = Label3D.new()
 	status.font = Models.FONT
 	status.font_size = 20
@@ -90,25 +100,91 @@ func _build_panel(anchor: Node3D) -> void:
 	anchor.add_child(status)
 
 
+func _panel_key(
+	anchor: Node3D, title: String, at: Vector2, size: Vector2
+) -> StaticBody3D:
+	var button := Models.button(anchor, title, at, size, Color("#CCCCCC"))
+	var cap := button.visual_root.get_child(0) as MeshInstance3D
+	_panel_caps[button] = cap.get_active_material(0) as StandardMaterial3D
+	button.set_available(false)
+	button.activated.connect(_press_key.bind(button))
+	return button
+
+
+func _press_key(button: StaticBody3D) -> void:
+	if _key_travel.has(button):
+		_key_travel[button].kill()
+	var travel := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_key_travel[button] = travel
+	# Move the entire body, so the cap, its legend and its pick volume travel together.
+	travel.tween_property(button, "position:y", Models.PANEL_KEY_HEIGHT - 0.012, 0.045)
+	travel.tween_interval(0.055)
+	travel.tween_property(button, "position:y", Models.PANEL_KEY_HEIGHT, 0.12)
+	travel.tween_callback(func() -> void: _key_travel.erase(button))
+	# A02 confirmar, A03 recusar (X), A01 teclas de andar (1-6 e S).
+	if button == confirm:
+		Audio.play_id(&"A02")
+	elif button == buttons.get(999):
+		Audio.play_id(&"A03")
+	else:
+		Audio.play_id(&"A01")
+
+
+func _paint_panel() -> void:
+	for key in _panel_caps:
+		var cap: StandardMaterial3D = _panel_caps[key]
+		var color := Color("#CCCCCC")
+		if key.selected:
+			color = Color("#BA827D") if key == buttons[999] else Color("#C5B488")
+		elif key == confirm and key.available:
+			color = Color("#AABDA9")
+		var brightness := 1.0 if key.available or key.selected else 0.68
+		cap.albedo_color = color * Color(brightness, brightness, brightness)
+		cap.emission_enabled = true
+		cap.emission = Color("#BA827D") if panel_highlight > 0.0 else color
+		cap.emission_energy_multiplier = (
+			0.19 + 0.25 * float(key.hovered) + 0.35 * float(key.selected) + 0.40 * panel_highlight
+		)
+
+
 func _arrived(id: String) -> void:
 	if _cancelled or not _visit_id.is_empty() or id != presentation.session.current_visit_id:
 		return
 	_visit_id = id
 	_generation = presentation.session.generation
+	# Only closing visits hold Confirm until their line ends (their return starts there). Day 4
+	# questions and Geraldo are normal services: their multi-page balloons must not lock the keypad.
+	_waiting_closing_line = presentation.is_closing_visit()
 	paper.present(presentation.visit_entry, presentation.actor, presentation.visual, picker.camera)
-	transfer.deliver(id)
 	status.text = "Escolha · X: recusar · OK"
 	_refresh_panel()
 
 
-func _valid() -> bool:
+func _matches_current_visit() -> bool:
 	return not _cancelled and not _visit_id.is_empty() and _visit_id == presentation.session.current_visit_id \
-		and _generation == presentation.session.generation and not SceneTransition.is_busy()
+		and _generation == presentation.session.generation
+
+
+func _valid() -> bool:
+	return _matches_current_visit() and not SceneTransition.is_busy()
+
+
+func _on_line_finished() -> void:
+	if not _waiting_closing_line:
+		return
+	_waiting_closing_line = false
+	if _matches_current_visit() and presentation.is_closing_visit():
+		closing_line_finished.emit(_visit_id)
+	_refresh_panel()
 
 
 func _can_choose() -> bool:
 	return _valid() and presentation.session.state == Session.State.SERVING \
 		and modal.kind.is_empty() and not _confirming and result.is_empty() and not _marta_present
+
+
+func _can_confirm() -> bool:
+	return _can_choose() and selected_floor != 0 and not _waiting_closing_line
 
 
 ## Scripted visits can allow only some buttons (Lucas: only S; S or X). Clicking another does nothing.
@@ -128,11 +204,11 @@ func _refresh_panel() -> void:
 	for code in buttons:
 		buttons[code].set_available(_can_choose() and _code_allowed(code))
 		buttons[code].set_selected(selected_floor == code)
-	confirm.set_available(_can_choose() and selected_floor != 0)
+	confirm.set_available(_can_confirm())
 
 
 func confirm_selection() -> void:
-	if not _can_choose() or selected_floor == 0:
+	if not _can_confirm():
 		return
 	_confirming = true
 	_refresh_panel()
@@ -155,24 +231,21 @@ func _resolve(id: String, generation: int, code: int) -> void:
 	result.make_read_only()
 	modal.close()
 	paper.clear()
-	transfer.collect(id)
 	status.text = "Registrado: %s" % ("correto" if result.correct else "incorreto")
 	_refresh_panel()
 	decision_processed.emit(result)
 
 
-## I4: the next visit inherits no selection, speech, badge or result from the previous one.
+## I4: the next visit starts with a clean selection, speech and result.
 func prepare_next_visit() -> void:
 	if _cancelled:
 		return
 	if _confirmation:
 		_confirmation.kill()
 	_confirming = false
-	if modal.kind == "badge":
-		modal.close()
 	paper.clear()
-	transfer.cancel()
 	_visit_id = ""
+	_waiting_closing_line = false
 	result = {}
 	selected_floor = 0
 	status.text = "Aguarde o visitante"
@@ -189,11 +262,12 @@ func set_marta_present(present: bool) -> void:
 	_refresh_panel()
 
 
-## I5: shows the new rule for a moment, as the 2D clipboard does. Never replaces an open consultation.
+## I5: briefly shows the announced rule without replacing a consultation already open.
 func flash_rules(seconds: float) -> void:
 	if _cancelled or not modal.kind.is_empty():
 		return
-	if not modal.open("rules", {}, presentation.session.active_rules):
+	_refresh_book()
+	if not modal.open("book"):
 		return
 	var serial := _modal_serial
 	await get_tree().create_timer(seconds).timeout
@@ -204,9 +278,23 @@ func flash_rules(seconds: float) -> void:
 func _open(which: String) -> void:
 	if _cancelled or SceneTransition.is_busy() or _confirming:
 		return
-	if which == "badge" and (not _valid() or not result.is_empty() or not badge.available):
-		return
-	modal.open(which, presentation.visit_entry, presentation.session.active_rules)
+	_refresh_book()
+	modal.open(which)
+
+
+func cue_book() -> void:
+	_refresh_book()
+	if _book_notice:
+		_book_notice.kill()
+	book.set_selected(true)
+	_book_notice = create_tween()
+	_book_notice.tween_interval(2.5)
+	_book_notice.tween_callback(book.set_selected.bind(false))
+
+
+func _refresh_book() -> void:
+	var visitor: String = presentation.visit_entry.get("nome", "") if is_instance_valid(paper) and paper.visible else ""
+	modal.update_book(presentation.session.active_rules, visitor, presentation.session.day_number)
 
 
 func _modal_changed(opened: bool) -> void:
@@ -242,19 +330,24 @@ func _process(_delta: float) -> void:
 	if presentation.stage in [presentation.Stage.CANCELLED, presentation.Stage.UNSUPPORTED] \
 		or (not _visit_id.is_empty() and (_generation != presentation.session.generation or _visit_id != presentation.session.current_visit_id)):
 		cancel()
+		return
+	_refresh_book()
+	_paint_panel()
 
 
 func cancel() -> void:
 	if _cancelled:
 		return
 	_cancelled = true
+	_waiting_closing_line = false
 	if _confirmation:
 		_confirmation.kill()
 	_confirming = false
-	modal.close()
+	if _book_notice:
+		_book_notice.kill()
+	modal.close(true)
 	picker.set_blocked(true)
 	paper.clear()
-	transfer.cancel()
 	book.set_available(false)
 	clipboard.set_available(false)
 	_refresh_panel()

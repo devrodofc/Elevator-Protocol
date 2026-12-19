@@ -5,6 +5,7 @@ signal quit_confirmed
 
 const Preferences = preload("res://src/ui/menus/scripts/menu_urban_preferences.gd")
 const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
+const Tooltips = preload("res://src/ui/menus/scripts/menu_urban_tooltips.gd")
 # URL decodificada do QR original em assets/qr_code.jpeg.
 const TEAM_LINKTREE_URL := "https://linktr.ee/qr/2d601ba3-480c-4c47-8676-f6c12ce91fe6"
 
@@ -26,7 +27,7 @@ var _fade: Tween
 @onready var _mode: OptionButton = _video_rows.get_node("Mode/Value")
 @onready var _resolution: OptionButton = _video_rows.get_node("Resolution/Value")
 @onready var _vsync: OptionButton = _video_rows.get_node("VSync/Value")
-@onready var _fps: OptionButton = _video_rows.get_node("FPS/Value")
+@onready var _language: OptionButton = _video_rows.get_node("Language/Value")
 @onready var _graphics_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/Rows"
 @onready var _effect_rows: VBoxContainer = $"Settings/Content/Tabs/Gráficos/EffectRows"
 @onready var _quality: OptionButton = _graphics_rows.get_node("Quality/Value")
@@ -56,11 +57,12 @@ func _ready() -> void:
 	_mode.item_selected.connect(_update_resolution_state)
 	_vsync.add_item("Desativado", DisplayServer.VSYNC_DISABLED)
 	_vsync.add_item("Ativado", DisplayServer.VSYNC_ENABLED)
-	for cap in Preferences.FPS_LIMITS:
-		_fps.add_item("Sem limite" if cap == 0 else "%d FPS" % cap, cap)
-	for option in [_mode, _resolution, _vsync, _fps]:
+	for option in [_mode, _resolution, _vsync]:
 		_dropdowns.append(option)
 		option.item_selected.connect(_video_edited)
+	# O idioma vale na hora e é gravado pelo Locale, sem depender de Aplicar.
+	Locale.bind_selector(_language)
+	_dropdowns.append(_language)
 	for quality in Preferences.GRAPHICS_PRESETS:
 		_quality.add_item(Preferences.GRAPHICS_OPTIONS.shadows[quality], quality)
 	_quality.add_item("Personalizada", Preferences.Quality.CUSTOM)
@@ -94,6 +96,10 @@ func _ready() -> void:
 	$Quit/Content/Buttons/No.pressed.connect(request_back)
 	$Quit/Content/Buttons/Yes.pressed.connect(quit_confirmed.emit)
 	_audio_save_timer.timeout.connect(_save_audio)
+	var tooltips := Tooltips.new()
+	tooltips.name = "Tooltips"
+	add_child(tooltips)
+	tooltips.attach(_settings)
 
 
 func restore_preferences() -> void:
@@ -205,7 +211,6 @@ func _sync_form(audio: Dictionary, video: Dictionary) -> void:
 		_update_percent(slider.value, slider.get_node("../Percent"))
 	_mode.select(1 if video.fullscreen else 0)
 	_vsync.select(0 if video.vsync == DisplayServer.VSYNC_DISABLED else 1)
-	_fps.select(clampi(_fps.get_item_index(video.fps), 0, _fps.item_count - 1))
 	_resolution.clear()
 	var preferred := Preferences.fit_size(video.size)
 	if not video.fullscreen and DisplayMode.is_fullscreen():
@@ -353,11 +358,10 @@ func _apply_form() -> void:
 		"fullscreen": _mode.selected == 1,
 		"size": picked_size,
 		"vsync": _vsync.get_selected_id(),
-		"fps": _fps.get_selected_id(),
 	}
 	var video_changed := false
 	if _video_edited_since_sync:
-		for key in ["fullscreen", "size", "vsync", "fps"]:
+		for key in ["fullscreen", "size", "vsync"]:
 			if requested[key] != current[key]:
 				current[key] = requested[key]
 				video_changed = true

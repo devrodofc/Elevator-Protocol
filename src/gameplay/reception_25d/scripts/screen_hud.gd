@@ -9,7 +9,7 @@ const FONT_BOLD = preload("res://assets/fonts/pixeloid_sans_bold.ttf")
 const STATUS := {
 	"Aguarde o visitante": "Aguarde o próximo visitante...",
 	"Escolha · X: recusar · OK": "Escolha o andar no painel  ·  X nega o acesso  ·  Confirmar envia",
-	"Marta está falando": "A Marta está falando  ·  [Espaço/clique] continuar",
+	"Marta está falando": "A Marta está falando",
 	"Registrado: correto": "",
 	"Registrado: incorreto": "",
 }
@@ -23,6 +23,7 @@ var narration: ColorRect
 var narration_label: Label
 var narration_hint: Label
 var _status_box: PanelContainer
+var _phone_prompt := false
 var _tooltip_box: PanelContainer
 var _narration_tween: Tween
 var _narration_done: bool = false
@@ -57,11 +58,12 @@ func _ready() -> void:
 	_tooltip_box.add_child(tooltip)
 	_tooltip_box.hide()
 	hint = _label(FONT, 7, Color(0.8, 0.8, 0.8, 0.85))
-	hint.text = "[A/D ou ←/→] olhar ao redor   [Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
+	hint.text = "[Clique] usar   [Espaço/clique na fala] avançar   [Esc] pausa"
 	hint.position = Vector2(8, 20)
 	add_child(hint)
 	skip_label = _label(FONT, 8, Color(0.85, 0.85, 0.85))
-	skip_label.text = "Pular tutorial [Esc]"
+	skip_label.text = "Pular introdução [Esc]"
+	skip_label.z_index = 1
 	skip_label.hide()
 	add_child(skip_label)
 	narration = ColorRect.new()
@@ -155,29 +157,41 @@ func _label(font: Font, size: int, color: Color) -> Label:
 	return label
 
 
-func set_status(text: String) -> void:
+func set_status(text: String, show_service_help: bool = true, phone_prompt: bool = false) -> void:
+	if _phone_prompt != phone_prompt:
+		_phone_prompt = phone_prompt
+		status_label.add_theme_font_override("font", FONT_BOLD if phone_prompt else FONT)
+		status_label.add_theme_color_override(
+			"font_color", Color(1.0, 0.92, 0.6) if phone_prompt else Color(0.93, 0.9, 0.82)
+		)
 	var shown: String = STATUS.get(text, text)
-	if text.begins_with("Confirmar "):
+	var confirming := text.begins_with("Confirmar ")
+	if not show_service_help and (text == "Escolha · X: recusar · OK" or confirming):
+		shown = ""
+	elif confirming:
 		var what := text.trim_prefix("Confirmar ").trim_suffix(" em OK")
-		shown = "Aperte Confirmar para %s" % ("negar o acesso" if what == "recusa" else
-			("mandar ao subsolo" if what == "-1" else "mandar ao %sº andar" % what))
-	status_label.text = shown
+		shown = tr("Aperte Confirmar para %s") % (tr("negar o acesso") if what == "recusa" else
+			(tr("mandar ao subsolo") if what == "-1" else tr("mandar ao %sº andar") % what))
+	status_label.text = tr(shown)
 	_status_box.visible = not shown.is_empty()
 
 
 func set_day(text: String) -> void:
-	day_label.text = text
+	day_label.text = tr(text)
 
 
 func set_tooltip(text: String) -> void:
-	tooltip.text = text
+	tooltip.text = tr(text)
 	_tooltip_box.visible = not text.is_empty()
 
 
 func _process(delta: float) -> void:
 	var rect := get_viewport().get_visible_rect()
 	_status_box.reset_size()
-	_status_box.position = Vector2((rect.size.x - _status_box.size.x) * 0.5, rect.size.y - _status_box.size.y - 6)
+	if _phone_prompt:
+		_status_box.position = _call_box.position
+	else:
+		_status_box.position = Vector2((rect.size.x - _status_box.size.x) * 0.5, rect.size.y - _status_box.size.y - 6)
 	if _tooltip_box.visible:
 		_tooltip_box.reset_size()
 		var mouse := get_viewport().get_mouse_position()
@@ -185,7 +199,7 @@ func _process(delta: float) -> void:
 		at.x = clampf(at.x, 4, rect.size.x - _tooltip_box.size.x - 4)
 		at.y = clampf(at.y, 4, rect.size.y - _tooltip_box.size.y - 4)
 		_tooltip_box.position = at
-	skip_label.position = Vector2(rect.size.x - 100, 6)
+	skip_label.position = Vector2(rect.size.x - skip_label.size.x - 6, 6)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast_box.reset_size()
@@ -199,6 +213,7 @@ func _process(delta: float) -> void:
 
 ## Dark screen with typed text (tutorial). Space completes, then continues.
 func show_narration(text: String, chars_per_second: float = 40.0) -> void:
+	text = tr(text)
 	narration.show()
 	narration.modulate.a = 1.0
 	narration_label.text = text
@@ -232,20 +247,22 @@ func hide_narration(seconds: float = 0.6) -> void:
 	narration.hide()
 
 
-func dismiss_narration() -> void:
+func clear_narration_text() -> void:
 	if _narration_tween:
 		_narration_tween.kill()
+	Audio.stop_loop()
 	_advance = true
-	narration.hide()
+	narration_label.text = ""
+	narration_hint.text = ""
 
 
 func set_warnings(count: int, maximum: int) -> void:
-	warnings_label.text = "Advertências: %d/%d" % [count, maximum] if count > 0 else ""
+	warnings_label.text = tr("Advertências: %d/%d") % [count, maximum] if count > 0 else ""
 
 
 ## Short message in the middle of the screen.
 func toast(text: String, seconds: float = 3.0) -> void:
-	_toast.text = text
+	_toast.text = tr(text)
 	_toast_time = seconds
 	_toast_box.show()
 
@@ -253,8 +270,9 @@ func toast(text: String, seconds: float = 3.0) -> void:
 ## Phone call box (top left, under the day). Types the line, then waits for Space or its reading time.
 ## Returns false if the box was closed from outside.
 func show_call(caller: String, text: String, spooky: bool = false) -> bool:
+	text = tr(text)
 	_call_box.show()
-	_call_title.text = "TELEFONE · " + caller
+	_call_title.text = tr("TELEFONE · %s") % tr(caller)
 	_call_title.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2) if spooky else Color(1.0, 0.6, 0.45))
 	_call_text.text = text
 	_call_text.visible_ratio = 0.0
@@ -280,9 +298,17 @@ func hide_call() -> void:
 
 ## Full-screen shift report; Space (or 9 s) continues.
 func show_report(text: String) -> void:
-	_report_text.text = text
+	# Linha a linha: as linhas fixas e a nota da Marta têm chave própria no CSV.
+	var lines := PackedStringArray()
+	for line in text.split("\n"):
+		lines.append(tr(line) if not line.is_empty() else line)
+	_report_text.text = "\n".join(lines)
 	_report.modulate.a = 0.0
 	_report.show()
+	# A08: o carimbo do relatório do turno.
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio:
+		audio.play_id(&"A08")
 	_report_done = false
 	var fade := create_tween()
 	fade.tween_property(_report, "modulate:a", 1.0, 0.5)
@@ -290,6 +316,11 @@ func show_report(text: String) -> void:
 	while not _report_done and time < 9.0 and is_inside_tree():
 		time += get_process_delta_time()
 		await get_tree().process_frame
+
+
+func dismiss_report() -> void:
+	_report.hide()
+	_report_done = true
 
 
 ## A left click works like Space on the report and the tutorial narration (anywhere: they cover the screen) and
@@ -301,6 +332,12 @@ func _input(event: InputEvent) -> void:
 	if _report.visible:
 		_report_done = true
 	elif _call_box.visible and _call_box.get_global_rect().has_point(click.position):
+		var controls := get_node_or_null("DeskCameraControls")
+		if controls and controls.reserves_pointer(click.position):
+			return
+		for balloon in get_tree().get_nodes_in_group("world_dialogue_navigation"):
+			if balloon.navigation_at(click.position) != 0:
+				return
 		_call_skip = true
 	elif narration.visible:
 		_advance_narration()
@@ -335,4 +372,4 @@ func _advance_narration() -> void:
 
 
 func set_wrong_dispatches(count: int) -> void:
-	wrong_dispatches_label.text = "Encaminhamentos incorretos: %d/3" % count if count > 0 else ""
+	wrong_dispatches_label.text = tr("Encaminhamentos incorretos: %d/3") % count if count > 0 else ""

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dbf38k2sm2mhq" path="res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn" id="1_tutorial"]
+[ext_resource type="Script" path="res://src/gameplay/prologue/tutorial_after_prologue.gd" id="2_script"]
+
+[node name="Tutorial3D" instance=ExtResource("1_tutorial")]
+script = ExtResource("2_script")

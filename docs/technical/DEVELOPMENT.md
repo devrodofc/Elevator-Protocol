@@ -30,6 +30,17 @@ Consulte o [roteiro v4.1](../game-design/Elevator_Protocol_Roteiro_v4_1.md) para
 | Lista de nomes | `src/npcs/resources/visitors/male_names.tres` |
 | Ritmo da recepção 2D | nó `Reception`: `delay_between_visitors`, `visitor_move_speed` |
 | Título da transição do tutorial 2D | `src/gameplay/tutorial/scenes/tutorial.tscn` → `titulo_dia` |
+| Tradução para o inglês | `translations/strings.csv` → coluna `en` (ver abaixo) |
+
+## Tradução (PT→EN)
+
+O português é o idioma-fonte e a chave de `translations/strings.csv` (colunas `keys,en,pt_BR`). O autoload `Locale` aplica o idioma escolhido em "Idioma / Language" (menu urbano → Vídeo, `options.tscn` e `options_pause.tscn`) e o grava na seção `[locale]` de `user://menu_preferences.cfg`. O padrão é inglês, mesmo com o sistema em português. `ELEVATOR_LOCALE=pt_BR` força um idioma sem gravar, para QA.
+
+- Textos de cena (`text`, abas, itens de menu) e `Label.text` com o texto exato da chave são traduzidos automaticamente pela Godot. Texto montado com `%s`/`%d` precisa de `tr()` no modelo antes de formatar: `tr("Advertências: %d/%d") % [n, max]`.
+- Depois de mudar textos, rode `godot --headless --path . -s res://tools/i18n_extract.gd` (`-- --dry-run` só lista). Chaves novas entram com `en` vazio; traduções preenchidas são preservadas.
+- Chave sem `en` cai no português. Não deixe `pt_BR` vazio: a Godot usaria o inglês. Mantenha `%s`, `%d`, `%02d`, `{nome}` e os espaços das pontas. `tools/i18n_parity.gd` valida o CSV.
+- Testes que comparam texto em português chamam `root.get_node("Locale").apply_language("pt_BR")` no `_initialize`: o idioma muda só naquela execução, sem gravar preferências.
+- Os `.translation` são gerados pela importação e não são versionados. O `.import` do CSV usa `unescape_keys=true` para chaves com `\n`.
 
 ## Integração
 

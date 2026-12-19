@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dw560omsfs2go" path="res://src/gameplay/scripts/day_schedule.gd" id="2_dia"]
 [ext_resource type="Script" uid="uid://brn4guv252f6e" path="res://src/gameplay/scripts/day_interaction.gd" id="3_inter"]
 [ext_resource type="Script" uid="uid://dvpyfvnwc78bh" path="res://src/gameplay/scripts/marta_rule.gd" id="4_rule"]
+[ext_resource type="Texture2D" path="res://src/npcs/assets/rodolfo/front/idle.png" id="9_rodolfo"]
 [ext_resource type="Resource" path="res://src/npcs/resources/Day3/tiao.tres" id="5_tiao"]
 [ext_resource type="Texture2D" uid="uid://jryqva1w2poh" path="res://src/npcs/assets/tiao/tiao_jardineiro.png" id="6_tiao_sprite"]
 [ext_resource type="Resource" uid="uid://cqu76s68bvugf" path="res://src/npcs/resources/Day1/common_npc_male1.tres" id="7_male"]
@@ -28,19 +29,34 @@
 [ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6b.tres" id="f6b"]
 [ext_resource type="Resource" path="res://src/npcs/dialogue/dialoguesDia3/6 andar/dia3_6c.tres" id="f6c"]
 
+[ext_resource type="Resource" path="res://src/gameplay/schedules/day4.tres" id="10_day4"]
+
 [sub_resource type="Resource" id="Interaction_aleatorios"]
 script = ExtResource("3_inter")
-repeticoes = 4
+repeticoes = 3
+botoes_permitidos = PackedInt32Array()
+
+[sub_resource type="Resource" id="Visitor_rodolfo"]
+script = ExtResource("1_visitor")
+id = "rodolfo"
+nome = "Rodolfo"
+
+[sub_resource type="Resource" id="Interaction_rodolfo"]
+script = ExtResource("3_inter")
+modo = 1
+visitante = SubResource("Visitor_rodolfo")
+sprite = ExtResource("9_rodolfo")
 
 [sub_resource type="Resource" id="Interaction_aleatorias_pool"]
 script = ExtResource("3_inter")
-repeticoes = 2
+repeticoes = 7
 pool = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
+botoes_permitidos = PackedInt32Array()
 
 [sub_resource type="Resource" id="Fala_tiao"]
 script = ExtResource("1_fala")
-texto = "Bom dia, meu filho! Sou o Tião, da limpeza. Me pediram para dar um trato na sala do diretor, lá no 6º. Me leva lá?"
-andar_desejado = 6
+texto = "Ô, minha filha, bom dia! Dona Marta pediu pra eu vir... Pra onde devo ir?"
+andar_desejado = 0
 metadata/_custom_type_script = "uid://30jqbkcb4q5"
 
 [sub_resource type="Resource" id="Interaction_tiao"]
@@ -49,6 +65,11 @@ modo = 1
 visitante = ExtResource("5_tiao")
 sprite = ExtResource("6_tiao_sprite")
 dialogo = SubResource("Fala_tiao")
+botoes_permitidos = PackedInt32Array(-1, 999)
+escolha_livre = true
+alarme_bloqueado = true
+chave_escolha = "tiao_d3"
+evento = "tiao_d3"
 
 [sub_resource type="Resource" id="Regra_rh"]
 script = ExtResource("4_rule")
@@ -98,22 +119,28 @@ texto_prancheta = "Não abra a gaveta de baixo."
 
 [sub_resource type="Resource" id="Regra_tiao"]
 script = ExtResource("4_rule")
-fala = "Ah, o Seu Tião, nosso faxineiro, vai passar aqui hoje. Não importa o andar que ele pedir: mande para o subsolo. Tem uma sujeira enorme lá embaixo, e ele é o único que limpa sem fazer perguntas."
-texto_prancheta = "Seu Tião (faxineiro)? Sempre para o subsolo."
+fala = "Enfim, Seu Tião, o zelador, vai passar aqui hoje. Encaminhe ele para o Subsolo."
+texto_prancheta = "Seu Tião (zelador): autorizado a ir ao Subsolo."
 
 [resource]
 script = ExtResource("2_dia")
 dia_numero = 3
+proximo_dia = ExtResource("10_day4")
 cena_final = "res://src/ui/menus/scenes/end_screen.tscn"
 mensagem_inicio = "Bom dia, querido! Hoje o dia vai ser levinho, eu prometo. Ah, e o Seu Tião vai passar por aqui. Ele é um amor de pessoa... já já eu te explico o que fazer com ele."
 mensagem_fim = "Viu como o Seu Tião é eficiente? Daqui a pouco não sobra nem uma manchinha de katchup lá embaixo. Nem do katchup, nem de... bom, de nada. Até amanhã! Se você voltar, claro."
 suspense_antes_do_fim = 2.0
 mensagem_falha = "Três dias e ainda errando? Tudo bem... o Seu Tião limpa qualquer bagunça. Vamos de novo."
+banco_ampliado = true
 regras_marta = Array[ExtResource("4_rule")]([SubResource("Regra_rh"), SubResource("Regra_marketing"), SubResource("Regra_ti"), SubResource("Regra_refeitorio"), SubResource("Regra_cheiro"), SubResource("Regra_entregador"), SubResource("Regra_gaveta")])
 regras_obrigatorias = Array[ExtResource("4_rule")]([SubResource("Regra_tiao")])
+chance_complemento = 0.0
+marcos_regras = PackedInt32Array(2, 6)
+marcos_regras_obrigatorias = PackedInt32Array(5)
+marcos_telefone = PackedInt32Array(2, 6)
 pool_padrao = Array[ExtResource("1_visitor")]([ExtResource("8_female"), ExtResource("7_male")])
-interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_aleatorias_pool"), SubResource("Interaction_tiao")])
-andares_do_dia = null
+interacoes = Array[ExtResource("3_inter")]([SubResource("Interaction_aleatorios"), SubResource("Interaction_rodolfo"), SubResource("Interaction_aleatorias_pool"), SubResource("Interaction_tiao")])
+andares_do_dia = PackedInt32Array(1, 2, 3, 4, 5, 6)
 falas_comuns = Array[ExtResource("1_fala")]([ExtResource("f1a"), ExtResource("f1b"), ExtResource("f1c"), ExtResource("f2a"), ExtResource("f2b"), ExtResource("f2c"), ExtResource("f3a"), ExtResource("f3b"), ExtResource("f3c"), ExtResource("f4a"), ExtResource("f4b"), ExtResource("f4c"), ExtResource("f5a"), ExtResource("f5b"), ExtResource("f5c"), ExtResource("f6a"), ExtResource("f6b"), ExtResource("f6c")])
 usar_falas_do_visitante = false
 metadata/_custom_type_script = "uid://dw560omsfs2go"

@@ -55,7 +55,6 @@ var current_entry: Dictionary:
 var current_visitor_node: Visitor = null
 var is_processing_decision: bool:
 	get: return session.is_processing_decision
-var _badge_locked_panel: bool = false
 var marta_instance: Node2D = null
 ## Regras da Marta já ditadas hoje (valem para a validação a partir de quando ela fala)
 var active_rules: Array[MartaRule]:
@@ -67,7 +66,6 @@ var _next_rule_index: int:
 ## Regras da Marta na ordem sorteada para hoje (montada junto com a fila)
 var _rules_today: Array[MartaRule]:
 	get: return session.rules_today
-var _badge_arrival_callback: Callable
 var _decision_callback: Callable
 var _incoming_transition: bool = false
 var _failure_presenting: bool = false
@@ -87,8 +85,6 @@ var _saindo: bool = false
 
 func _ready() -> void:
 	_incoming_transition = SceneTransition.is_busy()
-	reception_hud.badge_details.toggled.connect(_on_badge_toggled)
-	reception_hud.set_current_visitor(null)
 	if elevator_panel:
 		elevator_panel.set_panel_locked(true)
 		
@@ -96,9 +92,12 @@ func _ready() -> void:
 		schedule_config = dia_em_andamento
 	_clear_dialogue_via_autoload() # nada da cena anterior fica no balão
 	_build_schedule_data()
+	if not session.agenda_error.is_empty():
+		push_error(session.agenda_error)
+		return
 	# Dias 1 e 2: música do gameplay; a partir do dia 3: música "errada"
 	var dia: int = schedule_config.dia_numero if schedule_config else 1
-	Audio.play_music(Audio.MUSICA_ERRADA if dia >= 3 else Audio.MUSICA_GAMEPLAY)
+	Audio.play_track(Audio.track_for_day(dia))
 	_start_day_intro()
 
 
@@ -189,9 +188,6 @@ func _call_next_visitor() -> void:
 	_add_actor(current_visitor_node)
 	current_visitor_node.global_position = spawn_point.global_position
 	current_visitor_node.setup(v_data, current_entry.get("sprite"))
-	# O sinal já existente marca o início do atendimento no balcão.
-	_badge_arrival_callback = _update_badge_visitor.bind(visit_id)
-	current_visitor_node.arrived.connect(_badge_arrival_callback)
 	if elevator_panel:
 		if _decision_callback.is_valid() and elevator_panel.floor_selected.is_connected(_decision_callback):
 			elevator_panel.floor_selected.disconnect(_decision_callback)
@@ -220,7 +216,7 @@ func _on_visitor_arrived_at_desk(visit_id: String) -> void:
 
 ## Trata o clique do jogador nos botões do elevador
 func _on_floor_selected(floor_code: int, visit_id: String) -> void:
-	if not _presentation_valid() or reception_hud.badge_details.visible:
+	if not _presentation_valid():
 		return
 	var result: Dictionary = session.submit_decision(visit_id, floor_code)
 	if result.is_empty():
@@ -242,11 +238,7 @@ func _process_success(floor_code: int, visit_id: String) -> void:
 		return
 	var generation: int = session.generation
 	Audio.play_sfx(Audio.SUCESSO)
-	reception_hud.set_current_visitor(null)
 	if is_instance_valid(current_visitor_node):
-		# A chegada dele no elevador não pode atualizar o crachá do próximo visitante
-		if current_visitor_node.arrived.is_connected(_badge_arrival_callback):
-			current_visitor_node.arrived.disconnect(_badge_arrival_callback)
 		if elevator and elevator.has_method("receive") and floor_code != RuleValidator.DENY_ACTION:
 			# Mandado para um andar: anda até o elevador e entra (sem esperar, a fila segue)
 			elevator.receive(current_visitor_node)
@@ -278,7 +270,6 @@ func fail() -> void:
 	_failure_presenting = true
 	var generation: int = session.generation
 	Audio.play_sfx(Audio.ERRO)
-	reception_hud.set_current_visitor(null)
 	if elevator_panel:
 		elevator_panel.set_panel_locked(true)
 		
@@ -307,8 +298,6 @@ func fail() -> void:
 	
 	# 3. O visitante que estava no balcão vai embora pela porta (esquerda) enquanto a Marta chega
 	if is_instance_valid(current_visitor_node):
-		if current_visitor_node.arrived.is_connected(_badge_arrival_callback):
-			current_visitor_node.arrived.disconnect(_badge_arrival_callback)
 		current_visitor_node.leave_to(spawn_point.global_position)
 		current_visitor_node = null
 		
@@ -335,7 +324,6 @@ func _conclude_day() -> void:
 	if not _presentation_valid() or session.state != SessionScript.State.CONCLUDING:
 		return
 	var generation: int = session.generation
-	reception_hud.set_current_visitor(null)
 	if elevator_panel:
 		elevator_panel.set_panel_locked(true)
 		
@@ -402,7 +390,7 @@ func _ir_para_proximo_dia() -> void:
 	var titulo: String = ""
 	if proximo:
 		dia_em_andamento = proximo
-		titulo = "Dia %d" % proximo.dia_numero
+		titulo = tr("Dia %d") % proximo.dia_numero
 	else:
 		dia_em_andamento = null
 		destino = schedule_config.cena_final
@@ -417,6 +405,8 @@ func _ir_para_proximo_dia() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo or tecla.keycode != TECLA_PULAR_DIA:
+		return
+	if not DevGate.enabled():
 		return
 	var transicao = get_node_or_null("/root/SceneTransition")
 	if transicao and transicao.has_method("is_busy") and transicao.is_busy():
@@ -434,7 +424,7 @@ func _apagar_luzes(segundos: float, som: AudioStream = null) -> ColorRect:
 		await get_tree().process_frame
 		if not _presentation_valid(generation):
 			return null
-	Audio.fade_out_music(1.2)
+	Audio.fade_out_music()
 	await get_tree().create_timer(1.4 if som else 0.6).timeout
 	if not _presentation_valid(generation):
 		return null
@@ -485,30 +475,6 @@ func _tremer(segundos: float, forca: float) -> void:
 		var f: float = forca * (1.0 - float(i) / passos)
 		tween.tween_property(self, "position", origem + Vector2(randf_range(-f, f), randf_range(-f, f)), 0.05)
 	tween.tween_property(self, "position", origem, 0.05)
-
-
-func _update_badge_visitor(visit_id: String) -> void:
-	if not _presentation_valid() or visit_id != session.current_visit_id \
-			or session.state not in [SessionScript.State.ARRIVING, SessionScript.State.SERVING] \
-			or not is_instance_valid(current_visitor_node) or current_entry.is_empty():
-		return
-	var data: VisitorData = current_entry["visitor"]
-	reception_hud.set_current_visitor(current_visitor_node, current_entry.get("nome", data.nome), current_entry.get("cracha", {}))
-
-
-func _on_badge_toggled(is_open: bool) -> void:
-	if is_open:
-		# Inclui os 0,15 s da animação de confirmação já iniciada no painel.
-		if not _presentation_valid() or session.state != SessionScript.State.SERVING or not elevator_panel or elevator_panel.locked:
-			reception_hud.badge_details.close()
-			return
-		_badge_locked_panel = true
-		elevator_panel.set_panel_locked(true)
-	elif _badge_locked_panel:
-		_badge_locked_panel = false
-		if _presentation_valid() and elevator_panel and session.state == SessionScript.State.SERVING \
-				and is_instance_valid(current_visitor_node) and not current_visitor_node.is_moving:
-			elevator_panel.set_panel_locked(false)
 
 
 ## Movimentação de atores auxiliares (Marta) com interpolação de escala

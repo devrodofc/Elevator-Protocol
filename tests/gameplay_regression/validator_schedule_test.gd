@@ -69,7 +69,10 @@ func _validator_cases() -> void:
 		_expect(_visitor([tag]), _dialogue(4), 3, [_rule(4, 6)], 6, "Rule overrides " + tag)
 	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [], -1, "Basement tag")
 	_expect(_visitor(["delivery", "send_to_basement"]), _dialogue(6), 3, [], -1, "Basement overrides delivery")
-	_expect(_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], 2, "Rule can override basement")
+	_expect(
+		_visitor(["send_to_basement"]), _dialogue(6), 3, [_rule(6, 2)], -1,
+		"Scripted basement overrides common routing"
+	)
 	_expect(_visitor(), _dialogue(5), 1, [_rule(5, -1)], -1, "Marta reroutes to basement")
 	_expect(_visitor(), _dialogue(3), 2, [_rule(3, 999)], 999, "Marta denies access")
 	_expect(_visitor(), _dialogue(5), 1, [_rule(2, 999), _rule(0, 999), null], 5, "Unmatched/lore/null rules")
@@ -82,35 +85,12 @@ func _validator_cases() -> void:
 	_expect(_visitor(), _dialogue(5), 1, [pending], -1, "Same rule affects decision only in active list")
 
 
-func _check_badge(entry: Dictionary) -> void:
-	var visitor = entry.visitor
-	var badge: Dictionary = entry.cracha
-	_check(badge.has_all(["idade", "sexo", "ocupacao"]), "Complete badge snapshot")
-	if visitor.idade_aleatoria:
-		_check(badge.idade >= mini(visitor.idade_min, visitor.idade_max)
-			and badge.idade <= maxi(visitor.idade_min, visitor.idade_max), "Age in configured range")
-	else:
-		_check(badge.idade == visitor.idade, "Fixed age")
-	for field in ["sexo", "ocupacao"]:
-		var random_field: bool = visitor.get(field + "_aleatorio") if field == "sexo" else visitor.ocupacao_aleatoria
-		var options: PackedStringArray = visitor.get("opcoes_" + field)
-		if random_field and not options.is_empty():
-			_check(options.has(badge[field]), "Badge option belongs to resource: " + field)
-		else:
-			_check(badge[field] == visitor.get(field), "Fixed/fallback badge: " + field)
-	if visitor.nome_aleatorio:
-		var names = visitor.lista_nomes if visitor.lista_nomes else load(VisitorResource.NOMES_PADRAO_PATH)
-		_check(names.names.has(entry.nome), "Visit name belongs to selected name list")
-	else:
-		_check(entry.nome == visitor.nome, "Fixed name preserved")
-
-
 func _snapshot(day: Resource, generated: Dictionary) -> Dictionary:
 	var rows: Array = []
 	for entry in generated.fila:
 		rows.append({"visitor": entry.visitor.resource_path, "visitor_id": entry.visitor.id,
 			"nome": entry.nome, "sprite": entry.sprite.resource_path if entry.sprite else "",
-			"cracha": entry.cracha.duplicate(true), "dialogue": entry.dialogue.resource_path,
+			"dialogue": entry.dialogue.resource_path,
 			"texto": entry.dialogue.texto, "andar": entry.dialogue.andar_desejado,
 			"fixo": entry.fixo, "caso_regra": entry.get("caso_regra", false)})
 	var rules: Array = []
@@ -126,6 +106,8 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	# Exactly one generation for this test session; queue and rules come together.
 	var generated: Dictionary = day.montar_dia()
 	sessions += 1
+	if day.dia_numero == 3:
+		return _day_three(day, generated)
 	var queue: Array = generated.fila
 	var rules: Array = generated.regras
 	_check(queue.size() == 7, "Day %d seed %d: seven visits" % [day.dia_numero, random_seed])
@@ -139,12 +121,18 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	var cases := 0
 	for index in queue.size():
 		var entry: Dictionary = queue[index]
-		_check(entry.has_all(["visitor", "dialogue", "nome", "sprite", "cracha", "fixo"]), "Complete entry")
+		_check(entry.has_all(["visitor", "dialogue", "nome", "sprite", "fixo"]), "Complete entry")
 		_check(entry.fixo == (index == 6), "Only final entry is fixed")
 		_check(entry.dialogue != null and not entry.dialogue.texto.is_empty(), "A real dialogue per visit")
 		_check(not texts.has(entry.dialogue.texto), "No repeated dialogue text in current agendas")
 		texts[entry.dialogue.texto] = true
-		_check_badge(entry)
+		_check(not entry.has("cracha"), "Generated visit carries no badge")
+		var visitor: VisitorData = entry.visitor
+		if visitor.nome_aleatorio:
+			var names = visitor.lista_nomes if visitor.lista_nomes else load(VisitorResource.NOMES_PADRAO_PATH)
+			_check(names.names.has(entry.nome), "Visit name belongs to selected name list")
+		else:
+			_check(entry.nome == visitor.nome, "Fixed name preserved")
 		if index < 6:
 			var pool: Array = day.pool_padrao if index < 4 else day.interacoes[1].pool
 			_check(pool.has(entry.visitor), "Random visitor from correct interaction pool")
@@ -181,6 +169,53 @@ func _schedule_case(day: Resource, random_seed: int) -> Dictionary:
 	return snapshot
 
 
+func _day_three(day: DayScheduleConfig, generated: Dictionary) -> Dictionary:
+	var queue: Array = generated.fila
+	var rules: Array = generated.regras
+	_check(generated.agenda_error.is_empty(), "Day 3 has a valid agenda")
+	_check(queue.size() == 12, "Day 3 has twelve visits")
+	_check(generated.marcos == [2, 5, 6] and rules.size() == 3, "Day 3 rule milestones")
+	if queue.size() != 12 or rules.size() != 3:
+		return _snapshot(day, generated)
+	_check(rules[0].tem_efeito() and rules[2].tem_efeito()
+		and rules[0].andar_pedido != rules[2].andar_pedido, "Distinct effective rules")
+	_check(rules[1] == day.regras_obrigatorias[0] and not rules[1].tem_efeito(),
+		"Tião's instruction has its own fixed milestone")
+	_check(day.marcos_telefone == PackedInt32Array([2, 6]), "Only the random rules come by phone")
+	_check(queue[3].nome == "Rodolfo" and queue[11].nome == "Seu Tião", "Fixed identities in slots 4 and 12")
+	var tiao: Dictionary = queue[11]
+	_check(tiao.botoes == PackedInt32Array([-1, 999]) and tiao.escolha_livre
+		and tiao.alarme_bloqueado and tiao.chave_escolha == "tiao_d3",
+		"Tião has the authored S/X decision and alarm lock")
+	_check(queue[3].sprite.resource_path.ends_with("/rodolfo/front/idle.png"), "Rodolfo uses his own front sprite")
+	var guard := preload("res://src/gameplay/scripts/phone_rule.gd").guarda("")
+	var rodolfo: Dictionary = queue[3]
+	var destination := Validator.andar_esperado(rodolfo.visitor, rodolfo.dialogue, 3, [guard, rules[0]], rodolfo)
+	_check(destination in [1, 2, 3, 4, 5], "Rodolfo can board with the first rule already active")
+	var names: Dictionary = {}
+	var eligible: Array[int] = []
+	var cases: Array[int] = []
+	for index in queue.size():
+		var entry: Dictionary = queue[index]
+		_check(not names.has(entry.nome), "Each name identifies one visit")
+		names[entry.nome] = true
+		_check(entry.fixo == (index in [3, 11]), "Only Rodolfo and Tião are fixed")
+		if entry.get("caso_regra", false):
+			cases.append(index)
+		elif not entry.fixo:
+			eligible.append(index)
+	_check(cases.size() == 2, "Each random rule has a reserved case")
+	for k in [0, 2]:
+		var found := false
+		for index in cases:
+			if index >= generated.marcos[k] and queue[index].dialogue.andar_desejado == rules[k].andar_pedido:
+				found = true
+		_check(found, "Each reserved case uses the original floor after its rule")
+	_check(eligible.filter(func(index): return index >= 7).size() >= 2,
+		"Second Godofredo call has a candidate even if its first guest is still waiting")
+	return _snapshot(day, generated)
+
+
 func _interaction_cases() -> void:
 	var day = load("res://src/gameplay/schedules/day1.tres")
 	var interaction = InteractionResource.new()
@@ -207,9 +242,6 @@ func _interaction_cases() -> void:
 		_check(day.pool_padrao.has(entry.visitor) and not entry.fixo, "Empty random pool falls back to default")
 	var visitor = _visitor()
 	visitor.nome = "Fixture sem sorteio"
-	visitor.idade = 67
-	visitor.sexo = "Masculino"
-	visitor.ocupacao = "Faxineiro"
 	var first = _dialogue(2)
 	var second = _dialogue(3)
 	first.texto = "Primeira fala"
@@ -221,19 +253,8 @@ func _interaction_cases() -> void:
 	_check(one.dialogue != two.dialogue and used.size() == 2, "VisitorData avoids used dialogue when alternatives exist")
 	var three: Dictionary = visitor.pick_visit(null, null, used)
 	_check(visitor.dialogos.has(three.dialogue), "VisitorData reuses dialogue only after exhaustion")
-	_check(one.nome == visitor.nome and one.cracha == {"idade": 67, "sexo": "Masculino", "ocupacao": "Faxineiro"}, "Fixed visit name/badge")
-	visitor.idade_aleatoria = true
-	visitor.idade_min = 40
-	visitor.idade_max = 18
-	visitor.sexo_aleatorio = true
-	visitor.opcoes_sexo = PackedStringArray()
-	visitor.ocupacao_aleatoria = true
-	visitor.opcoes_ocupacao = PackedStringArray()
-	for index in range(8):
-		var entry: Dictionary = visitor.pick_visit(first)
-		_check(entry.dialogue == first and entry.cracha.idade >= 18 and entry.cracha.idade <= 40,
-			"Forced dialogue and reversed age bounds")
-		_check(entry.cracha.sexo == visitor.sexo and entry.cracha.ocupacao == visitor.ocupacao, "Empty option arrays use fixed fallback")
+	_check(one.nome == visitor.nome, "Fixed visit name")
+	_check(visitor.pick_visit(first).dialogue == first, "Forced dialogue is retained")
 
 
 func _resource_integrity() -> void:
@@ -242,7 +263,14 @@ func _resource_integrity() -> void:
 	if not manifest is Dictionary:
 		return
 	for path in manifest:
-		_check(FileAccess.get_sha256(path) == manifest[path], "Authored resource bytes preserved: " + path)
+		var hash := FileAccess.get_sha256(path)
+		if path == "res://src/npcs/dialogue/dialoguesDia3/2 andar/dia3_2b.tres":
+			# Sprint 35L replaces only the badge reference, preserving the I0 manifest.
+			var source := FileAccess.get_file_as_string(path)
+			var new_text := "atualizar a foto do meu cadastro"
+			_check(source.contains(new_text), "Day 3 dialogue refers to the visitor's record")
+			hash = source.replace(new_text, "trocar a foto do meu crachá").sha256_text()
+		_check(hash == manifest[path], "Authored resource bytes preserved: " + path)
 
 
 func _run() -> void:
@@ -255,9 +283,11 @@ func _run() -> void:
 	for number in [1, 2, 3]:
 		var day = load("res://src/gameplay/schedules/day%d.tres" % number)
 		_check(day.dia_numero == number and day.intervalo_regras == 2, "Day identity and rule interval")
-		_check(day.proximo_dia.dia_numero == number + 1 if number < 3 else day.proximo_dia == null, "Day chain")
+		_check(day.proximo_dia != null and day.proximo_dia.dia_numero == number + 1, "Day chain")
 		if number == 3:
-			_check(day.cena_final == "res://src/ui/menus/scenes/end_screen.tscn" and ResourceLoader.exists(day.cena_final), "Final scene reference")
+			var day_four: DayScheduleConfig = day.proximo_dia
+			_check(day_four != null and day_four.cena_final == "res://src/gameplay/day5/scenes/day5_reception.tscn"
+				and ResourceLoader.exists(day_four.cena_final), "Day 4 finishes at the official Day 5 scene")
 		for random_seed in SEEDS:
 			_schedule_case(day, random_seed)
 		snapshots.append({"seed": 4200 + number, "snapshot": _schedule_case(day, 4200 + number)})
@@ -268,6 +298,9 @@ func _run() -> void:
 		var expected = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES + "schedule_snapshots.json"))
 		_check(expected is Dictionary, "Frozen schedule snapshots load")
 		if expected is Dictionary:
+			for session: Dictionary in expected.sessions:
+				for entry: Dictionary in session.snapshot.visits:
+					entry.erase("cracha")
 			_check(JSON.parse_string(JSON.stringify(snapshots)) == expected.sessions, "Frozen seeds 4201/4202/4203 preserve complete visits and rules")
 	_resource_integrity()
 	print("I0_DATA_RESULT checks=%d failures=%d sessions=%d" % [checks, failures, sessions])

@@ -69,8 +69,7 @@ func _ready() -> void:
 	_panels.quit_confirmed.connect(_quit_game)
 	_add_joypad_binding(&"ui_accept", JOY_BUTTON_A)
 	_add_joypad_binding(&"ui_cancel", JOY_BUTTON_B)
-	Audio.stop_music()
-	MusicMenu.play_if_stopped()
+	Audio.play_track(Audio.TRACK_MENU)
 	await _panels.restore_preferences()
 	_loading = false
 	var origin := CampaignRun.take_replay_return_slot()
@@ -96,6 +95,9 @@ func _input(event: InputEvent) -> void:
 	if _panels.visible:
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
+			var audio := get_node_or_null(^"/root/Audio")
+			if audio:
+				audio.ui_cancel()
 			if not _panels.cancel_dropdown():
 				_panels.request_back()
 		return
@@ -344,6 +346,7 @@ func _open_settings() -> void:
 func _open_credits() -> void:
 	if _open_panel($Overlay/SafeArea/Stack/Actions/Credits):
 		_panels.open_credits()
+		Audio.play_track(Audio.TRACK_CREDITOS)
 
 
 func _open_quit() -> void:
@@ -361,6 +364,7 @@ func _open_panel(button: Button) -> bool:
 
 func _return_to_menu() -> void:
 	_panels.close_panel()
+	Audio.play_track(Audio.TRACK_MENU) # saindo dos créditos: volta a do menu
 	_pointer_mode = false
 	_stack.show()
 	_opening_button.grab_focus()

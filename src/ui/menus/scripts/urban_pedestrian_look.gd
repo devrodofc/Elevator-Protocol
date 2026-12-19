@@ -1,6 +1,25 @@
 extends Resource
-## Perfil de uma figura de papel. Os quadros devem terminar na linha dos pés.
+## Perfil visual compartilhado pelas duas calçadas.
 
-## Use walk_front e idle_front. Walk_back e idle_back são opcionais e revestem o verso.
+const PaperAnimation = preload("res://src/gameplay/reception_25d/scripts/paper_animation.gd")
+
+@export var paper_animation: PaperAnimation
+
+## Fonte da pose original quando não há perfil PAPER dedicado.
 @export var frames: SpriteFrames
 @export_range(0.001, 0.1, 0.0001, "suffix:m/px") var pixel_size := 0.0075
+
+
+var _fallback: PaperAnimation
+
+
+func animation_profile() -> PaperAnimation:
+	if paper_animation:
+		return paper_animation
+	if not _fallback and frames:
+		for animation in [&"idle_front", &"walk_front"]:
+			if frames.has_animation(animation) and frames.get_frame_count(animation) > 0:
+				_fallback = PaperAnimation.new()
+				_fallback.base_texture = frames.get_frame_texture(animation, 0)
+				break
+	return _fallback

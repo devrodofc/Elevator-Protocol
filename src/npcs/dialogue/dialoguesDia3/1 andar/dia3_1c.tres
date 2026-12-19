@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_fala")
-texto = "Área comum. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo."
+texto = "Refeitório. Vou buscar meu almoço antes que alguém 'confunda' com o dele de novo."
 andar_desejado = 1
 metadata/_custom_type_script = "uid://30jqbkcb4q5"

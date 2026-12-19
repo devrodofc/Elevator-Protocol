@@ -20,12 +20,14 @@ var _rule_return: State = State.READY
 ## Opt-in for the final 3D game; legacy presentations keep immediate failure.
 var allow_wrong_dispatches: bool = false
 var wrong_dispatches: int = 0
+var agenda_error: String = ""
 var _served: int = 0
 var _next_rule: int = 0
 var _state: State = State.IDLE
 var _generation: int = 0
 var _visit_serial: int = 0
 var _visit_id: String = ""
+var _started_names: Dictionary = {}
 var _arrival_preview: bool = false
 var _service_preview: bool = false
 var _dispatch_preview: bool = false
@@ -41,11 +43,14 @@ var state: State:
 var current_visit_id: String:
 	get: return _visit_id
 var current_entry: Dictionary:
-	get: return _entry
+	get: return _visit_view(_entry)
 ## Coleções de consulta: não permitem que a apresentação retire visitas ou ative regras.
+## Cada visita em espera já tem visit_id. Os Resources autorais continuam compartilhados.
 var queue_data: Array[Dictionary]:
 	get:
 		var view: Array[Dictionary] = _queue.duplicate()
+		for index in view.size():
+			view[index] = _visit_view(view[index])
 		view.make_read_only()
 		return view
 var active_rules: Array[MartaRule]:
@@ -91,13 +96,19 @@ func start_day(config: DayScheduleConfig) -> void:
 	wrong_dispatches = 0
 	_next_rule = 0
 	_visit_id = ""
+	_started_names.clear()
+	agenda_error = ""
 	if config:
 		var day: Dictionary = config.montar_dia()
+		agenda_error = day.get("agenda_error", "")
+		if not agenda_error.is_empty():
+			_state = State.FAILED
+			return
 		for generated: Dictionary in day["fila"]:
 			# Copia somente os containers, mantendo identidade dos Resources autorais.
 			var snapshot: Dictionary = generated.duplicate(true)
-			var badge: Dictionary = snapshot.get("cracha", {})
-			badge.make_read_only()
+			_visit_serial += 1
+			snapshot["visit_id"] = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
 			snapshot.make_read_only()
 			_queue.append(snapshot)
 		_rules.assign(day["regras"])
@@ -113,6 +124,8 @@ func start_day(config: DayScheduleConfig) -> void:
 ## Usa a agenda real, permite uma ocorrência e bloqueia decisões nesta prévia.
 func start_arrival_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_arrival_preview = true
 	_state = State.READY
 
@@ -120,6 +133,8 @@ func start_arrival_preview(config: DayScheduleConfig) -> void:
 ## I3: one real decision without inventing Marta's introduction or completing a visit.
 func start_service_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_service_preview = true
 	_state = State.READY
 
@@ -127,6 +142,8 @@ func start_service_preview(config: DayScheduleConfig) -> void:
 ## I4: visitas em série com saída física, ainda sem Marta: nenhuma regra é anunciada ou ativada.
 func start_dispatch_preview(config: DayScheduleConfig) -> void:
 	start_day(config)
+	if not agenda_error.is_empty():
+		return
 	_dispatch_preview = true
 	_state = State.READY
 
@@ -148,10 +165,10 @@ func request_next_visit(expected_generation: int) -> Dictionary:
 		_state = State.CONCLUDING
 		return {}
 	_entry = _queue.pop_front()
-	_visit_serial += 1
-	_visit_id = "%d:%d:%d" % [get_instance_id(), _generation, _visit_serial]
+	_started_names[_entry["nome"]] = true
+	_visit_id = _entry["visit_id"]
 	_state = State.ARRIVING
-	return _entry
+	return current_entry
 
 
 func service_reached(visit_id: String) -> bool:
@@ -173,7 +190,8 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 	var free_choice: bool = _entry.get("escolha_livre", false)
 	var correct: bool = free_choice or RuleValidator.validar_decisao(visitor, dialogue, floor_code, day_number, _active_rules, _entry)
 	var tolerated := false
-	if allow_wrong_dispatches and not correct and floor_code != RuleValidator.DENY_ACTION:
+	# A wrong refusal counts like a wrong floor: only the third error (of either kind) fails the day.
+	if allow_wrong_dispatches and not correct:
 		wrong_dispatches += 1
 		tolerated = wrong_dispatches < 3
 	_state = State.RESOLVED if correct or tolerated else State.FAILED
@@ -185,7 +203,14 @@ func submit_decision(visit_id: String, floor_code: int) -> Dictionary:
 
 ## Botão habilitado para a visita atual (visitas fixas podem limitar: ex. só S, ou S e X).
 func is_choice_allowed(floor_code: int) -> bool:
+	# Day 3 (roteiro D3-04): Rodolfo must board with Boris, so refusing him is not an option.
+	if floor_code == RuleValidator.DENY_ACTION and day_number == 3 and _entry.has("visitor") \
+			and (_entry["visitor"] as VisitorData).id == "rodolfo":
+		return false
 	var allowed: Array = Array(_entry.get("botoes", PackedInt32Array()))
+	# Campaign day 1 (roteiro v4.1): S is only enabled when a scripted visit lists it (Lucas).
+	if floor_code == -1 and day_number == 1 and _schedule and _schedule.usa_marcos():
+		return allowed.has(-1)
 	return allowed.is_empty() or allowed.has(floor_code)
 
 
@@ -275,17 +300,46 @@ func finish_interval(visit_id: String) -> bool:
 ## Recepção 3D: regra que não vem da agenda (ligação do Godofredo/Marta). Vale a partir de agora,
 ## como as regras da Marta, e aparece na prancheta. Não muda fila, contagem nem estado.
 func add_extra_rule(rule: MartaRule) -> void:
-	if rule != null and _state not in [State.TRANSITION, State.CLOSED] and not _active_rules.has(rule):
-		_active_rules.append(rule)
+	if rule == null or _state in [State.TRANSITION, State.CLOSED]:
+		return
+	if _active_rules.has(rule) or _rules.has(rule):
+		return
+	if rule.tem_efeito():
+		for existing: MartaRule in _rules + _active_rules:
+			if existing.tem_efeito() and existing.andar_pedido == rule.andar_pedido:
+				return
+	_active_rules.append(rule)
 
 
-## Recepção 3D: troca campos de uma visita que ainda não chegou (index 0 = a próxima), para a
-## história preparar convidados do telefone. Nunca mexe na visita atual nem em visitas fixas.
+func has_started_visit_named(display_name: String) -> bool:
+	return _started_names.has(display_name)
+
+
+## Um Dictionary somente leitura ainda expõe o PackedInt32Array por referência.
+func _visit_view(entry: Dictionary) -> Dictionary:
+	if not entry.has("botoes"):
+		return entry
+	var view := entry.duplicate()
+	var buttons: PackedInt32Array = entry["botoes"]
+	view["botoes"] = buttons.duplicate()
+	view.make_read_only()
+	return view
+
+
+## Troca apenas a fala de uma visita comum futura (index 0 = a próxima).
+## A autorização do telefone preserva a identidade e os casos de regra reservados.
 func override_upcoming(index: int, changes: Dictionary) -> bool:
-	if index < 0 or index >= _queue.size() or _queue[index].get("fixo", false):
+	if index < 0 or index >= _queue.size() or _state in [State.TRANSITION, State.CLOSED]:
 		return false
-	var entry: Dictionary = _queue[index].duplicate()
-	entry.merge(changes, true)
+	var original: Dictionary = _queue[index]
+	if original.get("fixo", false) or original.get("caso_regra", false) \
+			or original.get("viagem_inicial_reservada", false):
+		return false
+	if changes.size() != 1 or not changes.get("dialogue") is NPCDialogue:
+		return false
+	var entry: Dictionary = original.duplicate()
+	entry["dialogue"] = changes["dialogue"]
+	entry.make_read_only()
 	_queue[index] = entry
 	return true
 

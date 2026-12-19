@@ -13,6 +13,9 @@ var failures: int = 0
 var sections_done: int = 0
 
 func _initialize() -> void:
+	# Os asserts comparam texto em português: pt_BR só nesta execução, sem gravar preferências.
+	# Adiado: o _ready do Locale roda depois de _initialize e aplicaria o idioma salvo.
+	root.get_node("Locale").call_deferred("apply_language", "pt_BR")
 	create_timer(1500).timeout.connect(func(): quit(1))
 	call_deferred("_run")
 
@@ -54,7 +57,7 @@ func _plain_scene():
 
 func _actor_routes() -> void:
 	var scene = _plain_scene()
-	await until(func(): return scene.desk.badge.available, "visitor at desk")
+	await until(func(): return scene.desk._can_choose(), "visitor at desk")
 	var marta = MartaActor.new()
 	scene.add_child(marta)
 	marta.setup(scene)
@@ -96,6 +99,38 @@ func _actor_routes() -> void:
 	scene.queue_free()
 	await frames(3)
 	sections_done += 1
+
+func _marta_paper_walk() -> void:
+	var scene = _plain_scene()
+	var marta = MartaActor.new()
+	scene.add_child(marta)
+	marta.setup(scene)
+	var sprite = marta.sprite
+	var paper = MartaActor.MARTA_PAPER
+	var away := scene.get_node("RoomViewport/Room/VisitorPositions/EntranceLeft") as Marker3D
+	marta.movement.reset_at(scene.service_point)
+	marta.ground.show()
+	check(sprite.has_paper_animation(), "Marta loads her own PAPER resource in the service fixture")
+	marta.walk_to(away)
+	await until(func(): return sprite._back and sprite._walking \
+		and sprite.texture == paper.frame(true, 1).texture, "Marta walks away with a rear walk frame")
+	await until(func(): return not marta.movement.is_processing(), "Marta reaches the far marker")
+	await frames(10)
+	check(not sprite._walking and sprite.texture == paper.frame(true, 0).texture, "Marta rests on her rear idle frame")
+	check(is_equal_approx(sprite.position.y, paper.frame(true, 0).bottom_offset * sprite.pixel_size * sprite.scale.y),
+		"Rear idle aligns the feet to the floor anchor")
+	marta.walk_to(scene.service_point)
+	await until(func(): return not sprite._back and sprite._walking \
+		and sprite.texture == paper.frame(false, 1).texture, "Marta returns with a front walk frame")
+	await until(func(): return not marta.movement.is_processing(), "Marta returns to the counter")
+	await frames(10)
+	check(not sprite._walking and sprite.texture == paper.frame(false, 0).texture, "Marta rests on her front idle frame")
+	check(paper.special_poses[&"anger"] == ANGER and paper.special_poses.has(&"bloody"),
+		"Marta preserves both authored expressions")
+	scene.queue_free()
+	await frames(3)
+	sections_done += 1
+
 
 func _effects() -> void:
 	var scene = _plain_scene()
@@ -152,7 +187,7 @@ func _advance_marta(scene) -> bool:
 ## Answers the current visitor (correctly unless told otherwise) and waits for the result.
 func _serve(scene, correct: bool = true) -> Dictionary:
 	var desk = scene.desk
-	if not await until(func(): return desk.badge.available and desk.confirm != null, "visitor ready"):
+	if not await until(func(): return desk._can_choose() and desk.confirm != null, "visitor ready"):
 		return {}
 	var entry: Dictionary = scene.visit_entry
 	var code: int = Validator.andar_esperado(entry.visitor, entry.dialogue, scene.session.day_number, scene.session.active_rules)
@@ -198,13 +233,13 @@ func _intro_and_rules() -> void:
 			scene.desk.modal.close()
 			# Review Focus 1: Space mashing activates the rule exactly once.
 			await _advance_marta(scene)
-			await until(func(): return scene.desk.modal.kind == "rules", "rules flash")
+			await until(func(): return scene.desk.modal.kind == "book", "rules flash")
 			check(announced.size() == 1 and scene.session.active_rules.size() == 1, "Rule activated once after the speech")
 			var shown := 0
-			while scene.desk.modal.kind == "rules" and shown < 200:
+			while scene.desk.modal.kind == "book" and shown < 200:
 				shown += 1
 				await process_frame
-			check(shown > 90 and shown < 130, "Clipboard stays open about 1.8 s (%d frames)" % shown)
+			check(shown > 90 and shown < 130, "Rule book stays open about 1.8 s (%d frames)" % shown)
 			await until(func(): return scene.desk.paper.visible, "visitor after rule")
 			check(scene.desk.paper.dialogue._page == 0 and scene.desk.paper.dialogue._text_label.visible_ratio < 1.0, "No Space carried into the next visitor")
 		if n == 3:
@@ -216,9 +251,9 @@ func _intro_and_rules() -> void:
 	check(announced.size() == 2, "Rules only after the 2nd and 4th service (%d)" % announced.size())
 	# Review Focus 2, second half: the automatic flash never replaces an open consultation.
 	scene.desk.modal.close()
-	scene.desk._open("book")
+	scene.desk._open("clipboard")
 	await scene.desk.flash_rules(0.2)
-	check(scene.desk.modal.kind == "book", "Flash skipped while another modal is open")
+	check(scene.desk.modal.kind == "clipboard", "Flash skipped while another modal is open")
 	scene.desk.modal.close()
 	current_scene = null
 	scene.queue_free()
@@ -327,11 +362,11 @@ func _play_to_day_end(scene) -> bool:
 			return true
 		if scene.marta.paper.visible:
 			await _advance_marta(scene)
-		elif scene.desk.badge.available and scene.desk.result.is_empty():
+		elif scene.desk._can_choose() and scene.desk.result.is_empty():
 			await _serve(scene)
 		await frames(5)
 		if not await until(func(): return scene.stage == Presenter.Stage.CONCLUDING or scene.marta.paper.visible \
-				or (scene.desk.badge.available and scene.desk.result.is_empty()), "next step of the day"):
+				or (scene.desk._can_choose() and scene.desk.result.is_empty()), "next step of the day"):
 			return false
 	return scene.stage == Presenter.Stage.CONCLUDING
 
@@ -401,10 +436,11 @@ func _run() -> void:
 		quit(1)
 		return
 	await _actor_routes()
+	await _marta_paper_walk()
 	await _effects()
 	await _intro_and_rules()
 	await _failure()
 	await _conclusion()
-	check(sections_done == 5, "Every section ran to the end (%d/5)" % sections_done)
+	check(sections_done == 6, "Every section ran to the end (%d/6)" % sections_done)
 	print("I5_MARTA_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

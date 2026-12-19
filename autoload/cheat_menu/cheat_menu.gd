@@ -1,17 +1,14 @@
 extends CanvasLayer
-## Tela de cheat (autoload "CheatMenu"): a tecla P abre e fecha em qualquer cena.
-## Pula para pontos-chave do jogo: Dia 1, Dia 2, Dia 3 e menu inicial.
-## Enquanto está aberta o jogo fica pausado; P ou Esc fecham e devolvem o estado anterior.
-## A interface é montada em código (sem .tscn) para não depender de uid.
+## Atalhos de desenvolvimento. Cada salto abre uma campanha temporária independente.
 
-## Recepção 3D (a do jogo). A 2D antiga: src/gameplay/reception/scenes/reception.tscn.
-const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
-const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_presentation.gd"
 const FONTE := preload("res://assets/fonts/pixeloid_sans.ttf")
 const FONTE_BOLD := preload("res://assets/fonts/pixeloid_sans_bold.ttf")
+const DAY5_RECEPTION_SCENE := "res://src/gameplay/day5/scenes/day5_reception.tscn"
 
 var _root: Control
 var _first_button: Button
+var _temporary_directory: DirAccess
+var _switching := false
 ## Estado de pausa antes de abrir (ex.: aberta por cima do menu de pause)
 var _was_paused: bool = false
 
@@ -19,80 +16,142 @@ var _was_paused: bool = false
 func _ready() -> void:
 	layer = 100 # acima do pause (10) e da transição (50)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not DevGate.enabled():
+		set_process_input(false)
+		set_process_unhandled_key_input(false)
+		return
 	_build_ui()
-	_root.visible = false
+	_root.hide()
+	get_tree().scene_changed.connect(_on_scene_changed)
 
 
 func is_open() -> bool:
-	return _root.visible
+	return is_instance_valid(_root) and _root.visible
 
 
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
-		return
-	if event.keycode == KEY_P:
-		get_viewport().set_input_as_handled()
-		if is_open():
+	if is_open() and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
 			close()
-		else:
-			open()
-	elif event.keycode == KEY_ESCAPE and is_open():
-		# Não deixa o Esc chegar ao menu de pause enquanto a tela de cheat está aberta
-		get_viewport().set_input_as_handled()
-		close()
+
+
+func _can_use() -> bool:
+	if not DevGate.enabled() or _switching or CampaignRun.is_replay() or SceneTransition.is_busy():
+		return false
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var desk = scene.get("desk")
+	if is_instance_valid(desk) and not desk.modal.kind.is_empty():
+		return false
+	if not get_tree().root.get_embedded_subwindows().is_empty():
+		return false
+	for path in ["SaveSelection", "StageSelection", "Overlay/Panels"]:
+		var panel := scene.get_node_or_null("MainMenuInterface/" + path) as Control
+		if panel and panel.is_visible_in_tree():
+			return false
+	return true
 
 
 func open() -> void:
-	if is_open() or CampaignRun.is_replay() or SceneTransition.is_busy():
+	if is_open() or not _can_use():
 		return
 	_was_paused = get_tree().paused
 	get_tree().paused = true
-	_root.visible = true
+	_root.show()
 	_first_button.grab_focus()
 
 
 func close() -> void:
-	if not is_open():
-		return
-	_root.visible = false
-	get_tree().paused = _was_paused
+	if is_open():
+		_root.hide()
+		get_tree().paused = _was_paused
 
 
-## dia: 1 a 3. Recarrega a recepção com a agenda do dia (mesmo caminho do fim de dia).
 func go_to_day(dia: int) -> void:
-	if CampaignRun.is_active():
+	if dia >= 1 and CampaignRun.schedule_for_day(dia) != null:
+		_start_isolated(dia)
+
+
+func _start_isolated(day: int) -> void:
+	if not _can_use():
 		return
-	var schedule := CampaignRun.schedule_for_day(dia)
-	if schedule == null:
+	# Even from an active campaign, only this disposable store is written.
+	var directory := DirAccess.create_temp("elevator-cheat")
+	if directory == null:
+		push_warning("Não foi possível criar a sessão temporária do CheatMenu.")
 		return
-	load(RECEPTION_SCRIPT).dia_em_andamento = schedule
-	_go(RECEPTION_SCENE, "Dia %d" % dia)
+	var save := CampaignSaveStore.new(directory.get_current_dir())
+	var result := save.create_campaign(1, true)
+	var checkpoints := CampaignSaveStore.CHECKPOINTS
+	for previous_day in day:
+		if result.error != OK:
+			break
+		var history := {} if previous_day == 0 else {"day": previous_day}
+		result = save.register_checkpoint(1, checkpoints[previous_day + 2], history)
+	if result.error == OK:
+		result = CampaignRun.continue_slot(1, save)
+	if result.error != OK:
+		push_warning("CheatMenu: " + result.message)
+		return
+	_temporary_directory = directory
+	_finish_departure()
 
 
 func go_to_menu() -> void:
-	_go(CampaignRun.URBAN_MENU_SCENE, "")
-
-
-func _go(scene_path: String, title: String) -> void:
-	if CampaignRun.is_replay() or SceneTransition.is_busy():
+	if not _can_use():
 		return
-	if scene_path == CampaignRun.URBAN_MENU_SCENE and CampaignRun.is_active():
-		# Invalida esperas da etapa antes do fade para o menu.
-		get_tree().current_scene.session.begin_transition()
-	_root.visible = false
+	var scene := get_tree().current_scene
+	if scene.has_method("cancel_preview"):
+		scene.cancel_preview()
+	_finish_departure()
+	SceneTransition.transition_to(CampaignRun.URBAN_MENU_SCENE)
+
+
+## Entrada isolada do Dia 5 (day5_reception), sem campanha: a ligação é da sprint 44.
+func go_to_day5_scene() -> void:
+	if not _can_use():
+		return
+	_finish_departure()
+	SceneTransition.transition_to(DAY5_RECEPTION_SCENE)
+
+
+## Homologação dos finais de fuga: grava a escolha do Geraldo no Dia 4 (geraldo_d4: "S" = -1,
+## "X" = 999, os códigos do CampaignState) e abre o Dia 5 (cena), sem jogar o Dia 4.
+func go_to_day5_scene_with_geraldo(choice: String) -> void:
+	if not _can_use() or choice not in ["S", "X"]:
+		return
+	CampaignState.set_choice(CampaignState.GERALDO_D4, -1 if choice == "S" else 999)
+	go_to_day5_scene()
+
+
+## Homologação da mochila de Lucas: grava a escolha dele no Dia 2 (lucas_d2: "S" = -1, "X" = 999)
+## e abre o Dia 5 (cena), sem jogar o Dia 2.
+func go_to_day5_scene_with_lucas(choice: String) -> void:
+	if not _can_use() or choice not in ["S", "X"]:
+		return
+	CampaignState.set_choice(CampaignState.LUCAS_D2, -1 if choice == "S" else 999)
+	go_to_day5_scene()
+
+
+func _finish_departure() -> void:
+	_switching = true
+	_root.hide()
 	get_tree().paused = false
-	# Encerra falas e esperas pendentes da cena atual e os sons que não são da próxima
 	Dialogue.clear_dialogue()
 	Audio.stop_loop()
-	if scene_path != CampaignRun.URBAN_MENU_SCENE:
-		MusicMenu.stop_music()
-	var cena_antiga: int = get_tree().current_scene.get_instance_id() if get_tree().current_scene else 0
-	SceneTransition.transition_to(scene_path, title)
-	# Durante o escurecimento a cena antiga ainda roda e pode abrir outra fala (ex.: a Marta chegando):
-	# limpa de novo assim que a cena nova entra
-	while get_tree().current_scene == null or get_tree().current_scene.get_instance_id() == cena_antiga:
-		await get_tree().process_frame
-	Dialogue.clear_dialogue()
+	Audio.stop_music()
+	for child in Audio.get_children():
+		if child is AudioStreamPlayer:
+			child.stop()
+	MusicMenu.stop_music()
+
+
+func _on_scene_changed() -> void:
+	_switching = false
+	if get_tree().current_scene.scene_file_path == CampaignRun.URBAN_MENU_SCENE:
+		_temporary_directory = null
 
 
 func _build_ui() -> void:
@@ -131,13 +190,19 @@ func _build_ui() -> void:
 	titulo.add_theme_color_override("font_color", Color(0.9, 0.2, 0.2))
 	lista.add_child(titulo)
 
-	_first_button = _add_button(lista, "Primeira fase (Dia 1)", go_to_day.bind(1))
-	_add_button(lista, "Segunda fase (Dia 2)", go_to_day.bind(2))
-	_add_button(lista, "Terceira fase (Dia 3)", go_to_day.bind(3))
+	_first_button = _add_button(lista, "Tutorial", _start_isolated.bind(0))
+	for day in range(1, CampaignSaveStore.Format.FINAL_DAY + 1):
+		var button := _add_button(lista, "Dia %d" % day, go_to_day.bind(day))
+		button.disabled = CampaignRun.schedule_for_day(day) == null
+	_add_button(lista, "Dia 5 (cena)", go_to_day5_scene)
+	_add_button(lista, tr("Dia 5 · Geraldo S"), go_to_day5_scene_with_geraldo.bind("S"))
+	_add_button(lista, tr("Dia 5 · Geraldo X"), go_to_day5_scene_with_geraldo.bind("X"))
+	_add_button(lista, "Dia 5 · Lucas S", go_to_day5_scene_with_lucas.bind("S"))
+	_add_button(lista, "Dia 5 · Lucas X", go_to_day5_scene_with_lucas.bind("X"))
 	_add_button(lista, "Menu inicial", go_to_menu)
 
 	var dica := Label.new()
-	dica.text = "[P] ou [Esc] fechar"
+	dica.text = "[Esc] fechar"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dica.add_theme_font_override("font", FONTE)
 	dica.add_theme_font_size_override("font_size", 8)

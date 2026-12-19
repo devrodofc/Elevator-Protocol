@@ -6,45 +6,97 @@ extends RefCounted
 ## Os .tres dos dias continuam com os textos antigos (usados pela recepção 2D). Na 3D, story_director.gd
 ## aplica estes textos em memória (nunca salva os recursos). As falas comuns dos visitantes não mudam.
 
-## Tutorial: [falante ("" = narração), texto, destaque] (destaque = TutorialStep.Destaque:
-## 0 nenhum, 1 fala, 2 livro, 3 regras, 4 crachá, 5 painel).
+## Narração provisória da campanha, antes da chegada de Marta.
+const INTRO_NARRATION := [
+	"Seis meses sem emprego. As contas chegando, a poupança no fim.",
+	"Então veio o e-mail: \"Vaga de recepcionista. Início imediato. Não é preciso experiência.\"",
+	"Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.",
+	"Quando a gente precisa tanto de um emprego, não faz muitas perguntas.",
+]
+
+## Tutorial: [falante, texto, destaque] (destaque = TutorialStep.Destaque:
+## 0 nenhum, 1 fala, 2 livro, 3 prancheta, 4 painel).
 const TUTORIAL := [
-	["", "Seis meses sem emprego. As contas chegando, a poupança no fim.", 0],
-	["", "Então veio o e-mail: \"Vaga de recepcionista. Início imediato. Não é preciso experiência.\"", 0],
-	["", "Um prédio comercial no centro da cidade. Seis andares. Salário acima da média.", 0],
-	["", "Quando a gente precisa tanto de um emprego, não faz muitas perguntas.", 0],
 	["Marta", "Oi! Você é a recepcionista nova? Eu sou a Marta, a supervisora. Seja muito bem-vinda!", 0],
+	["Marta", "Bom, vamos começar?", 0],
 	["Marta", "Funciona assim: o visitante chega no balcão e diz para onde quer ir. A fala dele aparece aqui.", 1],
-	["Marta", "Na dúvida, consulte o livro. Ele mostra o que funciona em cada andar.", 2],
-	["Marta", "As regras do dia ficam nesta prancheta. Elas mudam de um dia para o outro, então dê sempre uma olhada.", 3],
-	["Marta", "E confira o crachá de quem está na sua frente: nome, idade, cargo.", 4],
-	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 5],
-	["Marta", "O S é o subsolo. Quase ninguém vai para lá.", 5],
-	["Marta", "Bom, é isso! Qualquer coisa, eu estou por perto.", 0],
+	["Marta", "Na dúvida, consulte a Prancheta de Andares. Ela mostra o que funciona em cada andar. Clique para chegar mais perto.", 3],
+	["Marta", "Passe o mouse sobre o Livro de Regras para abri-lo. À esquerda ficam as regras. À direita, os visitantes e as autorizações do Godofredo.", 2],
+	["Marta", "Clique no livro para ler de perto. Para devolver qualquer consulta à mesa, clique no X do canto ou fora do papel.", 2],
+	["Marta", "Depois é só apertar o andar no painel e confirmar. O X nega o acesso.", 4],
+	["Marta", "O S indica o subsolo.", 4],
+	["Marta", "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?", 0],
+]
+
+## Despedida no fim do tutorial (D1-00).
+const DAY1_FAREWELL := [
+	"Prontinho! Acho que já te mostrei tudo.",
+	"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!",
+	"Boa sorte no seu primeiro dia!",
 ]
 
 ## Mensagens do dia (substituem mensagem_inicio/fim/falha do dayN.tres).
 const DAY_MESSAGES := {
 	# Dia 1 (roteiro v4.1, D1-00): o fim do dia é a cena do Lucas (LUCAS_D1); "fim" só vale se ela não acontecer.
 	1: {
-		"inicio": "Boa sorte no seu primeiro dia!",
+		"inicio": DAY1_FAREWELL[2],
 		"fim": "Mas, tirando isso, você foi muito bem hoje! Pode ir descansar. Amanhã a gente continua!",
 		"falha": "Ih, esse andar não estava certo. Tudo bem, no começo todo mundo erra. Vamos de novo.",
 	},
 	# Dia 2 (roteiro v4.1): o fim é END_LINES[2] (Lucas no subsolo) ou LUCAS_D2_REFUSED (Lucas mandado embora).
 	2: {
-		"inicio": "Bom, hoje o dia vai ser mais corrido. Fique de olho na prancheta.",
+		"inicio": "Bom, hoje o dia vai ser mais corrido. Fique de olho no livro.",
 		"fim": "Ah, oi! Não repara... é ketchup!",
 		"falha": "Errou de novo? Eu defendi você hoje. Não me faz parecer boba. Recomeça.",
 	},
 	3: {
-		"inicio": "O Seu Tião vai passar aqui hoje. Na hora certa, eu te explico o que fazer com ele.",
+		"inicio": "Ele é meio caladão, então não se assuste, ok? Te vejo mais tarde. Até mais!",
 		"fim": "O Seu Tião já está terminando lá embaixo. Quando ele acaba, não sobra nada. Nem mancha, nem cheiro, nem ninguém para perguntar. Até amanhã. Você vem amanhã, não vem?",
 		"falha": "Ainda errando? Depois de tudo? Tudo bem. O Seu Tião limpa. Começa de novo.",
 	},
 }
 
-## Regras da Marta: texto original da prancheta (dayN.tres) -> [nova fala, nova prancheta ("" = manter)].
+## Regras da Marta: texto original da prancheta (dayN.tres) -> [nova fala, novo texto no livro ("" = manter)].
+## Faixa e identificador, pedido, destino, fala e texto da prancheta.
+const NEW_RULES := [
+	["A1", 1, 4,
+		"O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café.",
+		"1º andar? Mande para o 4º."],
+	["A2", 2, 999,
+		"O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos.",
+		"2º andar: negar acesso."],
+	["A3", 3, 1,
+		"A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º.",
+		"3º andar? Mande para o 1º."],
+	["A4", 4, 5,
+		"O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º.",
+		"4º andar? Mande para o 5º."],
+	["A5", 5, 1,
+		"O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º.",
+		"5º andar? Mande para o 1º."],
+	["A6", 2, 4,
+		"O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º.",
+		"2º andar? Mande para o 4º."],
+	["B7", 3, -1,
+		"Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê.",
+		"3º andar? Mande para o subsolo."],
+	["B8", 1, 2,
+		"O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar.",
+		"1º andar? Mande para o 2º."],
+	["B9", 5, 999,
+		"O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada.",
+		"5º andar: negar acesso."],
+	["C10", 2, -1,
+		"O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando.",
+		"2º andar? Mande para o subsolo."],
+	["C11", 4, 1,
+		"Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia.",
+		"4º andar? Mande para o 1º."],
+	["C12", 5, 3,
+		"Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado.",
+		"5º andar? Mande para o 3º."],
+]
+
 const RULES := {
 	# Dia 1: tudo plausível, uma coisa ou outra estranha.
 	"Pediu o 5º andar? Mande para o subsolo.": ["O Arquivo do 5º está em obra hoje. Quem pedir o 5º, manda para o subsolo: as caixas do arquivo ficaram lá embaixo.", ""],
@@ -58,7 +110,7 @@ const RULES := {
 	"3º andar: negar acesso.": ["O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo.", ""],
 	"Pediu o 1º andar? Mande para o subsolo.": ["O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo.", ""],
 	"Pediu o 4º andar? Mande para o 2º.": ["O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar.", ""],
-	"Pediu o 5º andar? Mande para o 6º.": ["Quem pedir o Arquivo hoje sobe para o 6º. O seu Godofredo quer saber quem anda mexendo nas pastas antigas.", ""],
+	"Pediu o 5º andar? Mande para o 2º.": ["O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação.", ""],
 	"A recepcionista anterior foi promovida.": ["Se perguntarem da recepcionista de antes, diga que ela foi transferida. Para outra unidade.", "A recepcionista anterior foi transferida."],
 	"Botão S acendeu sozinho? Não aperte.": ["Se o botão S acender sozinho, não aperte. Ele faz isso às vezes.", ""],
 	"Se os números não baterem, fique quieto.": ["Conte quantos sobem e quantos voltam. Se não bater, não comente com o Godofredo. Fala comigo.", "Se os números não baterem, fale só com a Marta."],
@@ -84,23 +136,75 @@ const GODOFREDO_INTRO_DAY1 := [
 	"Esse elevador é velho. Se ele aparentar algum problema e o monitor da sua câmera começar a piscar em vermelho, aperte o botão à sua frente.",
 	"Não aperte à toa. Três reclamações minhas e você está fora.",
 ]
-## Índice da fala do Godofredo depois da qual a regra do 6º vai para a prancheta.
+## Índice da fala do Godofredo depois da qual a regra do 6º vai para o livro.
 const GODOFREDO_RULE_LINE := 2
+const GODOFREDO_ALARM_LINE := 4
 ## Falas da Marta antes de "inicio" (DAY_MESSAGES).
 const MARTA_INTRO := {
-	1: [
-		"Prontinho! Acho que já te mostrei tudo.",
-		"Vou deixar você trabalhar. Qualquer coisa, é só me chamar!",
-	],
 	2: [
 		"Ontem uma pessoa desceu pro subsolo. Não diga nada ao seu Godofredo, eu mesma falo pessoalmente com ele.",
 	],
 	3: [
-		"O seu Godofredo não vem hoje. Nem amanhã. A partir de agora, quem cuida do prédio sou eu.",
-		"Então eu ligo quando alguém puder subir ao sexto. Os outros, você nega. Igual a antes.",
-		"E o alarme do elevador: não aperte. Se o elevador descer sozinho, deixe descer. Eu sei para onde ele vai.",
+		"Desculpe o atraso, querida! Tive que fazer algumas compras agora pela manhã.",
+		"Estou trabalhando em um projeto pessoal para alavancar os lucros da empresa. Então, possivelmente, mais pessoas virão aqui hoje.",
+		"Trabalhe direitinho, como você sempre faz, está certo?",
+		"Aliás, contratei um novo segurança para nossa empresa, o Boris.",
 	],
 }
+
+const DAY4_INTRO := [
+	"Bom dia, meu amor! Tenho ótimas notícias!",
+	"O seu Godofredo precisou se ausentar por alguns dias. Então, a partir de hoje, eu vou assumir a administração da empresa.",
+	"Finalmente vou poder colocar algumas ideias em prática sem ninguém reclamando no meu ouvido!",
+]
+const DAY4_TIAO := {
+	-1: "O seu Tião já terminou o serviço lá embaixo. Viu só como tudo funciona quando você segue o que eu peço, meu amor?",
+	999: "O Boris me contou o que aconteceu ontem. Felizmente, o seu Tião conseguiu terminar o serviço. Da próxima vez, faça o que eu pedi, está bem?",
+}
+const DAY4_QUESTIONS := {
+	1: "Outra recepcionista? Nossa... vocês trocam de funcionária com uma frequência impressionante.",
+	3: "Um conhecido meu veio aqui ontem e, desde então, ninguém conseguiu falar com ele. Você se lembra de ter atendido alguém assim?",
+	4: "Você viu o seu Godofredo hoje? Tenho tentado falar com ele desde ontem à tarde.",
+	6: "Quem é aquele segurança ali? Ele fica encarando todo mundo desse jeito?",
+	9: "A Dona Marta assumiu a administração? Estranho... o diretor nunca deixava ninguém cuidar dos negócios dele.",
+}
+const DAY4_FIRST_CALL := [
+	"Oi, querida! Tive que vir ao escritório do seu Godofredo para resolver algumas pendências e acabei ficando por aqui.",
+	"Algumas pessoas vão passar pela recepção pedindo para subir ao sexto andar, como de costume. Mas hoje vamos fazer um pouquinho diferente.",
+	"Vou te avisar por telefone quem são essas pessoas. Quando chegarem, encaminhe-as para o subsolo, em vez de mandá-las para cá.",
+	"Estou resolvendo algumas coisas importantes e não quero ser interrompida, está bem, meu amor?",
+]
+const DAY4_GODOFREDO_CALL := [
+	"Alô?! É você, novata?",
+	"Escuta, não tenho muito tempo.",
+	"Não confie naquela mulher. Você precisa sair daí antes que...",
+]
+const DAY4_LAST_CALL := [
+	"Querida? Está tudo bem por aí?",
+	"O telefone está funcionando direitinho?",
+	"Bom... qualquer problema, você me avisa, está bem?",
+	"Ah, antes que eu me esqueça...",
+]
+const DAY4_END := [
+	"Você tem sido uma funcionária muito especial para mim.",
+	"Amanhã será um dia muito importante para a nossa empresa.",
+	"Não se atrase, está bem?",
+	"Eu ficaria muito decepcionada se você não aparecesse.",
+]
+
+const DAY3_TIAO_REFUSED := "Ir embora? Dona Marta não devia fazer os idosos virem à toa..."
+const DAY3_TIAO_CALL := {
+	-1: "Como você é obediente, meu amor! Você até merece um aumento.",
+	999: "Boris me contou o que você fez. Amanhã vamos conversar.",
+}
+
+const BORIS_INTRO := "Humpf... Boris aqui... Vou ficar ali..."
+const DAY3_GODOFREDO_INTRO := [
+	"Esse segurança novo que Marta contratou é esquisito...",
+	"Não fala nada, é grande e me intimida. Certeza que contratou por minha causa...",
+]
+const DAY3_BORIS_ORDER := "Godofredo... Subir de volta... AGORA...!"
+const DAY3_GODOFREDO_REPLY := "... Está bem... Boa sorte, novata..."
 
 ## Roteiro v4.1: o que a Marta diz antes e depois de cada regra, por dia e na ordem dos anúncios.
 ## A regra sorteada (e a lore de complemento, se sair) fica entre "antes" e "depois".
@@ -120,7 +224,14 @@ const RULE_TALK := {
 		{},
 		{"antes": ["Ah, só mais uma coisinha."]},
 		{"antes": ["Oi, querida! É a Marta. Lembrei de mais uma coisa que preciso te pedir."],
-		"depois": ["Anota aí na prancheta pra não esquecer, tá? Obrigada!"]},
+		"depois": ["Anota aí no livro pra não esquecer, tá? Obrigada!"]},
+	],
+	3: [
+		{"depois": ["Ah, e não estranhe o Boris. Às vezes ele acompanha alguns visitantes. É um homem de confiança, sabe muito bem o que está fazendo."]},
+		{"antes": ["Boris é um amorzinho, não é? Achei ele numa competição de luta livre!"],
+			"depois": ["Preciso que ele limpe uma mancha que fiz ontem... De óleo.", "Boris vai acompanhá-lo!"]},
+		{"antes": ["Esqueci de avisar..."],
+			"depois": ["Encontrei algumas coisas da moça que trabalhava aí antes de você. Ela saiu com tanta pressa que nem voltou para buscar. Que coisa, né?"]},
 	],
 }
 
@@ -141,7 +252,7 @@ const LUCAS_D2_REFUSED := [
 	"Eu mandei você mandar o entregador pro subsolo!",
 	"Mais uma dessas e você vai estar na rua novamente!",
 ]
-## Dia 2 (D2-08): instrução da Marta para o Lucas, anotada na prancheta (sem efeito no validador: a escolha é livre).
+## Dia 2 (D2-08): instrução da Marta para o Lucas, anotada no livro (sem efeito no validador: a escolha é livre).
 const LUCAS_D2_NOTE := "Entrega para Marta? Encaminhar ao Subsolo."
 
 ## Dia 1 (roteiro v4.1, D1-09 a D1-11): o Lucas desce ao subsolo, a Marta vai buscá-lo e o expulsa; ele sai vivo.
@@ -153,6 +264,7 @@ const LUCAS_D1 := [
 	["olha_indicador"],
 	["M", "Pera aí..."],
 	["M", "Você mandou ele pro subsolo?!"],
+	["olha_indicador"],
 	["M", "Ah, não!"],
 	["desce"],
 	["volta_com_lucas"],
@@ -190,15 +302,15 @@ const CALLS := {
 			"Outra coisa: o elevador desceu para o subsolo ontem à noite. O subsolo está fechado há anos. Se vir alguém mexendo nisso, me avise."]},
 		{"at": 1, "caller": "Godofredo", "kind": "guest", "lines": [
 			"Vou receber {nome}. Só {nome}.",
-			"Confira o nome no crachá antes de mandar subir."]},
+			"Confira o nome do visitante antes de mandar subir."]},
 	],
 	3: [
-		{"at": 1, "caller": "Marta (ramal do 6º)", "kind": "guest", "lines": [
-			"Sou eu, do ramal do seu Godofredo. Hoje o sexto recebe {nome}.",
-			"Só {nome}. Os outros, você já sabe."]},
-		{"at": 4, "caller": "Marta (ramal do 6º)", "kind": "lore", "lines": [
-			"A sala do Godofredo ficou tão vazia...",
-			"O Seu Tião vai subir para dar uma limpada aqui. Depois que terminar lá embaixo."]},
+		{"at": 1, "caller": "Godofredo", "kind": "guest", "lines": [
+			"Recepção? Godofredo. Vou receber {nome} daqui a pouco. Pode mandar subir.",
+			"Só {nome}. Mais ninguém."]},
+		{"at": 7, "caller": "Godofredo", "kind": "guest", "lines": [
+			"Godofredo de novo. Mais uma: {nome}. Sexto andar.",
+			"E agiliza essa fila, o barulho chega aqui em cima."]},
 	],
 }
 
@@ -263,13 +375,6 @@ const ALARM_REPEAT := {
 const FALSE_ALARM := {"caller": "Godofredo", "lines": [
 	"Quem apertou o alarme? O elevador estava normal.",
 	"Isso custa dinheiro. Fica registrado."]}
-## Dia 3: a Marta fala pelo alto-falante sempre que o alarme é apertado (e o jogador leva advertência).
-const DAY3_ALARM_SPEAKER := "Marta (alto-falante)"
-const DAY3_ALARM := [
-	"Eu falei para não apertar.",
-	"Solta esse botão.",
-	"Por que você insiste? Eu pedi com educação.",
-]
 
 ## Comentário da Marta na próxima vez que ela vem ao balcão, se alguém sumiu no elevador.
 const MARTA_AFTER_TAKEN := {
@@ -277,21 +382,19 @@ const MARTA_AFTER_TAKEN := {
 	# Dia 2 (D2-E): a primeira não pressupõe desaparecimentos anteriores; "mais um" só depois.
 	2: ["O elevador está com pressa hoje, né? Deixa ele.",
 		"Mais um desceu sozinho. Eu já disse pra você não se preocupar com isso."],
-	3: ["Lá embaixo está ficando cheio.", "Eles não estão perdidos. Estão comigo.", "Mais um. Obrigada."],
 }
 
 ## Demissão (3 advertências): a Marta "resolve" e o dia recomeça.
 const FIRED := {
 	1: ["O Godofredo queria te mandar embora. Eu conversei com ele e ficou tudo bem.", "Vamos de novo, do começo do dia."],
 	2: ["O Godofredo queria te mandar embora. De novo eu precisei falar com ele.", "Você me deve essa. Recomeça."],
-	3: ["Eu pedi para não apertar. Eu pedi com educação.", "Começa de novo."],
+	3: ["Recepção? É a Marta. Você recebeu três advertências hoje.", "Começa de novo."],
 }
 
 ## Nota da Marta no relatório do turno.
 const REPORT_NOTE := {
 	1: "Marta: \"Ótimo primeiro dia. Até amanhã!\"",
 	2: "Marta: \"Dia cheio, né? Amanhã vai ser mais calmo. Eu prometo.\"",
-	3: "Marta: \"Você ficou até o fim. Quase ninguém fica.\"",
 }
 
 ## Visitas transformadas em convidados do 6º andar (humor de escritório, nada sinistro).

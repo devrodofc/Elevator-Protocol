@@ -77,7 +77,7 @@ As classificações usam como referência o ZIP `Elevator-Protocol-develop.zip`,
 | ID | Estado | Entrega |
 |---|---|---|
 | G01 | [E] | Recepção 3D, câmera, portas, visitantes PAPER, elevadores, balcão e interações existentes. |
-| G02 | [E] | Agenda aleatória, identidade/crachá, diálogo, validação de destino, prancheta, livro, telefone e autorização nominal. |
+| G02 | [E] | Agenda aleatória, identidade, diálogo, validação de destino, prancheta, livro, telefone e autorização nominal. |
 | G03 | [E] | Alarme, cooldown, contagem de erros/advertências, falha e reinício, HUD e relatório básicos. |
 | G04 | [A] | Separar entrada esquerda e saída direita nos percursos, marcadores e portas dos visitantes. |
 | G05 | [N] | Figurantes e circulação em paralelo: grupos, cadeiras, fila, pausas de entrada e esvaziamento gradual. |
@@ -120,7 +120,7 @@ As classificações usam como referência o ZIP `Elevator-Protocol-develop.zip`,
 | IDX-D410 | [N] | Geraldo: sprite próprio à paisana e versão uniformizada, identidade fixa reservada e profissão oculta no Dia 4; vinculá-lo ao final bom. |
 | IDX-D411 | [N] | Tião vivo, circulando e limpando a recepção no Dia 4, sem atendimento, fala ou interação. |
 | IDX-D501 | [A/N] | Dia 5 sem agenda, recepção vazia e luz vermelha/fraca, apagões, pensamentos, telefone piscando e chamada sem resposta. |
-| IDX-D502 | [N] | Controle físico em primeira pessoa, tutorial WASD/Shift, olhar pelo mouse, stamina 10 s / 15 s com recuperação parcial e colisões. |
+| IDX-D502 | [N] | Controle físico em primeira pessoa, tutorial WASD/Shift, olhar pelo mouse, stamina 3 s / 15 s com recuperação parcial e colisões. |
 | IDX-D503 | [A/N] | Interação E no E3, porta aberta até entrada, tremor, conexão de área com Subsolo e retorno. |
 | IDX-D504 | [N] | Corredor com uma curva, vestígios, mochila de Lucas condicional e sala principal com duas luzes, Godofredo preso, Rodolfo na cadeira, Marta, Boris e Tião; porta de serviço não interativa. |
 | IDX-D505 | [N] | Encenação e diálogos da revelação criminal; saída de Tião pela porta de serviço; libertação de Godofredo e caminho de fuga; pá, ação contextual pelas costas, Marta inconsciente. |
@@ -151,25 +151,25 @@ Os IDs acima são índices de planejamento para a futura reorganização de card
 
 **PROTAGONISTA — pensamento:**
 
-> "Fazia um bom tempo que eu estava desempregada."
+> "Fazia um tempão que eu estava desempregada."
 >
-> "Já tinha mandado currículo pra tudo quanto é lugar, mas nunca recebia uma resposta."
+> "Mandei currículo pra tudo quanto é lugar e ninguém nunca respondia."
 >
 > "Até que apareceu aquela vaga de recepcionista."
 >
-> "Não exigiam experiência, o salário era bom e fui contratada rápido demais."
+> "Não pediam experiência, o salário era bom e me contrataram rápido demais."
 
 **Ação:** enquanto caminha, a protagonista consulta o endereço no celular.
 
 **PROTAGONISTA — pensamento:**
 
-> "Eu até tentei pesquisar sobre a empresa, mas não encontrei quase nada."
+> "Cheguei a pesquisar sobre a empresa, mas não achei quase nada."
 >
-> "Nem consegui descobrir direito com o que eles trabalhavam."
+> "Nem deu pra entender direito o que eles faziam."
 >
-> "O mais estranho era que, a cada um, dois ou três meses, aparecia uma vaga nova pra recepcionista."
+> "O mais estranho é que, a cada dois ou três meses, abria vaga nova pra recepcionista."
 >
-> "Pelo visto, ninguém durava muito tempo lá."
+> "Pelo visto, ninguém ficava muito tempo lá."
 
 **Ação:** ela guarda o celular. O prédio aparece à frente.
 
@@ -225,15 +225,15 @@ Os IDs acima são índices de planejamento para a futura reorganização de card
 
 > "Ai, desculpa! Não queria te assustar!"
 >
-> "Você deve ser a nossa nova recepcionista! Seja muito bem-vinda!"
+> "Você deve ser a nova recepcionista! Seja bem-vinda!"
 >
-> "Eu sou Marta, sua supervisora!"
+> "Eu sou a Marta, sua supervisora!"
 
 **Ação:** Marta sorri.
 
 **MARTA:**
 
-> "Vou te mostrar como tudo funciona por aqui. É um trabalho bem simples, você vai ver!"
+> "Vou te mostrar como funciona por aqui. É um trabalho bem simples, você vai ver!"
 
 ### CENA P-04 — Início do tutorial [A]
 
@@ -290,6 +290,12 @@ Marta avisa sobre a restrição geral do Subsolo → relatório → fim
 
 ### D1-00 — Fim do tutorial; a recepção ganha movimento [A/N]
 
+**Antes da despedida no tutorial, Marta explica o limite de advertências do expediente:**
+
+> "Ah, e mais uma coisinha! Eu entendo que você está começando, então alguns erros são aceitáveis. Mas, se eu precisar chamar sua atenção três vezes no mesmo dia, virei pessoalmente acertar as coisas, combinado?"
+
+A fala se refere às três advertências no mesmo dia. Os erros de encaminhamento têm contagem própria.
+
 **Gatilho:** tutorial concluído. Não há transição visual nem troca perceptível de cenário.
 
 **MARTA — amigável:**
@@ -338,7 +344,7 @@ Os visitantes principais aguardam enquanto a protagonista recebe a última orien
 
 **Gatilho:** Godofredo sai. O primeiro NPC aproxima-se do balcão.
 
-**Identidade, aparência, crachá, destino solicitado e fala:** gerados pela agenda existente; não fixar nome, gênero, setor ou andar. Usar os diálogos originais do banco do Dia 1, coerentes com o destino solicitado. Exemplo ilustrativo, não obrigatório: "Segundo andar, por favor. Vim assinar a papelada da minha contratação."
+**Identidade, aparência, destino solicitado e fala:** gerados pela agenda existente; não fixar nome, gênero, setor ou andar. Usar os diálogos originais do banco do Dia 1, coerentes com o destino solicitado. Exemplo ilustrativo, não obrigatório: "Segundo andar, por favor. Vim assinar a papelada da minha contratação."
 
 **Ações:** a protagonista confere as informações e seleciona o destino validado pelas regras vigentes. Se autorizado, o NPC entra no elevador; se recusado corretamente, sai pela porta direita. Contabilizar uma vez. A próxima pessoa espera sem iniciar o diálogo até a intervenção de Marta terminar.
 
@@ -360,12 +366,21 @@ Marta sai do elevador, caminha ao balcão e fala com a protagonista. A fila agua
 
 **MARTA — fala variável:** apresentar **uma** regra com efeito, sorteada do banco existente e compatível com o dia. Não fixar Marketing nem o segundo visitante como caso da regra.
 
-Banco de regras de atendimento elegíveis no Dia 1, baseado na recepção 3D (`story_lines.gd`, chaves em `RULES`):
+Banco de regras de atendimento elegíveis no Dia 1. Sorteio uniforme sobre o banco ampliado com a faixa A, sem reposição e sem encadeamento:
 
 | Regra candidata | Fala de Marta | Efeito |
 |---|---|---|
 | Marketing | "O Marketing pediu para não ser incomodado hoje. Quem pedir o 4º, pode negar. Eles reclamam até do barulho do elevador." | Pedido 4 → negar |
 | RH | "O RH está sem ninguém hoje. Quem pedir o 2º, manda para o 5º, que o pessoal do Arquivo resolve a papelada." | Pedido 2 → 5 |
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| A1 | "O refeitório está em reforma. Quem pedir o 1º, manda para o 4º. O pessoal do Marketing divide o café." | Pedido 1 → 4 | 1º andar? Mande para o 4º. |
+| A2 | "O RH está em reunião o dia todo. Quem pedir o 2º, pode negar, queridinha. Eles odeiam ser interrompidos." | Pedido 2 → X | 2º andar: negar acesso. |
+| A3 | "A TI está fazendo manutenção no refeitório. Quem pedir o 3º, manda para o 1º." | Pedido 3 → 1 | 3º andar? Mande para o 1º. |
+| A4 | "O Marketing está usando a sala de reuniões do Arquivo. Quem pedir o 4º, manda para o 5º." | Pedido 4 → 5 | 4º andar? Mande para o 5º. |
+| A5 | "O pessoal do Arquivo está almoçando no refeitório hoje. Quem pedir o 5º, manda para o 1º." | Pedido 5 → 1 | 5º andar? Mande para o 1º. |
+| A6 | "O RH está fazendo entrevistas na sala do Marketing. Quem pedir o 2º, manda para o 4º." | Pedido 2 → 4 | 2º andar? Mande para o 4º. |
 
 **Complemento narrativo (opcional):** após comunicar a regra real, Marta pode acrescentar uma das falas de lore descritas em D1-05, quando combinar com o contexto. O complemento não conta como outra regra de atendimento.
 
@@ -377,9 +392,9 @@ Banco de regras de atendimento elegíveis no Dia 1, baseado na recepção 3D (`s
 
 **Continuidade — decisão definitiva:** as regras originais de redirecionamento 5º → S e 6º sem autorização → S ficam fora do sorteio, da fala e da ativação de regras do Dia 1. Preservar esses recursos para avaliação a partir do Dia 2, sem obrigar sua utilização nessa etapa futura. Sem autorização de Godofredo, o acesso ao sexto andar continua negado neste dia.
 
-Com o banco atual, as duas regras de gameplay elegíveis são RH (2º → 5º) e Marketing (4º → negar). Sortear a ordem sem reposição: a segunda intervenção apresenta a regra ainda não anunciada. Assim, as duas regras são úteis, diferentes e compatíveis; não inventar uma terceira regra nem fixar a ordem. Se futuramente houver novas regras aprovadas, o sorteio poderá usar esse banco ampliado, desde que não envolva o Subsolo no Dia 1.
+Sortear duas regras de gameplay do banco acima, com a mesma chance de inclusão para cada candidata. A segunda intervenção apresenta uma regra ainda não anunciada, com origem distinta e destino que não encadeia com a primeira.
 
-**Planejamento da fila:** garantir um caso para cada regra de atendimento depois da sua apresentação, preservando a preferência já existente de não colocar o caso imediatamente após o anúncio. Com cinco visitantes comuns, reservar uma visita elegível para a segunda regra (a quinta se mantida a exclusão da visita imediatamente seguinte), e uma visita posterior à primeira instrução, distinta da segunda. Os nomes, crachás, sprites e demais destinos continuam variáveis. As ligações não devem sobrescrever os casos reservados nem a visita fixa de Lucas.
+**Planejamento da fila:** garantir um caso para cada regra de atendimento depois da sua apresentação, preservando a preferência já existente de não colocar o caso imediatamente após o anúncio. Com cinco visitantes comuns, reservar uma visita elegível para a segunda regra (a quinta se mantida a exclusão da visita imediatamente seguinte), e uma visita posterior à primeira instrução, distinta da segunda. Os nomes, sprites e demais destinos continuam variáveis. As ligações não devem sobrescrever os casos reservados nem a visita fixa de Lucas.
 
 ### D1-T1 — Primeira ligação de Godofredo [E/A]
 
@@ -391,7 +406,7 @@ Com o banco atual, as duas regras de gameplay elegíveis são RH (2º → 5º) e
 >
 > "Só {nome}. Mais ninguém."
 
-`{nome}` é substituído pelo nome escolhido em tempo de execução, igual ao balão e ao crachá do NPC. Nunca usar Alencar como nome obrigatório. Ao atender, o diretor escolhe um candidato elegível ainda na fila e atribui uma fala de visita ao sexto andar, registra a autorização no papel do sexto andar e adiciona as regras `PhoneRule`. O convidado autorizado sobe ao sexto mesmo diante de outra regra conflitante; a autorização nominal não é necessariamente consumida pelo atendimento (o código atual mantém a lista).
+`{nome}` é substituído pelo nome escolhido em tempo de execução, igual ao nome exibido no balão do NPC. Nunca usar Alencar como nome obrigatório. Ao atender, o diretor escolhe um candidato elegível ainda na fila e atribui uma fala de visita ao sexto andar, registra a autorização no papel do sexto andar e adiciona as regras `PhoneRule`. O convidado autorizado sobe ao sexto mesmo diante de outra regra conflitante; a autorização nominal não é necessariamente consumida pelo atendimento (o código atual mantém a lista).
 
 Se a ligação não for atendida, usar o comportamento existente: tempo limite de 22 segundos e advertência por chamada de autorização perdida. Não conceder autorização que a jogadora não recebeu.
 
@@ -409,7 +424,7 @@ Ao concluir o terceiro atendimento, a próxima pessoa aguarda a segunda interven
 
 > "Oi de novo! Só mais uma coisinha antes de continuar..."
 
-**MARTA — fala variável:** apresentar a segunda regra real de atendimento do banco elegível de D1-02, diferente da primeira. A ordem entre as duas é sorteada: se a primeira foi RH, a segunda será Marketing; se a primeira foi Marketing, a segunda será RH. Ambas alteram a gameplay.
+**MARTA — fala variável:** apresentar a segunda regra real de atendimento do banco elegível de D1-02, diferente da primeira. A ordem entre as duas é sorteada e a combinação respeita origem distinta e ausência de encadeamento. Ambas alteram a gameplay.
 
 **Efeito no jogo:** acrescentar a segunda regra à prancheta e ativá-la ao término do anúncio. A primeira permanece válida; a sessão e o validador aplicam as regras existentes, respeitando também as autorizações de Godofredo. Garantir um visitante comum posterior que permita aplicar a segunda regra, sem usar Lucas como caso.
 
@@ -721,7 +736,7 @@ A recepção fica movimentada no primeiro bloco. Os figurantes não contam como 
 
 **Gatilho:** recepção liberada. O primeiro visitante da fila aproxima-se do balcão.
 
-A identidade, a aparência, o crachá, a fala e o andar solicitado são gerados pelos sistemas existentes. A protagonista consulta o livro, a prancheta e as autorizações em vigor, decide e confirma. Executar o encaminhamento ou a recusa conforme a validação; contabilizar a visita uma única vez.
+A identidade, a aparência, a fala e o andar solicitado são gerados pelos sistemas existentes. A protagonista consulta o livro, a prancheta e as autorizações em vigor, decide e confirma. Executar o encaminhamento ou a recusa conforme a validação; contabilizar a visita uma única vez.
 
 ### D2-T2 — Segunda ligação de Godofredo [A]
 
@@ -731,7 +746,7 @@ A identidade, a aparência, o crachá, a fala e o andar solicitado são gerados 
 
 > "Vou receber {nome}. Só {nome}."
 >
-> "Confira o nome no crachá antes de mandar subir."
+> "Confira o nome do visitante antes de mandar subir."
 
 A segunda frase substitui o pedido anterior de segredo sobre a chamada. **{nome}** corresponde a um visitante selecionado em tempo de execução, não a um personagem fixo.
 
@@ -859,7 +874,7 @@ A recepção volta a receber pessoas após a saída de Marta. Os dois próximos 
 
 > "Anota aí na prancheta pra não esquecer, tá? Obrigada!"
 
-**Gameplay:** não se trata de um telefonema exclusivamente narrativo. Ao terminar a fala, preencher a prancheta e ativar a nova regra para os atendimentos ainda não decididos, inclusive visitantes que já estão fisicamente na fila. Não alterar decisões anteriores nem sortear novamente identidades e crachás já apresentados. Garantir um caso afetado entre as visitas comuns 7–9, sem tornar Lucas um caso artificial da regra.
+**Gameplay:** não se trata de um telefonema exclusivamente narrativo. Ao terminar a fala, preencher a prancheta e ativar a nova regra para os atendimentos ainda não decididos, inclusive visitantes que já estão fisicamente na fila. Não alterar decisões anteriores nem sortear novamente identidades já apresentadas. Garantir um caso afetado entre as visitas comuns 7–9, sem tornar Lucas um caso artificial da regra.
 
 O anúncio acontece antes da próxima decisão. A fila pode continuar visível enquanto o telefone toca; suspender a próxima decisão até concluir a chamada indispensável de Marta. Repetir em cada expiração com uma advertência, até atendimento ou terceira advertência e reinício (G06). Não ativar regras desconhecidas; preservar o fluxo de chamadas de Godofredo.
 
@@ -958,16 +973,24 @@ Exibir o relatório do turno, reutilizando os dados existentes:
 
 ### D2-R — Banco das regras e composição das falas [A]
 
-As três regras de atendimento comuns são sorteadas do banco original do Dia 2, **sem reposição**. A cada anúncio, uma regra fica ativa; as anteriores permanecem registradas. Duas são anunciadas na mesma conversa de abertura, antes da fila, e a terceira por telefone após seis atendimentos. Não repetir a origem de um pedido entre regras do mesmo turno nem encadear destinos; aplicar a regra global de compatibilidade. A ordem muda entre partidas, e o sorteio não fixa os andares dos demais visitantes.
+As três regras de atendimento comuns são sorteadas **sem reposição** do banco original do Dia 2 e das faixas A e B. O sorteio uniforme sobre o banco ampliado dá a cada candidata a mesma chance de inclusão. A cada anúncio, uma regra fica ativa; as anteriores permanecem registradas. Duas são anunciadas na mesma conversa de abertura, antes da fila, e a terceira por telefone após seis atendimentos. Não repetir a origem de um pedido entre regras do mesmo turno nem encadear destinos; aplicar a regra global de compatibilidade. A ordem muda entre partidas, e o sorteio não fixa os andares dos demais visitantes.
 
 | Regra candidata | Fala original de Marta (recepção 3D) | Efeito |
 |---|---|---|
 | TI | "O 3º está sem sistema hoje. Negue quem pedir. Se insistirem, diga que caiu tudo." | Pedido 3 → negar |
 | Refeitório | "O refeitório fechou. Quem pedir o 1º, manda para o subsolo. Eu deixei comida lá embaixo." | Pedido 1 → S |
 | Marketing | "O Marketing está desfalcado. Quem pedir o 4º, manda para o RH. Eles têm uns papéis de desligamento para assinar." | Pedido 4 → 2 |
-| Arquivo | "Quem pedir o Arquivo hoje sobe para o 6º. O seu Godofredo quer saber quem anda mexendo nas pastas antigas." | Pedido 5 → 6 |
+| Arquivo | "O Arquivo está passando por uma auditoria. Quem pedir o 5º, manda para o RH, queridinha. Eles recebem toda a documentação." | Pedido 5 → 2 |
 
-A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. A regra de redirecionamento do Arquivo deve respeitar a semântica e a precedência do validador atual: a restrição nominal do sexto se aplica a pedidos diretos ao sexto; encaminhamentos por regra expressa de Marta não devem ser confundidos com pedidos diretos não autorizados. Preservar autorizações telefônicas válidas.
+A faixa A está em D1-02. Acrescentar a faixa B abaixo.
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| B7 | "Os servidores da TI foram para o subsolo. Quem pedir o 3º, manda para lá. Não precisa perguntar por quê." | Pedido 3 → S | 3º andar? Mande para o subsolo. |
+| B8 | "O refeitório só atende funcionário cadastrado. Quem pedir o 1º, manda para o RH se cadastrar." | Pedido 1 → 2 | 1º andar? Mande para o 2º. |
+| B9 | "O Arquivo está lacrado desde ontem. Quem pedir o 5º, negue. Se perguntarem, é a papelada." | Pedido 5 → X | 5º andar: negar acesso. |
+
+A regra do Refeitório é uma autorização de Marta para um encaminhamento específico ao Subsolo, somente a partir do Dia 2. As regras do Arquivo e do Marketing têm origens distintas (5º e 4º) e encaminham ao RH (2º). A restrição nominal do sexto continua valendo para pedidos diretos ao 6º. Preservar autorizações telefônicas válidas.
 
 **Anúncios:** D2-00 (duas regras juntas na abertura) e D2-T3 (terceira regra por telefone após 6). D2-08 traz uma instrução separada, específica de Lucas, que não participa desse sorteio. Assim, o turno contém **três regras comuns sorteadas e uma instrução obrigatoriamente comunicada sobre Lucas**, além da regra persistente de Godofredo e das autorizações nominais.
 
@@ -1123,7 +1146,7 @@ O reinício deve restaurar a agenda, os contadores, a ocupação, os gatilhos de
 
 - [ ] Preservar o desfecho obrigatório do Dia 1 (Lucas desce, retorna e sai vivo); abertura do Dia 2 sem variante de recusa; aplicar circulação global.
 - [ ] Executar exatamente dez atendimentos: 4 antes da discussão, 2 entre discussão e telefone de Marta, 4 após o telefone, com Lucas em décimo. Figurantes e personagens de história não contam.
-- [ ] Testar várias sementes: nomes, crachás, falas, sprites, destinos e ordem das três regras comuns variam; há um caso posterior para cada regra.
+- [ ] Testar várias sementes: nomes, falas, sprites, destinos e ordem das três regras comuns variam; há um caso posterior para cada regra.
 - [ ] Validar dois anúncios no mesmo diálogo após iniciar o turno (0), sem aparição após 2, instrução de Lucas em 4 e nova regra por telefone em 6; complementos narrativos não substituem a regra real; prancheta atualiza após cada anúncio.
 - [ ] Preservar ligações de Godofredo em 0/1, autorização nominal, precedência, chamadas perdidas e reações sem sobreposição. Testar chamadas de Marta e sua regra em visitantes já aguardando na fila.
 - [ ] Garantir em várias sementes e respostas válidas/toleradas que ocorra ao menos uma sabotagem nos quatro primeiros atendimentos, mesmo se resgatada. Testar o confronto com e sem acionamento do alarme durante a sabotagem; não existe variante sem incidente. Verificar posições, diagonais, falas e expressões.
@@ -1190,7 +1213,7 @@ Música para → câmera mostra Boris subindo sozinho até o 6º
 Boris sai da cabine → relatório → fim do Dia 3
 ```
 
-**Em paralelo:** manter as sabotagens aleatórias normais, sem exigir uma ocorrência aleatória específica. Somente a viagem de Rodolfo acompanhado por Boris no quarto atendimento é programada e obrigatória. As demais seguem as condições normais do sistema, sem interferir nos eventos centrais. Nomes, crachás, aparência, pedidos e destinos dos visitantes comuns continuam variáveis.
+**Em paralelo:** manter as sabotagens aleatórias normais, sem exigir uma ocorrência aleatória específica. Somente a viagem de Rodolfo acompanhado por Boris no quarto atendimento é programada e obrigatória. As demais seguem as condições normais do sistema, sem interferir nos eventos centrais. Nomes, aparência, pedidos e destinos dos visitantes comuns continuam variáveis.
 
 ## 9. Cenas e diálogos detalhados
 
@@ -1238,7 +1261,7 @@ Boris sai da cabine → relatório → fim do Dia 3
 
 > [FALA DE AUTORIZAÇÃO NOMINAL DO BANCO EXISTENTE, COM O NOME DE UM VISITANTE FUTURO SORTEADO]
 
-**Gameplay:** preservar o mecanismo de autorização nominal do sexto andar e a reação existente às chamadas perdidas. Não fixar nome ou copiar uma identidade de outra partida. O convidado deve pertencer às visitas comuns futuras do turno, sem selecionar Rodolfo ou Tião, e sua autorização deve continuar coerente com o crachá e a fala.
+**Gameplay:** preservar o mecanismo de autorização nominal do sexto andar e a reação existente às chamadas perdidas. Não fixar nome ou copiar uma identidade de outra partida. O convidado deve pertencer às visitas comuns futuras do turno, sem selecionar Rodolfo ou Tião, e sua autorização deve continuar coerente com o nome e a fala.
 
 ### D3-02 — Segundo atendimento e primeira regra de Marta [A]
 
@@ -1258,7 +1281,7 @@ Atendimento comum conforme o pedido sorteado, as autorizações de Godofredo e a
 
 ### D3-04 — Quarto atendimento: Rodolfo e a descida acompanhada [A/N]
 
-**Personagem fixo [N]: Rodolfo.** É o delegado da cidade, mas está vestido à paisana e tem sprite próprio. Aparece exclusivamente no quarto atendimento do Dia 3; não pode ser sorteado como visitante comum, figurante ou alvo de autorização telefônica. Seu nome e identidade são fixos; o pedido de andar continua compatível com as regras em vigor, sem fixar um destino. A profissão real é informação exclusiva da equipe durante os Dias 3 e 4: nenhuma fala, aparência, crachá, ocupação exibida ou informação da interface pode revelar que ele é delegado. O campo de ocupação/categoria do crachá mostra somente "Visitante"; não inventar uma profissão de cobertura. Na build auditada, Rodolfo não existe no banco de visitantes nem na lista de 30 nomes de `src/npcs/resources/visitors/male_names.tres`. Reservar o nome para esse personagem.
+**Personagem fixo [N]: Rodolfo.** É o delegado da cidade, mas está vestido à paisana e tem sprite próprio. Aparece exclusivamente no quarto atendimento do Dia 3; não pode ser sorteado como visitante comum, figurante ou alvo de autorização telefônica. Seu nome e identidade são fixos; o pedido de andar continua compatível com as regras em vigor, sem fixar um destino. A profissão real é informação exclusiva da equipe durante os Dias 3 e 4: nenhuma fala, aparência ou informação da interface pode revelar que ele é delegado. Não inventar uma profissão de cobertura. Na build auditada, Rodolfo não existe no banco de visitantes nem na lista de 30 nomes de `src/npcs/resources/visitors/male_names.tres`. Reservar o nome para esse personagem.
 
 **Ação:** Rodolfo chega ao balcão na quarta posição da fila, como um visitante em trajes civis. Depois de resolvido o atendimento, caminha até a cabine de embarque. Boris abandona seu posto, acompanha Rodolfo até o elevador e entra junto dele. O embarque conjunto ocorre pelo E3, o mais distante da recepcionista (G06).
 
@@ -1427,7 +1450,7 @@ Manter outras estatísticas já existentes quando aplicáveis. Se houver recusas
 
 **Regra persistente de Godofredo:** desde a abertura, manter a restrição do sexto andar e as autorizações nominais por telefone; o papel do sexto continua atribuindo essa autorização a Godofredo, não a Marta. Telefonemas em 1 e 7 atendimentos concluídos.
 
-**Regras de Marta:** duas regras comuns reais, sorteadas de forma distinta a partir do banco existente, anunciadas por telefone após os atendimentos 2 e 6. A instrução fixa sobre Tião é comunicada presencialmente após o atendimento 5. As regras entram em vigor somente depois da comunicação; atualizar a prancheta, não substituí-las por frases de lore isoladas.
+**Regras de Marta:** duas regras comuns reais, sorteadas sem reposição do banco existente e das faixas A, B e C, com a mesma chance de inclusão para cada candidata, anunciadas por telefone após os atendimentos 2 e 6. A instrução fixa sobre Tião é comunicada presencialmente após o atendimento 5. As regras entram em vigor somente depois da comunicação; atualizar a prancheta, não substituí-las por frases de lore isoladas.
 
 | Regra candidata existente | Núcleo da instrução | Efeito |
 |---|---|---|
@@ -1436,7 +1459,15 @@ Manter outras estatísticas já existentes quando aplicáveis. Se houver recusas
 | TI | Quem pedir o 3º, mande para o 5º. | Pedido 3 → 5 |
 | Refeitório | Negue quem pedir o 1º. | Pedido 1 → X |
 
-Esses são os efeitos disponíveis na build auditada, não uma ordem fixa. Preservar a precedência do validador, os casos garantidos posteriores e a compatibilidade com convidados do sexto e com o quarto atendimento obrigatório de Rodolfo. Sortear sem reposição e sem repetir origem do pedido; não encadear redirecionamentos, conforme regra global. Reutilizar as falas comuns existentes dos visitantes conforme os pedidos; revisar apenas as que ficarem incompatíveis com o novo contexto.
+Sorteio uniforme sobre o banco ampliado. As faixas A e B estão em D1-02 e D2-R. Acrescentar a faixa C abaixo.
+
+| Faixa e regra | Fala de Marta | Efeito | Livro de Regras |
+|---|---|---|---|
+| C10 | "O RH está inteiro no subsolo hoje. Quem pedir o 2º, desce. Eles já estão esperando." | Pedido 2 → S | 2º andar? Mande para o subsolo. |
+| C11 | "Quem pedir o 4º, manda comer alguma coisa no refeitório. Vai precisar de energia." | Pedido 4 → 1 | 4º andar? Mande para o 1º. |
+| C12 | "Quem pedir o 5º, manda para a TI. Eles vão apagar o que precisa ser apagado." | Pedido 5 → 3 | 5º andar? Mande para o 3º. |
+
+Preservar a precedência do validador, os casos garantidos posteriores e a compatibilidade com convidados do sexto e com o quarto atendimento obrigatório de Rodolfo. Sortear sem reposição e sem repetir origem do pedido; não encadear redirecionamentos, conforme regra global. Reutilizar as falas comuns existentes dos visitantes conforme os pedidos; revisar apenas as que ficarem incompatíveis com o novo contexto.
 
 **Complementos narrativos:** usar as duas falas aprovadas em D3-02 e D3-08, junto das respectivas regras reais. Não revelar assassinatos, nem antecipar os Dias 4–5. Não criar punição ou regra independente a partir dos complementos.
 
@@ -1507,7 +1538,7 @@ Esses são os efeitos disponíveis na build auditada, não uma ordem fixa. Prese
 ### Validação técnica e produção
 
 - Integrar as duas falas de lore aprovadas em D3-02/D3-08.
-- Sprites em produção pela equipe artística. Crachá de Rodolfo confirmado como "Visitante". Revisar a mala, a arte final e os ajustes visuais das posições e percursos quando disponíveis.
+- Sprites em produção pela equipe artística. Revisar a mala, a arte final e os ajustes visuais das posições e percursos quando disponíveis.
 - Validar a agenda e a recuperação de escolhas inválidas na quarta visita obrigatória e a política aprovada de chamadas indispensáveis de Marta (G06). Confirmado: até três sabotagens aleatórias, separadas da descida programada de Rodolfo.
 - Preservar a reação de Marta à decisão sobre Tião no Dia 4, quando ele estará vivo limpando a recepção, e a mochila condicional de Lucas no Dia 5. O sequestro de Godofredo culmina na revelação da operação criminosa, na libertação e nos finais definidos na Parte VI.
 
@@ -1519,11 +1550,11 @@ Esses são os efeitos disponíveis na build auditada, não uma ordem fixa. Prese
 
 **Estado:** estrutura, regras, falas, retornos, decisões e consequências nos finais aprovados. A implementação e os recursos visuais/sonoros serão validados na produção.
 
-**Estrutura:** **12 atendimentos (6 comuns + 5 com questionamentos narrativos + 1 especial obrigatório)**. Os cinco com questionamentos também são atendimentos reais, com identidades, crachás, pedidos de andar e validação normais. Não são cinco visitas adicionais. O evento especial ocorre no oitavo atendimento: **Geraldo**, personagem fixo com sprite próprio, procura **Rodolfo**, o visitante fixo desaparecido no Dia 3. Três dos seis atendimentos comuns são de visitantes indicados por Marta para o Subsolo, com pedido de sexto andar. Os nomes e características desses visitantes continuam aleatórios; as posições de referência 3, 6 e 11 podem variar dentro dos intervalos de autorização sem interferir nos acontecimentos obrigatórios.
+**Estrutura:** **12 atendimentos (6 comuns + 5 com questionamentos narrativos + 1 especial obrigatório)**. Os cinco com questionamentos também são atendimentos reais, com identidades, pedidos de andar e validação normais. Não são cinco visitas adicionais. O evento especial ocorre no oitavo atendimento: **Geraldo**, personagem fixo com sprite próprio, procura **Rodolfo**, o visitante fixo desaparecido no Dia 3. Três dos seis atendimentos comuns são de visitantes indicados por Marta para o Subsolo, com pedido de sexto andar. Os nomes e características desses visitantes continuam aleatórios; as posições de referência 3, 6 e 11 podem variar dentro dos intervalos de autorização sem interferir nos acontecimentos obrigatórios.
 
 **Lore exclusiva da equipe:** no final do Dia 3, Boris sequestrou Godofredo. No Dia 4, Godofredo está no Subsolo e Marta ocupa o sexto andar. A protagonista ignora o sequestro, o paradeiro de Godofredo e as profissões reais de Rodolfo e Geraldo; Marta informa sua própria localização na primeira ligação. O afastamento declarado por Marta não deve confirmar o que houve. O telefonema de Godofredo deve insinuar perigo pela voz e interrupção, sem revelar o local ou o sequestro. Tião está vivo e visível na recepção, limpando. Não confirmar o destino de Lucas.
 
-**Gameplay:** continuar usando os sistemas de atendimento, crachá, livro, prancheta, telefone, monitor, alarme, regras, sabotagens aleatórias e decisões S/X. **Não criar investigação ativa, coleta de evidências, histórico investigativo, pasta de evidências, inventário, barra de suspeita ou menu de respostas.** A protagonista descobre a história naturalmente durante seu trabalho; escolhas de atendimento e acontecimentos podem ser registrados internamente para os finais, sem exigir ações extras.
+**Gameplay:** continuar usando os sistemas de atendimento, livro, prancheta, telefone, monitor, alarme, regras, sabotagens aleatórias e decisões S/X. **Não criar investigação ativa, coleta de evidências, histórico investigativo, pasta de evidências, inventário, barra de suspeita ou menu de respostas.** A protagonista descobre a história naturalmente durante seu trabalho; escolhas de atendimento e acontecimentos podem ser registrados internamente para os finais, sem exigir ações extras.
 
 ### Sequência resumida
 
@@ -1579,7 +1610,7 @@ As sabotagens comuns continuam aleatórias em viagens elegíveis. Qualquer retor
 
 As duas reações são apenas narrativas: nenhuma advertência adicional, demissão ou efeito na seleção dos finais.
 
-**Tião [N]:** fica vagando pela recepção e realizando a limpeza ao longo do Dia 4. Não participa da fila, não fala com a protagonista, não entrega crachá e não conta como atendimento; usar seu sprite próprio, sem criar visita duplicada. Não bloquear os percursos de atendimento ou os elevadores.
+**Tião [N]:** fica vagando pela recepção e realizando a limpeza ao longo do Dia 4. Não participa da fila, não fala com a protagonista e não conta como atendimento; usar seu sprite próprio, sem criar visita duplicada. Não bloquear os percursos de atendimento ou os elevadores.
 
 **MARTA — instruções de atendimento:**
 
@@ -1607,11 +1638,11 @@ As duas reações são apenas narrativas: nenhuma advertência adicional, demiss
 >
 > "Quando [NOME DO VISITANTE] chegar, encaminhe essa pessoa diretamente para o subsolo."
 
-**Gameplay confirmado:** atualizar a prancheta ao fim da comunicação. A regra de autorização individual permanece, mas o destino correto muda: visitante indicado por Marta que pedir o sexto → **S**; visitante que pedir o sexto sem autorização → **X**. Não autorizar acesso ao sexto nem mandar todos os solicitantes para S. Preservar os nomes, crachás e pedidos coerentes com a agenda. As demais visitas continuam seguindo as regras vigentes. Esta primeira ligação comunica a alteração efetiva da regra do sexto, não uma regra comum sorteada adicional. O visitante indicado tem como posição de referência o terceiro atendimento.
+**Gameplay confirmado:** atualizar a prancheta ao fim da comunicação. A regra de autorização individual permanece, mas o destino correto muda: visitante indicado por Marta que pedir o sexto → **S**; visitante que pedir o sexto sem autorização → **X**. Não autorizar acesso ao sexto nem mandar todos os solicitantes para S. Preservar os nomes e pedidos coerentes com a agenda. As demais visitas continuam seguindo as regras vigentes. Esta primeira ligação comunica a alteração efetiva da regra do sexto, não uma regra comum sorteada adicional. O visitante indicado tem como posição de referência o terceiro atendimento.
 
 ### D4-01 — Atendimentos 1–4 e primeiras perguntas [E/A]
 
-O primeiro atendimento é comum, antes de D4-T0. O terceiro é a posição de referência do primeiro visitante indicado por Marta: ele pede o sexto andar e a nova regra exige S. O segundo e o quarto são atendimentos comuns com uma frase adicional de lore, seguida de pedido de andar compatível com a agenda. Preservar o banco de nomes, rostos e crachás e a variação de destinos.
+O primeiro atendimento é comum, antes de D4-T0. O terceiro é a posição de referência do primeiro visitante indicado por Marta: ele pede o sexto andar e a nova regra exige S. O segundo e o quarto são atendimentos comuns com uma frase adicional de lore, seguida de pedido de andar compatível com a agenda. Preservar o banco de nomes e rostos e a variação de destinos.
 
 **VISITANTE 2 — observando a recepção:**
 
@@ -1671,7 +1702,7 @@ Não abrir menu de respostas. A protagonista realiza o trabalho normalmente. Bor
 >
 > "Por favor... me leve até o último lugar onde ele foi."
 
-**Identidade [N]:** Geraldo é um policial à paisana, com nome fixo e sprite próprio. Aparece como visitante apenas no oitavo atendimento do Dia 4, sem participar dos sorteios de visitantes, figurantes ou autorizações nominais. Geraldo não consta no banco de nomes da build auditada. Reservar a identidade. A pessoa procurada é Rodolfo, cuja identidade e desaparecimento foram fixados no quarto atendimento do Dia 3. Não substituir por outra vítima, nem revelar que Rodolfo é delegado ou que Geraldo é policial, inclusive por informação exibida no crachá. O crachá mostra "Visitante" no campo de ocupação/categoria. Não inventar parentesco ou profissão de cobertura. A interação, as falas da versão anterior e os botões S/X permanecem como antes.
+**Identidade [N]:** Geraldo é um policial à paisana, com nome fixo e sprite próprio. Aparece como visitante apenas no oitavo atendimento do Dia 4, sem participar dos sorteios de visitantes, figurantes ou autorizações nominais. Geraldo não consta no banco de nomes da build auditada. Reservar a identidade. A pessoa procurada é Rodolfo, cuja identidade e desaparecimento foram fixados no quarto atendimento do Dia 3. Não substituir por outra vítima, nem revelar que Rodolfo é delegado ou que Geraldo é policial. Não inventar parentesco ou profissão de cobertura. A interação, as falas da versão anterior e os botões S/X permanecem como antes.
 
 **Gameplay confirmado:** bloquear os andares 1–6. Somente **S (Subsolo)** e **X (mandar embora)** podem ser selecionados e confirmados, utilizando o painel existente. Não acrescentar menu de diálogo nem exigir que a protagonista explique a sua escolha. O pedido remete ao último destino real do desaparecido.
 
@@ -1761,11 +1792,11 @@ Marta sorri e segue para o E3. Boris permanece parado, olhando para a protagonis
 | Outros pedidos comuns | Regras vigentes normalmente |
 | Visitante obrigatório que procura Rodolfo (D4-03) | Escolha narrativa S/X, independente da regra de autorização |
 
-**Agenda e identidade:** três autorizações individuais para três visitas comuns futuras e distintas, aproveitando o mecanismo nominal já existente. Selecionar visitantes elegíveis dentro de cada intervalo: após o 1º e até o 4º; após o 4º e antes do evento obrigatório; após o 8º e até o fim do dia. A distribuição de referência é 3, 6 e 11, preservando a quantidade total de 12 e os cinco questionamentos. Não selecionar a visita especial que procura Rodolfo. Manter nomes/rostos/crachás sorteados e o pedido de sexto andar desses indicados; a autorização não altera o que o visitante diz solicitar, apenas o destino correto da decisão. Garantir que as demais regras sorteadas não contradigam a regra nominal.
+**Agenda e identidade:** três autorizações individuais para três visitas comuns futuras e distintas, aproveitando o mecanismo nominal já existente. Selecionar visitantes elegíveis dentro de cada intervalo: após o 1º e até o 4º; após o 4º e antes do evento obrigatório; após o 8º e até o fim do dia. A distribuição de referência é 3, 6 e 11, preservando a quantidade total de 12 e os cinco questionamentos. Não selecionar a visita especial que procura Rodolfo. Manter nomes e rostos sorteados e o pedido de sexto andar desses indicados; a autorização não altera o que o visitante diz solicitar, apenas o destino correto da decisão. Garantir que as demais regras sorteadas não contradigam a regra nominal.
 
 **Implementação:** reutilizar as estruturas de autorização, validação, prancheta, telefone e agenda. O destino S de uma autorização de Marta é um encaminhamento correto, não um erro. X é correto para pedido de 6º sem autorização. Não contar como desaparecido automaticamente quem foi encaminhado a S: preservar a distinção entre decisão, viagem efetiva e resultado narrativo. Atualizar também qualquer instrução de acesso ao sexto exibida no balcão para que o papel e a prancheta não se contradigam após D4-T0. Não carregar autorizações de turnos anteriores nem duplicar autorizações em reinícios. Registrar as decisões para a continuidade e futuros finais, sem criar mecânicas extras. As ligações indispensáveis só tornam a nova instrução válida após a comunicação; conservar a política de chamadas já prevista, sem ativar regras desconhecidas.
 
-**Banco aprovado de regras comuns do Dia 4:** reutilizar o banco habitual D3-R. Sortear sem reposição e sem repetir origem: RH 2→1, Marketing 4→S, TI 3→5, Refeitório 1→X. Duas regras são anunciadas presencialmente na abertura; uma após a visita 4 e outra após a visita 8, por telefone. A ligação após 1 muda a autorização nominal, sem quinta regra comum. Com o banco atual de quatro origens, todas aparecem uma vez em ordem variável. A primeira ligação não exige um novo visitante fixo; as três indicações continuam com nomes sorteados. Garantir casos reais posteriores aos anúncios sem conflitar com Geraldo e os visitantes indicados. Respeitar a regra global de não encadear destinos.
+**Banco aprovado de regras comuns do Dia 4:** reutilizar o banco habitual D3-R. Usar RH 2→1, Marketing 4→S, TI 3→5, Refeitório 1→X e as faixas A, B e C. Sorteio uniforme sobre o banco ampliado a cada escolha, entre candidatas que respeitam origem distinta, ausência de encadeamento e permitem completar os quatro sorteios. Duas regras são anunciadas presencialmente na abertura; uma após a visita 4 e outra após a visita 8, por telefone. A ligação após 1 muda a autorização nominal, sem quinta regra comum. As restrições de compatibilidade podem produzir frequências diferentes entre candidatas. A primeira ligação não exige um novo visitante fixo; as três indicações continuam com nomes sorteados. Garantir casos reais posteriores aos anúncios sem conflitar com Geraldo e os visitantes indicados. Respeitar a regra global de não encadear destinos.
 
 **Diálogos de visitantes indicados:** Marta comunica diretamente o destino S pelo nome nas três ligações (a primeira explica também o novo protocolo). O visitante continua pedindo o sexto andar e citando Godofredo; reutilizar as variações existentes no banco de convidados do jogo, sem criar um banco paralelo. Exemplo ilustrativo: "Bom dia! Tenho um compromisso com o senhor Godofredo. Poderia me encaminhar ao sexto andar, por favor?" Somente a autorização nominal transforma esse pedido em S; sem autorização, X. Os cinco questionamentos narrativos incluem depois o pedido normal sorteado. As falas de lore das ligações não criam outras regras ou punições.
 
@@ -1796,7 +1827,7 @@ Manter a mesma ambientação do Dia 3, conforme revisão confirmada: escurecimen
 ### Checklist de implementação e QA
 
 - [ ] Exatamente 12 atendimentos: seis comuns, cinco questionamentos com atendimento regular e um especial, sem visitas extras.
-- [ ] Diálogos variáveis; cinco perguntas fixas em 2/4/5/7/10 com pedido sorteado depois, sem resposta extra da protagonista; identidade/crachá coerentes.
+- [ ] Diálogos variáveis; cinco perguntas fixas em 2/4/5/7/10 com pedido sorteado depois, sem resposta extra da protagonista; identidade coerentes.
 - [ ] Manter o sequestro e a localização de Godofredo em segredo, assim como as profissões reais de Rodolfo e Geraldo; Marta informa que está no sexto na primeira ligação.
 - [ ] Testar ambas as reações à escolha sobre Tião, sua limpeza não interativa e as quatro regras comuns com origens distintas.
 - [ ] Geraldo fixo e com sprite próprio procura Rodolfo; não alterar a interação nem revelar a profissão de nenhum deles; apenas S/X disponíveis. X sai vivo e S não retorna; registrar a escolha e validar a seleção dos finais.
@@ -1900,7 +1931,7 @@ Pensamento: PRECISO CORRER! → voltar até o elevador
 >
 > Shift para correr
 
-**Controles [N]:** WASD para deslocamento, mouse para olhar em primeira pessoa e Shift para correr. A barra de stamina aparece ao correr. Com stamina cheia e corrida contínua, esvazia em **10 segundos**; sem correr, a recuperação completa de vazia a cheia demora **15 segundos**. É possível começar a correr com qualquer quantidade positiva recuperada, sem exigir barra cheia. O sprint gasta apenas a stamina disponível. Não acrescentar uma segunda barra, cooldown de recuperação total obrigatório ou penalidade de atendimento. Velocidades iniciais: caminhada 3 m/s, corrida 5 m/s; valores ajustáveis no Inspector. Aparência e posição exata do HUD serão calibradas na produção.
+**Controles [N]:** WASD para deslocamento, mouse para olhar em primeira pessoa e Shift para correr. A barra de stamina aparece ao correr. Com stamina cheia e corrida contínua, esvazia em **3 segundos**; sem correr, a recuperação completa de vazia a cheia demora **15 segundos**. É possível começar a correr com qualquer quantidade positiva recuperada, sem exigir barra cheia. O sprint gasta apenas a stamina disponível. Não acrescentar uma segunda barra, cooldown de recuperação total obrigatório ou penalidade de atendimento. Velocidades iniciais: caminhada 3 m/s, corrida 5 m/s; valores ajustáveis no Inspector. Aparência e posição exata do HUD serão calibradas na produção.
 
 **Colisões [N]:** chão, paredes e objetos sólidos impedem a passagem; as portas fechadas dos elevadores bloqueiam a protagonista. Uma vez abertas, permitem a passagem física pela abertura. Não reutilizar diretamente a câmera livre experimental que atravessa paredes. O modo de movimentação deve usar um corpo físico, respeitar o piso e a geometria da sala, sem atravessar paredes, balcão ou portas. O controle livre é exclusivo do Dia 5; preservar a rotação horizontal de recepcionista dos Dias 1–4.
 
@@ -2004,7 +2035,7 @@ Quando ela estiver ao alcance da porta, mostrar:
 
 **GODOFREDO — ferido e assustado:**
 
-> "Você não deveria ter vindo aqui, novata. Ela é louca! Vai matar todos nós!"
+> "Você não deveria ter vindo aqui, novata. Eles são loucos! Vão matar todos nós!"
 
 **Ação:** depois de liberto, Godofredo foge sozinho pelo corredor rumo ao E3 e sobe à recepção. Preservar a aparência ferida. Coordenar a saída de Godofredo e a disponibilidade do E3 para o retorno/final, sem bloquear a rota ou obrigar a jogadora a esperar. Ele não necessita de escolta. Não criar mecânica de carregar, proteger ou administrar vida de NPC; a libertação é o acontecimento obrigatório.
 
@@ -2031,7 +2062,7 @@ Boris percebe que Marta caiu. A jogadora recebe uma vantagem inicial de 2 segund
 | Caminhada da protagonista | 3 m/s |
 | Corrida da protagonista | 5 m/s |
 | Velocidade de Boris | 4 m/s |
-| Stamina cheia em corrida | 10 s |
+| Stamina cheia em corrida | 3 s |
 | Recuperação completa sem corrida | 15 s |
 | Vantagem inicial | 2 s |
 | Duração esperada da perseguição | 20–30 s |
@@ -2144,7 +2175,7 @@ Tião escapa em todos os desfechos; seu paradeiro nunca é revelado. A captura t
 - [ ] Parâmetros iniciais e vantagem de 2 s configuráveis; testar com playtest, garantir captura/fuga exclusiva.
 - [ ] Dia 5 começa sem visitantes, fila, atendimentos, ligações recebidas ou regras; luz fraca, avermelhada e apagões prolongados.
 - [ ] Pensamentos na ordem correta; telefone pisca, aceita clique, ninguém atende, libera controle após o último pensamento.
-- [ ] WASD e mouse operacionais, Shift somente para sprint, tutorial visível; stamina cheia permite 10 s de corrida contínua e vazia recupera em 15 s sem corrida, com recuperação parcial utilizável. Testar valores intermediários e diferentes FPS.
+- [ ] WASD e mouse operacionais, Shift somente para sprint, tutorial visível; stamina cheia permite 3 s de corrida contínua e vazia recupera em 15 s sem corrida, com recuperação parcial utilizável. Testar valores intermediários e diferentes FPS.
 - [ ] Colisões impedem atravessar cenário e porta fechada; E aparece no alcance correto; elevador abre, aguarda entrada e transiciona ao Subsolo com tremor; nenhuma regressão na câmera/controles dos Dias 1–4.
 - [ ] Corredor navegável nos dois sentidos, sala com duas luzes e posições corretas; diálogo aprovado dos três, saída de Tião pela porta de serviço, Rodolfo vivo na cadeira, Godofredo preso à direita. Nenhum elemento sobrenatural, corpo de Geraldo ou revelação adicional inventada.
 - [ ] Liberar a interação com Godofredo somente após a saída de Tião; libertá-lo antes de recolher a pá; fala e rota dele para a saída; golpe único por trás, Marta inconsciente, Boris inicia perseguição, pensamento em maiúsculas.
@@ -2159,7 +2190,7 @@ Tião escapa em todos os desfechos; seu paradeiro nunca é revelado. A captura t
 ### Pendências de produção (não alteram os três finais)
 
 - Produzir arte, medidas do corredor de uma curva e da sala, poses e modelos, sons e iluminação. Ajustar os parâmetros iniciais aprovados de perseguição após implementação e playtest. 
-- Crachás de Rodolfo e Geraldo confirmados como "Visitante". No final bom, Geraldo uniformizado comunica que os policiais vieram procurar seu chefe delegado, reforçando a profissão de Rodolfo já revelada na discussão. Produzir storyboards e atuação conforme encenação aprovada.
+- No final bom, Geraldo uniformizado comunica que os policiais vieram procurar seu chefe delegado, reforçando a profissão de Rodolfo já revelada na discussão. Produzir storyboards e atuação conforme encenação aprovada.
 - Preservar os três textos de encerramento, as falas aprovadas e a fuga de Tião em todos os desfechos. Não acrescentar explicações sobre seu paradeiro ou elementos sobrenaturais.
 - Testar a mochila condicional, Tião vivo no Dia 4, chamadas indispensáveis, ausência de conflitos de regras, retorno final e persistência da campanha. Não inventar mais finais.
 - Revisar os cards existentes após aprovação do documento completo: #92/#96 (escrita e implementação do Dia 5), #94 (progressão), #97/#98/#100 (estado e finais), #99 (storyboards), #81 (personagens), #103/#108–110/#112 (áudio) e #64/#102 (homologação). Consolidar tarefas de movimentação, Subsolo, perseguição e cenas de final com os índices [A]/[N]. Não modificar o GitHub ou o código somente por esta edição documental.
@@ -2175,7 +2206,7 @@ Tião escapa em todos os desfechos; seu paradeiro nunca é revelado. A captura t
 | Protagonista | Mulher, recepcionista nova; pensamentos no prólogo, sem fala pronunciada nos atendimentos. |
 | Marta | Supervisora; simpática até a primeira explosão de raiva com Lucas. Manipula o acesso ao Subsolo a serviço de Tião; segredo para a jogadora até o Dia 5. |
 | Godofredo | Dono do prédio; seco e impaciente; apresenta regras, autoriza convidados e reage ao alarme. |
-| NPCs comuns | Cinco visitas geradas no Dia 1; nomes, aparência, crachá, falas e andares variáveis. Não vincular funções ou identidades a posições. |
+| NPCs comuns | Cinco visitas geradas no Dia 1; nomes, aparência, falas e andares variáveis. Não vincular funções ou identidades a posições. |
 | Lucas | Entregador fixo; no Dia 1 é o sexto e último, pede S, retorna com Marta e sai vivo. No Dia 2 é o décimo, com duas resoluções narrativas. |
 | Boris [N] | Novo segurança do Dia 3; calado, intimidador, contratado por Marta. Ver Parte IV. |
 | Seu Tião | Aparentemente zelador; último atendimento do Dia 3, limpa a recepção no Dia 4. Na verdade, líder da organização criminosa de tráfico de órgãos, revelado no Dia 5. Escapa nos três finais, paradeiro desconhecido. Ver Partes IV–VI. |
@@ -2191,7 +2222,7 @@ Tião escapa em todos os desfechos; seu paradeiro nunca é revelado. A captura t
 |---|---|---|
 | Agenda | [E] `day1.tres`: 6 aleatórios + Lucas fixo (7), Lucas pede 3º. | [A] 5 aleatórios + Lucas fixo (6), Lucas pede S. |
 | Andares | [E] `andares_do_dia = [1,2,4,5,6]`; 3 reservado ao Lucas antigo. | [A] Reintroduzir o 3º no banco de destinos comuns, distribuição variável entre 1–6; cinco visitas não cobrem necessariamente seis andares. Não forçar uma ordem nem igualdade de cobertura após autorizações dinâmicas. |
-| Geração | [E] `DayScheduleConfig.montar_dia()` sorteia fila, andares, falas e regras no início/reinício; `VisitorData.pick_visit()` usa configuração dos recursos. | [E] Preservar; nome/crachá/sprite permanecem coerentes durante cada ocorrência. |
+| Geração | [E] `DayScheduleConfig.montar_dia()` sorteia fila, andares, falas e regras no início/reinício; `VisitorData.pick_visit()` usa configuração dos recursos. | [E] Preservar; nome e sprite permanecem coerentes durante cada ocorrência. |
 | Marta | [E] `intervalo_regras = 2`, duas regras: primeira de andar, segunda de lore; caso garantido posterior. | [A] Marcos explícitos após 1 e 3; sortear duas regras efetivas distintas, garantir um caso posterior para cada uma e tratar lore somente como complemento. Adaptar o cálculo de aparições, casos garantidos e exclusão do próximo visitante. Um intervalo constante não representa os novos marcos. |
 | Telefone | [E] `CALLS[1]`: at=1 e at=4; nome dinâmico, chamada perdida gera advertência. | [A] Manter ambos os gatilhos e seleção/registro; tratar escassez de candidatos na segunda ligação. |
 | Regra 6º | [E] `PhoneRule` guarda nomes e dá precedência final ao convidado anunciado. | [E] Preservar; sem autorização, negar neste dia; não fixar nomes. |
@@ -2238,7 +2269,7 @@ Estados: seis atendimentos, duas regras efetivas distintas sorteadas e ativadas,
 
 - [ ] Prólogo intacto, protagonista no feminino; tutorial → expediente sem transição.
 - [ ] Exatamente cinco visitas comuns aleatórias e Lucas fixo; figurantes não contam; todos entram pela porta esquerda e saem pela direita.
-- [ ] Nome, crachá, fala, sprite e andar coerentes; sorteio realizado antes do atendimento, com mudanças autorizadas do telefone apenas em visitas futuras.
+- [ ] Nome, fala, sprite e andar coerentes; sorteio realizado antes do atendimento, com mudanças autorizadas do telefone apenas em visitas futuras.
 - [ ] Intervenções após 1 e 3; ambas com regra de gameplay distinta e caso posterior, evitando a visita imediatamente seguinte. Lore apenas como complemento, sem punição ou substituição de regra.
 - [ ] Exercitar ambas as ordens das regras RH e Marketing, autorização do 6º com precedência final, recusa e redirecionamento; preservar os dois casos de regra, nunca sortear regra de envio a S e nunca alterar destino de Lucas.
 - [ ] Telefonemas após 1 e 4, nomes dinâmicos, fallback sem candidato, chamadas perdidas e reações condicionais; sem sobreposição de Marta.

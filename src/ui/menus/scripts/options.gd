@@ -15,6 +15,7 @@ const DisplayMode = preload("res://src/ui/menus/scripts/display_mode.gd")
 @onready var master_slider: HSlider = $MasterVolume
 @onready var music_slider: HSlider = $MusicVolume
 @onready var sfx_slider: HSlider = $SFXVolume
+@onready var language_option: OptionButton = $Language
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_load_volume(master_slider, "Master")
 	_load_volume(music_slider, "Music")
 	_load_volume(sfx_slider, "SFX")
+	Locale.bind_selector(language_option)
 
 	# Conecta os botões
 
@@ -70,37 +72,11 @@ func _update_fullscreen_text() -> void:
 # ==========================================
 
 func _load_volume(slider: HSlider, bus_name: String) -> void:
-	var bus_index := AudioServer.get_bus_index(bus_name)
-
-	if bus_index == -1:
-		push_warning("Canal não encontrado: " + bus_name)
-		return
-
-	var volume := AudioServer.get_bus_volume_linear(bus_index)
-
-	if AudioServer.is_bus_mute(bus_index):
-		volume = 0.0
-
-	slider.set_value_no_signal(volume * 100.0)
+	slider.set_value_no_signal(Audio.bus_percent(bus_name))
 
 
 func _on_volume_changed(value: float, bus_name: String) -> void:
-	var bus_index := AudioServer.get_bus_index(bus_name)
-
-	if bus_index == -1:
-		push_warning("Canal não encontrado: " + bus_name)
-		return
-
-	if value <= 0.0:
-		AudioServer.set_bus_mute(bus_index, true)
-
-	else:
-		AudioServer.set_bus_mute(bus_index, false)
-
-		AudioServer.set_bus_volume_linear(
-			bus_index,
-			value / 100.0
-		)
+	Audio.set_bus_percent(bus_name, value)
 
 
 # ==========================================

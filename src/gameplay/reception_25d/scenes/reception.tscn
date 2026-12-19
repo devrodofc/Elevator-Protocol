@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://b2yh2kdexnnxo" path="res://src/gameplay/reception_25d/scripts/test_sprite.gd" id="3_sprite"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/elevator_shell.tscn" id="4_elevator"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/entrance_shell.tscn" id="5_entrance"]
-[ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/waiting_chair.tscn" id="6_chair"]
 [ext_resource type="Script" uid="uid://8m7rioaxw0ch" path="res://src/gameplay/reception_25d/scripts/visitor_movement.gd" id="7_movement"]
 [ext_resource type="Script" uid="uid://dfkyi1jf3tdui" path="res://src/gameplay/reception_25d/scripts/visitor_movement_test.gd" id="8_movement_test"]
 [ext_resource type="Script" uid="uid://c5xgo8bade26h" path="res://src/gameplay/reception_25d/scripts/visitor_orientation.gd" id="9_orientation"]
@@ -13,6 +12,15 @@
 [ext_resource type="Script" uid="uid://bplmrbmketnx8" path="res://src/gameplay/reception_25d/scripts/elevator_selection_ui.gd" id="11_selection_ui"]
 [ext_resource type="PackedScene" path="res://src/gameplay/reception_25d/scenes/elevator_01_visual.tscn" id="12_elevator_visual"]
 [ext_resource type="Script" uid="uid://cb1eplgcyy0rn" path="res://src/gameplay/reception_25d/scripts/debug_free_camera.gd" id="13_free_camera"]
+[ext_resource type="Texture2D" uid="uid://brsv16r4toi2k" path="res://assets/external/polyhaven/laminate_floor_02_diff_1k_rot90.jpg" id="tex_floor_albedo"]
+[ext_resource type="Texture2D" uid="uid://doneqdm6hyyq5" path="res://assets/external/polyhaven/laminate_floor_02_nor_gl_1k_rot90.jpg" id="tex_floor_normal"]
+[ext_resource type="Texture2D" uid="uid://cddj08ge2kqw2" path="res://assets/external/polyhaven/laminate_floor_02_rough_1k_rot90.jpg" id="tex_floor_roughness"]
+[ext_resource type="Texture2D" uid="uid://c8mnc1keigr1d" path="res://assets/external/ambientcg/wall_albedo.jpg" id="tex_wall_albedo"]
+[ext_resource type="Texture2D" uid="uid://0eq056k3grc8" path="res://assets/external/ambientcg/wall_normal.jpg" id="tex_wall_normal"]
+[ext_resource type="Texture2D" uid="uid://bepxw6xkuf4u6" path="res://assets/external/ambientcg/wall_roughness.jpg" id="tex_wall_roughness"]
+[ext_resource type="Texture2D" uid="uid://dh5lisfggxhjt" path="res://assets/external/ambientcg/ceiling_albedo.jpg" id="tex_ceiling_albedo"]
+[ext_resource type="Texture2D" uid="uid://b37fv4d6in06" path="res://assets/external/ambientcg/ceiling_normal.jpg" id="tex_ceiling_normal"]
+[ext_resource type="Texture2D" uid="uid://dg0hpsg12etwh" path="res://assets/external/ambientcg/ceiling_roughness.jpg" id="tex_ceiling_roughness"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_room"]
 viewport_path = NodePath("RoomViewport")
@@ -26,14 +34,34 @@ ambient_light_energy = 0.65
 reflected_light_source = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.16, 0.19, 0.22, 1)
+albedo_color = Color(0.55, 0.4, 0.39, 1)
+albedo_texture = ExtResource("tex_floor_albedo")
+roughness = 1.0
+roughness_texture = ExtResource("tex_floor_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("tex_floor_normal")
+uv1_scale = Vector3(0.59, 0.59, 0.59)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
 material = SubResource("Material_floor")
 size = Vector3(15, 0.2, 17)
 
 [sub_resource type="StandardMaterial3D" id="Material_wall"]
-albedo_color = Color(0.33, 0.4, 0.37, 1)
+albedo_color = Color(0.4526, 0.5449, 0.5054, 1)
+albedo_texture = ExtResource("tex_wall_albedo")
+roughness = 1.0
+roughness_texture = ExtResource("tex_wall_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("tex_wall_normal")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_back_header"]
 material = SubResource("Material_wall")
@@ -72,7 +100,18 @@ material = SubResource("Material_wall")
 size = Vector3(0.2, 2.8, 6.5)
 
 [sub_resource type="StandardMaterial3D" id="Material_ceiling"]
-albedo_color = Color(0.29, 0.33, 0.33, 1)
+albedo_color = Color(0.3041, 0.3457, 0.3457, 1)
+albedo_texture = ExtResource("tex_ceiling_albedo")
+metallic_specular = 0.05
+roughness = 1.0
+roughness_texture = ExtResource("tex_ceiling_roughness")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.2
+normal_texture = ExtResource("tex_ceiling_normal")
+uv1_scale = Vector3(0.27778, 0.27778, 0.27778)
+uv1_triplanar = true
+uv1_world_triplanar = true
 
 [sub_resource type="BoxMesh" id="Mesh_5"]
 material = SubResource("Material_ceiling")
@@ -217,16 +256,13 @@ mesh = SubResource("Mesh_counter")
 
 [node name="ServiceObjects" type="Node3D" parent="RoomViewport/Room/ReceptionDesk" parent_id_path=PackedInt32Array(1271229008) index="2" unique_id=472098477]
 
-[node name="BadgeRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="0" unique_id=1562139043]
-transform = Transform3D(1, 0, 0, 0, 0.96126169, -0.275637358, 0, 0.275637358, 0.96126169, 0, 0.996614695, 0.379999995)
+[node name="BookRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="0" unique_id=465052916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.76)
 
-[node name="BookRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="1" unique_id=465052916]
-transform = Transform3D(1, 0, 0, 0, 0.939692616, -0.342020124, 0, 0.342020124, 0.939692616, 0.5, 1.04276562, 1.08000004)
+[node name="ClipboardRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="1" unique_id=1477899374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 1.15, 0.43)
 
-[node name="ClipboardRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="2" unique_id=1477899374]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.134656, 0.958, 1.046528)
-
-[node name="PanelRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="3" unique_id=1743861178]
+[node name="PanelRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects" index="2" unique_id=1743861178]
 transform = Transform3D(1, 0, 0, 0, 0.669130564, -0.74314487, 0, 0.74314487, 0.669130564, 1.16999996, 1.24240005, 1.12)
 
 [node name="MonitorRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects"]
@@ -237,9 +273,6 @@ transform = Transform3D(0.95105654, 0, 0.309017003, 0, 1, 0, -0.309017003, 0, 0.
 
 [node name="AlarmRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects"]
 transform = Transform3D(0.95105654, 0, -0.309017003, 0, 1, 0, 0.309017003, 0, 0.95105654, -0.903945, 0.935000002, 0.899242)
-
-[node name="SixthFloorNoteRest" type="Marker3D" parent="RoomViewport/Room/ReceptionDesk/ServiceObjects"]
-transform = Transform3D(0.997564077, -0.0180543028, -0.0673795789, 0, 0.965925813, -0.258819044, 0.0697564706, 0.258188576, 0.963572919, 0.703426, 0.969941, 1.638389)
 
 [node name="VisitorGround" type="Node3D" parent="RoomViewport/Room" unique_id=655563280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
@@ -270,6 +303,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -11)
 
 [node name="EntranceRight" parent="RoomViewport/Room/Entrances" unique_id=1257864273 instance=ExtResource("5_entrance")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -11)
+
+[node name="ExitTurn" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+position = Vector3(0.32, 0, -1.64)
+
+[node name="ExitBend" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+position = Vector3(1.35, 0, -2.38)
+
+[node name="ExitHidden" type="Marker3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+position = Vector3(3.55, 0, -2.65)
+
+[node name="ExitFloor" type="MeshInstance3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+transform = Transform3D(0.39, 0, 0, 0, 1, 0, 0, 0, 0.22, 1.45, -0.1, -1.87)
+mesh = SubResource("Mesh_floor")
+
+[node name="ExitBackWall" type="MeshInstance3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+transform = Transform3D(0.39, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.8, -3.73)
+mesh = SubResource("Mesh_wall")
+
+[node name="ExitLeftWall" type="MeshInstance3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.22, -1.38, 1.8, -1.87)
+mesh = SubResource("Mesh_side_wall")
+
+[node name="ExitRightWall" type="MeshInstance3D" parent="RoomViewport/Room/Entrances/EntranceRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.22, 4.38, 1.8, -1.87)
+mesh = SubResource("Mesh_side_wall")
 
 [node name="Elevators" type="Node3D" parent="RoomViewport/Room" unique_id=2034721913]
 
@@ -306,18 +364,6 @@ outline_size = 4
 [node name="WaitingArea" type="Node3D" parent="RoomViewport/Room" unique_id=395163120]
 
 [node name="Chairs" type="Node3D" parent="RoomViewport/Room/WaitingArea" unique_id=283386598]
-
-[node name="Chair01" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=195508959 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -1.8)
-
-[node name="Chair02" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=414084464 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -4)
-
-[node name="Chair03" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=810934159 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -6.2)
-
-[node name="Chair04" parent="RoomViewport/Room/WaitingArea/Chairs" unique_id=2018297675 instance=ExtResource("6_chair")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.6, 0, -8.4)
 
 [node name="Windows" type="Node3D" parent="RoomViewport/Room/WaitingArea" unique_id=1896830244]
 
@@ -424,6 +470,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -9.8)
 [node name="EntranceRight" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1948931289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -9.8)
 
+[node name="ExitFromDesk" type="Marker3D" parent="RoomViewport/Room/VisitorPositions"]
+position = Vector3(1.8, 0, -8.6)
+
+[node name="ExitFromDeskTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions"]
+position = Vector3(1.8, 0, -2.4)
+
+[node name="ExitFromElevators" type="Marker3D" parent="RoomViewport/Room/VisitorPositions"]
+position = Vector3(3.5, 0, -8.5)
+
 [node name="ServicePoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1277194810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 
@@ -441,6 +496,113 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.8)
 
 [node name="QueueJoinPoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions" unique_id=1690418342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.3)
+
+[node name="AmbientRoutes" type="Node3D" parent="RoomViewport/Room/VisitorPositions"]
+
+[node name="EntranceClear" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-3.6, 0, -8.6)
+
+[node name="WestTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -7.7)
+
+[node name="RearTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -10.1)
+
+[node name="ExitWait" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(2.2, 0, -10.1)
+
+[node name="Approach01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -1.8)
+
+[node name="Interest01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-5.15, 0, -1.8)
+
+[node name="Approach02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -4)
+
+[node name="Interest02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-5.15, 0, -4)
+
+[node name="Approach03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -6.2)
+
+[node name="Interest03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-5.15, 0, -6.2)
+
+[node name="Approach04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, -8.4)
+
+[node name="Interest04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-5.15, 0, -8.4)
+
+[node name="WalkApproach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-2.7, 0, 1.4)
+
+[node name="WalkPoint" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.22, 0, 1.4)
+
+[node name="FrontGroup" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(-4.22, 0, -3.95)
+
+[node name="Spot01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
+position = Vector3(0, 0, 3.3)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot01"]
+position = Vector3(1.52, 0, 0)
+
+[node name="Spot02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
+position = Vector3(0, 0, 1.05)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot02"]
+position = Vector3(1.52, 0, 0)
+
+[node name="Spot03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
+position = Vector3(0, 0, -1.15)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot03"]
+position = Vector3(1.52, 0, 0)
+
+[node name="Turn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot03"]
+position = Vector3(0.76, 0, 0)
+
+[node name="Spot04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup"]
+position = Vector3(0, 0, -3.35)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot04"]
+position = Vector3(1.52, 0, 0)
+
+[node name="Turn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/FrontGroup/Spot04"]
+position = Vector3(0.76, 0, 0)
+
+[node name="EastTurn" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(4.6, 0, -10.1)
+
+[node name="RightGroup" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes"]
+position = Vector3(6.24, 0, -10.17)
+
+[node name="Spot01" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
+position = Vector3(0, 0, 0)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot01"]
+position = Vector3(-1.64, 0, 0)
+
+[node name="Spot02" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
+position = Vector3(0, 0, 3.15)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot02"]
+position = Vector3(-1.64, 0, 0)
+
+[node name="Spot03" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
+position = Vector3(0, 0, 6.65)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot03"]
+position = Vector3(-1.64, 0, 0)
+
+[node name="Spot04" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup"]
+position = Vector3(0, 0, 10.2)
+
+[node name="Approach" type="Marker3D" parent="RoomViewport/Room/VisitorPositions/AmbientRoutes/RightGroup/Spot04"]
+position = Vector3(-1.64, 0, 0)
 
 [node name="RearLight" type="OmniLight3D" parent="RoomViewport/Room" unique_id=295785955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7)

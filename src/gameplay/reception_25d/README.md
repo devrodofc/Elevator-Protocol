@@ -34,25 +34,22 @@ A referência direta à base conserva `uid://g33k8dvq7w1h`.
 
 ### Onde ajustar o balcão do jogo
 
-**Edite somente as transformações dos marcadores na cena base `reception.tscn`.**
-As posições e rotações foram capturadas do layout aprovado em runtime antes da
-migração e comparadas depois, incluindo os modelos: nenhuma diferença numérica.
+Na campanha e no tutorial, ajuste `BookRest` e `ClipboardRest` em
+`reception_3d.tscn`. Os demais marcadores vêm de `reception.tscn`, com
+ajustes de telefone e alarme em `tutorial_3d.tscn`.
 
 | Marcador em `ReceptionDesk/ServiceObjects` | Componente que utiliza o ponto |
 | --- | --- |
-| `BadgeRest`, `BookRest`, `ClipboardRest` | `desk_service.gd`/`desk_models.gd` criam uma instância interativa sob cada marcador. |
+| `BookRest`, `ClipboardRest` | `desk_service.gd`/`desk_models.gd` criam uma instância interativa sob cada marcador. |
 | `PanelRest` | `desk_service.gd` cria o painel; `desk_dressing.gd` aplica sua apresentação e layout interno. |
 | `MonitorRest` | `desk_dressing.gd: _build_monitor`. |
 | `PhoneRest`, `AlarmRest` | `desk_devices.gd: build`. |
-| `SixthFloorNoteRest` | `sixth_floor_note.gd: build`. |
 
-Os construtores existentes continuam gerando os visuais quando o serviço é
-ativado, agora sob os marcadores, com transformação local identidade. Não há
-segunda cópia dos modelos na base. `desk_dressing.gd` não reposiciona mais os
-marcadores; telefone, botão, monitor e papel não possuem posições externas
-codificadas nos scripts. Permanecem apenas os offsets internos dos modelos,
-o hover da prancheta e os tweens de entrega/recolhimento do crachá.
-O acabamento do tampo, materiais, luzes e câmera do jogo não foram alterados.
+No nó raiz, o grupo **Consultas no balcão** define os deslocamentos em
+relação à câmera e a duração da abertura, da aproximação e da volta.
+A prancheta mostra o diretório fixo. As páginas do livro leem as regras
+ativas e o visitante no balcão. Se o texto passar da altura da página,
+use a roda do mouse sobre ela durante a consulta.
 
 O balão PAPER mantém a solução da Etapa A: Sprite3D fixo relativo a cada NPC,
 sem billboard no jogo; o modo experimental dos testes permanece independente.
@@ -145,7 +142,7 @@ Não foram executadas suítes não relacionadas.
 
 Validação da Etapa B em cópia temporária, Godot 4.7.2, `--headless --fixed-fps 60`:
 I2 359/359, I3 250/250, modos/diálogo/dependências 140/140 e atendimento real da
-cena final 70/70. Esse último percorreu a introdução da Marta, chegada, crachá,
+cena final 70/70. Esse último percorreu a introdução da Marta, chegada,
 raycasts dos objetos/botões, hover, confirmação, saída e próxima visita; também
 verificou que o grafo de recursos final não contém a intermediária.
 O snapshot dos oito objetos/modelos, câmera e configuração do viewport apresentou
@@ -177,8 +174,7 @@ telefone e demais efeitos continuam independentes em SFX.
 | --- | --- | --- |
 | Monitor | `desk_dressing.gd: _build_monitor` cria e posiciona o suporte. | `ServiceObjects/MonitorRest`. |
 | Telefone e botão vermelho | `desk_devices.gd: build` passa as posições a `_build_phone/_build_alarm`. | `ServiceObjects/PhoneRest` e `AlarmRest`. |
-| Livro, prancheta e crachá | `desk_service.gd` usa `desk_models.gd: object_at`; os marcadores vêm da cena intermediária, mas `desk_dressing.gd: _place` define as posições finais. | `ServiceObjects/BookRest`, `ClipboardRest` e `BadgeRest`, com os valores finais atuais do jogo. |
-| Papel do 6º andar | `sixth_floor_note.gd: build` cria e posiciona o corpo. | `ServiceObjects/SixthFloorNoteRest`. |
+| Livro e prancheta | `desk_service.gd` usa `desk_models.gd: object_at`; os marcadores vêm da cena intermediária, mas `desk_dressing.gd: _place` define as posições finais. | `ServiceObjects/BookRest` e `ClipboardRest`, com os valores finais atuais do jogo. |
 | Painel | `desk_service.gd: _build_panel` cria o conjunto; `desk_dressing.gd` posiciona `PanelRest` e aplica o desenho e as áreas dos botões. | `ServiceObjects/PanelRest`; o layout interno dos botões continua no componente. |
 | Balão PAPER | `desk_service.gd` e `marta_actor.gd` criam `paper_dialogue.gd`; `present` determina o deslocamento relativo ao ator. | Ponto `PaperPoint` relativo a cada NPC, compartilhando a mesma configuração visual. |
 
@@ -186,7 +182,7 @@ Os pontos que ainda não existem são apenas destinos propostos, não foram
 criados nesta etapa. Na Etapa B, os marcadores devem ser a fonte única de
 posição/rotação externa: os construtores leem seus transforms e criam os
 visuais uma única vez, sem reposicionar depois em outro script.
-O hover local da prancheta e os tweens do crachá continuam nos componentes.
+O hover local da prancheta continua no componente correspondente.
 
 Dependências concretas ainda fornecidas por `reception_gameplay_test.tscn`:
 
@@ -227,17 +223,14 @@ apresentação final do jogo. Preserve-as como histórico técnico e roteiro dos
 Abra `scenes/reception.tscn` no Godot **4.7.2** e pressione **F6**
 (Executar cena atual). F5 continua executando a cena principal do projeto.
 
-Mova o mouse até as bordas esquerda e direita para olhar ao redor. Quanto mais
-perto da borda, maior a velocidade. No centro, o giro desacelera até parar;
-a câmera mantém a direção escolhida. No modo normal, a posição e a inclinação são fixas.
+Use as setas na tela (esquerda e direita) para olhar ao redor, até ±25° da
+orientação inicial. No modo normal, a posição e a inclinação são fixas.
 
 Selecione `RoomViewport/Room/ReceptionCamera` para ajustar no Inspector:
 
-- `Rotation Speed`: velocidade máxima em graus por segundo (65).
-- `Smoothing`: resposta da suavização (8); valores maiores respondem mais rápido,
-  e zero aplica o giro imediatamente.
-- `Rotation Limit`: limite para cada lado da orientação inicial (55 graus).
-- `Edge Width`: fração da largura da tela reservada a cada borda (0,18).
+- `Directional Angular Amplitude`: limite para cada lado da orientação inicial (25 graus).
+- `Directional Hover Speed` e `Directional Pressed Speed`: velocidade do giro com o ponteiro sobre a seta e com ela pressionada.
+- `Directional Smoothing`: resposta da suavização; zero aplica a mudança imediatamente.
 
 A sala usa caixas simples, iluminação local e um Sprite3D com o primeiro frame
 do visitante masculino existente. `scripts/test_sprite.gd` cria uma textura em
@@ -345,7 +338,7 @@ Para validar visualmente, execute `reception_25d.tscn` com F6 e confira:
 2. Na borda direita: os três elevadores numerados, seus nichos e espaçamentos.
 3. Na borda esquerda: quatro cadeiras e três janelas.
 4. Ao alternar as bordas: ausência de cortes pela geometria, giro suave e limite
-   de ±55°. Selecione os Marker3D no editor para conferir fila e assentos.
+   de ±25°. Selecione os Marker3D no editor para conferir fila e assentos.
 
 A validação headless não substitui essa avaliação visual de composição,
 iluminação e sensação de escala.

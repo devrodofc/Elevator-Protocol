@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/prologue/prologue.gd" id="1_prologue"]
+[ext_resource type="Script" path="res://src/gameplay/prologue/prologue_campaign.gd" id="2_campaign"]
+[ext_resource type="PackedScene" uid="uid://btagpc2oh1ho6" path="res://src/ui/menus/scenes/pause.tscn" id="3_pause"]
+
+[node name="Prologue" type="Node"]
+script = ExtResource("1_prologue")
+
+[node name="CampaignLink" type="Node" parent="."]
+script = ExtResource("2_campaign")
+
+[node name="Pause" parent="." instance=ExtResource("3_pause")]
