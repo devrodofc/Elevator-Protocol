@@ -1,6 +1,6 @@
 extends SceneTree
 ## Sprint 45.6: menu e diálogos. Botões: hover (F01) pelo mouse ou pela navegação, mas não pelo
-## grab_focus de abrir um menu; clique F02, voltar/não/cancelar F03. Pause F04 abre/fecha (sem o
+## grab_focus de abrir um menu; clique F02, voltar/não/cancelar F03. Pause abre/fecha com F02 (sem o
 ## clique do Continuar junto). Título de dia F05. Blips (G01) acompanham a digitação sem mudar o
 ## tempo dela, com pitch por personagem; completar o texto não soa.
 ## godot --headless --fixed-fps 60 --path . -s res://tests/audio/sfx_ui_test.gd
@@ -91,33 +91,41 @@ func _pause() -> void:
 	var pause: Node = load(PAUSE).instantiate()
 	root.add_child(pause)
 	await _frames(2)
-	var opens := _count(&"F04_ABRIR")
-	var closes := _count(&"F04_FECHAR")
 	var selects := _count(&"F02")
+	var legacy := _count(&"F04_ABRIR") + _count(&"F04_FECHAR")
 	pause.pause_game()
-	check(paused and _count(&"F04_ABRIR") == opens + 1, "pause abre: F04")
+	check(paused and _count(&"F02") == selects + 1, "pause abre: exatamente um F02")
 	pause.continue_button.button_down.emit()
 	pause.continue_button.pressed.emit()
-	check(not paused and _count(&"F04_FECHAR") == closes + 1, "Continuar fecha: F04")
-	check(_count(&"F02") == selects, "Continuar não soma o clique F02")
+	check(not paused and _count(&"F02") == selects + 2, "Continuar fecha: um único F02, sem duplicar")
 	pause.resume_game()
-	check(_count(&"F04_FECHAR") == closes + 1, "fechar o que já está fechado: sem som")
+	check(_count(&"F02") == selects + 2, "fechar o que já está fechado: sem som")
+	# Esc/Start/B no pause fecham por resume_game: também um único F02.
+	pause.pause_game()
+	check(_count(&"F02") == selects + 3, "pause reabre: um F02")
+	pause._escape()
+	check(not paused and _count(&"F02") == selects + 4, "Esc fecha o pause: um único F02")
+	# Pular cena: o clique do botão fica mudo e o fechar soa uma vez.
+	pause.pause_game()
+	selects = _count(&"F02")
+	pause.skip_button.button_down.emit()
+	pause.skip_button.pressed.emit()
+	check(not paused and _count(&"F02") == selects + 1, "Pular cena fecha: um único F02")
 	# Opções dentro da pausa: fechar (Voltar, Esc ou B) não soa; abrir a pausa continua soando.
 	pause.pause_game()
-	check(_count(&"F04_ABRIR") == opens + 2, "pause reabre: F04")
 	pause.open_options()
 	var cancels := _count(&"F03")
 	selects = _count(&"F02")
-	closes = _count(&"F04_FECHAR")
 	pause.options_pause.back_button.button_down.emit()
 	pause.options_pause.back_button.pressed.emit()
 	check(pause.overlay.visible and not pause.options_pause.visible, "Voltar volta ao pause")
 	check(_count(&"F03") == cancels and _count(&"F02") == selects, "fechar as opções: sem F02/F03")
 	pause.open_options()
 	pause.close_options()
-	check(_count(&"F03") == cancels and _count(&"F04_FECHAR") == closes, "Esc nas opções: sem som")
+	check(_count(&"F03") == cancels and _count(&"F02") == selects, "Esc nas opções: sem som")
 	pause.resume_game()
-	check(_count(&"F04_FECHAR") == closes + 1, "fechar o pause continua com F04")
+	check(_count(&"F02") == selects + 1, "fechar o pause a partir do pause: um F02")
+	check(_count(&"F04_ABRIR") + _count(&"F04_FECHAR") == legacy, "F04 não toca mais no pause")
 	pause.queue_free()
 	await _frames(2)
 

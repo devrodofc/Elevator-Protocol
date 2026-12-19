@@ -196,7 +196,7 @@ func _ui_focus(button: BaseButton) -> void:
 
 
 ## Voltar/Não/Cancelar = F03; o resto = F02. Meta `sfx_press` = false cala o clique (o efeito do
-## próprio gesto já soa, ex.: Continuar do pause fecha o menu com F04).
+## próprio gesto já soa, ex.: Continuar do pause fecha o menu com F02).
 func _ui_pressed(button: BaseButton) -> void:
 	if not button.get_meta(&"sfx_press", true):
 		return
