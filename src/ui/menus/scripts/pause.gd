@@ -40,8 +40,9 @@ func _ready() -> void:
 	options_pause.back_requested.connect(close_options)
 
 	continue_button.pressed.connect(resume_game)
-	continue_button.set_meta(&"sfx_press", false) # fechar o pause já soa (F04)
+	continue_button.set_meta(&"sfx_press", false) # fechar o pause já soa (F02, em resume_game)
 	skip_button.pressed.connect(skip_scene)
+	skip_button.set_meta(&"sfx_press", false) # skip_scene fecha pelo resume_game, que já soa
 	options_button.pressed.connect(open_options)
 	main_menu_entry.pressed.connect(confirm_main_menu)
 	quit_entry.pressed.connect(confirm_quit)
@@ -99,7 +100,7 @@ func pause_game() -> void:
 	overlay.show()
 	get_tree().paused = true
 	continue_button.grab_focus()
-	_play(&"F04_ABRIR")
+	_play(&"F02")
 
 
 func resume_game() -> void:
@@ -110,12 +111,12 @@ func resume_game() -> void:
 	_release_focus()
 	get_tree().paused = false
 	if was_open:
-		_play(&"F04_FECHAR")
+		_play(&"F02")
 	if was_open and Input.mouse_mode != _mouse_before:
 		Input.mouse_mode = _mouse_before
 
 
-## Sprint 45.6: abrir/fechar o pause (F04), pela voz da interface (toca com o jogo pausado).
+## Sprint 45.6: abrir/fechar o pause (F02, o mesmo clique de Configurações), pela voz da interface (toca com o jogo pausado).
 func _play(id: StringName) -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio:
