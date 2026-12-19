@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not enable_debug_exploration:
+	if not enable_debug_exploration or not DevGate.enabled():
 		return
 	if event is InputEventKey:
 		var key: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode

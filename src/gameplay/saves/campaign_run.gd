@@ -218,7 +218,7 @@ func enter_tutorial(packed: PackedScene) -> Dictionary:
 
 ## Entrada explícita para desenvolvimento: promove um slot do prólogo sem exibi-lo.
 func start_development_tutorial(id: int, store: CampaignSaveStore) -> Dictionary:
-	if not OS.is_debug_build():
+	if not DevGate.enabled():
 		return _failure(ERR_UNAVAILABLE, "O atalho do tutorial é exclusivo de desenvolvimento.")
 	if _transition_pending():
 		return _failure(ERR_BUSY, "Aguarde a transição de cena.")

@@ -1383,7 +1383,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_showing_intro_narration = false
 			hud.clear_narration_text()
-	elif key.keycode == SKIP_DAY_KEY:
+	elif key.keycode == SKIP_DAY_KEY and DevGate.enabled():
 		get_viewport().set_input_as_handled()
 		_skip_day()
 
