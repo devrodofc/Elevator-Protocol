@@ -3,16 +3,21 @@ extends "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
 ## último quadro do Prólogo, e sem o que ele acabou de dizer: a narração provisória
 ## (Lines.INTRO_NARRATION) e as duas primeiras falas de Lines.TUTORIAL (apresentação da Marta e
 ## "Bom, vamos começar?"). O resto repete reception_3d.gd:_run_tutorial.
-## Continuar um save no tutorial, o replay e o F6 seguem usando tutorial_3d.tscn, com tudo.
+## Continuar um save no tutorial também abre esta variante (campaign_run.gd:continue_slot).
+## O replay e o F6 seguem usando tutorial_3d.tscn, com tudo.
 
 const REPEATED_STEPS := 2
 ## No primeiro desenho as páginas da prancheta (SubViewports) ainda não renderizaram:
 ## ela sairia preta.
 const HELD_FRAMES := 2
 
+## Falso quando a entrada vem do menu (continuar save): o último quadro seria o do menu.
+var hold_last_frame := true
+
 
 func _run_tutorial() -> void:
-	_hold_last_frame()
+	if hold_last_frame:
+		_hold_last_frame()
 	var generation: int = session.generation
 	desk.set_marta_present(true)
 	hud.skip_label.hide()

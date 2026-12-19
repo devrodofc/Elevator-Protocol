@@ -285,12 +285,14 @@ func _old_tutorial_save() -> bool:
 		_check(false, "save antigo abre o tutorial")
 		return false
 	var game := current_scene
-	_check(game.get_script().resource_path == PLAIN and game.tutorial_mode,
-		"save antigo usa o tutorial sem a variante pós-Prólogo")
+	_check(game.get_script().resource_path == AFTER_PROLOGUE and game.tutorial_mode,
+		"save antigo usa a variante pós-Prólogo, como depois do corte")
 	for frame in 30:
 		await process_frame
-	_check(game.hud.narration.visible and game.hud.narration_label.text == Lines.INTRO_NARRATION[0],
-		"save antigo mantém a introdução completa")
+	_check(not game.hud.narration.visible
+		and game.hud.narration_label.text != Lines.INTRO_NARRATION[0],
+		"save antigo não repete a introdução antiga")
+	_check(_run.is_active() and _run.checkpoint == "tutorial", "save antigo mantém a campanha")
 	var camera: Camera3D = game.get_node("RoomViewport/Room/ReceptionCamera")
 	_check(not game.director.breathing and await _max_sway(camera, 0, 60) == 0.0,
 		"o tutorial comum também fica sem o balanço da câmera")
