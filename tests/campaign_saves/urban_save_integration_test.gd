@@ -1,7 +1,7 @@
 extends SceneTree
 ## Menu urbano real com arquivos de campanha criados em diretório temporário.
 
-enum Intro { AFTER_PROLOGUE, SKIPPED, FULL }
+enum Intro { AFTER_PROLOGUE, RESUMED }
 
 const Lines = preload("res://src/gameplay/reception_25d/scripts/story_lines.gd")
 const Session = preload("res://src/gameplay/scripts/reception_session.gd")
@@ -92,8 +92,8 @@ func _test() -> void:
 	tutorial = current_scene
 	_key(KEY_ESCAPE)
 	_check(_run().checkpoint == "tutorial" and tutorial.tutorial_mode,
-		"pular introdução preserva o checkpoint e começa o tutorial")
-	await _play_tutorial(Intro.SKIPPED)
+		"retomar preserva o checkpoint e começa o tutorial")
+	await _play_tutorial(Intro.RESUMED)
 	save_error = tutorial.get_node_or_null("CampaignSaveError") as ConfirmationDialog
 	_check(save_error != null, "avanço bloqueado do tutorial retomado oferece voltar ao menu")
 	if save_error == null:
@@ -111,7 +111,7 @@ func _test() -> void:
 	tutorial = current_scene
 	var viewport := tutorial.get_node("RoomViewport")
 	var camera := viewport.get_node("Room/ReceptionCamera")
-	await _play_tutorial(Intro.FULL)
+	await _play_tutorial(Intro.RESUMED)
 	_check(current_scene == tutorial and tutorial.get_node("RoomViewport") == viewport
 		and viewport.get_node("Room/ReceptionCamera") == camera and _run().checkpoint == "day_1",
 		"tutorial grava Dia 1 na mesma cena, viewport e câmera")
@@ -207,12 +207,10 @@ func _play_tutorial(intro: Intro) -> void:
 	match intro:
 		Intro.AFTER_PROLOGUE:
 			_check(narration.is_empty(), "depois do Prólogo não há narração provisória")
-		Intro.SKIPPED:
-			_check(narration.is_empty(), "Esc pula a narração provisória")
-		Intro.FULL:
-			_check(narration == Lines.INTRO_NARRATION, "retomada do tutorial apresenta toda a introdução")
-	# As duas primeiras falas já foram ditas pela Marta no Prólogo.
-	var first_step := 2 if intro == Intro.AFTER_PROLOGUE else 0
+		Intro.RESUMED:
+			_check(narration.is_empty(), "retomada do tutorial não repete a narração provisória")
+	# As duas primeiras falas já foram ditas pela Marta no Prólogo; a retomada abre a mesma variante.
+	var first_step := 2
 	var expected := Lines.TUTORIAL.slice(first_step).map(func(step): return step[1])
 	expected.append_array(Lines.DAY1_FAREWELL)
 	_check(speeches == expected, "Marta apresenta todas as falas e a despedida em ordem: %s" % [speeches])

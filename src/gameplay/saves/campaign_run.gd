@@ -14,6 +14,8 @@ class Replay:
 
 const PROLOGUE_SCENE := "res://src/gameplay/prologue/prologue.tscn"
 const TUTORIAL_SCENE := "res://src/gameplay/reception_25d/scenes/tutorial_3d.tscn"
+## Tutorial do corte do Prólogo (sem a introdução antiga); também abre ao continuar um save nele.
+const TUTORIAL_AFTER_PROLOGUE_SCENE := "res://src/gameplay/prologue/tutorial_after_prologue.tscn"
 const RECEPTION_SCENE := "res://src/gameplay/reception_25d/scenes/reception_3d.tscn"
 const URBAN_MENU_SCENE := "res://src/ui/menus/scenes/menu_urban_blockout.tscn"
 const RECEPTION_SCRIPT := "res://src/gameplay/reception_25d/scripts/reception_3d.gd"
@@ -183,7 +185,10 @@ func continue_slot(id: int, store: CampaignSaveStore = null) -> Dictionary:
 		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
 	if store == null:
 		store = CampaignSaveStore.new()
-	return _launch(store, store.load_slot(id))
+	var result := store.load_slot(id)
+	# Continuar no tutorial abre a mesma variante do fim do Prólogo, sem a introdução antiga.
+	var after_prologue: bool = result.error == OK and result.data.checkpoint == TUTORIAL
+	return _launch(store, result, null, after_prologue)
 
 
 func start_new_campaign(id: int, store: CampaignSaveStore) -> Dictionary:
@@ -276,7 +281,8 @@ func _finish_replay_stage(entry: String, day_result: Dictionary) -> Dictionary:
 func _launch(
 	store: CampaignSaveStore,
 	result: Dictionary,
-	packed_scene: PackedScene = null
+	packed_scene: PackedScene = null,
+	tutorial_after_prologue := false
 ) -> Dictionary:
 	if result.error != OK:
 		return result
@@ -293,16 +299,34 @@ func _launch(
 		return unavailable
 	if _transition_pending():
 		return _failure(ERR_BUSY, "Aguarde a transição de cena.")
-	var error := (
-		get_tree().change_scene_to_packed(packed_scene) if packed_scene
-		else get_tree().change_scene_to_file(scene)
-	)
+	var error: Error
+	if tutorial_after_prologue:
+		error = _change_to_tutorial_after_prologue()
+	elif packed_scene:
+		error = get_tree().change_scene_to_packed(packed_scene)
+	else:
+		error = get_tree().change_scene_to_file(scene)
 	if error != OK:
 		return _failure(error, tr("Falha ao abrir a etapa %s.") % _stage_name(entry))
 	_store = store
 	_launch_pending = true
 	_apply_confirmed(data)
 	return result
+
+
+## Como enter_tutorial: a variante assume o caminho oficial (sem ele, _on_scene_changed zeraria a
+## campanha). Vinda do menu, não segura o último quadro, que seria o do menu.
+func _change_to_tutorial_after_prologue() -> Error:
+	var packed := load(TUTORIAL_AFTER_PROLOGUE_SCENE) as PackedScene
+	if packed == null or not packed.can_instantiate():
+		return ERR_CANT_OPEN
+	var scene := packed.instantiate()
+	scene.scene_file_path = TUTORIAL_SCENE
+	scene.set("hold_last_frame", false)
+	var error := get_tree().change_scene_to_node(scene)
+	if error != OK:
+		scene.free()
+	return error
 
 
 func _stage_name(entry: String) -> String:
